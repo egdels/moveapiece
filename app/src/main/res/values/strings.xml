@@ -82,6 +82,7 @@
     <string name="analysis_no_flagged_moves">No notable mistakes – well played!</string>
     <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$.1f)</string>
     <string name="analysis_opening_format">Opening: %1$s, up to %2$s %3$s.</string>
+    <string name="analysis_opening_only_format">Opening: %1$s.</string>
     <string name="analysis_first_mistake_format">First mistake after it: %1$s %2$s (%3$s), move %4$s after the line.</string>
     <string name="analysis_no_mistake_after_format">No mistake after it (moves after the line: %1$s).</string>
 

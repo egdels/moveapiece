@@ -78,6 +78,7 @@
     <string name="analysis_no_flagged_moves">Sin errores destacables – ¡bien jugado!</string>
     <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$.1f)</string>
     <string name="analysis_opening_format">Apertura: %1$s, hasta %2$s %3$s.</string>
+    <string name="analysis_opening_only_format">Apertura: %1$s.</string>
     <string name="analysis_first_mistake_format">Primer error después: %1$s %2$s (%3$s), jugada %4$s tras la línea.</string>
     <string name="analysis_no_mistake_after_format">Ningún error después (jugadas tras la línea: %1$s).</string>
 

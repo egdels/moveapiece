@@ -6,8 +6,10 @@
 package de.schliweb.moveapiece.analysis;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import com.github.bhlangonijr.chesslib.Side;
 import de.schliweb.moveapiece.training.OpeningMatch;
@@ -93,6 +95,29 @@ public class OpeningDebriefTest {
         OpeningDebrief debrief = debrief(Set.of(Side.WHITE), losses);
 
         assertNull(debrief.firstMistake());
+    }
+
+    @Test
+    public void gameLeftAtTheVariationsOwnMove_needsNoLastMoveNamed() {
+        // 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 is the Two Knights; White leaves it at once.
+        List<String> left = List.of("e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6", "f3g5");
+        OpeningMatch match = OpeningMatch.find(left);
+        PostGameReport report = PostGameReport.of(left, evals(new int[7]), List.of(), 0, 6);
+        assertTrue(
+                OpeningDebrief.of(match, report, left, List.of(), Set.of(Side.WHITE))
+                        .endsWithTheVariationsOwnMove());
+
+        // Followed further, or a main line: the last book move is worth naming.
+        List<String> further = new ArrayList<>(left.subList(0, 6));
+        further.addAll(List.of("d2d3", "f8e7", "a2a3"));
+        OpeningMatch longer = OpeningMatch.find(further);
+        assertEquals(8, longer.plies());
+        PostGameReport longerReport =
+                PostGameReport.of(further, evals(new int[9]), List.of(), 0, 8);
+        assertFalse(
+                OpeningDebrief.of(longer, longerReport, further, List.of(), Set.of(Side.WHITE))
+                        .endsWithTheVariationsOwnMove());
+        assertFalse(debrief(Set.of(Side.WHITE), new int[16]).endsWithTheVariationsOwnMove());
     }
 
     @Test

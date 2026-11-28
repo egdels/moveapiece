@@ -1902,12 +1902,15 @@ final class GameController
      * mistake after it or that there was none.
      */
     private static String openingDebriefText(OpeningDebrief debrief) {
+        String name = OpeningNames.displayName(debrief.line());
         String text =
-                Messages.get(
-                        "analysis_opening_format",
-                        OpeningNames.displayName(debrief.line()),
-                        debrief.lastBookLabel(),
-                        debrief.lastBookSan());
+                debrief.endsWithTheVariationsOwnMove()
+                        ? Messages.get("analysis_opening_only_format", name)
+                        : Messages.get(
+                                "analysis_opening_format",
+                                name,
+                                debrief.lastBookLabel(),
+                                debrief.lastBookSan());
         PostGameReport.FlaggedMove mistake = debrief.firstMistake();
         if (mistake != null) {
             return text

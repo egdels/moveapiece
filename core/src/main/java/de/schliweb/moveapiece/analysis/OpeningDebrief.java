@@ -8,6 +8,7 @@ package de.schliweb.moveapiece.analysis;
 import com.github.bhlangonijr.chesslib.Side;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningMatch;
+import de.schliweb.moveapiece.training.OpeningVariations;
 import java.util.List;
 import java.util.Set;
 
@@ -35,6 +36,15 @@ public record OpeningDebrief(
         PostGameReport.FlaggedMove firstMistake,
         int mistakeMove,
         int movesAfterLine) {
+
+    /**
+     * Whether the game left the line right after the move that makes the variation it is named
+     * after: then that name says how far the game followed it, and naming the last book move as
+     * well would say it twice ("... 6...Ng4, up to 6... Ng4").
+     */
+    public boolean endsWithTheVariationsOwnMove() {
+        return line.isVariation() && bookPlies == OpeningVariations.revealPly(line);
+    }
 
     /**
      * @param match the opening the game followed

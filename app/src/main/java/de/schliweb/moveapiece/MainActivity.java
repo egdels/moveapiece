@@ -2795,12 +2795,15 @@ public class MainActivity extends AppCompatActivity
      * mistake after it or that there was none.
      */
     private String openingDebriefText(OpeningDebrief debrief) {
+        String name = OpeningNames.displayName(this, debrief.line());
         String text =
-                getString(
-                        R.string.analysis_opening_format,
-                        OpeningNames.displayName(this, debrief.line()),
-                        debrief.lastBookLabel(),
-                        debrief.lastBookSan());
+                debrief.endsWithTheVariationsOwnMove()
+                        ? getString(R.string.analysis_opening_only_format, name)
+                        : getString(
+                                R.string.analysis_opening_format,
+                                name,
+                                debrief.lastBookLabel(),
+                                debrief.lastBookSan());
         PostGameReport.FlaggedMove mistake = debrief.firstMistake();
         if (mistake != null) {
             return text
