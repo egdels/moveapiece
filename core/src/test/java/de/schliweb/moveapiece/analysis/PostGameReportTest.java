@@ -47,6 +47,25 @@ public class PostGameReportTest {
     }
 
     @Test
+    public void of_leavesBookMovesUngradedAndOutOfTheAverages() {
+        // As above, but the first two moves are an opening line's.
+        List<String> uci = Arrays.asList("e2e4", "f7f6", "d1h5");
+        List<Integer> evals = Arrays.asList(30, -30, 200, 150);
+        List<String> san = Arrays.asList("e4", "f6", "Qh5");
+
+        PostGameReport report = PostGameReport.of(uci, evals, san, 0, 2);
+
+        assertEquals(0, report.black().count(MoveQuality.MISTAKE));
+        assertEquals(0.0, report.black().averageLossPawns(), EPS);
+        assertEquals(1, report.white().count(MoveQuality.BLUNDER));
+        // White's one move after the line, not averaged with the book move before it.
+        assertEquals(3.5, report.white().averageLossPawns(), EPS);
+        assertEquals(1, report.flaggedMoves().size());
+        assertEquals("2.", report.flaggedMoves().get(0).plyLabel());
+        assertEquals(2, report.flaggedMoves().get(0).ply());
+    }
+
+    @Test
     public void of_assignsTheMovesToTheRightSideWhenBlackMovedFirst() {
         // A position taken over from the board with Black to move: ...e5 costs nothing, White's
         // f3 then throws away 170.

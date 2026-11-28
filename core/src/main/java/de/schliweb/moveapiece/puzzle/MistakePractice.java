@@ -69,6 +69,23 @@ public final class MistakePractice {
             List<List<MoveCandidate>> candidates,
             List<String> sanMoves,
             Set<Side> sides) {
+        return find(startFen, chess960, uciMoves, evals, candidates, sanMoves, sides, 0);
+    }
+
+    /**
+     * {@link #find(String, boolean, List, List, List, List, Set)} for a game whose first {@code
+     * bookPlies} moves are those of an opening line: they are theory and not to be practised as
+     * mistakes, as they are not graded in {@link PostGameReport} either.
+     */
+    public static List<Mistake> find(
+            String startFen,
+            boolean chess960,
+            List<String> uciMoves,
+            List<Integer> evals,
+            List<List<MoveCandidate>> candidates,
+            List<String> sanMoves,
+            Set<Side> sides,
+            int bookPlies) {
         List<Mistake> mistakes = new ArrayList<>();
         if (evals.size() != uciMoves.size() + 1 || candidates.size() != evals.size()) {
             return mistakes;
@@ -83,6 +100,7 @@ public final class MistakePractice {
             int cpLoss = Math.max(0, evals.get(ply) + evals.get(ply + 1));
             MoveQuality quality = MoveQuality.of(cpLoss);
             if (ply > 0
+                    && ply >= bookPlies
                     && sides.contains(mover)
                     && !decidedByMate(evals.get(ply), evals.get(ply + 1))
                     && (quality == MoveQuality.MISTAKE || quality == MoveQuality.BLUNDER)) {

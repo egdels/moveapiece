@@ -84,6 +84,24 @@ public class MistakePracticeTest {
     }
 
     @Test
+    public void find_leavesOutAMistakeAmongTheBookMoves() {
+        // 3... Nf6 is ply 5: a book move if the line is six plies long, not if it is five.
+        for (int bookPlies : new int[] {5, 6}) {
+            List<Mistake> mistakes =
+                    MistakePractice.find(
+                            START,
+                            false,
+                            SCHOLARS_MATE,
+                            SCHOLARS_MATE_EVALS,
+                            scholarsMateCandidates(),
+                            SCHOLARS_MATE_SAN,
+                            Set.of(Side.BLACK),
+                            bookPlies);
+            assertEquals("book plies " + bookPlies, bookPlies == 5 ? 1 : 0, mistakes.size());
+        }
+    }
+
+    @Test
     public void find_leavesOutTheOtherSidesMistakes() {
         assertTrue(scholarsMateMistakes(Set.of(Side.WHITE)).isEmpty());
         assertEquals(1, scholarsMateMistakes(Set.of(Side.WHITE, Side.BLACK)).size());

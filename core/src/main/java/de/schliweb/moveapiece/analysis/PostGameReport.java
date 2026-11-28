@@ -5,10 +5,12 @@
 
 package de.schliweb.moveapiece.analysis;
 
+import com.github.bhlangonijr.chesslib.Side;
 import de.schliweb.moveapiece.logic.ChessGame;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The outcome of replaying a game through the engine: per side the average centipawn loss and the
@@ -44,6 +46,11 @@ public final class PostGameReport {
             this.san = san;
             this.quality = quality;
             this.cpLoss = cpLoss;
+        }
+
+        /** The move's index in the game, 0 for White's first move. */
+        public int ply() {
+            return ply;
         }
 
         /** "12." for a white move, "12..." for a black one. */
@@ -84,8 +91,22 @@ public final class PostGameReport {
      */
     public static PostGameReport of(
             List<String> uciMoves, List<Integer> evals, List<String> sanMoves, int startPly) {
+        return of(uciMoves, evals, sanMoves, startPly, 0);
+    }
+
+    /**
+     * {@link #of(List, List, List, int)} for a game whose first {@code bookPlies} moves are those
+     * of an opening line ({@code OpeningMatch}): they are theory, whatever the engine thinks of
+     * them, so they are neither graded nor counted in the averages.
+     */
+    public static PostGameReport of(
+            List<String> uciMoves,
+            List<Integer> evals,
+            List<String> sanMoves,
+            int startPly,
+            int bookPlies) {
         PostGameReport report = new PostGameReport();
-        for (int ply = 0; ply < uciMoves.size(); ply++) {
+        for (int ply = bookPlies; ply < uciMoves.size(); ply++) {
             int gamePly = startPly + ply;
             SideSummary side = gamePly % 2 == 0 ? report.white : report.black;
             side.plies++;
@@ -114,6 +135,20 @@ public final class PostGameReport {
 
     public List<FlaggedMove> flaggedMoves() {
         return Collections.unmodifiableList(flaggedMoves);
+    }
+
+    /**
+     * The first move graded a mistake or a blunder that one of {@code sides} played, or null if
+     * there is none. Inaccuracies do not count.
+     */
+    public FlaggedMove firstMistake(Set<Side> sides) {
+        for (FlaggedMove move : flaggedMoves) {
+            Side mover = move.ply % 2 == 0 ? Side.WHITE : Side.BLACK;
+            if (move.quality != MoveQuality.INACCURACY && sides.contains(mover)) {
+                return move;
+            }
+        }
+        return null;
     }
 
     /**
