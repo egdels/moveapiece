@@ -10,9 +10,9 @@ includes it only with `-Pmaia960eval`.
 - `opening-study.sh`: the study of sampled opening moves in standard chess.
 - `LineDeviationReport`: how often Maia plays the opening trainer's lines to
   their end and how often it leaves them, from the policy alone.
-- `OpeningLinesCheck`: the named opening (chess-openings) and Stockfish's
-  judgement of every line of the opening trainer, the table of
-  OPENINGS_PROVENANCE.md.
+- `OpeningLinesCheck`: what chess-openings and Scid's `scid.eco` call every
+  line of the opening trainer and how Stockfish judges its moves, the table
+  of OPENINGS_PROVENANCE.md.
 - `GoldenCheck`: `MaiaEngineGoldenTest` for any model file, ONNX Runtime and
   JVM; with `tools/maia3/export_onnx.py --model` and `quantize_int8.py` it
   reproduces the Maia-3 79M and int8 experiment.

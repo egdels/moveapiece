@@ -5,6 +5,7 @@
 
 package de.schliweb.moveapiece.maia960eval;
 
+import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.move.Move;
 import com.github.bhlangonijr.chesslib.move.MoveList;
@@ -21,21 +22,25 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Checks every line of the opening trainer (OPENINGS_PROVENANCE.md): which named opening of
- * lichess-org/chess-openings it is - the longest listed line it starts with - and what Stockfish
- * thinks of each of its moves. Prints the table of that file.
+ * Checks every line of the opening trainer (OPENINGS_PROVENANCE.md): what two collections of
+ * opening names call it and what Stockfish thinks of each of its moves. Prints the table of that
+ * file.
  *
  * <ul>
- *   <li>name, ECO code and how many of the line's plies the listed opening covers;
+ *   <li>the name in lichess-org/chess-openings and in Scid's scid.eco: that of the last named
+ *       position the line has passed through at the move that sets it apart from the other lines of
+ *       its opening, and - after an arrow, if it differs - at its end. Positions are compared, not
+ *       move orders, so a line reached by transposition is found too;
  *   <li>the largest loss of a single move: the evaluation of the position before it minus the
  *       evaluation after it, from the mover's point of view, at a fixed depth;
  *   <li>the evaluation at the end of the line, from White's point of view.
@@ -44,35 +49,49 @@ import java.util.Set;
  * <pre>
  *   java -cp "tools/maia960-eval/build/install/maia960-eval/lib/*" \
  *       de.schliweb.moveapiece.maia960eval.OpeningLinesCheck \
- *       tools/maia960-eval/data/chess-openings desktop/build/stockfish/&lt;host&gt;/stockfish [depth]
+ *       tools/maia960-eval/data/chess-openings desktop/build/stockfish/&lt;host&gt;/stockfish \
+ *       [depth] [scid.eco]
  * </pre>
  */
 public final class OpeningLinesCheck {
 
-    private record Named(String eco, String name, int plies) {}
+    private record Named(String eco, String name) {}
 
-    private final Map<String, Named> byLine = new HashMap<>();
+    private static final Named UNNAMED = new Named("", OpeningNames.UNNAMED);
+
+    /** Named positions of chess-openings and of scid.eco, by {@link #positionKey}. */
+    private final Map<String, Named> lichess = new HashMap<>();
+
+    private final Map<String, Named> scid = new HashMap<>();
     private final Map<String, Integer> evalCache = new HashMap<>();
     private final Process engine;
     private final BufferedWriter toEngine;
     private final BufferedReader fromEngine;
     private final int depth;
 
-    private OpeningLinesCheck(Path openings, String enginePath, int depth) throws IOException {
+    private OpeningLinesCheck(Path openings, String enginePath, int depth, Path scidEco)
+            throws IOException {
         this.depth = depth;
         try (DirectoryStream<Path> files = Files.newDirectoryStream(openings, "*.tsv")) {
             for (Path file : files) {
                 List<String> rows = Files.readAllLines(file);
                 for (String row : rows.subList(1, rows.size())) {
                     String[] f = row.split("\t");
-                    MoveList moves = new MoveList();
-                    moves.loadFromSan(f[2]);
-                    List<String> uci = new ArrayList<>();
-                    for (Move move : moves) {
-                        uci.add(move.toString());
-                    }
-                    byLine.put(String.join(" ", uci), new Named(f[0], f[1], uci.size()));
+                    lichess.put(positionAfter(f[2]), new Named(f[0], f[1]));
                 }
+            }
+        }
+        if (scidEco != null) {
+            // Entries of the form: B01d "Scandinavian: Schiller Defence" 1.e4 d5 ... *
+            String text =
+                    Files.readString(scidEco, StandardCharsets.ISO_8859_1)
+                            .replaceAll("(?m)^#.*$", "");
+            Matcher entry =
+                    Pattern.compile("([A-E]\\d\\d[a-z]?\\d?)\\s+\"([^\"]+)\"\\s+([^*]*)\\*")
+                            .matcher(text);
+            while (entry.find()) {
+                String san = entry.group(3).replaceAll("(\\d+)\\.", "$1. ").replaceAll("\\s+", " ");
+                scid.put(positionAfter(san.trim()), new Named(entry.group(1), entry.group(2)));
             }
         }
         // Started in its own directory, where it finds its network files.
@@ -97,11 +116,13 @@ public final class OpeningLinesCheck {
 
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
-            System.err.println("usage: OpeningLinesCheck <chess-openings dir> <stockfish> [depth]");
+            System.err.println(
+                    "usage: OpeningLinesCheck <chess-openings dir> <stockfish> [depth] [scid.eco]");
             System.exit(2);
         }
         int depth = args.length > 2 ? Integer.parseInt(args[2]) : 20;
-        OpeningLinesCheck check = new OpeningLinesCheck(Path.of(args[0]), args[1], depth);
+        Path scidEco = args.length > 3 ? Path.of(args[3]) : null;
+        OpeningLinesCheck check = new OpeningLinesCheck(Path.of(args[0]), args[1], depth, scidEco);
         try {
             check.run();
         } finally {
@@ -111,7 +132,7 @@ public final class OpeningLinesCheck {
 
     private void run() throws IOException {
         System.out.println(
-                "| Line | Trainee | Plies | Named opening (chess-openings) | ECO | Named plies"
+                "| Line | Trainee | Plies | chess-openings | ECO | Scid"
                         + " | Largest loss of a move | End, for White |");
         System.out.println("|---|---|---|---|---|---|---|---|");
         Set<String> printed = new LinkedHashSet<>();
@@ -122,21 +143,28 @@ public final class OpeningLinesCheck {
                     String who =
                             line.isVariation() ? trainee.name().toLowerCase(Locale.ROOT) : "both";
                     if (printed.add(line.id())) {
-                        System.out.println(row(line, who));
+                        System.out.println(row(line, who, trainee));
                     }
                 }
             }
         }
     }
 
-    private String row(OpeningLine line, String trainee) throws IOException {
+    private String row(OpeningLine line, String trainee, Side side) throws IOException {
         List<String> moves = line.uciMoves();
-        Named named = new Named("", OpeningNames.UNNAMED, 0);
-        for (int n = moves.size(); n > 0; n--) {
-            Named found = byLine.get(String.join(" ", moves.subList(0, n)));
-            if (found != null) {
-                named = found;
-                break;
+        // The name at the move that sets the line apart, and the last one the line reaches.
+        int reveal = OpeningVariations.revealPly(line, side);
+        Named[] byLichess = {UNNAMED, UNNAMED};
+        Named[] byScid = {UNNAMED, UNNAMED};
+        Board board = new Board();
+        for (int ply = 1; ply <= moves.size(); ply++) {
+            board.doMove(new Move(moves.get(ply - 1), board.getSideToMove()));
+            String key = positionKey(board);
+            byLichess[1] = lichess.getOrDefault(key, byLichess[1]);
+            byScid[1] = scid.getOrDefault(key, byScid[1]);
+            if (ply <= reveal) {
+                byLichess[0] = byLichess[1];
+                byScid[0] = byScid[1];
             }
         }
         // Evaluations for the side to move before each ply, in centipawns.
@@ -153,16 +181,43 @@ public final class OpeningLinesCheck {
         int end = eval(moves) * (moves.size() % 2 == 0 ? 1 : -1);
         return String.format(
                 Locale.ROOT,
-                "| %s | %s | %d | %s | %s | %d | %.2f%s | %+.2f |",
+                "| %s | %s | %d | %s | %s | %s | %.2f%s | %+.2f |",
                 line.id(),
                 trainee,
                 moves.size(),
-                named.name(),
-                named.eco(),
-                named.plies(),
+                names(byLichess, reveal),
+                byLichess[1].eco(),
+                scid.isEmpty() ? "" : names(byScid, reveal),
                 worst / 100.0,
                 worstMove.isEmpty() ? "" : " (" + worstMove + ")",
                 end / 100.0);
+    }
+
+    /** "At the defining move → at the end", or the one name if both are the same. */
+    private static String names(Named[] named, int reveal) {
+        if (reveal == 0 || named[0].name().equals(named[1].name())) {
+            return named[1].name();
+        }
+        return named[0].name() + " → " + named[1].name();
+    }
+
+    /** The position after a line given in SAN, as {@link #positionKey}. */
+    private static String positionAfter(String san) {
+        Board board = new Board();
+        if (!san.isEmpty()) {
+            MoveList moves = new MoveList();
+            moves.loadFromSan(san);
+            for (Move move : moves) {
+                board.doMove(move);
+            }
+        }
+        return positionKey(board);
+    }
+
+    /** Pieces, side to move and castling rights: what makes two positions the same opening. */
+    private static String positionKey(Board board) {
+        String[] fen = board.getFen().split(" ");
+        return fen[0] + " " + fen[1] + " " + fen[2];
     }
 
     /** The evaluation after {@code moves}, in centipawns for the side to move. */
