@@ -34,9 +34,11 @@ import java.util.Map;
  * of combining "Play variations" with "Opponent may leave the line":
  *
  * <ul>
- *   <li>as the app does it: the trainer picks one of the opening's lines, each equally likely; the
- *       book side plays it up to the move that sets it apart and asks Maia from then on ({@link
- *       MaiaLineDeviation}). Any other move leaves the line;
+ *   <li>as the app does it for a trainee to whom all lines of the opening are equally new: the
+ *       trainer picks one of them, each equally likely (the app picks a line that is not solid yet
+ *       three times as often as a solid one); the book side plays the line's defining moves - for a
+ *       variation up to the move that sets it apart, for a main line the opening's - and asks Maia
+ *       from then on ({@link MaiaLineDeviation}). Any other move leaves the line;
  *   <li>as a tree: Maia is asked from the opening's defining moves on, wherever the lines of the
  *       opening still offer a move - every such move counted {@link MaiaLineDeviation#BOOK_WEIGHT}
  *       times, every other move needing {@link MaiaLineDeviation#MIN_PROBABILITY}. A move of
@@ -77,7 +79,7 @@ public final class VariationDeviationReport {
 
     private void run() throws Exception {
         System.out.println(
-                "| Rating | App: line completed, mean | lowest | highest"
+                "| Rating | App: a line completed, mean | lowest | highest"
                         + " | Tree: some line completed, mean | lowest | highest"
                         + " | Tree: most frequent line's share of the completed |");
         System.out.println("|---|---|---|---|---|---|---|---|");
@@ -87,7 +89,6 @@ public final class VariationDeviationReport {
             double app = 0;
             double appLow = 1;
             double appHigh = 0;
-            int lines = 0;
             double tree = 0;
             double treeLow = 1;
             double treeHigh = 0;
@@ -96,15 +97,14 @@ public final class VariationDeviationReport {
             for (OpeningLine opening : OpeningRepository.ALL) {
                 for (Side trainee : SIDES) {
                     List<OpeningLine> all = OpeningVariations.of(opening, trainee);
+                    // Per opening and colour, like the tree: each of its lines equally likely.
                     double appCase = 0;
                     for (OpeningLine line : all) {
-                        double completed = appCompleted(line, trainee, rating);
-                        app += completed;
-                        appCase += completed / all.size();
-                        appLow = Math.min(appLow, completed);
-                        appHigh = Math.max(appHigh, completed);
-                        lines++;
+                        appCase += appCompleted(line, trainee, rating) / all.size();
                     }
+                    app += appCase;
+                    appLow = Math.min(appLow, appCase);
+                    appHigh = Math.max(appHigh, appCase);
                     Map<String, Double> reached = new LinkedHashMap<>();
                     for (OpeningLine line : all) {
                         reached.put(line.id(), 0.0);
@@ -147,7 +147,7 @@ public final class VariationDeviationReport {
                     Locale.ROOT,
                     "| %d | %.0f %% | %.0f %% | %.0f %% | %.0f %% | %.0f %% | %.0f %% | %.0f %% |%n",
                     rating,
-                    100 * app / lines,
+                    100 * app / cases,
                     100 * appLow,
                     100 * appHigh,
                     100 * tree / cases,

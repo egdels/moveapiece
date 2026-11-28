@@ -33,6 +33,8 @@ import java.util.Map;
  *
  * <ul>
  *   <li>free: Maia draws every book move from its own distribution;
+ *   <li>how the app's rule fares with other values of its two constants, and Maia's own probability
+ *       of every move of every line, from which the single moves quoted in REPORT.md are taken;
  *   <li>top: Maia plays its highest-scoring move (1 if that is the line's move throughout);
  *   <li>app: the app's rule - the line's defining moves are played, after them {@link
  *       MaiaLineDeviation}.
@@ -49,6 +51,34 @@ public final class LineDeviationReport {
     private static final int[] RATINGS = {800, 1100, 1500, 1900, 2400};
     private static final int DETAIL_RATING = 1500;
 
+    /** Other values of the two constants of {@link MaiaLineDeviation}, for comparison. */
+    private static final double[] WEIGHTS = {1, 2, 3, 4};
+
+    private static final double[] BARS = {0.10, 0.15};
+
+    /** What {@link #followed} finds out about one line at one rating. */
+    private static final class Line {
+        /** Line played to its end, per book side (0 = White): free draw, top move, app's rule. */
+        final double[][] followed = {{1, 1, 1}, {1, 1, 1}};
+
+        /** The same under other constants, per book side, weight and bar. */
+        final double[][][] grid = new double[2][WEIGHTS.length][BARS.length];
+
+        /** Whether Maia's top move leaves the line within the book side's first two moves. */
+        final boolean[] topLeavesEarly = new boolean[2];
+
+        /** Maia's own probability of each move of the line. */
+        final List<Double> bookProbability = new ArrayList<>();
+
+        Line() {
+            for (double[][] side : grid) {
+                for (double[] weight : side) {
+                    java.util.Arrays.fill(weight, 1);
+                }
+            }
+        }
+    }
+
     private LineDeviationReport() {}
 
     public static void main(String[] args) throws Exception {
@@ -58,9 +88,12 @@ public final class LineDeviationReport {
         }
         OrtEnvironment environment = OrtEnvironment.getEnvironment();
         StringBuilder detail = new StringBuilder();
+        StringBuilder moves = new StringBuilder();
+        double[][] grid = new double[WEIGHTS.length][BARS.length];
         System.out.println(
-                "| Rating | Free draw | Top move | App: mean | App: lowest | App: highest |");
-        System.out.println("|---|---|---|---|---|---|");
+                "| Rating | Free draw | Top move stays | Top move leaves in its first two moves"
+                        + " | App: mean | App: lowest | App: highest |");
+        System.out.println("|---|---|---|---|---|---|---|");
         try (OrtSession session =
                 environment.createSession(
                         Files.readAllBytes(Path.of(args[0])), new OrtSession.SessionOptions())) {
@@ -71,9 +104,19 @@ public final class LineDeviationReport {
                 double lowest = 1;
                 double highest = 0;
                 int cases = 0;
+                int early = 0;
                 for (OpeningLine line : OpeningRepository.ALL) {
-                    double[][] followed = followed(environment, session, line, rating);
+                    Line result = followed(environment, session, line, rating);
+                    double[][] followed = result.followed;
                     for (int bookSide = 0; bookSide < 2; bookSide++) {
+                        early += result.topLeavesEarly[bookSide] ? 1 : 0;
+                        if (rating == DETAIL_RATING) {
+                            for (int w = 0; w < WEIGHTS.length; w++) {
+                                for (int b = 0; b < BARS.length; b++) {
+                                    grid[w][b] += result.grid[bookSide][w][b];
+                                }
+                            }
+                        }
                         free += followed[bookSide][0];
                         top += followed[bookSide][1];
                         app += followed[bookSide][2];
@@ -90,14 +133,26 @@ public final class LineDeviationReport {
                                         line.definingPlies(),
                                         100 * followed[0][2],
                                         100 * followed[1][2]));
+                        moves.append("| ").append(line.id()).append(" |");
+                        for (int ply = 0; ply < line.uciMoves().size(); ply++) {
+                            moves.append(
+                                    String.format(
+                                            Locale.ROOT,
+                                            " %s %.0f %%",
+                                            line.uciMoves().get(ply),
+                                            100 * result.bookProbability.get(ply)));
+                        }
+                        moves.append(" |\n");
                     }
                 }
                 System.out.printf(
                         Locale.ROOT,
-                        "| %d | %.1f %% | %.0f of %d | %.0f %% | %.0f %% | %.0f %% |%n",
+                        "| %d | %.1f %% | %.0f of %d | %d of %d | %.0f %% | %.0f %% | %.0f %% |%n",
                         rating,
                         100 * free / cases,
                         top,
+                        cases,
+                        early,
                         cases,
                         100 * app / cases,
                         100 * lowest,
@@ -110,16 +165,41 @@ public final class LineDeviationReport {
         System.out.println("| Line | Defining plies | Maia has White | Maia has Black |");
         System.out.println("|---|---|---|---|");
         System.out.print(detail);
+        System.out.println();
+        System.out.println(
+                "Line played to its end, mean over the cases at rating "
+                        + DETAIL_RATING
+                        + ", for other values of the two constants");
+        System.out.println();
+        System.out.println("| Weight of the line's move | Bar 10 % | Bar 15 % |");
+        System.out.println("|---|---|---|");
+        int cases = 2 * OpeningRepository.ALL.size();
+        for (int w = 0; w < WEIGHTS.length; w++) {
+            System.out.printf(
+                    Locale.ROOT,
+                    "| %.0f | %.0f %% | %.0f %% |%n",
+                    WEIGHTS[w],
+                    100 * grid[w][0] / cases,
+                    100 * grid[w][1] / cases);
+        }
+        System.out.println();
+        System.out.println(
+                "Maia's own probability of each move of the lines, rating " + DETAIL_RATING);
+        System.out.println();
+        System.out.println("| Line | Moves |");
+        System.out.println("|---|---|");
+        System.out.print(moves);
     }
 
     /**
      * The probability that the line is played to its end, per book side (0 = White) and way of
      * choosing (0 = free, 1 = top, 2 = app).
      */
-    private static double[][] followed(
+    private static Line followed(
             OrtEnvironment environment, OrtSession session, OpeningLine line, int rating)
             throws Exception {
-        double[][] followed = {{1, 1, 1}, {1, 1, 1}};
+        Line result = new Line();
+        double[][] followed = result.followed;
         Board board = new Board();
         Deque<int[]> history = new ArrayDeque<>();
         history.addLast(MaiaEvalAccess.placement(board));
@@ -143,10 +223,27 @@ public final class LineDeviationReport {
                 throw new IllegalStateException(line.id() + ": " + uci + " is not legal");
             }
             double[] side = followed[ply % 2];
-            side[0] *= probability(logits, bookAt);
+            double own = probability(logits, bookAt);
+            result.bookProbability.add(own);
+            side[0] *= own;
             side[1] *= topAt == bookAt ? 1 : 0;
+            // Plies 0 to 3 are each side's first two moves.
+            result.topLeavesEarly[ply % 2] |= topAt != bookAt && ply < 4;
             if (ply >= line.definingPlies()) {
                 side[2] *= MaiaLineDeviation.bookProbability(logits, bookAt);
+                for (int w = 0; w < WEIGHTS.length; w++) {
+                    for (int b = 0; b < BARS.length; b++) {
+                        double others = 0;
+                        for (int i = 0; i < logits.length; i++) {
+                            double p = probability(logits, i);
+                            if (i != bookAt && p >= BARS[b]) {
+                                others += p;
+                            }
+                        }
+                        result.grid[ply % 2][w][b] *=
+                                WEIGHTS[w] * own / (WEIGHTS[w] * own + others);
+                    }
+                }
             }
             board.doMove(legal.get(bookAt), true);
             if (history.size() == MaiaEvalAccess.HISTORY_STEPS) {
@@ -155,7 +252,7 @@ public final class LineDeviationReport {
             history.addLast(MaiaEvalAccess.placement(board));
             ply++;
         }
-        return followed;
+        return result;
     }
 
     private static double probability(float[] logits, int index) {

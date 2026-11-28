@@ -22,6 +22,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -64,6 +66,14 @@ public final class OpeningLinesCheck {
 
     private final Map<String, Named> scid = new HashMap<>();
     private final Map<String, Integer> evalCache = new HashMap<>();
+
+    /** For the summary under the table: "loss in centipawns | move | line", and the ends. */
+    private final List<String[]> losses = new ArrayList<>();
+
+    private final List<String[]> ends = new ArrayList<>();
+    private int variations;
+    private int namedByLichess;
+    private int namedByScid;
     private final Process engine;
     private final BufferedWriter toEngine;
     private final BufferedReader fromEngine;
@@ -72,13 +82,18 @@ public final class OpeningLinesCheck {
     private OpeningLinesCheck(Path openings, String enginePath, int depth, Path scidEco)
             throws IOException {
         this.depth = depth;
-        try (DirectoryStream<Path> files = Files.newDirectoryStream(openings, "*.tsv")) {
-            for (Path file : files) {
-                List<String> rows = Files.readAllLines(file);
-                for (String row : rows.subList(1, rows.size())) {
-                    String[] f = row.split("\t");
-                    lichess.put(positionAfter(f[2]), new Named(f[0], f[1]));
-                }
+        // In a fixed order, and the first name of a position kept: the same run on another
+        // machine gives the same names.
+        List<Path> files = new ArrayList<>();
+        try (DirectoryStream<Path> listed = Files.newDirectoryStream(openings, "*.tsv")) {
+            listed.forEach(files::add);
+        }
+        Collections.sort(files);
+        for (Path file : files) {
+            List<String> rows = Files.readAllLines(file);
+            for (String row : rows.subList(1, rows.size())) {
+                String[] f = row.split("\t");
+                lichess.putIfAbsent(positionAfter(f[2]), new Named(f[0], f[1]));
             }
         }
         if (scidEco != null) {
@@ -91,7 +106,8 @@ public final class OpeningLinesCheck {
                             .matcher(text);
             while (entry.find()) {
                 String san = entry.group(3).replaceAll("(\\d+)\\.", "$1. ").replaceAll("\\s+", " ");
-                scid.put(positionAfter(san.trim()), new Named(entry.group(1), entry.group(2)));
+                scid.putIfAbsent(
+                        positionAfter(san.trim()), new Named(entry.group(1), entry.group(2)));
             }
         }
         // Started in its own directory, where it finds its network files.
@@ -108,7 +124,8 @@ public final class OpeningLinesCheck {
                         new InputStreamReader(engine.getInputStream(), StandardCharsets.UTF_8));
         send("uci");
         await("uciok");
-        send("setoption name Threads value 4");
+        // One thread: a search on several is not repeatable, and the numbers are to be.
+        send("setoption name Threads value 1");
         send("setoption name Hash value 256");
         send("isready");
         await("readyok");
@@ -148,6 +165,40 @@ public final class OpeningLinesCheck {
                 }
             }
         }
+        // What the prose of OPENINGS_PROVENANCE.md says about the table, so that it is copied
+        // from here and not worked out by hand.
+        System.out.println();
+        losses.sort((a, b) -> Integer.compare(Integer.parseInt(b[0]), Integer.parseInt(a[0])));
+        System.out.println("Largest losses of a single move (pawns, move, line):");
+        Set<String> moves = new LinkedHashSet<>();
+        for (String[] loss : losses) {
+            // A move shared by several lines counts once, under the first line that has it.
+            if (moves.add(loss[1]) && moves.size() <= 6) {
+                System.out.printf(
+                        Locale.ROOT,
+                        "- %.2f %s (%s)%n",
+                        Integer.parseInt(loss[0]) / 100.0,
+                        loss[1],
+                        loss[2]);
+            }
+        }
+        ends.sort((a, b) -> Integer.compare(Integer.parseInt(a[0]), Integer.parseInt(b[0])));
+        System.out.println("Ends of the lines for White, lowest two and highest two:");
+        for (int i : new int[] {0, 1, ends.size() - 2, ends.size() - 1}) {
+            System.out.printf(
+                    Locale.ROOT,
+                    "- %+.2f %s%n",
+                    Integer.parseInt(ends.get(i)[0]) / 100.0,
+                    ends.get(i)[1]);
+        }
+        System.out.printf(
+                Locale.ROOT,
+                "Variations with a named position at or after their own move: chess-openings %d"
+                        + " of %d, Scid %d of %d%n",
+                namedByLichess,
+                variations,
+                namedByScid,
+                variations);
     }
 
     private String row(OpeningLine line, String trainee, Side side) throws IOException {
@@ -157,6 +208,8 @@ public final class OpeningLinesCheck {
         Named[] byLichess = {UNNAMED, UNNAMED};
         Named[] byScid = {UNNAMED, UNNAMED};
         Board board = new Board();
+        boolean lichessFromOwnMove = false;
+        boolean scidFromOwnMove = false;
         for (int ply = 1; ply <= moves.size(); ply++) {
             board.doMove(new Move(moves.get(ply - 1), board.getSideToMove()));
             String key = positionKey(board);
@@ -166,6 +219,15 @@ public final class OpeningLinesCheck {
                 byLichess[0] = byLichess[1];
                 byScid[0] = byScid[1];
             }
+            if (ply >= reveal) {
+                lichessFromOwnMove |= lichess.containsKey(key);
+                scidFromOwnMove |= scid.containsKey(key);
+            }
+        }
+        if (line.isVariation()) {
+            variations++;
+            namedByLichess += lichessFromOwnMove ? 1 : 0;
+            namedByScid += scidFromOwnMove ? 1 : 0;
         }
         // Evaluations for the side to move before each ply, in centipawns.
         int worst = 0;
@@ -179,6 +241,8 @@ public final class OpeningLinesCheck {
             }
         }
         int end = eval(moves) * (moves.size() % 2 == 0 ? 1 : -1);
+        losses.add(new String[] {String.valueOf(worst), worstMove, line.id()});
+        ends.add(new String[] {String.valueOf(end), line.id()});
         return String.format(
                 Locale.ROOT,
                 "| %s | %s | %d | %s | %s | %s | %.2f%s | %+.2f |",
