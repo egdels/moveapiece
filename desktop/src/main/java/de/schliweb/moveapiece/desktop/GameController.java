@@ -1899,7 +1899,6 @@ final class GameController
         }
     }
 
-    /** Against Stockfish or Maia the player's own mistakes; with two players, both sides'. */
     /**
      * The report's word on the opening: the line the game followed and its last move, and the first
      * mistake after it or that there was none.
@@ -1933,6 +1932,7 @@ final class GameController
         return text;
     }
 
+    /** Against Stockfish or Maia the player's own mistakes; with two players, both sides'. */
     private java.util.Set<Side> practiceSides() {
         return isPairedEngineMode()
                 ? java.util.Set.of(humanSide)
