@@ -291,6 +291,11 @@ public final class OpeningLinesCheck {
         if (cached != null) {
             return cached;
         }
+        // A cleared hash table for every position: with one thread the result then depends on
+        // the position alone, not on what was searched before it or on which lines exist.
+        send("ucinewgame");
+        send("isready");
+        await("readyok");
         send("position startpos" + (moves.isEmpty() ? "" : " moves " + key));
         send("go depth " + depth);
         int score = 0;
