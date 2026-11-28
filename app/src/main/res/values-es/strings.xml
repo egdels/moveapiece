@@ -207,7 +207,7 @@
     <string name="opening_english_symmetrical">Variante simétrica</string>
     <string name="opening_english_bb4">Cuatro caballos, 4…Bb4</string>
     <string name="opening_english_e3">Cuatro caballos, 4.e3</string>
-    <string name="opening_english_g3">Dragón invertido (2.g3)</string>
+    <string name="opening_english_g3">2.g3</string>
     <string name="opening_scandinavian_qd6">Defensa Gubinsky-Melts (3…Qd6)</string>
     <string name="opening_scandinavian_modern">Variante moderna (2…Nf6)</string>
     <string name="opening_scandinavian_nf3">3.Nf3</string>
@@ -217,7 +217,7 @@
     <string name="opening_slav_exchange">Variante del cambio</string>
     <string name="opening_slav_quiet">Variante tranquila (4.e3)</string>
     <string name="opening_nimzo_indian_huebner">Variante Hübner</string>
-    <string name="opening_nimzo_indian_b6">Variante Fischer (4…b6)</string>
+    <string name="opening_nimzo_indian_b6">4…b6</string>
     <string name="opening_nimzo_indian_classical">Variante clásica (4.Qc2)</string>
     <string name="opening_nimzo_indian_saemisch">Variante Sämisch</string>
     <string name="opening_gruenfeld_rb1_cxd4">Variante del cambio moderna, 9…cxd4</string>
@@ -230,7 +230,7 @@
     <string name="opening_scotch_gambit">Gambito escocés</string>
     <string name="opening_pirc_c5">Ataque austriaco, formación Dragón</string>
     <string name="opening_pirc_classical">Variante clásica</string>
-    <string name="opening_pirc_be3">Ataque 150 (4.Be3)</string>
+    <string name="opening_pirc_be3">4.Be3</string>
     <string name="opening_london_c5">3…c5</string>
     <string name="opening_london_g6">3…g6</string>
     <string name="opening_london_nd2">4.Nd2</string>

@@ -206,7 +206,7 @@
     <string name="opening_english_symmetrical">Symmetrische variant</string>
     <string name="opening_english_bb4">Vierpaardenvariant, 4…Bb4</string>
     <string name="opening_english_e3">Vierpaardenvariant, 4.e3</string>
-    <string name="opening_english_g3">Omgekeerde Draak (2.g3)</string>
+    <string name="opening_english_g3">2.g3</string>
     <string name="opening_scandinavian_qd6">Gubinsky-Melts-verdediging (3…Qd6)</string>
     <string name="opening_scandinavian_modern">Moderne variant (2…Nf6)</string>
     <string name="opening_scandinavian_nf3">3.Nf3</string>
@@ -216,7 +216,7 @@
     <string name="opening_slav_exchange">Ruilvariant</string>
     <string name="opening_slav_quiet">Rustige variant (4.e3)</string>
     <string name="opening_nimzo_indian_huebner">Hübner-variant</string>
-    <string name="opening_nimzo_indian_b6">Fischer-variant (4…b6)</string>
+    <string name="opening_nimzo_indian_b6">4…b6</string>
     <string name="opening_nimzo_indian_classical">Klassieke variant (4.Qc2)</string>
     <string name="opening_nimzo_indian_saemisch">Sämisch-variant</string>
     <string name="opening_gruenfeld_rb1_cxd4">Moderne ruilvariant, 9…cxd4</string>
@@ -229,7 +229,7 @@
     <string name="opening_scotch_gambit">Schots gambiet</string>
     <string name="opening_pirc_c5">Oostenrijkse aanval, Drakenopstelling</string>
     <string name="opening_pirc_classical">Klassieke variant</string>
-    <string name="opening_pirc_be3">150-aanval (4.Be3)</string>
+    <string name="opening_pirc_be3">4.Be3</string>
     <string name="opening_london_c5">3…c5</string>
     <string name="opening_london_g6">3…g6</string>
     <string name="opening_london_nd2">4.Nd2</string>
