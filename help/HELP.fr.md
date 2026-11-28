@@ -70,6 +70,18 @@ souvient pour la prochaine fois.
   signale et la partie continue contre Maia ; Annuler le coup fonctionne
   alors comme dans toute partie contre Maia. Nouvelle partie propose de
   nouveau la ligne. La fréquence dépend de l'ouverture et du classement.
+- L'application retient à quel point vous connaissez une ligne. Un
+  passage compte s'il est joué jusqu'au bout sans suggestion de coup :
+  trois de suite sans faute, et la ligne est acquise. Un mauvais coup ou
+  un coup repris fait repartir le compte ; un mauvais coup joué à l'écran
+  est montré brièvement puis repris. Le dialogue de fin dit comment le
+  passage a compté. Avec les variantes, les lignes pas encore acquises
+  reviennent plus souvent. Sur un échiquier électronique, seul le fait
+  de finir la ligne compte : une pièce mal posée apparaît comme un écart,
+  pas comme une faute.
+- **Progression** dans le menu montre votre classement de problèmes et,
+  pour chaque ouverture et chaque couleur, combien de ses lignes sont
+  acquises. Les deux peuvent y être réinitialisés.
 - La **Bibliothèque d'ouvertures** dans le menu montre chaque ouverture
   coup par coup, sans partie, avec toutes ses variantes au choix.
 

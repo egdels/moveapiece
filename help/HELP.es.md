@@ -69,6 +69,18 @@ la próxima vez.
   indica y la partida sigue contra Maia; Deshacer jugada funciona
   entonces como en cualquier partida contra Maia. Partida nueva vuelve a
   ofrecer la línea. La frecuencia depende de la apertura y del rating.
+- La aplicación recuerda lo bien que conoces una línea. Una pasada
+  cuenta si se juega hasta el final sin sugerencia de jugada: tres
+  seguidas sin errores, y la línea está dominada. Una jugada incorrecta
+  o una jugada deshecha hace que la cuenta empiece de nuevo; una jugada
+  incorrecta en la pantalla se muestra un momento y se deshace. El
+  diálogo final dice cómo ha contado la pasada. Con variantes, las líneas
+  que aún no están dominadas salen más a menudo. En un tablero
+  electrónico solo cuenta terminar la línea: una pieza mal colocada
+  aparece como diferencia, no como error.
+- **Progreso** en el menú muestra tu puntuación de ejercicios y, para
+  cada apertura y color, cuántas de sus líneas están dominadas. Ambos se
+  pueden restablecer allí.
 - La **Biblioteca de aperturas** en el menú muestra cada apertura jugada
   a jugada, sin partida, con todas sus variantes para elegir.
 

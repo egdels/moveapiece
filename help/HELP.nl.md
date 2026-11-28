@@ -66,6 +66,16 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   terugnemen werkt dan zoals in elke partij tegen Maia. Nieuw spel biedt
   de lijn opnieuw aan. Hoe vaak dat gebeurt, hangt af van de opening en
   de rating.
+- De app onthoudt hoe goed je een lijn kent. Een beurt telt als hij
+  zonder zetsuggestie tot het eind wordt gespeeld: drie op rij zonder
+  fout, en de lijn zit. Een verkeerde zet of een teruggenomen zet laat de
+  telling opnieuw beginnen; een verkeerde zet op het scherm wordt even
+  getoond en teruggenomen. Het venster aan het eind zegt hoe de beurt
+  heeft geteld. Met varianten komen lijnen die nog niet zitten vaker. Op
+  een elektronisch bord telt alleen of de lijn is uitgespeeld: een stuk
+  op een verkeerd veld verschijnt als afwijking, niet als fout.
+- **Voortgang** in het menu toont je puzzelrating en per opening en
+  kleur hoeveel van haar lijnen zitten. Beide kun je daar terugzetten.
 - De **Openingsbibliotheek** in het menu toont elke opening zet voor zet,
   zonder partij, met alle varianten om uit te kiezen.
 

@@ -12,6 +12,16 @@ candidates (`-rc`) and test tags are not listed.
 
 ### Added
 
+- Opening Trainer, in both apps: the app remembers which lines you know. A
+  line is solid after three drills in a row without a mistake and without
+  move hints; a wrong move, or a move taken back, starts the count again, and
+  the completion dialog says how the drill counted. With "Play variations",
+  lines that are not solid yet come up three times as often as those that
+  are. Drills with move hints are practice and do not count.
+- Progress, a new page in the menu of both apps: your puzzle rating and the
+  number of puzzles played, and for each opening and colour how many of its
+  lines are solid. Each of the two can be reset there.
+
 - Opening Trainer, in both apps: every one of the 20 openings now has
   several variations, 103 lines in all. With "Play variations" ticked in New
   Game each drill takes one of them, another one than last time, and shows
@@ -29,6 +39,12 @@ candidates (`-rc`) and test tags are not listed.
   on against Maia, with a short note and no dialog; New Game offers the line
   again. Off by default: without the tick the trainer plays the line as
   before. Works on the screen and on both board families.
+
+
+### Changed
+
+- Opening Trainer: a wrong move tapped on the screen is now shown briefly
+  and taken back, as in the puzzles, instead of being ignored without a sign.
 
 ## [1.11.0] - 2026-11-26
 

@@ -28,6 +28,12 @@ app never opens a network connection either.
 - **Puzzles**: your puzzle rating, how many puzzles you have played and
   which ones you played recently, so the next puzzles fit your level and
   do not repeat soon. Stored next to the settings.
+- **Opening trainer**: for each opening line you have drilled and the
+  colour you had, how many of the last drills (up to three) were without
+  a mistake, so the app can show what you know and bring up the other
+  lines more often. No dates and no moves. Stored next to the settings;
+  the Progress page in the menu shows it and can erase it, as it can
+  reset the puzzle rating.
 - **The game in progress**: its moves, opponent and colour, the opening
   line you are training and how far you got, or the puzzle you are
   solving, so it picks up where it was when you open the app again. It is

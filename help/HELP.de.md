@@ -70,6 +70,18 @@ nächste Mal.
   wirkt dann wie in jeder Partie gegen Maia. Neues Spiel bietet die
   Linie wieder an. Wie oft die Linie verlassen wird, hängt von der
   Eröffnung und der Wertung ab.
+- Die App merkt sich, wie gut du eine Linie kannst. Ein Durchlauf zählt,
+  wenn er ohne Zugvorschlag bis zum Ende gespielt wird: drei davon in
+  Folge ohne Fehler, und die Linie sitzt. Ein falscher Zug oder ein
+  zurückgenommener Zug lässt die Zählung neu beginnen; ein falscher Zug
+  auf dem Bildschirm wird kurz gezeigt und zurückgenommen. Der Dialog am
+  Ende sagt, wie der Durchlauf gezählt hat. Mit Varianten kommen Linien,
+  die noch nicht sitzen, öfter. Auf einem elektronischen Brett zählt nur,
+  ob die Linie zu Ende gespielt wurde: Eine falsch gestellte Figur
+  erscheint als Abweichung, nicht als Fehler.
+- **Fortschritt** im Menü zeigt deine Puzzle-Wertung und für jede
+  Eröffnung und Farbe, wie viele ihrer Linien sitzen. Beides lässt sich
+  dort zurücksetzen.
 - Die **Eröffnungsbibliothek** im Menü zeigt jede Eröffnung Zug für Zug,
   ohne Partie, mit allen Varianten zur Auswahl.
 

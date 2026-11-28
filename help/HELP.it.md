@@ -68,6 +68,18 @@ successiva.
   nota lo segnala e la partita prosegue contro Maia; Annulla mossa
   funziona allora come in ogni partita contro Maia. Nuova partita
   ripropone la linea. La frequenza dipende dall'apertura e dal rating.
+- L'app ricorda quanto bene conosci una linea. Un passaggio conta se
+  viene giocato fino alla fine senza suggerimento mossa: tre di fila
+  senza errori, e la linea è acquisita. Una mossa sbagliata o una mossa
+  annullata fa ripartire il conteggio; una mossa sbagliata sullo schermo
+  viene mostrata per un attimo e ritirata. La finestra finale dice come
+  ha contato il passaggio. Con le varianti, le linee non ancora acquisite
+  escono più spesso. Su una scacchiera elettronica conta solo finire la
+  linea: un pezzo messo sulla casa sbagliata appare come differenza, non
+  come errore.
+- **Progressi** nel menu mostra il tuo punteggio problemi e, per ogni
+  apertura e colore, quante delle sue linee sono acquisite. Entrambi si
+  possono azzerare lì.
 - La **Libreria delle aperture** nel menu mostra ogni apertura mossa per
   mossa, senza partita, con tutte le varianti tra cui scegliere.
 
