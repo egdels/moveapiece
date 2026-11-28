@@ -10,6 +10,16 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+### Added
+
+- Opening Trainer, in both apps: with "Opponent may leave the line (Maia)"
+  ticked in New Game, the other side plays like a human opponent. Once the
+  opening is on the board, Maia at the rating last chosen for it sometimes
+  plays another common move instead of the line's move. The game then goes
+  on against Maia, with a short note and no dialog; New Game offers the line
+  again. Off by default: without the tick the trainer plays the line as
+  before. Works on the screen and on both board families.
+
 ## [1.11.0] - 2026-11-26
 
 ### Added

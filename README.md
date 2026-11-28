@@ -25,7 +25,9 @@ JDK's own `jpackage`.
   starting positions, picked at random, against Stockfish, Maia or
   another person, on the screen or on a physical board
 - Drill an opening: pick one of 20 well-known lines, the app plays the
-  book side and accepts only the correct reply
+  book side and accepts only the correct reply; if you like, the book side
+  leaves the line now and then the way a human opponent would (Maia), and
+  the game goes on from there
 - Look an opening up in a step-through library
 - Solve tactics puzzles: about 4,600 positions from real games (Lichess
   puzzle database, CC0), picked close to a puzzle rating that adapts after

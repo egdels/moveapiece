@@ -55,6 +55,14 @@ nächste Mal.
   Antwort an; mit „Zugvorschlag anzeigen“ markiert sie diese Antwort. Am
   Ende kannst du die Linie wiederholen, eine andere wählen oder frei
   weiterspielen.
+- Ist dort **Gegner darf die Linie verlassen (Maia)** angehakt, spielt
+  die andere Seite wie ein menschlicher Gegner: Sobald die Eröffnung auf
+  dem Brett steht, spielt Maia mit der zuletzt für sie gewählten Wertung
+  manchmal einen anderen üblichen Zug als den der Linie. Ein Hinweis
+  sagt das, und die Partie geht gegen Maia weiter; Zug zurücknehmen
+  wirkt dann wie in jeder Partie gegen Maia. Neues Spiel bietet die
+  Linie wieder an. Wie oft die Linie verlassen wird, hängt von der
+  Eröffnung und der Wertung ab.
 - Die **Eröffnungsbibliothek** im Menü zeigt jede Eröffnung Zug für Zug,
   ohne Partie.
 

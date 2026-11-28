@@ -50,6 +50,13 @@ the New Game dialog, and the app remembers it for next time.
   openings. The app plays the other side and accepts only the right
   reply; with "Show move hint" it marks that reply. At the end you can
   repeat the line, pick another one or play on freely.
+- With **Opponent may leave the line (Maia)** ticked there, the other
+  side plays like a human opponent: once the opening is on the board,
+  Maia, at the rating last chosen for it, sometimes plays another common
+  move instead of the line's. A note says so, and the game goes on
+  against Maia; Undo then works as in any game against Maia. New Game
+  offers the line again. How often the line is left depends on the
+  opening and the rating.
 - The **Opening Library** in the menu shows each opening move by move,
   without a game.
 

@@ -56,6 +56,13 @@ souvient pour la prochaine fois.
   n'accepte que la bonne réponse ; avec « Afficher une suggestion de
   coup », elle marque cette réponse. À la fin, vous pouvez recommencer la
   ligne, en choisir une autre ou continuer librement.
+- Si **L'adversaire peut quitter la ligne (Maia)** y est coché, l'autre
+  camp joue comme un adversaire humain : une fois l'ouverture sur
+  l'échiquier, Maia, au classement choisi pour elle en dernier, joue
+  parfois un autre coup courant que celui de la ligne. Une note le
+  signale et la partie continue contre Maia ; Annuler le coup fonctionne
+  alors comme dans toute partie contre Maia. Nouvelle partie propose de
+  nouveau la ligne. La fréquence dépend de l'ouverture et du classement.
 - La **Bibliothèque d'ouvertures** dans le menu montre chaque ouverture
   coup par coup, sans partie.
 

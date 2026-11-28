@@ -55,6 +55,13 @@ la próxima vez.
   respuesta correcta; con «Mostrar sugerencia de jugada» marca esa
   respuesta. Al final puedes repetir la línea, elegir otra o continuar
   libremente.
+- Con **El rival puede salirse de la línea (Maia)** marcado allí, el
+  otro bando juega como un rival humano: una vez que la apertura está en
+  el tablero, Maia, con el rating elegido para ella la última vez, juega
+  a veces otra jugada habitual en lugar de la de la línea. Un aviso lo
+  indica y la partida sigue contra Maia; Deshacer jugada funciona
+  entonces como en cualquier partida contra Maia. Partida nueva vuelve a
+  ofrecer la línea. La frecuencia depende de la apertura y del rating.
 - La **Biblioteca de aperturas** en el menú muestra cada apertura jugada
   a jugada, sin partida.
 

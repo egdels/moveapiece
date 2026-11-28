@@ -52,6 +52,14 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   openingen. De app speelt de andere kant en accepteert alleen het juiste
   antwoord; met "Zetsuggestie tonen" markeert ze dat antwoord. Aan het
   eind kun je de lijn herhalen, een andere kiezen of vrij verdergaan.
+- Is daar **Tegenstander mag van de lijn afwijken (Maia)** aangevinkt,
+  dan speelt de andere kant als een menselijke tegenstander: zodra de
+  opening op het bord staat, speelt Maia, met de rating die het laatst
+  voor haar is gekozen, soms een andere gebruikelijke zet dan die van de
+  lijn. Een melding zegt dat, en de partij gaat verder tegen Maia; Zet
+  terugnemen werkt dan zoals in elke partij tegen Maia. Nieuw spel biedt
+  de lijn opnieuw aan. Hoe vaak dat gebeurt, hangt af van de opening en
+  de rating.
 - De **Openingsbibliotheek** in het menu toont elke opening zet voor zet,
   zonder partij.
 
