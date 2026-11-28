@@ -147,6 +147,13 @@ public class TrainingFlowTest {
             lineLeft.add(uci);
         }
 
+        final List<TrainingProgress> progressReports = new ArrayList<>();
+
+        @Override
+        public void progressChanged(TrainingProgress progress) {
+            progressReports.add(progress);
+        }
+
         @Override
         public void moveApplied(String uci, boolean wasCapture, boolean withSound) {
             applied.add(uci + "/" + wasCapture + "/" + withSound);
@@ -385,7 +392,8 @@ public class TrainingFlowTest {
         assertEquals(1, flow.session().plyIndex());
         assertTrue(board.guided.isEmpty());
 
-        assertFalse(flow.onUserMove("d7d5")); // wrong tap: ignored
+        assertFalse(flow.onUserMove("e7e4")); // no legal move: nothing happens
+        assertEquals(1, host.applied.size());
         assertTrue(flow.onUserMove("e7e5"));
         assertEquals("e7e5/false/true", host.applied.get(1));
         assertEquals(2, flow.session().plyIndex());
@@ -719,6 +727,221 @@ public class TrainingFlowTest {
             replay.applyUciMove(move);
         }
         return replay.toFen();
+    }
+
+    // ------------------------------------------------------------ mistakes and progress
+
+    /** Plays SHORT (1. e4 e5) with White to its end on the screen, without a board. */
+    private void playShortClean(boolean hints) {
+        board.connected = false;
+        flow.startLine(SHORT, Side.WHITE, hints, false);
+        flow.advance();
+        assertTrue(flow.onUserMove("e2e4"));
+        host.scheduled.run(); // 1... e5
+    }
+
+    @Test
+    public void cleanDrillWithoutHints_countsOneRun_andThreeMakeTheLineSolid() {
+        for (int run = 1; run <= 3; run++) {
+            playShortClean(false);
+            assertEquals(TrainingFlow.Result.CLEAN, flow.result());
+            assertEquals(run, flow.progress().cleanRuns(SHORT, Side.WHITE));
+            assertEquals(run, host.progressReports.size());
+        }
+        assertEquals(TrainingProgress.Status.SOLID, flow.progress().status(SHORT, Side.WHITE));
+
+        // A fourth clean drill changes nothing and reports nothing.
+        playShortClean(false);
+        assertEquals(TrainingFlow.Result.CLEAN, flow.result());
+        assertEquals(3, host.progressReports.size());
+        // Showing the completion again does not count again either.
+        flow.advance();
+        assertEquals(3, host.progressReports.size());
+    }
+
+    @Test
+    public void wrongTap_isShownAndTakenBack_andStartsTheCountAgain() {
+        playShortClean(false);
+        playShortClean(false);
+        assertEquals(2, flow.progress().cleanRuns(SHORT, Side.WHITE));
+
+        flow.startLine(SHORT, Side.WHITE, false, false);
+        flow.advance();
+        assertFalse(flow.onUserMove("d2d4"));
+
+        // The mistake counts at once, not only when the line is finished.
+        assertEquals(0, flow.progress().cleanRuns(SHORT, Side.WHITE));
+        assertEquals(TrainingProgress.Status.SHAKY, flow.progress().status(SHORT, Side.WHITE));
+        // The wrong move is on the screen; nothing can be played until it is taken back.
+        assertEquals("d2d4", game.toUciMoveList());
+        assertEquals("d2d4/false/true", host.applied.get(host.applied.size() - 1));
+        assertEquals(TrainingFlow.WRONG_MOVE_MS, host.scheduledDelayMs);
+        assertTrue(flow.isBookMoveScheduled());
+        assertFalse(flow.onUserMove("e2e4"));
+        assertEquals(0, flow.session().plyIndex());
+
+        int rewrites = host.rewrites;
+        host.scheduled.run();
+        assertEquals("", game.toUciMoveList());
+        assertEquals(rewrites + 1, host.rewrites);
+        assertFalse(flow.isBookMoveScheduled());
+
+        // The line can be finished, but the drill no longer counts as clean.
+        assertTrue(flow.onUserMove("e2e4"));
+        host.scheduled.run();
+        assertEquals(TrainingFlow.Result.MISTAKES, flow.result());
+        assertEquals(0, flow.progress().cleanRuns(SHORT, Side.WHITE));
+    }
+
+    @Test
+    public void undoWhileAWrongMoveIsShown_takesThatMoveBack() {
+        board.connected = false;
+        flow.start(RUY_LOPEZ, Side.BLACK, false);
+        flow.advance();
+        host.scheduled.run(); // 1. e4
+        assertFalse(flow.onUserMove("d7d5"));
+        assertEquals("e2e4 d7d5", game.toUciMoveList());
+
+        assertTrue(flow.undo());
+
+        assertEquals("e2e4", game.toUciMoveList());
+        assertEquals(1, flow.session().plyIndex());
+        assertFalse(flow.isBookMoveScheduled());
+        assertTrue(flow.onUserMove("e7e5"));
+    }
+
+    @Test
+    public void stopWhileAWrongMoveIsShown_leavesNoMoveBehind() {
+        board.connected = false;
+        flow.start(RUY_LOPEZ, Side.WHITE, false);
+        flow.advance();
+        assertFalse(flow.onUserMove("d2d4"));
+
+        flow.stop();
+
+        assertEquals("", game.toUciMoveList());
+    }
+
+    @Test
+    public void wrongTapWithABoardConnected_countsButIsNotPutOnTheScreen() {
+        flow.start(RUY_LOPEZ, Side.WHITE, false);
+        flow.advance(); // guides 1. e4 on the board
+        int applied = host.applied.size();
+
+        assertFalse(flow.onUserMove("d2d4"));
+
+        assertEquals(applied, host.applied.size());
+        assertEquals("", game.toUciMoveList());
+        assertNull(host.scheduled);
+        assertEquals(TrainingProgress.Status.SHAKY, flow.progress().status(RUY_LOPEZ, Side.WHITE));
+    }
+
+    @Test
+    public void wrongMoveOnTheBoard_startsTheCountAgain() {
+        flow.start(RUY_LOPEZ, Side.BLACK, false);
+        flow.advance();
+        board.finishGuide(game.toFen());
+        flow.onGuidanceComplete(); // 1. e4 confirmed; Black to move
+
+        flow.onPhysicalMoveConfirmed("d7d5");
+
+        assertEquals(TrainingProgress.Status.SHAKY, flow.progress().status(RUY_LOPEZ, Side.BLACK));
+        assertEquals(1, host.progressReports.size());
+    }
+
+    @Test
+    public void takingAMoveBackOrReplayingIt_isAMistake() {
+        board.connected = false;
+        flow.start(RUY_LOPEZ, Side.WHITE, false);
+        flow.advance();
+        flow.onUserMove("e2e4");
+        host.scheduled.run(); // 1... e5
+        assertTrue(host.progressReports.isEmpty());
+
+        assertTrue(flow.undo());
+        assertEquals(TrainingProgress.Status.SHAKY, flow.progress().status(RUY_LOPEZ, Side.WHITE));
+
+        // Redo alone spoils a drill as well: it plays the trainee's move for them.
+        flow.setProgress(TrainingProgress.EMPTY);
+        flow.start(RUY_LOPEZ, Side.WHITE, false);
+        flow.advance();
+        assertTrue(flow.redo());
+        assertEquals(TrainingProgress.Status.SHAKY, flow.progress().status(RUY_LOPEZ, Side.WHITE));
+    }
+
+    @Test
+    public void drillWithMoveHints_isPractice_whateverHappensInIt() {
+        playShortClean(true);
+        assertEquals(TrainingFlow.Result.HINTS, flow.result());
+        // The line has been seen, so it is no longer new; no clean run is counted.
+        assertEquals(TrainingProgress.Status.SHAKY, flow.progress().status(SHORT, Side.WHITE));
+        assertEquals(0, flow.progress().cleanRuns(SHORT, Side.WHITE));
+
+        // Two clean runs are not lost by a wrong tap in a drill with hints.
+        playShortClean(false);
+        playShortClean(false);
+        flow.startLine(SHORT, Side.WHITE, true, false);
+        flow.advance();
+        assertFalse(flow.onUserMove("d2d4"));
+        host.scheduled.run();
+        assertTrue(flow.onUserMove("e2e4"));
+        host.scheduled.run();
+        assertEquals(TrainingFlow.Result.HINTS, flow.result());
+        assertEquals(2, flow.progress().cleanRuns(SHORT, Side.WHITE));
+    }
+
+    @Test
+    public void drillTakenUpFromASavedOne_doesNotCount() {
+        board.connected = false;
+        assertTrue(flow.resume(SHORT, Side.WHITE, false, 0));
+        flow.advance();
+        assertFalse(flow.onUserMove("d2d4"));
+        host.scheduled.run();
+        assertTrue(flow.onUserMove("e2e4"));
+        host.scheduled.run();
+
+        assertEquals(TrainingFlow.Result.UNRATED, flow.result());
+        assertTrue(flow.progress().isEmpty());
+        assertTrue(host.progressReports.isEmpty());
+    }
+
+    @Test
+    public void lineLeftByTheOpponent_doesNotCount() {
+        startDeviatingWithoutBoard();
+        flow.onUserMove("e7e6");
+        flow.onOpponentMove(host.lastRequestId, "g1f3");
+
+        assertNull(flow.result());
+        assertTrue(flow.progress().isEmpty());
+    }
+
+    @Test
+    public void linesNotYetSolid_arePickedThreeTimesAsOftenAsSolidOnes() {
+        OpeningLine italian = OpeningRepository.byId("italian");
+        OpeningLine twoKnights = OpeningRepository.byId("italian:two_knights");
+        TrainingFlow picking = new TrainingFlow(game, board, host, new java.util.Random(3));
+        TrainingProgress progress = TrainingProgress.EMPTY;
+        for (int i = 0; i < 3; i++) {
+            progress = progress.afterCleanRun(twoKnights, Side.WHITE);
+        }
+        picking.setProgress(progress);
+
+        // Three lines; never the same twice in a row. Counted over the drills that follow one
+        // of the main line, where the Two Knights (solid, weight 1) competes with one other
+        // line (weight 3).
+        int afterMain = 0;
+        int twoKnightsAfterMain = 0;
+        String last = null;
+        for (int i = 0; i < 4000; i++) {
+            picking.start(italian, Side.WHITE, true);
+            String id = picking.session().line().id();
+            if ("italian".equals(last)) {
+                afterMain++;
+                twoKnightsAfterMain += id.equals(twoKnights.id()) ? 1 : 0;
+            }
+            last = id;
+        }
+        assertEquals(0.25, twoKnightsAfterMain / (double) afterMain, 0.04);
     }
 
     // ------------------------------------------------------------ variations

@@ -1,0 +1,143 @@
+/*
+ * Copyright (C) 2026 Christian Kierdorf
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package de.schliweb.moveapiece;
+
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.widget.TableRow;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+import com.github.bhlangonijr.chesslib.Side;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import de.schliweb.moveapiece.databinding.ActivityProgressBinding;
+import de.schliweb.moveapiece.puzzle.PuzzleRating;
+import de.schliweb.moveapiece.training.OpeningLine;
+import de.schliweb.moveapiece.training.OpeningRepository;
+import de.schliweb.moveapiece.training.TrainingProgress;
+import de.schliweb.moveapiece.ui.OpeningNames;
+import de.schliweb.moveapiece.ui.SystemBars;
+
+/**
+ * The menu's "Progress" page: what the app has kept of the trainee's practice - the puzzle rating
+ * and, for each opening and colour, how many of its lines are solid ({@link TrainingProgress}) -
+ * and a button each to start over. It only shows and resets; nothing is set here. Reads and writes
+ * {@link Settings}; {@link MainActivity} takes a reset over when it comes back to the front.
+ * Mirrors the desktop app's {@code ProgressWindow}.
+ */
+public class ProgressActivity extends AppCompatActivity {
+
+    private ActivityProgressBinding binding;
+    private Settings settings;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        settings = new Settings(this);
+        binding = ActivityProgressBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        SystemBars.applyToolbarScreen(this, binding.toolbar, binding.screenContent);
+        setSupportActionBar(binding.toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
+        binding.resetPuzzlesButton.setOnClickListener(
+                v ->
+                        confirm(
+                                R.string.progress_reset_puzzles,
+                                () -> settings.setPuzzleRating(PuzzleRating.START)));
+        binding.resetOpeningsButton.setOnClickListener(
+                v ->
+                        confirm(
+                                R.string.progress_reset_openings,
+                                () -> settings.setTrainingProgress(TrainingProgress.EMPTY)));
+        refresh();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
+
+    private void confirm(int title, Runnable reset) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setMessage(R.string.progress_reset_confirm)
+                .setPositiveButton(
+                        R.string.action_ok,
+                        (dialog, which) -> {
+                            reset.run();
+                            refresh();
+                        })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void refresh() {
+        PuzzleRating rating = settings.getPuzzleRating();
+        binding.puzzleRatingText.setText(
+                getString(R.string.progress_puzzle_rating_format, rating.rating()));
+        binding.puzzlesPlayedText.setText(
+                getString(R.string.progress_puzzles_played_format, rating.played()));
+        binding.resetPuzzlesButton.setEnabled(!rating.equals(PuzzleRating.START));
+
+        TrainingProgress progress = settings.getTrainingProgress();
+        binding.resetOpeningsButton.setEnabled(!progress.isEmpty());
+        binding.openingsTable.removeAllViews();
+        binding.openingsTable.addView(
+                row("", getString(R.string.color_white), getString(R.string.color_black), true));
+        for (OpeningLine opening : OpeningRepository.ALL) {
+            binding.openingsTable.addView(
+                    row(
+                            OpeningNames.displayName(this, opening),
+                            statusText(progress.summary(opening, Side.WHITE)),
+                            statusText(progress.summary(opening, Side.BLACK)),
+                            false));
+        }
+    }
+
+    /** "new", "shaky", "2 of 4" or "solid" for an opening's lines of one colour. */
+    private String statusText(TrainingProgress.Summary summary) {
+        if (summary.isPartlySolid()) {
+            return getString(
+                    R.string.progress_status_some_format, summary.solid(), summary.total());
+        }
+        switch (summary.status()) {
+            case NEW:
+                return getString(R.string.progress_status_new);
+            case SOLID:
+                return getString(R.string.progress_status_solid);
+            default:
+                return getString(R.string.progress_status_shaky);
+        }
+    }
+
+    private TableRow row(String name, String white, String black, boolean heading) {
+        TableRow row = new TableRow(this);
+        row.addView(cell(name, heading, 0));
+        row.addView(cell(white, heading, 16));
+        row.addView(cell(black, heading, 16));
+        return row;
+    }
+
+    private TextView cell(String text, boolean heading, int startPaddingDp) {
+        TextView cell = new TextView(this);
+        cell.setText(text);
+        cell.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        if (heading) {
+            cell.setTypeface(cell.getTypeface(), Typeface.BOLD);
+        }
+        int vertical = dp(6);
+        cell.setPadding(dp(startPaddingDp), vertical, 0, vertical);
+        return cell;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}

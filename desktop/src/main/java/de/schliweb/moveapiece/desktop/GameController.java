@@ -49,6 +49,7 @@ import de.schliweb.moveapiece.puzzle.RecentPuzzles;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
 import de.schliweb.moveapiece.training.TrainingFlow;
+import de.schliweb.moveapiece.training.TrainingProgress;
 import de.schliweb.moveapiece.training.TrainingSession;
 import de.schliweb.pegasus.core.protocol.BoardState;
 import de.schliweb.pegasus.core.transport.BleProfile;
@@ -210,6 +211,7 @@ final class GameController
     private final MenuItem importItem = new MenuItem(Messages.get("action_import_pgn"));
     private final MenuItem exportItem = new MenuItem(Messages.get("action_export_pgn"));
     private final MenuItem analyzeGameItem = new MenuItem(Messages.get("action_analyze_game"));
+    private final MenuItem progressItem = new MenuItem(Messages.get("menu_progress"));
     private final MenuItem helpItem = new MenuItem(Messages.get("menu_help"));
     private final MenuItem privacyPolicyItem = new MenuItem(Messages.get("menu_privacy_policy"));
     private final MenuItem licensesItem = new MenuItem(Messages.get("menu_licenses"));
@@ -301,6 +303,10 @@ final class GameController
      */
     private final TrainingFlow trainingFlow =
             new TrainingFlow(game, new TrainingBoardAdapter(), new TrainingHostAdapter());
+
+    {
+        trainingFlow.setProgress(Settings.getTrainingProgress());
+    }
 
     // ---- Puzzles ----------------------------------------------------------------------------
     /** The puzzle's move flow (shared with Android, tested in core's PuzzleFlowTest). */
@@ -849,6 +855,7 @@ final class GameController
         exportItem.setOnAction(e -> exportPgn());
         analyzeGameItem.setOnAction(e -> searchFlow.startPostGameAnalysis());
         openingLibraryItem.setOnAction(e -> OpeningLibraryWindow.show(stage));
+        progressItem.setOnAction(e -> showProgress());
         helpItem.setOnAction(e -> DocumentWindow.show(stage, Messages.get("help_file")));
         privacyPolicyItem.setOnAction(
                 e -> DocumentWindow.show(stage, DocumentWindow.PRIVACY_POLICY));
@@ -859,6 +866,7 @@ final class GameController
                         importItem,
                         exportItem,
                         analyzeGameItem,
+                        progressItem,
                         helpItem,
                         privacyPolicyItem,
                         licensesItem);
@@ -2514,6 +2522,44 @@ final class GameController
     }
 
     /**
+     * How the drill just completed counted for the trainee's progress, as a sentence for the
+     * completion dialog; null for a drill that did not count.
+     */
+    private String trainingResultText(OpeningLine line, Side side) {
+        TrainingFlow.Result result = trainingFlow.result();
+        if (result == null) {
+            return null;
+        }
+        return switch (result) {
+            case CLEAN -> {
+                int runs = trainingFlow.progress().cleanRuns(line, side);
+                yield runs >= TrainingProgress.RUNS_TO_SIT
+                        ? Messages.get("training_result_solid")
+                        : Messages.get("training_result_clean_format", runs);
+            }
+            case MISTAKES -> Messages.get("training_result_mistakes");
+            case HINTS -> Messages.get("training_result_hints");
+            case UNRATED -> null;
+        };
+    }
+
+    /** The menu's progress page: puzzle rating and opening lines, each with its reset. */
+    private void showProgress() {
+        ProgressWindow.show(
+                stage,
+                puzzleSession::rating,
+                trainingFlow::progress,
+                () -> {
+                    puzzleSession.setRating(PuzzleRating.START);
+                    refresh();
+                },
+                () -> {
+                    trainingFlow.setProgress(TrainingProgress.EMPTY);
+                    Settings.setTrainingProgress(TrainingProgress.EMPTY);
+                });
+    }
+
+    /**
      * Loads Maia at the remembered rating for a drill whose opponent may leave the line; it is
      * usually ready by the time the line's defining moves are played. Until then, and if it cannot
      * be loaded, the book side keeps to the line.
@@ -2672,9 +2718,11 @@ final class GameController
         alert.initOwner(stage);
         alert.setTitle(Messages.get("dialog_training_complete_title"));
         alert.setHeaderText(null);
-        alert.setContentText(
+        String message =
                 Messages.get(
-                        "dialog_training_complete_message_format", OpeningNames.displayName(line)));
+                        "dialog_training_complete_message_format", OpeningNames.displayName(line));
+        String counted = trainingResultText(line, side);
+        alert.setContentText(counted == null ? message : message + "\n\n" + counted);
         // JavaFX only honors the window's close button (X, Esc) when a button with the
         // CANCEL_CLOSE role exists; none of the three choices has it. Add one but keep it
         // out of sight so the dialog still reads as the same three-way choice - closing
@@ -3519,6 +3567,11 @@ final class GameController
                 pendingBookMove.stop();
                 pendingBookMove = null;
             }
+        }
+
+        @Override
+        public void progressChanged(TrainingProgress progress) {
+            Settings.setTrainingProgress(progress);
         }
 
         @Override

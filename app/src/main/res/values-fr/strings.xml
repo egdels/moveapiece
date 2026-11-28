@@ -287,4 +287,21 @@
     <string name="status_practice_done">Toutes les erreurs ont été travaillées</string>
     <string name="status_mistake_practised">Erreur travaillée</string>
     <string name="practice_info_format">Erreur %1$d sur %2$d · joué : %3$s %4$s</string>
+    <string name="menu_progress">Progression</string>
+    <string name="progress_puzzles_heading">Problèmes</string>
+    <string name="progress_puzzle_rating_format">Classement de problèmes : %1$d</string>
+    <string name="progress_puzzles_played_format">Problèmes joués : %1$d</string>
+    <string name="progress_openings_heading">Ouvertures</string>
+    <string name="progress_openings_explanation">Pour chaque couleur : combien de lignes de l\'ouverture sont acquises. Une ligne est acquise après trois passages de suite sans faute et sans suggestion de coup.</string>
+    <string name="progress_status_new">nouvelle</string>
+    <string name="progress_status_shaky">fragile</string>
+    <string name="progress_status_solid">acquise</string>
+    <string name="progress_status_some_format">%1$d sur %2$d</string>
+    <string name="progress_reset_puzzles">Réinitialiser le classement</string>
+    <string name="progress_reset_openings">Réinitialiser la progression</string>
+    <string name="progress_reset_confirm">Cette action est irréversible.</string>
+    <string name="training_result_clean_format">Sans faute (%1$d sur 3).</string>
+    <string name="training_result_solid">Sans faute – la ligne est acquise.</string>
+    <string name="training_result_mistakes">Pas sans faute – le compte repart de zéro.</string>
+    <string name="training_result_hints">Travaillé avec suggestions ; seuls les passages sans elles comptent.</string>
 </resources>

@@ -88,6 +88,11 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".ProgressActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".ui.DocumentActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />

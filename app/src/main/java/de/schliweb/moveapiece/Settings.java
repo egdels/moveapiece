@@ -13,6 +13,7 @@ import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.logic.GameSetup;
 import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.puzzle.RecentPuzzles;
+import de.schliweb.moveapiece.training.TrainingProgress;
 
 /**
  * Persists user-adjustable settings (engine strength, Maia rating, evaluation display, physical
@@ -35,6 +36,7 @@ final class Settings {
     private static final String KEY_LAST_PUZZLE_DIFFICULTY = "lastPuzzleDifficulty";
     private static final String KEY_PUZZLE_RATING = "puzzleRating";
     private static final String KEY_RECENT_PUZZLES = "recentPuzzles";
+    private static final String KEY_TRAINING_PROGRESS = "trainingProgress";
     private static final int DEFAULT_MAIA_RATING = 1500;
 
     /** The game in progress lives in a file of its own, so forgetting it is a plain clear(). */
@@ -126,6 +128,19 @@ final class Settings {
 
     void setPuzzleRating(PuzzleRating rating) {
         prefs.edit().putString(KEY_PUZZLE_RATING, rating.toKey()).apply();
+    }
+
+    /** Which opening lines the trainee has drilled cleanly, see {@link TrainingProgress}. */
+    TrainingProgress getTrainingProgress() {
+        return TrainingProgress.fromKey(prefs.getString(KEY_TRAINING_PROGRESS, null));
+    }
+
+    void setTrainingProgress(TrainingProgress progress) {
+        if (progress.isEmpty()) {
+            prefs.edit().remove(KEY_TRAINING_PROGRESS).apply();
+        } else {
+            prefs.edit().putString(KEY_TRAINING_PROGRESS, progress.toKey()).apply();
+        }
     }
 
     /** The puzzles played last, so they are not handed out again soon. */

@@ -83,6 +83,7 @@ import de.schliweb.moveapiece.puzzle.RecentPuzzles;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
 import de.schliweb.moveapiece.training.TrainingFlow;
+import de.schliweb.moveapiece.training.TrainingProgress;
 import de.schliweb.moveapiece.training.TrainingSession;
 import de.schliweb.moveapiece.ui.BoardView;
 import de.schliweb.moveapiece.ui.DocumentActivity;
@@ -354,6 +355,7 @@ public class MainActivity extends AppCompatActivity
         evaluationEnabled = settings.isEvaluationDisplayEnabled(evaluationEnabled);
         boardType = settings.getBoardType();
         lastSetup = settings.getLastGameSetup();
+        trainingFlow.setProgress(settings.getTrainingProgress());
         puzzleSession =
                 new PuzzleSession<>(
                         settings.getPuzzleRating(),
@@ -529,6 +531,22 @@ public class MainActivity extends AppCompatActivity
         if (lastSavedGame != null || settings.getSavedGame() != null) {
             settings.clearSavedGame();
             lastSavedGame = null;
+        }
+    }
+
+    /**
+     * Back in front, e.g. from the progress page: takes over what the trainee may have reset there.
+     * Both values are otherwise only ever written from here, so reading them again changes nothing.
+     */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        trainingFlow.setProgress(settings.getTrainingProgress());
+        if (!puzzleSession.rating().equals(settings.getPuzzleRating())) {
+            puzzleSession.setRating(settings.getPuzzleRating());
+            if (binding != null) {
+                refreshBoard();
+            }
         }
     }
 
@@ -1011,6 +1029,8 @@ public class MainActivity extends AppCompatActivity
                         exportGamePgn();
                     } else if (id == R.id.menuAnalyzeGame) {
                         searchFlow.startPostGameAnalysis();
+                    } else if (id == R.id.menuProgress) {
+                        startActivity(new Intent(this, ProgressActivity.class));
                     } else if (id == R.id.menuHelp) {
                         DocumentActivity.start(this, getString(R.string.help_asset));
                     } else if (id == R.id.menuPrivacyPolicy) {
@@ -3085,6 +3105,38 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+    /**
+     * The completion dialog's text: the line's name and, for a drill that counted, how it counted
+     * for the trainee's progress.
+     */
+    private String trainingCompleteMessage(OpeningLine line, Side side) {
+        String message =
+                getString(
+                        R.string.dialog_training_complete_message_format,
+                        OpeningNames.displayName(this, line));
+        TrainingFlow.Result result = trainingFlow.result();
+        if (result == null || result == TrainingFlow.Result.UNRATED) {
+            return message;
+        }
+        String counted;
+        switch (result) {
+            case CLEAN:
+                int runs = trainingFlow.progress().cleanRuns(line, side);
+                counted =
+                        runs >= TrainingProgress.RUNS_TO_SIT
+                                ? getString(R.string.training_result_solid)
+                                : getString(R.string.training_result_clean_format, runs);
+                break;
+            case MISTAKES:
+                counted = getString(R.string.training_result_mistakes);
+                break;
+            default:
+                counted = getString(R.string.training_result_hints);
+                break;
+        }
+        return message + "\n\n" + counted;
+    }
+
     private void showTrainingCompleteDialog() {
         OpeningLine line = trainingSession.line();
         Side side = trainingSession.humanSide();
@@ -3093,10 +3145,7 @@ public class MainActivity extends AppCompatActivity
         currentDialog =
                 new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.dialog_training_complete_title)
-                        .setMessage(
-                                getString(
-                                        R.string.dialog_training_complete_message_format,
-                                        OpeningNames.displayName(this, line)))
+                        .setMessage(trainingCompleteMessage(line, side))
                         .setPositiveButton(
                                 R.string.action_repeat,
                                 (d, w) -> {
@@ -3810,6 +3859,11 @@ public class MainActivity extends AppCompatActivity
         @Override
         public void cancelScheduledBookMove() {
             trainingHandler.removeCallbacksAndMessages(null);
+        }
+
+        @Override
+        public void progressChanged(TrainingProgress progress) {
+            settings.setTrainingProgress(progress);
         }
 
         @Override

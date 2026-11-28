@@ -287,4 +287,21 @@
     <string name="status_practice_done">Tutti gli errori esercitati</string>
     <string name="status_mistake_practised">Errore esercitato</string>
     <string name="practice_info_format">Errore %1$d di %2$d · giocato: %3$s %4$s</string>
+    <string name="menu_progress">Progressi</string>
+    <string name="progress_puzzles_heading">Problemi</string>
+    <string name="progress_puzzle_rating_format">Punteggio problemi: %1$d</string>
+    <string name="progress_puzzles_played_format">Problemi giocati: %1$d</string>
+    <string name="progress_openings_heading">Aperture</string>
+    <string name="progress_openings_explanation">Per ogni colore: quante linee dell\'apertura sono acquisite. Una linea è acquisita dopo tre passaggi di fila senza errori e senza suggerimento mossa.</string>
+    <string name="progress_status_new">nuova</string>
+    <string name="progress_status_shaky">incerta</string>
+    <string name="progress_status_solid">acquisita</string>
+    <string name="progress_status_some_format">%1$d di %2$d</string>
+    <string name="progress_reset_puzzles">Azzera il punteggio</string>
+    <string name="progress_reset_openings">Azzera i progressi</string>
+    <string name="progress_reset_confirm">L\'operazione non può essere annullata.</string>
+    <string name="training_result_clean_format">Senza errori (%1$d di 3).</string>
+    <string name="training_result_solid">Senza errori: la linea è acquisita.</string>
+    <string name="training_result_mistakes">Non senza errori: il conteggio riparte.</string>
+    <string name="training_result_hints">Allenato con suggerimenti; contano solo i passaggi senza.</string>
 </resources>

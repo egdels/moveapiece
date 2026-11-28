@@ -22,6 +22,9 @@
         android:id="@+id/menuLoadPositionFromBoard"
         android:title="@string/dialog_load_position_title" />
     <item
+        android:id="@+id/menuProgress"
+        android:title="@string/menu_progress" />
+    <item
         android:id="@+id/menuHelp"
         android:title="@string/menu_help" />
     <item

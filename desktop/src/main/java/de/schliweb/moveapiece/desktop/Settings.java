@@ -11,6 +11,7 @@ import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.logic.GameSetup;
 import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.puzzle.RecentPuzzles;
+import de.schliweb.moveapiece.training.TrainingProgress;
 import java.util.prefs.Preferences;
 
 /**
@@ -34,6 +35,7 @@ final class Settings {
     private static final String KEY_LAST_PUZZLE_DIFFICULTY = "lastPuzzleDifficulty";
     private static final String KEY_PUZZLE_RATING = "puzzleRating";
     private static final String KEY_RECENT_PUZZLES = "recentPuzzles";
+    private static final String KEY_TRAINING_PROGRESS = "trainingProgress";
     private static final int DEFAULT_ENGINE_ELO = 2200;
     private static final boolean DEFAULT_EVALUATION_ENABLED = false;
     private static final int DEFAULT_MAIA_RATING = 1500;
@@ -120,6 +122,22 @@ final class Settings {
 
     static void setPuzzleRating(PuzzleRating rating) {
         PREFS.put(KEY_PUZZLE_RATING, rating.toKey());
+    }
+
+    /**
+     * Which opening lines the trainee has drilled cleanly, see {@link TrainingProgress}: at most
+     * some 120 entries of a few dozen characters, within a preference value's 8192.
+     */
+    static TrainingProgress getTrainingProgress() {
+        return TrainingProgress.fromKey(PREFS.get(KEY_TRAINING_PROGRESS, null));
+    }
+
+    static void setTrainingProgress(TrainingProgress progress) {
+        if (progress.isEmpty()) {
+            PREFS.remove(KEY_TRAINING_PROGRESS);
+        } else {
+            PREFS.put(KEY_TRAINING_PROGRESS, progress.toKey());
+        }
     }
 
     /** The puzzles played last, so they are not handed out again soon. */

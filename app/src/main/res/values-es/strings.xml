@@ -287,4 +287,21 @@
     <string name="status_practice_done">Todos los errores practicados</string>
     <string name="status_mistake_practised">Error practicado</string>
     <string name="practice_info_format">Error %1$d de %2$d · jugado: %3$s %4$s</string>
+    <string name="menu_progress">Progreso</string>
+    <string name="progress_puzzles_heading">Ejercicios</string>
+    <string name="progress_puzzle_rating_format">Puntuación de ejercicios: %1$d</string>
+    <string name="progress_puzzles_played_format">Ejercicios jugados: %1$d</string>
+    <string name="progress_openings_heading">Aperturas</string>
+    <string name="progress_openings_explanation">Para cada color: cuántas líneas de la apertura están dominadas. Una línea está dominada tras tres pasadas seguidas sin errores y sin sugerencia de jugada.</string>
+    <string name="progress_status_new">nueva</string>
+    <string name="progress_status_shaky">insegura</string>
+    <string name="progress_status_solid">dominada</string>
+    <string name="progress_status_some_format">%1$d de %2$d</string>
+    <string name="progress_reset_puzzles">Restablecer la puntuación</string>
+    <string name="progress_reset_openings">Restablecer el progreso</string>
+    <string name="progress_reset_confirm">Esto no se puede deshacer.</string>
+    <string name="training_result_clean_format">Sin errores (%1$d de 3).</string>
+    <string name="training_result_solid">Sin errores: la línea está dominada.</string>
+    <string name="training_result_mistakes">No sin errores: la cuenta empieza de nuevo.</string>
+    <string name="training_result_hints">Practicado con sugerencias; solo cuentan las pasadas sin ellas.</string>
 </resources>

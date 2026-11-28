@@ -290,4 +290,21 @@
     <string name="status_practice_done">All mistakes practised</string>
     <string name="status_mistake_practised">Mistake practised</string>
     <string name="practice_info_format">Mistake %1$d of %2$d · played: %3$s %4$s</string>
+    <string name="menu_progress">Progress</string>
+    <string name="progress_puzzles_heading">Puzzles</string>
+    <string name="progress_puzzle_rating_format">Puzzle rating: %1$d</string>
+    <string name="progress_puzzles_played_format">Puzzles played: %1$d</string>
+    <string name="progress_openings_heading">Openings</string>
+    <string name="progress_openings_explanation">For each colour: how many of the opening\'s lines are solid. A line is solid after three drills in a row without a mistake and without move hints.</string>
+    <string name="progress_status_new">new</string>
+    <string name="progress_status_shaky">shaky</string>
+    <string name="progress_status_solid">solid</string>
+    <string name="progress_status_some_format">%1$d of %2$d</string>
+    <string name="progress_reset_puzzles">Reset puzzle rating</string>
+    <string name="progress_reset_openings">Reset opening progress</string>
+    <string name="progress_reset_confirm">This cannot be undone.</string>
+    <string name="training_result_clean_format">No mistakes (%1$d of 3).</string>
+    <string name="training_result_solid">No mistakes – this line is solid.</string>
+    <string name="training_result_mistakes">Not without mistakes – the count starts again.</string>
+    <string name="training_result_hints">Practised with move hints; only drills without them count.</string>
 </resources>

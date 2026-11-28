@@ -286,4 +286,21 @@
     <string name="status_practice_done">Alle fouten geoefend</string>
     <string name="status_mistake_practised">Fout geoefend</string>
     <string name="practice_info_format">Fout %1$d van %2$d · gespeeld: %3$s %4$s</string>
+    <string name="menu_progress">Voortgang</string>
+    <string name="progress_puzzles_heading">Puzzels</string>
+    <string name="progress_puzzle_rating_format">Puzzelrating: %1$d</string>
+    <string name="progress_puzzles_played_format">Gespeelde puzzels: %1$d</string>
+    <string name="progress_openings_heading">Openingen</string>
+    <string name="progress_openings_explanation">Per kleur: hoeveel lijnen van de opening zitten. Een lijn zit na drie beurten op rij zonder fout en zonder zetsuggestie.</string>
+    <string name="progress_status_new">nieuw</string>
+    <string name="progress_status_shaky">wankel</string>
+    <string name="progress_status_solid">zit</string>
+    <string name="progress_status_some_format">%1$d van %2$d</string>
+    <string name="progress_reset_puzzles">Puzzelrating terugzetten</string>
+    <string name="progress_reset_openings">Openingsvoortgang terugzetten</string>
+    <string name="progress_reset_confirm">Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="training_result_clean_format">Foutloos (%1$d van 3).</string>
+    <string name="training_result_solid">Foutloos – de lijn zit.</string>
+    <string name="training_result_mistakes">Niet foutloos – de telling begint opnieuw.</string>
+    <string name="training_result_hints">Geoefend met zetsuggestie; alleen beurten zonder tellen.</string>
 </resources>
