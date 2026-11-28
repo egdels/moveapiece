@@ -36,6 +36,10 @@ git log --format="%b" | grep -c "Co-Authored-By: Claude"    # AI-assisted commit
 - Sets up and maintains build/CI tooling (Gradle, the three GitHub Actions
   workflows in `.github/workflows/`, formatting and lint checks)
 - Drafts documentation, release notes, and store metadata
+- Writes content the apps ship: the opening trainer's lines and their names
+  in the six UI languages, from general opening knowledge. How they were
+  checked, and what was not checked, is recorded in
+  [OPENINGS_PROVENANCE.md](OPENINGS_PROVENANCE.md)
 - For the physical board integrations (DGT Pegasus, Chessnut Air), drives real-hardware test
   sessions (over `adb` on Android; directly on the macOS and Windows desktop
   builds) — installing builds, capturing screenshots, reading logs — but
@@ -73,7 +77,8 @@ NNUE evaluation networks, which are part of any modern Stockfish build.
 Both are chess-position models, not language models, and have nothing to do
 with the AI tooling used during development. Everything else the app does —
 the opening trainer, PGN handling, the physical-board link — is conventional
-code.
+code; the one place the two meet is the trainer's option to let Maia choose
+the book side's move.
 
 ## Verification
 

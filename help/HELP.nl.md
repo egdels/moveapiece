@@ -73,12 +73,14 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   de rating.
 - De app onthoudt hoe goed je een lijn kent. Een beurt telt als hij
   zonder zetsuggestie tot het eind wordt gespeeld: drie op rij zonder
-  fout, en de lijn zit. Een verkeerde zet of een teruggenomen zet laat de
-  telling opnieuw beginnen; een verkeerde zet op het scherm wordt even
-  getoond en teruggenomen. Het venster aan het eind zegt hoe de beurt
-  heeft geteld. Met varianten komen lijnen die nog niet zitten vaker. Op
-  een elektronisch bord telt alleen of de lijn is uitgespeeld: een stuk
-  op een verkeerd veld verschijnt als afwijking, niet als fout.
+  fout, en de lijn zit. Een verkeerde zet, een zet die je terugneemt of
+  een zet die de app met Zet opnieuw uitvoeren voor je speelt, laat de
+  telling opnieuw beginnen. Zonder elektronisch bord wordt een verkeerde
+  zet op het scherm even getoond en teruggenomen. Het venster aan het
+  eind zegt hoe de beurt heeft geteld. Met varianten komen lijnen die nog
+  niet zitten vaker. Op een elektronisch bord verschijnt een stuk op een
+  verkeerd veld als afwijking en is het geen fout; een volledige
+  verkeerde zet die het bord meldt, is er wel een.
 - **Voortgang** in het menu toont je puzzelrating en per opening en
   kleur hoeveel van haar lijnen zitten. Beide kun je daar terugzetten.
 - De **Openingsbibliotheek** in het menu toont elke opening zet voor zet,

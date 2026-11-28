@@ -70,12 +70,13 @@ the New Game dialog, and the app remembers it for next time.
   opening and the rating.
 - The app remembers how well you know a line. A drill counts when it is
   played to the end without move hints: three of them in a row without a
-  mistake, and the line is solid. A wrong move, or a move taken back,
-  starts the count again; a wrong move tapped on the screen is shown
-  briefly and taken back. The dialog at the end says how the drill
-  counted. With variations, lines that are not solid yet come up more
-  often. On an electronic board only finishing the line counts: a piece
-  put on a wrong square shows as a mismatch, not as a mistake.
+  mistake, and the line is solid. A wrong move, a move taken back with
+  Undo or one played for you with Redo starts the count again. Without an
+  electronic board a wrong move tapped on the screen is shown briefly and
+  taken back. The dialog at the end says how the drill counted. With
+  variations, lines that are not solid yet come up more often. On an
+  electronic board a piece put on a wrong square shows as a mismatch and
+  is no mistake; a whole wrong move that the board reports is one.
 - **Progress** in the menu shows your puzzle rating and, for each opening
   and colour, how many of its lines are solid. Both can be reset there.
 - The **Opening Library** in the menu shows each opening move by move,

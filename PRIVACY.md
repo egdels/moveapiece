@@ -22,16 +22,17 @@ app never opens a network connection either.
 ## What the app stores on your device
 
 - **Settings**: the last game setup (opponent, colour, strength, opening,
-  puzzle difficulty), whether the evaluation is shown and which type of
-  board was connected last. On Android they are in the app's private
+  puzzle difficulty, and the ticks of the New Game dialog: Chess960, move
+  hints, variations, an opponent that may leave the line), whether the
+  evaluation is shown and which type of board was connected last. On Android they are in the app's private
   storage, on the desktop in the operating system's user preferences.
 - **Puzzles**: your puzzle rating, how many puzzles you have played and
   which ones you played recently, so the next puzzles fit your level and
   do not repeat soon. Stored next to the settings.
 - **Opening trainer**: for each opening line you have drilled and the
-  colour you had, how many of the last drills (up to three) were without
-  a mistake, so the app can show what you know and bring up the other
-  lines more often. No dates and no moves. Stored next to the settings;
+  colour you had, how many drills in a row (up to three) you played
+  without a mistake - or only that you have drilled it -, so the app can
+  show what you know and bring up the other lines more often. No dates and no moves. Stored next to the settings;
   the Progress page in the menu shows it and can erase it, as it can
   reset the puzzle rating.
 - **The game in progress**: its moves, opponent and colour, the opening

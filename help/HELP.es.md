@@ -76,13 +76,14 @@ la próxima vez.
   ofrecer la línea. La frecuencia depende de la apertura y del rating.
 - La aplicación recuerda lo bien que conoces una línea. Una pasada
   cuenta si se juega hasta el final sin sugerencia de jugada: tres
-  seguidas sin errores, y la línea está dominada. Una jugada incorrecta
-  o una jugada deshecha hace que la cuenta empiece de nuevo; una jugada
-  incorrecta en la pantalla se muestra un momento y se deshace. El
+  seguidas sin errores, y la línea está dominada. Una jugada incorrecta,
+  una jugada deshecha con Deshacer jugada o una hecha por ti con Rehacer
+  jugada hace que la cuenta empiece de nuevo. Sin tablero electrónico, una
+  jugada incorrecta en la pantalla se muestra un momento y se deshace. El
   diálogo final dice cómo ha contado la pasada. Con variantes, las líneas
   que aún no están dominadas salen más a menudo. En un tablero
-  electrónico solo cuenta terminar la línea: una pieza mal colocada
-  aparece como diferencia, no como error.
+  electrónico una pieza mal colocada aparece como diferencia y no es un
+  error; una jugada incorrecta completa que el tablero comunica sí lo es.
 - **Progreso** en el menú muestra tu puntuación de ejercicios y, para
   cada apertura y color, cuántas de sus líneas están dominadas. Ambos se
   pueden restablecer allí.

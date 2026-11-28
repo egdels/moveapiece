@@ -77,13 +77,14 @@ souvient pour la prochaine fois.
   nouveau la ligne. La fréquence dépend de l'ouverture et du classement.
 - L'application retient à quel point vous connaissez une ligne. Un
   passage compte s'il est joué jusqu'au bout sans suggestion de coup :
-  trois de suite sans faute, et la ligne est acquise. Un mauvais coup ou
-  un coup repris fait repartir le compte ; un mauvais coup joué à l'écran
-  est montré brièvement puis repris. Le dialogue de fin dit comment le
-  passage a compté. Avec les variantes, les lignes pas encore acquises
-  reviennent plus souvent. Sur un échiquier électronique, seul le fait
-  de finir la ligne compte : une pièce mal posée apparaît comme un écart,
-  pas comme une faute.
+  trois de suite sans faute, et la ligne est acquise. Un mauvais coup, un
+  coup repris avec Annuler le coup ou un coup joué pour vous avec Rétablir
+  le coup fait repartir le compte. Sans échiquier électronique, un mauvais coup joué à
+  l'écran est montré brièvement puis repris. Le dialogue de fin dit
+  comment le passage a compté. Avec les variantes, les lignes pas encore
+  acquises reviennent plus souvent. Sur un échiquier électronique, une
+  pièce mal posée apparaît comme un écart et n'est pas une faute ; un
+  mauvais coup complet que l'échiquier signale en est une.
 - **Progression** dans le menu montre votre classement de problèmes et,
   pour chaque ouverture et chaque couleur, combien de ses lignes sont
   acquises. Les deux peuvent y être réinitialisés.

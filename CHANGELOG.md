@@ -20,10 +20,12 @@ candidates (`-rc`) and test tags are not listed.
 
 - Opening Trainer, in both apps: the app remembers which lines you know. A
   line is solid after three drills in a row without a mistake and without
-  move hints; a wrong move, or a move taken back, starts the count again, and
-  the completion dialog says how the drill counted. With "Play variations",
+  move hints; a wrong move, a move taken back or one played for you with Redo
+  starts the count again, and the completion dialog says how the drill
+  counted. With "Play variations",
   lines that are not solid yet come up three times as often as those that
   are. Drills with move hints are practice and do not count.
+
 - Progress, a new page in the menu of both apps: your puzzle rating and the
   number of puzzles played, and for each opening and colour how many of its
   lines are solid. Each of the two can be reset there.
@@ -36,7 +38,7 @@ candidates (`-rc`) and test tags are not listed.
   variations differ by the colour you train. "Repeat" at the end drills the
   same line again, New Game a new one. Off by default: without the tick the
   trainer drills the opening's main line as before. The Opening Library
-  shows every variation of an opening.
+  shows the variations of an opening.
 
 - Opening Trainer, in both apps: with "Opponent may leave the line (Maia)"
   ticked in New Game, the other side plays like a human opponent. Once the
@@ -44,16 +46,17 @@ candidates (`-rc`) and test tags are not listed.
   plays another common move instead of the line's move. The game then goes
   on against Maia, with a short note and no dialog; New Game offers the line
   again. Off by default: without the tick the trainer plays the line as
-  before. Works on the screen and on both board families.
-
+  before. On an electronic board the move Maia plays instead is shown like
+  any engine move.
 
 ### Changed
 
 - Analyze Game: the moves of a recognised opening line are no longer graded.
   They do not show up as inaccuracies (2.f4 in the King's Gambit did), do not
   count in the average loss and are not offered under "Practise mistakes".
-- Opening Trainer: a wrong move tapped on the screen is now shown briefly
-  and taken back, as in the puzzles, instead of being ignored without a sign.
+- Opening Trainer: without an electronic board connected, a wrong move
+  tapped on the screen is now shown briefly and taken back, as in the
+  puzzles, instead of being ignored without a sign.
 
 ## [1.11.0] - 2026-11-26
 
