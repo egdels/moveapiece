@@ -32,6 +32,9 @@ import java.util.Objects;
  *     from their own position
  * @param puzzleDifficulty puzzles only: easier, normal or harder than the trainee's rating; kept
  *     for every opponent, like {@code side}, so that the dialog remembers it
+ * @param opponentDeviates trainer only: whether the book side may leave the line the way a human
+ *     opponent would (Maia at the remembered rating), after which the game goes on against Maia;
+ *     kept for every opponent, like {@code hintsEnabled}
  */
 public record GameSetup(
         Opponent opponent,
@@ -39,7 +42,8 @@ public record GameSetup(
         OpeningLine opening,
         boolean hintsEnabled,
         boolean chess960,
-        PuzzleDifficulty puzzleDifficulty) {
+        PuzzleDifficulty puzzleDifficulty,
+        boolean opponentDeviates) {
 
     /** What both front ends start in: Human vs Stockfish, human as White. */
     public static final GameSetup DEFAULT =
@@ -59,6 +63,17 @@ public record GameSetup(
         if (puzzleDifficulty == null) {
             puzzleDifficulty = PuzzleDifficulty.NORMAL;
         }
+    }
+
+    /** A setup whose trainer opponent keeps to the line. */
+    public GameSetup(
+            Opponent opponent,
+            Side side,
+            OpeningLine opening,
+            boolean hintsEnabled,
+            boolean chess960,
+            PuzzleDifficulty puzzleDifficulty) {
+        this(opponent, side, opening, hintsEnabled, chess960, puzzleDifficulty, false);
     }
 
     /** A setup with the normal puzzle difficulty. */
@@ -96,6 +111,12 @@ public record GameSetup(
      */
     public static GameSetup puzzles(Side side, PuzzleDifficulty difficulty) {
         return new GameSetup(Opponent.PUZZLE, side, null, true, false, difficulty);
+    }
+
+    /** This setup with the trainer's opponent free to leave the line, or not. */
+    public GameSetup withOpponentDeviates(boolean deviates) {
+        return new GameSetup(
+                opponent, side, opening, hintsEnabled, chess960, puzzleDifficulty, deviates);
     }
 
     /** A trainer setup drilling {@code opening} as {@code side}. */
@@ -136,17 +157,41 @@ public record GameSetup(
             boolean hintsEnabled,
             boolean chess960,
             String puzzleDifficultyKey) {
+        return fromKeys(
+                opponentKey,
+                sideKey,
+                openingId,
+                hintsEnabled,
+                chess960,
+                puzzleDifficultyKey,
+                false);
+    }
+
+    /**
+     * {@link #fromKeys(String, String, String, boolean, boolean, String)} with the persisted choice
+     * of a trainer opponent that may leave the line.
+     */
+    public static GameSetup fromKeys(
+            String opponentKey,
+            String sideKey,
+            String openingId,
+            boolean hintsEnabled,
+            boolean chess960,
+            String puzzleDifficultyKey,
+            boolean opponentDeviates) {
         Opponent opponent = Opponent.fromKey(opponentKey);
         Side side = Side.BLACK.name().equals(sideKey) ? Side.BLACK : Side.WHITE;
         PuzzleDifficulty difficulty = PuzzleDifficulty.fromKey(puzzleDifficultyKey);
         if (opponent != Opponent.TRAINER) {
-            return new GameSetup(opponent, side, null, hintsEnabled, chess960, difficulty);
+            return new GameSetup(
+                    opponent, side, null, hintsEnabled, chess960, difficulty, opponentDeviates);
         }
         OpeningLine opening = openingId == null ? null : OpeningRepository.byId(openingId);
         if (opening == null) {
             opening = OpeningRepository.ALL.get(0);
         }
-        return new GameSetup(opponent, side, opening, hintsEnabled, false, difficulty);
+        return new GameSetup(
+                opponent, side, opening, hintsEnabled, false, difficulty, opponentDeviates);
     }
 
     /** The persisted form of {@link #opening()}: its id, or null when there is none. */

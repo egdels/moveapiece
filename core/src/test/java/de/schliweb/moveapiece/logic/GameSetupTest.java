@@ -140,4 +140,20 @@ public class GameSetupTest {
         assertSame(Opponent.STOCKFISH, Opponent.fromKey("whatever"));
         assertSame(Opponent.MAIA, Opponent.fromKey("maia"));
     }
+
+    @Test
+    public void opponentDeviates_isKeptForEveryOpponentAndOffByDefault() {
+        assertFalse(GameSetup.DEFAULT.opponentDeviates());
+        assertFalse(GameSetup.fromKeys("trainer", "WHITE", "ruy_lopez", true).opponentDeviates());
+        GameSetup trainer =
+                GameSetup.fromKeys("trainer", "BLACK", "ruy_lopez", true, false, null, true);
+        assertTrue(trainer.opponentDeviates());
+        assertEquals("ruy_lopez", trainer.openingId());
+        // Like the hint choice, it survives a game against another opponent in between.
+        assertTrue(
+                GameSetup.fromKeys("stockfish", "WHITE", null, true, false, null, true)
+                        .opponentDeviates());
+        assertFalse(trainer.withOpponentDeviates(false).opponentDeviates());
+        assertEquals(trainer, trainer.withOpponentDeviates(false).withOpponentDeviates(true));
+    }
 }
