@@ -7,7 +7,9 @@ JUGAR AL AJEDREZ CONTRA EL ORDENADOR
 • Chess960 (ajedrez aleatorio de Fischer): cada partida empieza desde una de las 960 posiciones iniciales, elegida al azar, contra Stockfish, Maia o un amigo, en la pantalla o en un tablero electrónico
 
 APRENDER APERTURAS DE AJEDREZ
-• Entrenamiento de aperturas con 20 líneas conocidas, entre ellas la Apertura española, la Siciliana Najdorf, la Partida italiana, el Gambito de dama, la Caro-Kann y la India de rey. La app juega el lado del libro y solo acepta la respuesta correcta
+• Entrenamiento de aperturas con 20 aperturas conocidas, entre ellas la Apertura española, la Siciliana Najdorf, la Partida italiana, el Gambito de dama, la Caro-Kann y la India de rey. La app juega el lado del libro y solo acepta la respuesta correcta
+• Más de 100 líneas si quieres: variantes de cada apertura, o un rival que se sale de la línea como un jugador humano
+• La app recuerda qué líneas dominas y muestra tu progreso
 • Biblioteca de aperturas para repasar cada línea jugada a jugada
 • Sugerencias de jugada mientras aprendes, desactivables
 

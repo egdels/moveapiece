@@ -7,7 +7,9 @@ GIOCARE A SCACCHI CONTRO IL COMPUTER
 • Chess960 (scacchi casuali di Fischer): ogni partita inizia da una delle 960 posizioni iniziali, scelta a caso, contro Stockfish, Maia o un amico, sullo schermo o su una scacchiera elettronica
 
 IMPARARE LE APERTURE DI SCACCHI
-• Allenamento aperture con 20 linee note, tra cui Apertura spagnola, Siciliana Najdorf, Partita italiana, Gambetto di donna, Caro-Kann ed Est-Indiana. L'app gioca il lato del libro e accetta solo la risposta corretta
+• Allenamento aperture con 20 aperture note, tra cui Apertura spagnola, Siciliana Najdorf, Partita italiana, Gambetto di donna, Caro-Kann ed Est-Indiana. L'app gioca il lato del libro e accetta solo la risposta corretta
+• Oltre 100 linee, se vuoi: varianti di ogni apertura, o un avversario che esce dalla linea come un giocatore umano
+• L'app ricorda quali linee conosci e mostra i tuoi progressi
 • Libreria delle aperture per ripassare ogni linea mossa per mossa
 • Suggerimenti di mossa mentre impari, disattivabili
 

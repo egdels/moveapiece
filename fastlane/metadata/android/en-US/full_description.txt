@@ -7,7 +7,9 @@ PLAY CHESS AGAINST THE COMPUTER
 • Chess960 (Fischer Random): every game starts from one of the 960 starting positions, picked at random, against Stockfish, Maia or a friend, on the screen or on an electronic board
 
 LEARN CHESS OPENINGS
-• Opening trainer with 20 well-known lines, among them Ruy Lopez, Sicilian Najdorf, Italian Game, Queen's Gambit, Caro-Kann and King's Indian. The app plays the book side and accepts only the correct reply
+• Opening trainer with 20 well-known openings, among them Ruy Lopez, Sicilian Najdorf, Italian Game, Queen's Gambit, Caro-Kann and King's Indian. The app plays the book side and accepts only the correct reply
+• More than 100 lines if you like: variations of every opening, or an opponent who leaves the line like a human player
+• The app remembers which lines you know and shows your progress
 • Step-through opening library to review every line move by move
 • Optional move hints while you learn
 

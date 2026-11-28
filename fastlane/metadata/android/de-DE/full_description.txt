@@ -7,8 +7,10 @@ SCHACH GEGEN DEN COMPUTER
 • Chess960 (Fischer-Random-Schach): Jede Partie beginnt aus einer zufällig gewählten der 960 Startstellungen, gegen Stockfish, Maia oder einen Freund, auf dem Bildschirm oder am elektronischen Brett
 
 SCHACHERÖFFNUNGEN LERNEN
-• Eröffnungstrainer mit 20 bekannten Varianten, darunter Spanisch, Sizilianisch (Najdorf), Italienisch, Damengambit, Caro-Kann und Königsindisch. Die App spielt die Buchseite und akzeptiert nur die richtige Antwort
-• Eröffnungsbibliothek zum Durchblättern jeder Variante Zug für Zug
+• Eröffnungstrainer mit 20 bekannten Eröffnungen, darunter Spanisch, Sizilianisch (Najdorf), Italienisch, Damengambit, Caro-Kann und Königsindisch. Die App spielt die Buchseite und akzeptiert nur die richtige Antwort
+• Auf Wunsch über 100 Linien: Varianten zu jeder Eröffnung, oder ein Gegner, der die Linie verlässt wie ein menschlicher Spieler
+• Die App merkt sich, welche Linien sitzen, und zeigt deinen Fortschritt
+• Eröffnungsbibliothek zum Durchblättern jeder Linie Zug für Zug
 • Zugvorschläge beim Lernen, abschaltbar
 
 TAKTIK-PUZZLES LÖSEN
