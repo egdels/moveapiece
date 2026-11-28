@@ -55,7 +55,7 @@ public class MaiaEngineLineDeviationTest {
                 new MaiaEngineListener() {
                     @Override
                     public void onReady() {
-                        replies.add(Boolean.TRUE);
+                        replies.add("ready");
                     }
 
                     @Override
