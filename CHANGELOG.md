@@ -12,6 +12,14 @@ candidates (`-rc`) and test tags are not listed.
 
 ### Added
 
+- Opening Trainer, in both apps: every one of the 20 openings now has
+  several variations, 103 lines in all. Each drill takes one of them, another
+  one than last time, and shows its name as soon as the other side's choice
+  is on the board; your own moves stay unambiguous, there is one right move
+  in every position. The variations differ by the colour you train. "Repeat"
+  at the end drills the same line again, New Game a new one. The Opening
+  Library shows every variation of an opening.
+
 - Opening Trainer, in both apps: with "Opponent may leave the line (Maia)"
   ticked in New Game, the other side plays like a human opponent. Once the
   opening is on the board, Maia at the rating last chosen for it sometimes

@@ -56,6 +56,12 @@ souvient pour la prochaine fois.
   n'accepte que la bonne réponse ; avec « Afficher une suggestion de
   coup », elle marque cette réponse. À la fin, vous pouvez recommencer la
   ligne, en choisir une autre ou continuer librement.
+- Chaque ouverture a plusieurs variantes. Chaque départ en prend une,
+  différente de la précédente, et la nomme dès que le choix de l'autre
+  camp est sur l'échiquier. Il n'y a toujours qu'un seul bon coup pour
+  vous dans chaque position. Les variantes dépendent de la couleur que
+  vous travaillez : avec les Blancs vous rencontrez les choix des Noirs,
+  avec les Noirs ceux des Blancs.
 - Si **L'adversaire peut quitter la ligne (Maia)** y est coché, l'autre
   camp joue comme un adversaire humain : une fois l'ouverture sur
   l'échiquier, Maia, au classement choisi pour elle en dernier, joue
@@ -64,7 +70,7 @@ souvient pour la prochaine fois.
   alors comme dans toute partie contre Maia. Nouvelle partie propose de
   nouveau la ligne. La fréquence dépend de l'ouverture et du classement.
 - La **Bibliothèque d'ouvertures** dans le menu montre chaque ouverture
-  coup par coup, sans partie.
+  coup par coup, sans partie, avec toutes ses variantes au choix.
 
 ## Problèmes
 

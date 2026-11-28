@@ -50,6 +50,11 @@ the New Game dialog, and the app remembers it for next time.
   openings. The app plays the other side and accepts only the right
   reply; with "Show move hint" it marks that reply. At the end you can
   repeat the line, pick another one or play on freely.
+- Every opening has several variations. Each start takes one of them,
+  another one than last time, and names it as soon as the other side's
+  choice is on the board. There is still one right move for you in every
+  position. The variations depend on the colour you train: with White
+  you meet Black's choices, with Black White's.
 - With **Opponent may leave the line (Maia)** ticked there, the other
   side plays like a human opponent: once the opening is on the board,
   Maia, at the rating last chosen for it, sometimes plays another common
@@ -58,7 +63,7 @@ the New Game dialog, and the app remembers it for next time.
   offers the line again. How often the line is left depends on the
   opening and the rating.
 - The **Opening Library** in the menu shows each opening move by move,
-  without a game.
+  without a game, with every variation to choose from.
 
 ## Puzzles
 

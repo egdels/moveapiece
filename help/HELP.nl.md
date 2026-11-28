@@ -52,6 +52,11 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   openingen. De app speelt de andere kant en accepteert alleen het juiste
   antwoord; met "Zetsuggestie tonen" markeert ze dat antwoord. Aan het
   eind kun je de lijn herhalen, een andere kiezen of vrij verdergaan.
+- Elke opening heeft meerdere varianten. Elke start neemt er één, een
+  andere dan de vorige keer, en noemt hem zodra de keuze van de andere
+  kant op het bord staat. Voor jou blijft er in elke stelling precies één
+  juiste zet. De varianten hangen af van de kleur die je oefent: met wit
+  kom je de keuzes van zwart tegen, met zwart die van wit.
 - Is daar **Tegenstander mag van de lijn afwijken (Maia)** aangevinkt,
   dan speelt de andere kant als een menselijke tegenstander: zodra de
   opening op het bord staat, speelt Maia, met de rating die het laatst
@@ -61,7 +66,7 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   de lijn opnieuw aan. Hoe vaak dat gebeurt, hangt af van de opening en
   de rating.
 - De **Openingsbibliotheek** in het menu toont elke opening zet voor zet,
-  zonder partij.
+  zonder partij, met alle varianten om uit te kiezen.
 
 ## Puzzels
 

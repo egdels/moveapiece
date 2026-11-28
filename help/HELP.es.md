@@ -55,6 +55,12 @@ la próxima vez.
   respuesta correcta; con «Mostrar sugerencia de jugada» marca esa
   respuesta. Al final puedes repetir la línea, elegir otra o continuar
   libremente.
+- Cada apertura tiene varias variantes. Cada inicio toma una, distinta
+  de la anterior, y la nombra en cuanto la elección del otro bando está
+  en el tablero. Para ti sigue habiendo una sola jugada correcta en cada
+  posición. Las variantes dependen del color que entrenas: con blancas
+  te encuentras con las opciones de las negras, con negras con las de las
+  blancas.
 - Con **El rival puede salirse de la línea (Maia)** marcado allí, el
   otro bando juega como un rival humano: una vez que la apertura está en
   el tablero, Maia, con el rating elegido para ella la última vez, juega
@@ -63,7 +69,7 @@ la próxima vez.
   entonces como en cualquier partida contra Maia. Partida nueva vuelve a
   ofrecer la línea. La frecuencia depende de la apertura y del rating.
 - La **Biblioteca de aperturas** en el menú muestra cada apertura jugada
-  a jugada, sin partida.
+  a jugada, sin partida, con todas sus variantes para elegir.
 
 ## Ejercicios
 

@@ -24,8 +24,10 @@ JDK's own `jpackage`.
 - Play Chess960 (Fischer Random): every game starts from one of the 960
   starting positions, picked at random, against Stockfish, Maia or
   another person, on the screen or on a physical board
-- Drill an opening: pick one of 20 well-known lines, the app plays the
-  book side and accepts only the correct reply; if you like, the book side
+- Drill an opening: pick one of 20 well-known openings, the app plays the
+  book side in one of several variations (103 lines in all, see
+  [OPENINGS_PROVENANCE.md](OPENINGS_PROVENANCE.md)) and accepts only the
+  correct reply; if you like, the book side
   leaves the line now and then the way a human opponent would (Maia), and
   the game goes on from there
 - Look an opening up in a step-through library

@@ -55,6 +55,11 @@ successiva.
   giusta; con «Mostra suggerimento mossa» evidenzia quella risposta. Alla
   fine puoi ripetere la linea, sceglierne un'altra o continuare
   liberamente.
+- Ogni apertura ha più varianti. Ogni avvio ne prende una, diversa
+  dalla precedente, e la nomina appena la scelta dell'altra parte è sulla
+  scacchiera. Per te resta una sola mossa giusta in ogni posizione. Le
+  varianti dipendono dal colore che alleni: con il Bianco incontri le
+  scelte del Nero, con il Nero quelle del Bianco.
 - Con **L'avversario può uscire dalla linea (Maia)** spuntato lì,
   l'altra parte gioca come un avversario umano: una volta che l'apertura
   è sulla scacchiera, Maia, con il rating scelto per lei l'ultima volta,
@@ -63,7 +68,7 @@ successiva.
   funziona allora come in ogni partita contro Maia. Nuova partita
   ripropone la linea. La frequenza dipende dall'apertura e dal rating.
 - La **Libreria delle aperture** nel menu mostra ogni apertura mossa per
-  mossa, senza partita.
+  mossa, senza partita, con tutte le varianti tra cui scegliere.
 
 ## Problemi
 

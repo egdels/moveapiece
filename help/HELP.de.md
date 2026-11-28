@@ -55,6 +55,12 @@ nächste Mal.
   Antwort an; mit „Zugvorschlag anzeigen“ markiert sie diese Antwort. Am
   Ende kannst du die Linie wiederholen, eine andere wählen oder frei
   weiterspielen.
+- Jede Eröffnung hat mehrere Varianten. Jeder Start nimmt eine davon,
+  eine andere als zuletzt, und nennt sie, sobald die Wahl der anderen
+  Seite auf dem Brett steht. Für dich gibt es weiterhin in jeder Stellung
+  genau einen richtigen Zug. Die Varianten hängen von der Farbe ab, die
+  du übst: Mit Weiß triffst du auf die Möglichkeiten von Schwarz, mit
+  Schwarz auf die von Weiß.
 - Ist dort **Gegner darf die Linie verlassen (Maia)** angehakt, spielt
   die andere Seite wie ein menschlicher Gegner: Sobald die Eröffnung auf
   dem Brett steht, spielt Maia mit der zuletzt für sie gewählten Wertung
@@ -64,7 +70,7 @@ nächste Mal.
   Linie wieder an. Wie oft die Linie verlassen wird, hängt von der
   Eröffnung und der Wertung ab.
 - Die **Eröffnungsbibliothek** im Menü zeigt jede Eröffnung Zug für Zug,
-  ohne Partie.
+  ohne Partie, mit allen Varianten zur Auswahl.
 
 ## Puzzles
 
