@@ -9,6 +9,7 @@ import com.github.bhlangonijr.chesslib.Side;
 import de.schliweb.moveapiece.puzzle.PuzzleDifficulty;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
+import de.schliweb.moveapiece.training.OpeningVariations;
 import java.util.Objects;
 
 /**
@@ -54,6 +55,8 @@ public record GameSetup(
         Objects.requireNonNull(side, "side");
         if (opponent == Opponent.TRAINER) {
             Objects.requireNonNull(opening, "opening is required for the trainer");
+            // A setup names the opening; which of its variations is drilled is decided per drill.
+            opening = OpeningVariations.openingOf(opening);
         } else {
             opening = null;
         }

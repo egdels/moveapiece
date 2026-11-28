@@ -53,6 +53,16 @@ public class TrainingSession {
         return opponentDeviates;
     }
 
+    /**
+     * The line to name on screen: the opening alone until the book side's choice of variation has
+     * shown itself on the board, then the variation.
+     */
+    public OpeningLine shownLine() {
+        return plyIndex < OpeningVariations.revealPly(line)
+                ? OpeningVariations.openingOf(line)
+                : line;
+    }
+
     public int plyIndex() {
         return plyIndex;
     }

@@ -156,4 +156,16 @@ public class GameSetupTest {
         assertFalse(trainer.withOpponentDeviates(false).opponentDeviates());
         assertEquals(trainer, trainer.withOpponentDeviates(false).withOpponentDeviates(true));
     }
+
+    @Test
+    public void trainerSetup_namesTheOpeningEvenIfGivenOneOfItsVariations() {
+        OpeningLine italian = OpeningRepository.byId("italian");
+        OpeningLine evans = OpeningRepository.byId("italian:evans");
+        GameSetup setup = GameSetup.training(evans, Side.BLACK, true);
+        assertTrue(setup.opening() == italian);
+        assertEquals("italian", setup.openingId());
+        // A variation's id that was persisted all the same still finds the opening.
+        assertTrue(
+                GameSetup.fromKeys("trainer", "BLACK", "italian:evans", true).opening() == italian);
+    }
 }

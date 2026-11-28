@@ -721,6 +721,70 @@ public class TrainingFlowTest {
         return replay.toFen();
     }
 
+    // ------------------------------------------------------------ variations
+
+    @Test
+    public void openingOfTheTrainer_isDrilledInOneOfItsVariations_anotherOneEachTime() {
+        OpeningLine italian = OpeningRepository.byId("italian");
+        List<OpeningLine> lines = OpeningVariations.of(italian, Side.WHITE);
+        TrainingFlow picking = new TrainingFlow(game, board, host, new java.util.Random(5));
+        java.util.Set<String> drilled = new java.util.HashSet<>();
+        String last = null;
+        for (int i = 0; i < 30; i++) {
+            picking.start(italian, Side.WHITE, true);
+            OpeningLine line = picking.session().line();
+            assertTrue(lines.contains(line));
+            assertFalse(line.id().equals(last));
+            last = line.id();
+            drilled.add(last);
+        }
+        assertEquals(lines.size(), drilled.size());
+    }
+
+    @Test
+    public void startLine_drillsExactlyThatLine() {
+        OpeningLine evans = OpeningRepository.byId("italian:evans");
+        for (int i = 0; i < 5; i++) {
+            flow.startLine(evans, Side.BLACK, true, false);
+            assertTrue(flow.session().line() == evans);
+        }
+        // A variation handed to start() is its own only choice as well.
+        flow.start(evans, Side.BLACK, true);
+        assertTrue(flow.session().line() == evans);
+    }
+
+    @Test
+    public void variation_isNamedOnceTheBookSideHasChosenIt() {
+        board.connected = false;
+        OpeningLine italian = OpeningRepository.byId("italian");
+        OpeningLine twoKnights = OpeningRepository.byId("italian:two_knights");
+        flow.startLine(twoKnights, Side.WHITE, true, false);
+        flow.advance();
+
+        // 1. e4 e5 2. Nf3 Nc6 3. Bc4: still any Italian Game.
+        for (String white : new String[] {"e2e4", "g1f3", "f1c4"}) {
+            assertTrue(flow.session().shownLine() == italian);
+            assertTrue(flow.onUserMove(white));
+            assertTrue(flow.session().shownLine() == italian);
+            host.scheduled.run();
+        }
+        // 3... Nf6 is on the board.
+        assertEquals("e2e4 e7e5 g1f3 b8c6 f1c4 g8f6", game.toUciMoveList());
+        assertTrue(flow.session().shownLine() == twoKnights);
+
+        // Undo takes it back, and its name with it.
+        assertTrue(flow.undo());
+        assertTrue(flow.session().shownLine() == italian);
+    }
+
+    @Test
+    public void resume_takesUpTheSavedVariation() {
+        OpeningLine berlin = OpeningRepository.byId("ruy_lopez:berlin");
+        assertTrue(flow.resume(berlin, Side.WHITE, true, false, 6));
+        assertTrue(flow.session().line() == berlin);
+        assertEquals("e2e4 e7e5 g1f3 b8c6 f1b5 g8f6", game.toUciMoveList());
+    }
+
     @Test
     public void resume_atTheEndOfTheLineIsComplete() {
         assertTrue(flow.resume(SHORT, Side.WHITE, true, 2));

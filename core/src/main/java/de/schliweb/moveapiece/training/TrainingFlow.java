@@ -8,6 +8,7 @@ package de.schliweb.moveapiece.training;
 import com.github.bhlangonijr.chesslib.Side;
 import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.logic.UciMoves;
+import java.util.Random;
 
 /**
  * The opening trainer's move flow, shared by the desktop and Android controllers: which side is to
@@ -97,8 +98,12 @@ public final class TrainingFlow {
     private final ChessGame game;
     private final Board board;
     private final Host host;
+    private final Random random;
 
     private TrainingSession session;
+
+    /** The line drilled last, so that the next drill of its opening takes another variation. */
+    private String lastLineId;
 
     /**
      * The book side's move has been applied to the game (so the screen updates at once) but the
@@ -125,19 +130,31 @@ public final class TrainingFlow {
     private int opponentStaysAtPly = -1;
 
     public TrainingFlow(ChessGame game, Board board, Host host) {
+        this(game, board, host, new Random());
+    }
+
+    /**
+     * @param random picks the variation of an opening - exposed for tests
+     */
+    public TrainingFlow(ChessGame game, Board board, Host host, Random random) {
         this.game = game;
         this.board = board;
         this.host = host;
+        this.random = random;
     }
 
     // ------------------------------------------------------------------ lifecycle
 
     /**
-     * Starts a line: resets the game and this flow's state. The host then does its own screen reset
-     * (and resets the board's tracking) and calls {@link #advance()}.
+     * Starts a drill of an opening: resets the game and this flow's state. The host then does its
+     * own screen reset (and resets the board's tracking) and calls {@link #advance()}.
+     *
+     * <p>If {@code opening} is one of the trainer's openings, one of its variations for {@code
+     * humanSide} is drilled ({@link OpeningVariations}) - another one than last time where there is
+     * a choice; {@link #session()} tells which. Any other line is drilled as it is.
      */
-    public void start(OpeningLine line, Side humanSide, boolean hintsEnabled) {
-        start(line, humanSide, hintsEnabled, false);
+    public void start(OpeningLine opening, Side humanSide, boolean hintsEnabled) {
+        start(opening, humanSide, hintsEnabled, false);
     }
 
     /**
@@ -145,8 +162,23 @@ public final class TrainingFlow {
      * its defining moves if {@code opponentDeviates}.
      */
     public void start(
+            OpeningLine opening, Side humanSide, boolean hintsEnabled, boolean opponentDeviates) {
+        startLine(
+                OpeningVariations.pick(
+                        OpeningVariations.of(opening, humanSide), lastLineId, random),
+                humanSide,
+                hintsEnabled,
+                opponentDeviates);
+    }
+
+    /**
+     * Starts a drill of exactly {@code line}, with no choice of variation: to repeat the line just
+     * drilled, or to take up a saved one.
+     */
+    public void startLine(
             OpeningLine line, Side humanSide, boolean hintsEnabled, boolean opponentDeviates) {
         cancelScheduledBookMove();
+        lastLineId = line.id();
         session = new TrainingSession(line, humanSide, hintsEnabled, opponentDeviates);
         bookMovePending = false;
         bookMoveWasCapture = false;
@@ -175,7 +207,7 @@ public final class TrainingFlow {
             boolean hintsEnabled,
             boolean opponentDeviates,
             int plyIndex) {
-        start(line, humanSide, hintsEnabled, opponentDeviates);
+        startLine(line, humanSide, hintsEnabled, opponentDeviates);
         if (plyIndex < 0 || plyIndex > session.totalPlies()) {
             stop();
             return false;
