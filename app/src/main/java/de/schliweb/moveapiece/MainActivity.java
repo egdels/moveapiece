@@ -2352,6 +2352,8 @@ public class MainActivity extends AppCompatActivity
                     mode == GameMode.MAIA
                             ? R.string.status_maia_thinking
                             : R.string.status_engine_thinking);
+        } else if (trainingFlow.isWrongMoveShown()) {
+            status.setText(R.string.status_training_wrong_move);
         } else if (trainingFlow.isBookMoveScheduled()) {
             status.setText(R.string.status_training_auto_move);
         } else if (game.isCheck()) {

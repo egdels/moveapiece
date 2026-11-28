@@ -41,6 +41,7 @@
     <string name="status_engine_thinking">Stockfish denkt …</string>
     <string name="status_maia_thinking">Maia denkt …</string>
     <string name="status_training_auto_move">Zug wird ausgeführt …</string>
+    <string name="status_training_wrong_move">Nicht der Zug dieser Linie</string>
     <string name="status_training_progress_format">%1$s – Zug %2$d von %3$d</string>
     <string name="status_training_progress_open_format">%1$s – Zug %2$d</string>
     <string name="status_checkmate_white">Schachmatt – Weiß gewinnt</string>

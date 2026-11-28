@@ -333,6 +333,11 @@ public final class TrainingFlow {
         return bookMoveScheduled;
     }
 
+    /** A wrong move the trainee tapped is on the screen, about to be taken back. */
+    public boolean isWrongMoveShown() {
+        return wrongMoveShown;
+    }
+
     /** The opponent has been asked whether it plays the line's move and has not answered yet. */
     public boolean isAwaitingOpponent() {
         return awaitingOpponent;

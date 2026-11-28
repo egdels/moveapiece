@@ -2434,6 +2434,10 @@ final class GameController
         if (mode == Mode.PUZZLE && puzzleFlow.isActive()) {
             return puzzleStatusText();
         }
+        if (mode == Mode.TRAINING && trainingFlow.isWrongMoveShown()) {
+            // The wrong move is on the board for a moment; "Black to move" would mislead.
+            return Messages.get("status_training_wrong_move");
+        }
         if (game.isCheckmate()) {
             // Checkmate winner is whoever just moved, i.e. NOT sideToMove().
             return Messages.get(

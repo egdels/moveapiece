@@ -777,6 +777,7 @@ public class TrainingFlowTest {
         assertEquals("d2d4/false/true", host.applied.get(host.applied.size() - 1));
         assertEquals(TrainingFlow.WRONG_MOVE_MS, host.scheduledDelayMs);
         assertTrue(flow.isBookMoveScheduled());
+        assertTrue(flow.isWrongMoveShown());
         assertFalse(flow.onUserMove("e2e4"));
         assertEquals(0, flow.session().plyIndex());
 
@@ -785,6 +786,7 @@ public class TrainingFlowTest {
         assertEquals("", game.toUciMoveList());
         assertEquals(rewrites + 1, host.rewrites);
         assertFalse(flow.isBookMoveScheduled());
+        assertFalse(flow.isWrongMoveShown());
 
         // The line can be finished, but the drill no longer counts as clean.
         assertTrue(flow.onUserMove("e2e4"));
