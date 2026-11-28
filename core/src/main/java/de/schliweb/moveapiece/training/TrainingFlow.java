@@ -567,37 +567,51 @@ public final class TrainingFlow {
 
     /**
      * Undoes the trainee's last move together with the book reply that followed it (a pending,
-     * optimistically applied book move first). Returns {@code false} if there is nothing to undo.
+     * optimistically applied book move first); a wrong move still on the screen is what is taken
+     * back instead. Returns {@code false} if there is nothing to undo - before the trainee's first
+     * move there is nothing of theirs to take back.
+     *
+     * <p>Taking an own move back in a drill that is still under way is a mistake for {@link
+     * TrainingProgress}. Looking back over a finished drill is not, nor is taking back a book move
+     * the board has not confirmed.
      */
     public boolean undo() {
-        if (session == null || (!bookMovePending && session.plyIndex() == 0)) {
+        if (session == null) {
             return false;
         }
-        cancelScheduledBookMove();
         if (wrongMoveShown) {
-            // The wrong move on the screen is what is taken back.
+            cancelScheduledBookMove();
             wrongMoveShown = false;
             game.undoLastMove();
             host.historyRewritten();
             host.refresh();
             return true;
         }
-        // Taking a move back to play it again is not knowing the line.
-        markMistake();
+        if (!bookMovePending && !traineeHasMoved()) {
+            return false;
+        }
+        cancelScheduledBookMove();
         guidingHumanMove = false;
         awaitingOpponent = false;
         opponentStaysAtPly = -1;
+        boolean ownMoveTakenBack = false;
         if (bookMovePending) {
             game.undoLastMove();
             bookMovePending = false;
         }
-        if (session.plyIndex() > 0) {
+        if (traineeHasMoved()) {
             game.undoLastMove();
             session.retreat();
-            if (session.plyIndex() > 0 && !session.isHumanTurnNow()) {
+            if (session.isHumanTurnNow()) {
+                ownMoveTakenBack = true;
+            } else if (session.plyIndex() > 0) {
                 game.undoLastMove();
                 session.retreat();
+                ownMoveTakenBack = true;
             }
+        }
+        if (ownMoveTakenBack) {
+            markMistake();
         }
         host.historyRewritten();
         host.refresh();
@@ -605,21 +619,36 @@ public final class TrainingFlow {
         return true;
     }
 
+    /** Whether one of the plies played so far was the trainee's. */
+    private boolean traineeHasMoved() {
+        int firstOwnPly = session.humanSide() == Side.WHITE ? 0 : 1;
+        return session.plyIndex() > firstOwnPly;
+    }
+
     /**
      * Replays the trainee's next expected move plus the book reply, mirroring {@link #undo()}'s
-     * pairing. Returns {@code false} if there is nothing to redo.
+     * pairing. Returns {@code false} if there is nothing to redo, and while a wrong move is shown
+     * or the opponent is being asked - both pass by themselves in a moment.
+     *
+     * <p>Letting the trainer play the trainee's move is a mistake for {@link TrainingProgress}.
      */
     public boolean redo() {
-        if (session == null || bookMovePending || session.isComplete()) {
+        if (session == null
+                || bookMovePending
+                || session.isComplete()
+                || wrongMoveShown
+                || awaitingOpponent) {
             return false;
         }
         cancelScheduledBookMove();
         guidingHumanMove = false;
-        String humanUci = session.currentExpectedUci();
-        // Redo plays the trainee's next move for them.
-        markMistake();
-        if (humanUci == null || !game.applyUciMove(humanUci)) {
+        boolean ownMove = session.isHumanTurnNow();
+        String nextUci = session.currentExpectedUci();
+        if (nextUci == null || !game.applyUciMove(nextUci)) {
             return false;
+        }
+        if (ownMove) {
+            markMistake();
         }
         session.advance();
         if (!session.isComplete() && !session.isHumanTurnNow()) {
@@ -650,7 +679,8 @@ public final class TrainingFlow {
 
     /** A mistake in a drill that counts and has no move hints: the line's count starts again. */
     private void markMistake() {
-        if (session == null || !rated || spoiled || session.hintsEnabled()) {
+        // A drill already counted is not counted again, whatever is looked at afterwards.
+        if (session == null || !rated || spoiled || result != null || session.hintsEnabled()) {
             return;
         }
         spoiled = true;

@@ -872,6 +872,109 @@ public class TrainingFlowTest {
     }
 
     @Test
+    public void redoWhileAWrongMoveIsShown_doesNothing_andTheMoveIsStillTakenBack() {
+        board.connected = false;
+        flow.start(RUY_LOPEZ, Side.WHITE, false);
+        flow.advance();
+        assertFalse(flow.onUserMove("d2d4"));
+
+        assertFalse(flow.redo());
+
+        // Still shown, still to be taken back by its timer.
+        assertTrue(flow.isWrongMoveShown());
+        assertNotNull(host.scheduled);
+        host.scheduled.run();
+        assertFalse(flow.isWrongMoveShown());
+        assertEquals("", game.toUciMoveList());
+        assertTrue(flow.onUserMove("e2e4"));
+    }
+
+    @Test
+    public void undoOfAWrongFirstMove_takesItBack() {
+        // At ply 0 there is no move of the line to undo, but the wrong move is on the screen.
+        board.connected = false;
+        flow.start(RUY_LOPEZ, Side.WHITE, false);
+        flow.advance();
+        assertFalse(flow.onUserMove("d2d4"));
+
+        assertTrue(flow.undo());
+
+        assertFalse(flow.isWrongMoveShown());
+        assertFalse(flow.isBookMoveScheduled());
+        assertEquals("", game.toUciMoveList());
+        assertTrue(flow.onUserMove("e2e4"));
+    }
+
+    @Test
+    public void redoWhileTheOpponentIsAsked_doesNothing() {
+        startDeviatingWithoutBoard();
+        flow.onUserMove("e7e6");
+        assertTrue(flow.isAwaitingOpponent());
+
+        assertFalse(flow.redo());
+
+        assertTrue(flow.isAwaitingOpponent());
+        assertEquals("d2d4 d7d5 c2c4 e7e6", game.toUciMoveList());
+        // The answer still belongs to this position: the line's move lets the line go on.
+        flow.onOpponentMove(host.lastRequestId, "b1c3");
+        assertTrue(host.lineLeft.isEmpty());
+        host.scheduled.run();
+        assertEquals("d2d4 d7d5 c2c4 e7e6 b1c3", game.toUciMoveList());
+    }
+
+    @Test
+    public void lookingBackOverAFinishedCleanDrill_keepsWhatItEarned() {
+        playShortClean(false);
+        playShortClean(false);
+        playShortClean(false);
+        assertEquals(TrainingProgress.Status.SOLID, flow.progress().status(SHORT, Side.WHITE));
+        int reports = host.progressReports.size();
+
+        assertTrue(flow.undo());
+
+        assertEquals(TrainingProgress.Status.SOLID, flow.progress().status(SHORT, Side.WHITE));
+        assertEquals(reports, host.progressReports.size());
+        assertEquals(TrainingFlow.Result.CLEAN, flow.result());
+        // Played to the end once more, the same drill does not count a second time.
+        assertTrue(flow.onUserMove("e2e4"));
+        host.scheduled.run();
+        assertEquals(reports, host.progressReports.size());
+        assertEquals(3, flow.progress().cleanRuns(SHORT, Side.WHITE));
+    }
+
+    @Test
+    public void undoBeforeTheTraineeHasMoved_isNothingToUndoAndNoMistake() {
+        board.connected = false;
+        flow.start(RUY_LOPEZ, Side.BLACK, false);
+        flow.advance();
+        host.scheduled.run(); // 1. e4: the book's move, none of the trainee's yet
+
+        assertFalse(flow.undo());
+
+        assertEquals("e2e4", game.toUciMoveList());
+        assertEquals(1, flow.session().plyIndex());
+        assertTrue(flow.progress().isEmpty());
+        assertTrue(flow.onUserMove("e7e5"));
+    }
+
+    @Test
+    public void redoThatPlaysOnlyTheBooksMove_isNoMistake_andOneThatDoesNothingNeither() {
+        board.connected = false;
+        flow.start(RUY_LOPEZ, Side.BLACK, false);
+        flow.advance(); // 1. e4 is queued
+        // Redo plays the queued book move at once; that is not the trainee's move.
+        assertTrue(flow.redo());
+        assertEquals("e2e4", game.toUciMoveList());
+        assertTrue(flow.progress().isEmpty());
+
+        // At the end of the line there is nothing to redo.
+        playShortClean(false);
+        int reports = host.progressReports.size();
+        assertFalse(flow.redo());
+        assertEquals(reports, host.progressReports.size());
+    }
+
+    @Test
     public void drillWithMoveHints_isPractice_whateverHappensInIt() {
         playShortClean(true);
         assertEquals(TrainingFlow.Result.HINTS, flow.result());
