@@ -77,6 +77,9 @@
     <string name="analysis_flagged_moves_header">Coups signalés :</string>
     <string name="analysis_no_flagged_moves">Aucune erreur notable – bien joué !</string>
     <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$.1f)</string>
+    <string name="analysis_opening_format">Ouverture : %1$s, jusqu\'à %2$s %3$s.</string>
+    <string name="analysis_first_mistake_format">Première faute ensuite : %1$s %2$s (%3$s), coup %4$s après la ligne.</string>
+    <string name="analysis_no_mistake_after_format">Aucune faute ensuite (coups après la ligne : %1$s).</string>
 
     <string name="dialog_training_complete_title">Ouverture terminée</string>
     <string name="dialog_training_complete_message_format">« %1$s » est terminée.</string>

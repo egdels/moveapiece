@@ -77,6 +77,9 @@
     <string name="analysis_flagged_moves_header">Mosse segnalate:</string>
     <string name="analysis_no_flagged_moves">Nessun errore rilevante – ben giocato!</string>
     <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$.1f)</string>
+    <string name="analysis_opening_format">Apertura: %1$s, fino a %2$s %3$s.</string>
+    <string name="analysis_first_mistake_format">Primo errore dopo: %1$s %2$s (%3$s), mossa %4$s dopo la linea.</string>
+    <string name="analysis_no_mistake_after_format">Nessun errore dopo (mosse dopo la linea: %1$s).</string>
 
     <string name="dialog_training_complete_title">Apertura completata</string>
     <string name="dialog_training_complete_message_format">«%1$s» è terminata.</string>

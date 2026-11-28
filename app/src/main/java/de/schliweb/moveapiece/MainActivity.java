@@ -45,6 +45,7 @@ import de.schliweb.chessnut.core.game.NewGamePressGate;
 import de.schliweb.chessnut.core.protocol.ChessnutUuids;
 import de.schliweb.moveapiece.analysis.EngineSearchFlow;
 import de.schliweb.moveapiece.analysis.MoveQuality;
+import de.schliweb.moveapiece.analysis.OpeningDebrief;
 import de.schliweb.moveapiece.analysis.PostGameReport;
 import de.schliweb.moveapiece.board.AndroidBoardScheduler;
 import de.schliweb.moveapiece.board.BatteryLevel;
@@ -81,6 +82,7 @@ import de.schliweb.moveapiece.puzzle.PuzzleRepository;
 import de.schliweb.moveapiece.puzzle.PuzzleSession;
 import de.schliweb.moveapiece.puzzle.RecentPuzzles;
 import de.schliweb.moveapiece.training.OpeningLine;
+import de.schliweb.moveapiece.training.OpeningMatch;
 import de.schliweb.moveapiece.training.OpeningRepository;
 import de.schliweb.moveapiece.training.TrainingFlow;
 import de.schliweb.moveapiece.training.TrainingProgress;
@@ -2724,9 +2726,20 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void showPostGameReport(List<String> uciMoves, List<Integer> evals) {
+        List<String> sanMoves = PostGameReport.sanMoveList(game.toSan());
+        // Against Stockfish or Maia the player's own mistakes; with two players, both sides'.
+        java.util.Set<Side> sides =
+                isPairedEngineMode()
+                        ? java.util.Set.of(engineSide.flip())
+                        : java.util.Set.of(Side.WHITE, Side.BLACK);
+        // A game that followed one of the trainer's lines: its book moves are not graded.
+        OpeningMatch opening =
+                !game.isChess960() && game.startsFromStandardPosition()
+                        ? OpeningMatch.find(uciMoves)
+                        : null;
+        int bookPlies = opening == null ? 0 : opening.plies();
         PostGameReport analysis =
-                PostGameReport.of(
-                        uciMoves, evals, PostGameReport.sanMoveList(game.toSan()), game.startPly());
+                PostGameReport.of(uciMoves, evals, sanMoves, game.startPly(), bookPlies);
         StringBuilder flaggedMoves = new StringBuilder();
         for (PostGameReport.FlaggedMove move : analysis.flaggedMoves()) {
             if (flaggedMoves.length() > 0) {
@@ -2741,6 +2754,12 @@ public class MainActivity extends AppCompatActivity
                             move.lossPawns()));
         }
         StringBuilder report = new StringBuilder();
+        if (opening != null) {
+            report.append(
+                    openingDebriefText(
+                            OpeningDebrief.of(opening, analysis, uciMoves, sanMoves, sides)));
+            report.append("\n\n");
+        }
         report.append(postGameSideSummary(R.string.color_white, analysis.white()));
         report.append('\n');
         report.append(postGameSideSummary(R.string.color_black, analysis.black()));
@@ -2756,21 +2775,51 @@ public class MainActivity extends AppCompatActivity
                         uciMoves,
                         evals,
                         searchFlow.postGameCandidates(),
-                        PostGameReport.sanMoveList(game.toSan()),
-                        isPairedEngineMode()
-                                ? java.util.Set.of(engineSide.flip())
-                                : java.util.Set.of(Side.WHITE, Side.BLACK));
+                        sanMoves,
+                        sides,
+                        bookPlies);
         MaterialAlertDialogBuilder builder =
                 new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.analysis_dialog_title)
                         .setMessage(report.toString())
                         .setPositiveButton(R.string.action_ok, null);
         if (!mistakes.isEmpty()) {
-            // Against Stockfish or Maia the player's own mistakes; with two players, both sides'.
             builder.setNeutralButton(
                     R.string.action_practice_mistakes, (d, w) -> startMistakePractice(mistakes));
         }
         currentDialog = builder.show();
+    }
+
+    /**
+     * The report's word on the opening: the line the game followed and its last move, and the first
+     * mistake after it or that there was none.
+     */
+    private String openingDebriefText(OpeningDebrief debrief) {
+        String text =
+                getString(
+                        R.string.analysis_opening_format,
+                        OpeningNames.displayName(this, debrief.line()),
+                        debrief.lastBookLabel(),
+                        debrief.lastBookSan());
+        PostGameReport.FlaggedMove mistake = debrief.firstMistake();
+        if (mistake != null) {
+            return text
+                    + "\n"
+                    + getString(
+                            R.string.analysis_first_mistake_format,
+                            mistake.plyLabel(),
+                            mistake.san(),
+                            String.format(Locale.ROOT, "%.1f", mistake.lossPawns()),
+                            String.valueOf(debrief.mistakeMove()));
+        }
+        if (debrief.movesAfterLine() > 0) {
+            return text
+                    + "\n"
+                    + getString(
+                            R.string.analysis_no_mistake_after_format,
+                            String.valueOf(debrief.movesAfterLine()));
+        }
+        return text;
     }
 
     private String postGameSideSummary(int colorRes, PostGameReport.SideSummary side) {

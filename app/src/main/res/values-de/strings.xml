@@ -77,6 +77,9 @@
     <string name="analysis_flagged_moves_header">Auffällige Züge:</string>
     <string name="analysis_no_flagged_moves">Keine auffälligen Fehler – gut gespielt!</string>
     <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$.1f)</string>
+    <string name="analysis_opening_format">Eröffnung: %1$s, bis %2$s %3$s.</string>
+    <string name="analysis_first_mistake_format">Erster Fehler danach: %1$s %2$s (%3$s), Zug %4$s nach der Linie.</string>
+    <string name="analysis_no_mistake_after_format">Danach kein Fehler (Züge nach der Linie: %1$s).</string>
 
     <string name="dialog_training_complete_title">Eröffnung abgeschlossen</string>
     <string name="dialog_training_complete_message_format">„%1$s“ ist beendet.</string>
