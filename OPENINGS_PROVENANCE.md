@@ -2,7 +2,8 @@
 
 The opening trainer drills 20 openings. Each has a main line
 (`OpeningRepository`) and, for either colour the trainee can have, two to four
-lines one of which is drilled per start (`OpeningVariations`): 103 lines in
+lines one of which is drilled per start if the trainee asks for variations
+(`OpeningVariations`); otherwise the main line is drilled. 103 lines in
 all, 16 of the main lines among them and 87 variations. This file records
 where they come from and how they were checked.
 
@@ -18,8 +19,8 @@ The lines of one opening and colour part from each other only on a move of
 the book side, so that the trainee has exactly one right move in every
 position. That is why the lines differ by colour. In four openings
 (Najdorf, King's Indian, Grünfeld, Benoni) the main line ends before the book
-side has a choice of its own, so it is not among the drilled lines; the
-library still shows it.
+side has a choice of its own, so it is not among the variations; it is what
+is drilled without them, and the library shows it.
 `OpeningVariationsTest` enforces this rule, that every line is legal, and
 that it starts with its opening's defining moves.
 

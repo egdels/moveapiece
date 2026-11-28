@@ -55,8 +55,9 @@ la próxima vez.
   respuesta correcta; con «Mostrar sugerencia de jugada» marca esa
   respuesta. Al final puedes repetir la línea, elegir otra o continuar
   libremente.
-- Cada apertura tiene varias variantes. Cada inicio toma una, distinta
-  de la anterior, y la nombra en cuanto la elección del otro bando está
+- Cada apertura tiene varias variantes. Con **Jugar las variantes**
+  marcado allí, cada inicio toma una en lugar de la línea principal,
+  distinta de la anterior, y la nombra en cuanto la elección del otro bando está
   en el tablero. Para ti sigue habiendo una sola jugada correcta en cada
   posición. Las variantes dependen del color que entrenas: con blancas
   te encuentras con las opciones de las negras, con negras con las de las

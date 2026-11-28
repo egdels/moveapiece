@@ -163,23 +163,34 @@ public final class TrainingFlow {
      */
     public void start(
             OpeningLine opening, Side humanSide, boolean hintsEnabled, boolean opponentDeviates) {
-        startLine(
-                OpeningVariations.pick(
-                        OpeningVariations.of(opening, humanSide), lastLineId, random),
+        java.util.List<OpeningLine> lines = OpeningVariations.of(opening, humanSide);
+        begin(
+                OpeningVariations.pick(lines, lastLineId, random),
                 humanSide,
                 hintsEnabled,
-                opponentDeviates);
+                opponentDeviates,
+                lines.size() > 1);
     }
 
     /**
-     * Starts a drill of exactly {@code line}, with no choice of variation: to repeat the line just
-     * drilled, or to take up a saved one.
+     * Starts a drill of exactly {@code line}, with no choice of variation: an opening's main line
+     * for a trainee who does not want variations, the line just drilled again, or a saved one. The
+     * line is named from its first move, as there is nothing to find out.
      */
     public void startLine(
             OpeningLine line, Side humanSide, boolean hintsEnabled, boolean opponentDeviates) {
+        begin(line, humanSide, hintsEnabled, opponentDeviates, false);
+    }
+
+    private void begin(
+            OpeningLine line,
+            Side humanSide,
+            boolean hintsEnabled,
+            boolean opponentDeviates,
+            boolean concealed) {
         cancelScheduledBookMove();
         lastLineId = line.id();
-        session = new TrainingSession(line, humanSide, hintsEnabled, opponentDeviates);
+        session = new TrainingSession(line, humanSide, hintsEnabled, opponentDeviates, concealed);
         bookMovePending = false;
         bookMoveWasCapture = false;
         guidingHumanMove = false;

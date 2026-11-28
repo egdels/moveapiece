@@ -36,6 +36,9 @@ import java.util.Objects;
  * @param opponentDeviates trainer only: whether the book side may leave the line the way a human
  *     opponent would (Maia at the remembered rating), after which the game goes on against Maia;
  *     kept for every opponent, like {@code hintsEnabled}
+ * @param variations trainer only: whether each drill takes one of the opening's variations ({@code
+ *     OpeningVariations}) instead of always its main line; kept for every opponent, like {@code
+ *     hintsEnabled}
  */
 public record GameSetup(
         Opponent opponent,
@@ -44,7 +47,8 @@ public record GameSetup(
         boolean hintsEnabled,
         boolean chess960,
         PuzzleDifficulty puzzleDifficulty,
-        boolean opponentDeviates) {
+        boolean opponentDeviates,
+        boolean variations) {
 
     /** What both front ends start in: Human vs Stockfish, human as White. */
     public static final GameSetup DEFAULT =
@@ -66,6 +70,26 @@ public record GameSetup(
         if (puzzleDifficulty == null) {
             puzzleDifficulty = PuzzleDifficulty.NORMAL;
         }
+    }
+
+    /** A setup whose trainer drills the opening's main line. */
+    public GameSetup(
+            Opponent opponent,
+            Side side,
+            OpeningLine opening,
+            boolean hintsEnabled,
+            boolean chess960,
+            PuzzleDifficulty puzzleDifficulty,
+            boolean opponentDeviates) {
+        this(
+                opponent,
+                side,
+                opening,
+                hintsEnabled,
+                chess960,
+                puzzleDifficulty,
+                opponentDeviates,
+                false);
     }
 
     /** A setup whose trainer opponent keeps to the line. */
@@ -119,7 +143,27 @@ public record GameSetup(
     /** This setup with the trainer's opponent free to leave the line, or not. */
     public GameSetup withOpponentDeviates(boolean deviates) {
         return new GameSetup(
-                opponent, side, opening, hintsEnabled, chess960, puzzleDifficulty, deviates);
+                opponent,
+                side,
+                opening,
+                hintsEnabled,
+                chess960,
+                puzzleDifficulty,
+                deviates,
+                variations);
+    }
+
+    /** This setup with the trainer drilling the opening's variations, or only its main line. */
+    public GameSetup withVariations(boolean drillVariations) {
+        return new GameSetup(
+                opponent,
+                side,
+                opening,
+                hintsEnabled,
+                chess960,
+                puzzleDifficulty,
+                opponentDeviates,
+                drillVariations);
     }
 
     /** A trainer setup drilling {@code opening} as {@code side}. */

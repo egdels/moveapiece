@@ -130,6 +130,10 @@ final class GameSetupDialog {
         CheckBox hintsBox = new CheckBox(Messages.get("dialog_training_hint_checkbox"));
         hintsBox.setSelected(initial.hintsEnabled());
 
+        // Trainer only: each drill takes one of the opening's variations instead of its main line.
+        CheckBox variationsBox = new CheckBox(Messages.get("dialog_training_variations_checkbox"));
+        variationsBox.setSelected(initial.variations());
+
         // Trainer only: the book side may leave the line the way a human opponent would.
         CheckBox deviatesBox = new CheckBox(Messages.get("dialog_training_deviate_checkbox"));
         deviatesBox.setSelected(initial.opponentDeviates());
@@ -165,6 +169,7 @@ final class GameSetupDialog {
                         difficultyBox,
                         openingBox,
                         hintsBox,
+                        variationsBox,
                         deviatesBox);
         // No explicit prefHeight: unlike the old opening-trainer-only dialog, this one's height
         // must vary with which opponent is selected (the search list below is only shown for the
@@ -187,6 +192,8 @@ final class GameSetupDialog {
                     openingBox.setManaged(isTrainer);
                     hintsBox.setVisible(isTrainer);
                     hintsBox.setManaged(isTrainer);
+                    variationsBox.setVisible(isTrainer);
+                    variationsBox.setManaged(isTrainer);
                     deviatesBox.setVisible(isTrainer);
                     deviatesBox.setManaged(isTrainer);
                     boolean offersChess960 = !isTrainer && !isPuzzle;
@@ -256,13 +263,14 @@ final class GameSetupDialog {
                                             ? PuzzleDifficulty.HARDER
                                             : PuzzleDifficulty.NORMAL;
                     return new GameSetup(
-                            opponent,
-                            side,
-                            opening,
-                            hintsBox.isSelected(),
-                            chess960Box.isSelected(),
-                            difficulty,
-                            deviatesBox.isSelected());
+                                    opponent,
+                                    side,
+                                    opening,
+                                    hintsBox.isSelected(),
+                                    chess960Box.isSelected(),
+                                    difficulty,
+                                    deviatesBox.isSelected())
+                            .withVariations(variationsBox.isSelected());
                 });
 
         return dialog;

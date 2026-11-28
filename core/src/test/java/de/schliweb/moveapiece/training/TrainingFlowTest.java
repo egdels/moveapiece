@@ -758,8 +758,7 @@ public class TrainingFlowTest {
         board.connected = false;
         OpeningLine italian = OpeningRepository.byId("italian");
         OpeningLine twoKnights = OpeningRepository.byId("italian:two_knights");
-        flow.startLine(twoKnights, Side.WHITE, true, false);
-        flow.advance();
+        startPicking(italian, Side.WHITE, twoKnights);
 
         // 1. e4 e5 2. Nf3 Nc6 3. Bc4: still any Italian Game.
         for (String white : new String[] {"e2e4", "g1f3", "f1c4"}) {
@@ -783,8 +782,7 @@ public class TrainingFlowTest {
     public void mainLineDrilledNextToVariations_keepsItsLengthToItselfUntilItShows() {
         board.connected = false;
         OpeningLine italian = OpeningRepository.byId("italian");
-        flow.startLine(italian, Side.WHITE, true, false);
-        flow.advance();
+        startPicking(italian, Side.WHITE, italian);
         // With White the Italian parts from its last variation at Black's fifth move, ply 9.
         assertEquals(10, OpeningVariations.revealPly(italian, Side.WHITE));
         for (String white : new String[] {"e2e4", "g1f3", "f1c4", "c2c3", "d2d3"}) {
@@ -796,6 +794,35 @@ public class TrainingFlowTest {
         // A line of its own, like every test line here, has nothing to hide.
         flow.start(RUY_LOPEZ, Side.WHITE, true);
         assertTrue(flow.session().isLineRevealed());
+    }
+
+    @Test
+    public void lineStartedAsItIs_isNamedAndMeasuredFromItsFirstMove() {
+        board.connected = false;
+        OpeningLine italian = OpeningRepository.byId("italian");
+        OpeningLine twoKnights = OpeningRepository.byId("italian:two_knights");
+        // The main line, for a trainee who does not want variations.
+        for (int i = 0; i < 5; i++) {
+            flow.startLine(italian, Side.WHITE, true, false);
+            assertTrue(flow.session().line() == italian);
+            assertTrue(flow.session().isLineRevealed());
+        }
+        // A variation that is repeated: the trainee knows what is coming.
+        flow.startLine(twoKnights, Side.WHITE, true, false);
+        assertTrue(flow.session().shownLine() == twoKnights);
+        assertTrue(flow.session().isLineRevealed());
+    }
+
+    /** Starts drills of {@code opening} until the trainer happens to pick {@code wanted}. */
+    private void startPicking(OpeningLine opening, Side side, OpeningLine wanted) {
+        for (int i = 0; i < 1000; i++) {
+            flow.start(opening, side, true);
+            if (flow.session().line() == wanted) {
+                flow.advance();
+                return;
+            }
+        }
+        throw new AssertionError(wanted.id() + " was never picked");
     }
 
     @Test

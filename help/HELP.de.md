@@ -55,8 +55,9 @@ nächste Mal.
   Antwort an; mit „Zugvorschlag anzeigen“ markiert sie diese Antwort. Am
   Ende kannst du die Linie wiederholen, eine andere wählen oder frei
   weiterspielen.
-- Jede Eröffnung hat mehrere Varianten. Jeder Start nimmt eine davon,
-  eine andere als zuletzt, und nennt sie, sobald die Wahl der anderen
+- Jede Eröffnung hat mehrere Varianten. Ist dort **Varianten spielen**
+  angehakt, nimmt jeder Start eine davon statt der Hauptvariante, eine
+  andere als zuletzt, und nennt sie, sobald die Wahl der anderen
   Seite auf dem Brett steht. Für dich gibt es weiterhin in jeder Stellung
   genau einen richtigen Zug. Die Varianten hängen von der Farbe ab, die
   du übst: Mit Weiß triffst du auf die Möglichkeiten von Schwarz, mit

@@ -18,6 +18,7 @@ public class TrainingSession {
     private final Side humanSide;
     private final boolean hintsEnabled;
     private final boolean opponentDeviates;
+    private final boolean concealed;
     private int plyIndex = 0;
 
     public TrainingSession(OpeningLine line, Side humanSide, boolean hintsEnabled) {
@@ -26,6 +27,20 @@ public class TrainingSession {
 
     public TrainingSession(
             OpeningLine line, Side humanSide, boolean hintsEnabled, boolean opponentDeviates) {
+        this(line, humanSide, hintsEnabled, opponentDeviates, false);
+    }
+
+    /**
+     * @param concealed whether the line was picked from several of its opening, so that the trainee
+     *     is not to know which it is before the board shows it
+     */
+    public TrainingSession(
+            OpeningLine line,
+            Side humanSide,
+            boolean hintsEnabled,
+            boolean opponentDeviates,
+            boolean concealed) {
+        this.concealed = concealed;
         this.line = line;
         this.humanSide = humanSide;
         this.hintsEnabled = hintsEnabled;
@@ -54,11 +69,11 @@ public class TrainingSession {
     }
 
     /**
-     * The line to name on screen: the opening alone until the book side's choice of variation has
-     * shown itself on the board, then the variation.
+     * The line to name on screen: the line itself, or - if it was picked from several - the opening
+     * alone until the book side's choice of variation has shown itself on the board.
      */
     public OpeningLine shownLine() {
-        return plyIndex < OpeningVariations.revealPly(line)
+        return concealed && plyIndex < OpeningVariations.revealPly(line)
                 ? OpeningVariations.openingOf(line)
                 : line;
     }
@@ -68,7 +83,7 @@ public class TrainingSession {
      * length is not to be shown either: the lines of an opening differ in it.
      */
     public boolean isLineRevealed() {
-        return plyIndex >= OpeningVariations.revealPly(line, humanSide);
+        return !concealed || plyIndex >= OpeningVariations.revealPly(line, humanSide);
     }
 
     public int plyIndex() {

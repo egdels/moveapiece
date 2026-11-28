@@ -56,7 +56,8 @@ souvient pour la prochaine fois.
   n'accepte que la bonne réponse ; avec « Afficher une suggestion de
   coup », elle marque cette réponse. À la fin, vous pouvez recommencer la
   ligne, en choisir une autre ou continuer librement.
-- Chaque ouverture a plusieurs variantes. Chaque départ en prend une,
+- Chaque ouverture a plusieurs variantes. Si **Jouer les variantes** y
+  est coché, chaque départ en prend une au lieu de la ligne principale,
   différente de la précédente, et la nomme dès que le choix de l'autre
   camp est sur l'échiquier. Il n'y a toujours qu'un seul bon coup pour
   vous dans chaque position. Les variantes dépendent de la couleur que

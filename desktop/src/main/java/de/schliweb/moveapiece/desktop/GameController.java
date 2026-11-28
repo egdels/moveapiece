@@ -1949,7 +1949,7 @@ final class GameController
                             setup.side(),
                             setup.hintsEnabled(),
                             setup.opponentDeviates(),
-                            false);
+                            !setup.variations());
             case PUZZLE -> startPuzzles();
         }
     }
@@ -2460,8 +2460,9 @@ final class GameController
     // ---- opening trainer ------------------------------------------------------
 
     /**
-     * @param exactLine true to drill {@code opening} as it is (repeating a line); false to let the
-     *     trainer pick one of the opening's variations
+     * @param exactLine true to drill {@code opening} as it is (its main line for a trainee who has
+     *     not asked for variations, or a line being repeated); false to let the trainer pick one of
+     *     the opening's variations
      */
     private void startTraining(
             OpeningLine opening,
@@ -2736,13 +2737,14 @@ final class GameController
         // Explicitly chosen by the user, so it is what the board's NEW GAME button repeats next.
         rememberSetup(
                 new GameSetup(
-                        choice.get().opponent(),
-                        trainedSide,
-                        null,
-                        true,
-                        false,
-                        lastSetup.puzzleDifficulty(),
-                        lastSetup.opponentDeviates()));
+                                choice.get().opponent(),
+                                trainedSide,
+                                null,
+                                true,
+                                false,
+                                lastSetup.puzzleDifficulty(),
+                                lastSetup.opponentDeviates())
+                        .withVariations(lastSetup.variations()));
         switch (choice.get().opponent()) {
             case STOCKFISH -> {
                 mode = Mode.HUMAN_VS_STOCKFISH;

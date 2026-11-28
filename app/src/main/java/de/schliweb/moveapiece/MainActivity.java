@@ -1619,7 +1619,8 @@ public class MainActivity extends AppCompatActivity
                 lastSetup.opening(),
                 lastSetup.hintsEnabled(),
                 lastSetup.chess960(),
-                lastSetup.opponentDeviates());
+                lastSetup.opponentDeviates(),
+                lastSetup.variations());
     }
 
     private static GameMode modeFor(Opponent opponent) {
@@ -1700,6 +1701,7 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.openingSpinner.setSelection(Math.max(0, openingIndex));
         dialogBinding.hintCheckBox.setChecked(lastSetup.hintsEnabled());
         dialogBinding.deviateCheckBox.setChecked(lastSetup.opponentDeviates());
+        dialogBinding.variationsCheckBox.setChecked(lastSetup.variations());
         dialogBinding.chess960CheckBox.setChecked(lastSetup.chess960());
         dialogBinding.difficultyGroup.check(
                 lastSetup.puzzleDifficulty() == PuzzleDifficulty.EASIER
@@ -1744,26 +1746,32 @@ public class MainActivity extends AppCompatActivity
                                         // kept for the other opponents.
                                         rememberSetup(
                                                 new GameSetup(
-                                                        Opponent.PUZZLE,
-                                                        chosenColor,
-                                                        null,
-                                                        dialogBinding.hintCheckBox.isChecked(),
-                                                        false,
-                                                        chosenDifficulty,
-                                                        dialogBinding.deviateCheckBox.isChecked()));
+                                                                Opponent.PUZZLE,
+                                                                chosenColor,
+                                                                null,
+                                                                dialogBinding.hintCheckBox
+                                                                        .isChecked(),
+                                                                false,
+                                                                chosenDifficulty,
+                                                                dialogBinding.deviateCheckBox
+                                                                        .isChecked())
+                                                        .withVariations(
+                                                                dialogBinding.variationsCheckBox
+                                                                        .isChecked()));
                                         startPuzzles();
                                         return;
                                     }
                                     // Kept for the next puzzles, whatever is started now.
                                     rememberSetup(
                                             new GameSetup(
-                                                    lastSetup.opponent(),
-                                                    lastSetup.side(),
-                                                    lastSetup.opening(),
-                                                    lastSetup.hintsEnabled(),
-                                                    lastSetup.chess960(),
-                                                    chosenDifficulty,
-                                                    lastSetup.opponentDeviates()));
+                                                            lastSetup.opponent(),
+                                                            lastSetup.side(),
+                                                            lastSetup.opening(),
+                                                            lastSetup.hintsEnabled(),
+                                                            lastSetup.chess960(),
+                                                            chosenDifficulty,
+                                                            lastSetup.opponentDeviates())
+                                                    .withVariations(lastSetup.variations()));
                                     int chosenElo =
                                             ELO_MIN + dialogBinding.strengthSeekBar.getProgress();
                                     int chosenMaiaRating =
@@ -1798,7 +1806,8 @@ public class MainActivity extends AppCompatActivity
                                             chosenOpening,
                                             chosenHints,
                                             chosenChess960,
-                                            dialogBinding.deviateCheckBox.isChecked());
+                                            dialogBinding.deviateCheckBox.isChecked(),
+                                            dialogBinding.variationsCheckBox.isChecked());
                                 })
                         .setNegativeButton(R.string.action_cancel, null)
                         .show();
@@ -1863,6 +1872,7 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.openingSpinner.setVisibility(openingVisibility);
         dialogBinding.hintCheckBox.setVisibility(openingVisibility);
         dialogBinding.deviateCheckBox.setVisibility(openingVisibility);
+        dialogBinding.variationsCheckBox.setVisibility(openingVisibility);
         dialogBinding.chess960CheckBox.setVisibility(
                 GameSetup.supportsChess960(opponentFor(dialogMode))
                         ? android.view.View.VISIBLE
@@ -1906,7 +1916,8 @@ public class MainActivity extends AppCompatActivity
             OpeningLine chosenOpening,
             boolean hintsEnabled,
             boolean chess960,
-            boolean opponentDeviates) {
+            boolean opponentDeviates,
+            boolean variations) {
         searchFlow.abandonPendingSearches();
         trainingFlow.stop();
         stopPuzzles();
@@ -1916,13 +1927,14 @@ public class MainActivity extends AppCompatActivity
         boolean pairedEngine = chosenMode == GameMode.ENGINE || chosenMode == GameMode.MAIA;
         rememberSetup(
                 new GameSetup(
-                        opponentFor(chosenMode),
-                        pairedEngine ? chosenSide.flip() : chosenSide,
-                        chosenOpening,
-                        hintsEnabled,
-                        chess960,
-                        lastSetup.puzzleDifficulty(),
-                        opponentDeviates));
+                                opponentFor(chosenMode),
+                                pairedEngine ? chosenSide.flip() : chosenSide,
+                                chosenOpening,
+                                hintsEnabled,
+                                chess960,
+                                lastSetup.puzzleDifficulty(),
+                                opponentDeviates)
+                        .withVariations(variations));
 
         mode = chosenMode;
         engineSide =
@@ -1932,7 +1944,8 @@ public class MainActivity extends AppCompatActivity
         engineElo = chosenElo;
         settings.setEngineElo(engineElo);
         if (mode == GameMode.TRAINING) {
-            if (repeatSameLine) {
+            // The line as it is: a repeated one, or the main line if no variations are wanted.
+            if (repeatSameLine || !variations) {
                 trainingFlow.startLine(chosenOpening, chosenSide, hintsEnabled, opponentDeviates);
             } else {
                 trainingFlow.start(chosenOpening, chosenSide, hintsEnabled, opponentDeviates);
@@ -3096,7 +3109,8 @@ public class MainActivity extends AppCompatActivity
                                             line,
                                             hintsEnabled,
                                             false,
-                                            opponentDeviates);
+                                            opponentDeviates,
+                                            lastSetup.variations());
                                 })
                         .setNegativeButton(
                                 R.string.action_pick_opening, (d, w) -> showNewGameDialog())
@@ -3169,13 +3183,14 @@ public class MainActivity extends AppCompatActivity
                                     // NEW GAME button repeats next.
                                     rememberSetup(
                                             new GameSetup(
-                                                    chosen,
-                                                    trainedSide,
-                                                    null,
-                                                    true,
-                                                    false,
-                                                    lastSetup.puzzleDifficulty(),
-                                                    lastSetup.opponentDeviates()));
+                                                            chosen,
+                                                            trainedSide,
+                                                            null,
+                                                            true,
+                                                            false,
+                                                            lastSetup.puzzleDifficulty(),
+                                                            lastSetup.opponentDeviates())
+                                                    .withVariations(lastSetup.variations()));
                                     if (dialogBinding.opponentEngine.isChecked()) {
                                         mode = GameMode.ENGINE;
                                         engineSide =

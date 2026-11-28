@@ -25,6 +25,7 @@
     <string name="color_black">Schwarz</string>
     <string name="dialog_opening_title">Eröffnung</string>
     <string name="dialog_training_hint_checkbox">Zugvorschlag anzeigen</string>
+    <string name="dialog_training_variations_checkbox">Varianten spielen</string>
     <string name="dialog_training_deviate_checkbox">Gegner darf die Linie verlassen (Maia)</string>
     <string name="status_line_left_format">Maia (%1$d) hat die Linie verlassen – frei weiterspielen</string>
     <string name="dialog_chess960_checkbox">Chess960 (zufällige Startaufstellung)</string>

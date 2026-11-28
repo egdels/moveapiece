@@ -168,4 +168,18 @@ public class GameSetupTest {
         assertTrue(
                 GameSetup.fromKeys("trainer", "BLACK", "italian:evans", true).opening() == italian);
     }
+
+    @Test
+    public void variations_areOffByDefaultAndKeptLikeTheOtherTrainerChoices() {
+        assertFalse(GameSetup.DEFAULT.variations());
+        assertFalse(GameSetup.fromKeys("trainer", "WHITE", "italian", true).variations());
+        GameSetup trainer =
+                GameSetup.fromKeys("trainer", "WHITE", "italian", true).withVariations(true);
+        assertTrue(trainer.variations());
+        assertEquals("italian", trainer.openingId());
+        // Neither choice disturbs the other.
+        assertTrue(trainer.withOpponentDeviates(true).variations());
+        assertTrue(trainer.withOpponentDeviates(true).withVariations(false).opponentDeviates());
+        assertTrue(GameSetup.of(Opponent.STOCKFISH, Side.BLACK).withVariations(true).variations());
+    }
 }

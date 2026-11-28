@@ -55,8 +55,9 @@ successiva.
   giusta; con «Mostra suggerimento mossa» evidenzia quella risposta. Alla
   fine puoi ripetere la linea, sceglierne un'altra o continuare
   liberamente.
-- Ogni apertura ha più varianti. Ogni avvio ne prende una, diversa
-  dalla precedente, e la nomina appena la scelta dell'altra parte è sulla
+- Ogni apertura ha più varianti. Con **Gioca le varianti** spuntato lì,
+  ogni avvio ne prende una invece della linea principale, diversa dalla
+  precedente, e la nomina appena la scelta dell'altra parte è sulla
   scacchiera. Per te resta una sola mossa giusta in ogni posizione. Le
   varianti dipendono dal colore che alleni: con il Bianco incontri le
   scelte del Nero, con il Nero quelle del Bianco.
