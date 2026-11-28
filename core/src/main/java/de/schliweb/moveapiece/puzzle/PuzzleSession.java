@@ -158,6 +158,16 @@ public final class PuzzleSession<M> {
         return rating;
     }
 
+    /**
+     * Replaces the rating and saves it: {@link PuzzleRating#START} when the trainee resets it. What
+     * the current puzzle did to the old rating is forgotten with it.
+     */
+    public void setRating(PuzzleRating rating) {
+        this.rating = rating;
+        ratingDelta = null;
+        store.savePuzzleRating(rating);
+    }
+
     /** How the current puzzle changed the rating, once it was rated; null before. */
     public Integer ratingDelta() {
         return ratingDelta;

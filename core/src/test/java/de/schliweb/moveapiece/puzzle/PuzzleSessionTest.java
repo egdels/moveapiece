@@ -7,6 +7,7 @@ package de.schliweb.moveapiece.puzzle;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
@@ -256,5 +257,20 @@ public class PuzzleSessionTest {
 
         @Override
         public void puzzleComplete(Puzzle puzzle, boolean solved) {}
+    }
+
+    @Test
+    public void setRating_replacesAndSavesTheRating_andForgetsTheLastChange() {
+        session.puzzleStarted();
+        session.puzzleRated(puzzle("p1", 1500), true);
+        assertNotNull(session.ratingDelta());
+        int saved = savedRatings.size();
+
+        session.setRating(PuzzleRating.START);
+
+        assertEquals(PuzzleRating.START, session.rating());
+        assertNull(session.ratingDelta());
+        assertEquals(saved + 1, savedRatings.size());
+        assertEquals(PuzzleRating.START, savedRatings.get(saved));
     }
 }

@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.ToIntFunction;
 
 /**
  * The variations of the trainer's openings: for each opening of {@link OpeningRepository} and each
@@ -492,6 +493,18 @@ public final class OpeningVariations {
      * {@code lastId} if there is another, so that two drills in a row differ.
      */
     public static OpeningLine pick(List<OpeningLine> lines, String lastId, Random random) {
+        return pick(lines, lastId, random, line -> 1);
+    }
+
+    /**
+     * {@link #pick(List, String, Random)} with the lines weighted: a line of weight 3 is picked
+     * three times as often as one of weight 1. Weights are at least 1.
+     */
+    public static OpeningLine pick(
+            List<OpeningLine> lines,
+            String lastId,
+            Random random,
+            ToIntFunction<OpeningLine> weight) {
         List<OpeningLine> candidates = new ArrayList<>();
         for (OpeningLine line : lines) {
             if (!line.id().equals(lastId)) {
@@ -501,7 +514,18 @@ public final class OpeningVariations {
         if (candidates.isEmpty()) {
             candidates = lines;
         }
-        return candidates.get(random.nextInt(candidates.size()));
+        int total = 0;
+        for (OpeningLine line : candidates) {
+            total += Math.max(1, weight.applyAsInt(line));
+        }
+        int drawn = random.nextInt(total);
+        for (OpeningLine line : candidates) {
+            drawn -= Math.max(1, weight.applyAsInt(line));
+            if (drawn < 0) {
+                return line;
+            }
+        }
+        return candidates.get(candidates.size() - 1);
     }
 
     /** Index of the first ply at which two lines differ, or the shorter one's length. */
