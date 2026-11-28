@@ -121,6 +121,26 @@ public class OpeningDebriefTest {
     }
 
     @Test
+    public void movesAfterTheLine_areThoseOfTheSideAskedFor() {
+        // Six plies after the line: three by each side.
+        assertEquals(3, debrief(Set.of(Side.WHITE), new int[16]).movesAfterLine());
+        assertEquals(3, debrief(Set.of(Side.BLACK), new int[16]).movesAfterLine());
+        assertEquals(3, debrief(Set.of(Side.WHITE, Side.BLACK), new int[16]).movesAfterLine());
+
+        // The line ends with Black's fifth move; White plays one more and the game stops.
+        List<String> game = new ArrayList<>(GAME.subList(0, 11));
+        OpeningMatch match = OpeningMatch.find(game);
+        PostGameReport report = PostGameReport.of(game, evals(new int[11]), SAN, 0, 10);
+        assertEquals(
+                1,
+                OpeningDebrief.of(match, report, game, SAN, Set.of(Side.WHITE)).movesAfterLine());
+        // Black has not moved since: nothing to say about Black's play after the line.
+        assertEquals(
+                0,
+                OpeningDebrief.of(match, report, game, SAN, Set.of(Side.BLACK)).movesAfterLine());
+    }
+
+    @Test
     public void gameThatEndsWithTheLine_hasNoMovesAfterIt() {
         List<String> line = OpeningRepository.byId("italian").uciMoves();
         OpeningMatch match = OpeningMatch.find(line);

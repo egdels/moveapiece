@@ -26,7 +26,8 @@ import java.util.Set;
  *     null if there was none
  * @param mistakeMove which of its side's moves after the line that mistake was, counted from 1; 0
  *     without a mistake
- * @param movesAfterLine how many moves were played after the line, a move by each side counted once
+ * @param movesAfterLine how many moves the side asked for played after the line; with both sides
+ *     asked for, a move by each counted once
  */
 public record OpeningDebrief(
         OpeningLine line,
@@ -72,6 +73,18 @@ public record OpeningDebrief(
                 last < sanMoves.size() ? sanMoves.get(last) : uciMoves.get(last),
                 firstMistake,
                 mistakeMove,
-                (uciMoves.size() - bookPlies + 1) / 2);
+                movesAfterLine(uciMoves.size(), bookPlies, sides));
+    }
+
+    /** The moves after the line by the side whose mistakes count, or full moves for both. */
+    private static int movesAfterLine(int plies, int bookPlies, Set<Side> sides) {
+        if (sides.size() != 1) {
+            return (plies - bookPlies + 1) / 2;
+        }
+        int own = 0;
+        for (int ply = bookPlies; ply < plies; ply++) {
+            own += sides.contains(ply % 2 == 0 ? Side.WHITE : Side.BLACK) ? 1 : 0;
+        }
+        return own;
     }
 }
