@@ -85,8 +85,8 @@ successiva.
   e non è un errore; una mossa sbagliata completa segnalata dalla
   scacchiera lo è.
 - **Progressi** nel menu mostra il tuo punteggio problemi e, per ogni
-  apertura e colore, quante delle sue linee sono acquisite. Entrambi si
-  possono azzerare lì.
+  apertura e colore, se la sua linea principale è acquisita o, se giochi
+  le varianti, quante di esse lo sono. Entrambi si possono azzerare lì.
 - La **Libreria delle aperture** nel menu mostra ogni apertura mossa per
   mossa, senza partita, con tutte le varianti tra cui scegliere.
 

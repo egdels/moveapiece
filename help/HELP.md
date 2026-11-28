@@ -78,7 +78,8 @@ the New Game dialog, and the app remembers it for next time.
   electronic board a piece put on a wrong square shows as a mismatch and
   is no mistake; a whole wrong move that the board reports is one.
 - **Progress** in the menu shows your puzzle rating and, for each opening
-  and colour, how many of its lines are solid. Both can be reset there.
+  and colour, whether its main line is solid - or, if you play
+  variations, how many of them are. Both can be reset there.
 - The **Opening Library** in the menu shows each opening move by move,
   without a game, with every variation to choose from.
 

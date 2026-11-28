@@ -82,7 +82,8 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   verkeerd veld als afwijking en is het geen fout; een volledige
   verkeerde zet die het bord meldt, is er wel een.
 - **Voortgang** in het menu toont je puzzelrating en per opening en
-  kleur hoeveel van haar lijnen zitten. Beide kun je daar terugzetten.
+  kleur of de hoofdvariant zit - of, als je varianten speelt, hoeveel
+  daarvan. Beide kun je daar terugzetten.
 - De **Openingsbibliotheek** in het menu toont elke opening zet voor zet,
   zonder partij, met alle varianten om uit te kiezen.
 

@@ -86,8 +86,9 @@ nächste Mal.
   Abweichung und ist kein Fehler; ein vollständiger falscher Zug, den das
   Brett meldet, ist einer.
 - **Fortschritt** im Menü zeigt deine Puzzle-Wertung und für jede
-  Eröffnung und Farbe, wie viele ihrer Linien sitzen. Beides lässt sich
-  dort zurücksetzen.
+  Eröffnung und Farbe, ob die Hauptvariante sitzt - oder, wenn du
+  Varianten spielst, wie viele davon. Beides lässt sich dort
+  zurücksetzen.
 - Die **Eröffnungsbibliothek** im Menü zeigt jede Eröffnung Zug für Zug,
   ohne Partie, mit allen Varianten zur Auswahl.
 

@@ -296,7 +296,7 @@
     <string name="progress_puzzle_rating_format">Puzzelrating: %1$d</string>
     <string name="progress_puzzles_played_format">Gespeelde puzzels: %1$d</string>
     <string name="progress_openings_heading">Openingen</string>
-    <string name="progress_openings_explanation">Per kleur: hoeveel lijnen van de opening zitten. Een lijn zit na drie beurten op rij zonder fout en zonder zetsuggestie.</string>
+    <string name="progress_openings_explanation">Per kleur: of de hoofdvariant van de opening zit - of, met \"Varianten spelen\" aangevinkt in Nieuw spel, hoeveel van haar varianten. Een lijn zit na drie beurten op rij zonder fout en zonder zetsuggestie.</string>
     <string name="progress_status_new">nieuw</string>
     <string name="progress_status_shaky">wankel</string>
     <string name="progress_status_solid">zit</string>

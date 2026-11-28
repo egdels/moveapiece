@@ -12,6 +12,7 @@ import static org.junit.Assert.assertTrue;
 
 import com.github.bhlangonijr.chesslib.Side;
 import de.schliweb.moveapiece.training.TrainingProgress.Status;
+import java.util.List;
 import org.junit.Test;
 
 /**
@@ -79,9 +80,10 @@ public class TrainingProgressTest {
     }
 
     @Test
-    public void summary_countsAnOpeningsLinesForOneColour() {
+    public void summary_withVariations_countsTheOpeningsLinesForOneColour() {
         // With White: the main line, the Two Knights and the line with 5...d6.
-        TrainingProgress.Summary untouched = TrainingProgress.EMPTY.summary(ITALIAN, Side.WHITE);
+        TrainingProgress.Summary untouched =
+                TrainingProgress.EMPTY.summary(ITALIAN, Side.WHITE, true);
         assertEquals(new TrainingProgress.Summary(0, 0, 3), untouched);
         assertEquals(Status.NEW, untouched.status());
 
@@ -91,7 +93,7 @@ public class TrainingProgressTest {
         }
         progress =
                 progress.afterPractice(OpeningRepository.byId("italian:two_knights"), Side.WHITE);
-        TrainingProgress.Summary some = progress.summary(ITALIAN, Side.WHITE);
+        TrainingProgress.Summary some = progress.summary(ITALIAN, Side.WHITE, true);
         assertEquals(new TrainingProgress.Summary(1, 2, 3), some);
         assertEquals(Status.SHAKY, some.status());
         assertTrue(some.isPartlySolid());
@@ -101,22 +103,50 @@ public class TrainingProgressTest {
         assertFalse(new TrainingProgress.Summary(3, 3, 3).isPartlySolid());
         // Black's lines are others; the main line is drilled with either colour, but counted
         // per colour.
-        assertEquals(Status.NEW, progress.summary(ITALIAN, Side.BLACK).status());
+        assertEquals(Status.NEW, progress.summary(ITALIAN, Side.BLACK, true).status());
 
         for (OpeningLine line : OpeningVariations.of(ITALIAN, Side.WHITE)) {
             for (int i = 0; i < 3; i++) {
                 progress = progress.afterCleanRun(line, Side.WHITE);
             }
         }
-        assertEquals(Status.SOLID, progress.summary(ITALIAN, Side.WHITE).status());
+        assertEquals(Status.SOLID, progress.summary(ITALIAN, Side.WHITE, true).status());
     }
 
     @Test
-    public void summary_countsTheMainLineAlsoWhereItIsNoVariation() {
-        // The Najdorf's main line is drilled without variations only; its three variations for
-        // White continue it.
-        OpeningLine najdorf = OpeningRepository.byId("sicilian_najdorf");
-        assertEquals(4, TrainingProgress.EMPTY.summary(najdorf, Side.WHITE).total());
+    public void summary_withoutVariations_isTheMainLineAlone() {
+        TrainingProgress progress = TrainingProgress.EMPTY;
+        for (int i = 0; i < 3; i++) {
+            progress = progress.afterCleanRun(ITALIAN, Side.WHITE);
+        }
+        assertEquals(
+                new TrainingProgress.Summary(1, 1, 1),
+                progress.summary(ITALIAN, Side.WHITE, false));
+        assertEquals(Status.SOLID, progress.summary(ITALIAN, Side.WHITE, false).status());
+    }
+
+    @Test
+    public void everyOpening_canBecomeSolidWhicheverWayItIsDrilled() {
+        // The Najdorf's main line is drilled without variations only; its variations continue
+        // it. Neither way of drilling waits for lines the other one has.
+        for (OpeningLine opening : OpeningRepository.ALL) {
+            for (Side side : new Side[] {Side.WHITE, Side.BLACK}) {
+                for (boolean variations : new boolean[] {false, true}) {
+                    TrainingProgress progress = TrainingProgress.EMPTY;
+                    List<OpeningLine> drilled =
+                            variations ? OpeningVariations.of(opening, side) : List.of(opening);
+                    for (OpeningLine line : drilled) {
+                        for (int i = 0; i < 3; i++) {
+                            progress = progress.afterCleanRun(line, side);
+                        }
+                    }
+                    assertEquals(
+                            opening.id() + " " + side + " " + variations,
+                            Status.SOLID,
+                            progress.summary(opening, side, variations).status());
+                }
+            }
+        }
     }
 
     @Test

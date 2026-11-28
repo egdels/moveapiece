@@ -105,13 +105,18 @@ public final class TrainingProgress {
     }
 
     /**
-     * The lines of {@code opening} a trainee with {@code trainee} can drill - its main line and its
-     * variations for that colour - and how many of them are solid.
+     * The lines of {@code opening} a trainee with {@code trainee} drills, and how many of them are
+     * solid: with {@code variations} the opening's lines for that colour, without them its main
+     * line alone - which in some openings is not one of the variations. So every opening can be
+     * solid whichever way the trainee drills.
      */
-    public Summary summary(OpeningLine opening, Side trainee) {
+    public Summary summary(OpeningLine opening, Side trainee, boolean variations) {
         Set<OpeningLine> lines = new LinkedHashSet<>();
-        lines.add(opening);
-        lines.addAll(OpeningVariations.of(opening, trainee));
+        if (variations) {
+            lines.addAll(OpeningVariations.of(opening, trainee));
+        } else {
+            lines.add(opening);
+        }
         int solid = 0;
         int tried = 0;
         for (OpeningLine line : lines) {

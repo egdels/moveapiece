@@ -1162,6 +1162,26 @@ public class TrainingFlowTest {
     }
 
     @Test
+    public void resumeOfADrillWithVariations_keepsTheVariationToItselfUntilItShows() {
+        OpeningLine italian = OpeningRepository.byId("italian");
+        OpeningLine twoKnights = OpeningRepository.byId("italian:two_knights");
+        // Saved after 1. e4 e5 2. Nf3: the Two Knights has not shown itself yet.
+        assertTrue(flow.resume(twoKnights, Side.WHITE, true, false, true, 3));
+        assertTrue(flow.session().shownLine() == italian);
+        assertFalse(flow.session().isLineRevealed());
+
+        // Saved after 3... Nf6, it is named at once.
+        assertTrue(flow.resume(twoKnights, Side.WHITE, true, false, true, 6));
+        assertTrue(flow.session().shownLine() == twoKnights);
+
+        // Without variations the line is what it is from its first move.
+        assertTrue(flow.resume(italian, Side.WHITE, true, false, false, 3));
+        assertTrue(flow.session().isLineRevealed());
+        assertTrue(flow.resume(twoKnights, Side.WHITE, true, false, 3));
+        assertTrue(flow.session().shownLine() == twoKnights);
+    }
+
+    @Test
     public void resume_atTheEndOfTheLineIsComplete() {
         assertTrue(flow.resume(SHORT, Side.WHITE, true, 2));
         assertTrue(flow.session().isComplete());

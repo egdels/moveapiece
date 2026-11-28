@@ -87,6 +87,8 @@ public class ProgressActivity extends AppCompatActivity {
         binding.resetPuzzlesButton.setEnabled(!rating.equals(PuzzleRating.START));
 
         TrainingProgress progress = settings.getTrainingProgress();
+        // What the trainee drills: an opening's variations, or its main line alone.
+        boolean variations = settings.getLastGameSetup().variations();
         binding.resetOpeningsButton.setEnabled(!progress.isEmpty());
         binding.openingsTable.removeAllViews();
         binding.openingsTable.addView(
@@ -95,8 +97,8 @@ public class ProgressActivity extends AppCompatActivity {
             binding.openingsTable.addView(
                     row(
                             OpeningNames.displayName(this, opening),
-                            statusText(progress.summary(opening, Side.WHITE)),
-                            statusText(progress.summary(opening, Side.BLACK)),
+                            statusText(progress.summary(opening, Side.WHITE, variations)),
+                            statusText(progress.summary(opening, Side.BLACK, variations)),
                             false));
         }
     }

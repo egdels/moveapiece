@@ -296,7 +296,7 @@
     <string name="progress_puzzle_rating_format">Puzzle-Wertung: %1$d</string>
     <string name="progress_puzzles_played_format">Gespielte Puzzles: %1$d</string>
     <string name="progress_openings_heading">Eröffnungen</string>
-    <string name="progress_openings_explanation">Je Farbe: wie viele Linien der Eröffnung sitzen. Eine Linie sitzt nach drei Durchläufen in Folge ohne Fehler und ohne Zugvorschlag.</string>
+    <string name="progress_openings_explanation">Je Farbe: ob die Hauptvariante der Eröffnung sitzt – oder, wenn unter Neues Spiel „Varianten spielen“ angehakt ist, wie viele ihrer Varianten. Eine Linie sitzt nach drei Durchläufen in Folge ohne Fehler und ohne Zugvorschlag.</string>
     <string name="progress_status_new">neu</string>
     <string name="progress_status_shaky">wackelt</string>
     <string name="progress_status_solid">sitzt</string>

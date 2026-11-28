@@ -300,7 +300,7 @@
     <string name="progress_puzzle_rating_format">Puzzle rating: %1$d</string>
     <string name="progress_puzzles_played_format">Puzzles played: %1$d</string>
     <string name="progress_openings_heading">Openings</string>
-    <string name="progress_openings_explanation">For each colour: how many of the opening\'s lines are solid. A line is solid after three drills in a row without a mistake and without move hints.</string>
+    <string name="progress_openings_explanation">For each colour: whether the opening\'s main line is solid - or, with \"Play variations\" ticked in New Game, how many of its variations are. A line is solid after three drills in a row without a mistake and without move hints.</string>
     <string name="progress_status_new">new</string>
     <string name="progress_status_shaky">shaky</string>
     <string name="progress_status_solid">solid</string>

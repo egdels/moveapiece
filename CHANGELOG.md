@@ -27,8 +27,9 @@ candidates (`-rc`) and test tags are not listed.
   are. Drills with move hints are practice and do not count.
 
 - Progress, a new page in the menu of both apps: your puzzle rating and the
-  number of puzzles played, and for each opening and colour how many of its
-  lines are solid. Each of the two can be reset there.
+  number of puzzles played, and for each opening and colour whether its main
+  line is solid - or, with "Play variations", how many of its variations are.
+  Each of the two can be reset there.
 
 - Opening Trainer, in both apps: every one of the 20 openings now has
   several variations, 103 lines in all. With "Play variations" ticked in New

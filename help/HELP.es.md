@@ -85,8 +85,9 @@ la próxima vez.
   electrónico una pieza mal colocada aparece como diferencia y no es un
   error; una jugada incorrecta completa que el tablero comunica sí lo es.
 - **Progreso** en el menú muestra tu puntuación de ejercicios y, para
-  cada apertura y color, cuántas de sus líneas están dominadas. Ambos se
-  pueden restablecer allí.
+  cada apertura y color, si su línea principal está dominada o, si
+  juegas las variantes, cuántas de ellas lo están. Ambos se pueden
+  restablecer allí.
 - La **Biblioteca de aperturas** en el menú muestra cada apertura jugada
   a jugada, sin partida, con todas sus variantes para elegir.
 

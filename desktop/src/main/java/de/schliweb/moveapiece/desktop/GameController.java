@@ -275,6 +275,8 @@ final class GameController
     // which the flow then ignores by its id.
     private final java.util.ArrayDeque<Integer> pendingTrainerRequests =
             new java.util.ArrayDeque<>();
+    // The rating the current maiaEngine was loaded for, or -1 if none is loaded or loading failed.
+    private int loadedMaiaRating = -1;
     private long maiaRequestStartNanos;
     private PauseTransition pendingMaiaMove;
     private boolean waitingForEngineMove = false;
@@ -674,6 +676,7 @@ final class GameController
                             // A drill in progress was started from the remembered setup.
                             lastSetup.opponent() == Opponent.TRAINER
                                     && lastSetup.opponentDeviates(),
+                            lastSetup.opponent() == Opponent.TRAINER && lastSetup.variations(),
                             saved.trainingPly())) {
                 return false;
             }
@@ -2110,6 +2113,7 @@ final class GameController
             maiaEngine.shutdown();
         }
         maiaReady = false;
+        loadedMaiaRating = rating;
         pendingTrainerRequests.clear();
         MaiaEngine loadedEngine = new MaiaEngine(Platform::runLater);
         maiaEngine = loadedEngine;
@@ -2177,6 +2181,7 @@ final class GameController
             }
             loadedEngine.start(model);
         } catch (IOException e) {
+            loadedMaiaRating = -1;
             statusLabel.setText(Messages.get("status_maia_unavailable") + ": " + e.getMessage());
         }
     }
@@ -2603,6 +2608,7 @@ final class GameController
                 stage,
                 puzzleSession::rating,
                 trainingFlow::progress,
+                () -> lastSetup.variations(),
                 () -> {
                     puzzleSession.setRating(PuzzleRating.START);
                     refresh();
@@ -2622,7 +2628,12 @@ final class GameController
         TrainingSession session = trainingFlow.session();
         if (session != null && session.opponentDeviates()) {
             currentMaiaRating = Settings.getMaiaRating();
-            loadMaiaEngine(currentMaiaRating);
+            // An engine already loaded at this rating serves the next drill as well; reading the
+            // model again at every start would hold up the screen and leave Maia unready for the
+            // first questions.
+            if (maiaEngine == null || loadedMaiaRating != currentMaiaRating) {
+                loadMaiaEngine(currentMaiaRating);
+            }
         }
     }
 

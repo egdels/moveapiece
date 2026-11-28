@@ -297,7 +297,7 @@
     <string name="progress_puzzle_rating_format">Classement de problèmes : %1$d</string>
     <string name="progress_puzzles_played_format">Problèmes joués : %1$d</string>
     <string name="progress_openings_heading">Ouvertures</string>
-    <string name="progress_openings_explanation">Pour chaque couleur : combien de lignes de l\'ouverture sont acquises. Une ligne est acquise après trois passages de suite sans faute et sans suggestion de coup.</string>
+    <string name="progress_openings_explanation">Pour chaque couleur : si la ligne principale de l\'ouverture est acquise - ou, avec « Jouer les variantes » coché dans Nouvelle partie, combien de ses variantes le sont. Une ligne est acquise après trois passages de suite sans faute et sans suggestion de coup.</string>
     <string name="progress_status_new">nouvelle</string>
     <string name="progress_status_shaky">fragile</string>
     <string name="progress_status_solid">acquise</string>

@@ -34,11 +34,16 @@ import javafx.stage.Stage;
  */
 final class ProgressWindow {
 
+    /** The one window, while it is open: the menu brings it to the front instead of a second. */
+    private static Stage open;
+
     private ProgressWindow() {}
 
     /**
      * @param puzzleRating the current puzzle rating, read again after a reset
      * @param progress the current opening progress, read again after a reset
+     * @param variations whether the trainee drills variations (the remembered setup): the page then
+     *     counts an opening's variations, otherwise its main line
      * @param resetPuzzles puts the puzzle rating back to its start
      * @param resetOpenings forgets the opening progress
      */
@@ -46,8 +51,14 @@ final class ProgressWindow {
             Stage owner,
             Supplier<PuzzleRating> puzzleRating,
             Supplier<TrainingProgress> progress,
+            Supplier<Boolean> variations,
             Runnable resetPuzzles,
             Runnable resetOpenings) {
+        if (open != null) {
+            open.toFront();
+            open.requestFocus();
+            return;
+        }
         Stage stage = new Stage();
         stage.initOwner(owner);
         stage.setTitle(Messages.get("menu_progress"));
@@ -97,11 +108,17 @@ final class ProgressWindow {
                         name.setWrapText(true);
                         table.add(name, 0, row);
                         table.add(
-                                new Label(statusText(current.summary(opening, Side.WHITE))),
+                                new Label(
+                                        statusText(
+                                                current.summary(
+                                                        opening, Side.WHITE, variations.get()))),
                                 1,
                                 row);
                         table.add(
-                                new Label(statusText(current.summary(opening, Side.BLACK))),
+                                new Label(
+                                        statusText(
+                                                current.summary(
+                                                        opening, Side.BLACK, variations.get()))),
                                 2,
                                 row);
                         row++;
@@ -143,6 +160,16 @@ final class ProgressWindow {
         Scene scene = new Scene(scroll, 460, 640);
         Styles.apply(scene);
         stage.setScene(scene);
+        // Back from the game window, the page shows what was played meanwhile.
+        stage.focusedProperty()
+                .addListener(
+                        (obs, was, focused) -> {
+                            if (focused) {
+                                refresh.run();
+                            }
+                        });
+        stage.setOnHidden(e -> open = null);
+        open = stage;
         refresh.run();
         stage.show();
     }

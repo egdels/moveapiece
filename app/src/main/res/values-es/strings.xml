@@ -297,7 +297,7 @@
     <string name="progress_puzzle_rating_format">Puntuación de ejercicios: %1$d</string>
     <string name="progress_puzzles_played_format">Ejercicios jugados: %1$d</string>
     <string name="progress_openings_heading">Aperturas</string>
-    <string name="progress_openings_explanation">Para cada color: cuántas líneas de la apertura están dominadas. Una línea está dominada tras tres pasadas seguidas sin errores y sin sugerencia de jugada.</string>
+    <string name="progress_openings_explanation">Para cada color: si la línea principal de la apertura está dominada o, con «Jugar las variantes» marcado en Partida nueva, cuántas de sus variantes lo están. Una línea está dominada tras tres pasadas seguidas sin errores y sin sugerencia de jugada.</string>
     <string name="progress_status_new">nueva</string>
     <string name="progress_status_shaky">insegura</string>
     <string name="progress_status_solid">dominada</string>

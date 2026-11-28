@@ -193,6 +193,8 @@ public class MainActivity extends AppCompatActivity
     // which the flow then ignores by its id.
     private final java.util.ArrayDeque<Integer> pendingTrainerRequests =
             new java.util.ArrayDeque<>();
+    // The rating the current maiaEngine was loaded for, or -1 if none is loaded or loading failed.
+    private int loadedMaiaRating = -1;
     // Set by "Repeat" at the end of a line: the next training start drills exactly the line it is
     // given instead of picking one of the opening's variations.
     private boolean repeatSameLine;
@@ -596,6 +598,7 @@ public class MainActivity extends AppCompatActivity
                             // A drill in progress was started from the remembered setup.
                             lastSetup.opponent() == Opponent.TRAINER
                                     && lastSetup.opponentDeviates(),
+                            lastSetup.opponent() == Opponent.TRAINER && lastSetup.variations(),
                             saved.trainingPly())) {
                 return false;
             }
@@ -681,7 +684,12 @@ public class MainActivity extends AppCompatActivity
         TrainingSession session = trainingFlow.session();
         if (session != null && session.opponentDeviates()) {
             currentMaiaRating = settings.getMaiaRating();
-            loadMaiaEngine(currentMaiaRating);
+            // An engine already loaded at this rating serves the next drill as well; reading the
+            // model again at every start would hold up the screen and leave Maia unready for the
+            // first questions.
+            if (maiaEngine == null || loadedMaiaRating != currentMaiaRating) {
+                loadMaiaEngine(currentMaiaRating);
+            }
         }
     }
 
@@ -3699,6 +3707,7 @@ public class MainActivity extends AppCompatActivity
             maiaEngine.shutdown();
         }
         maiaReady = false;
+        loadedMaiaRating = rating;
         pendingTrainerRequests.clear();
         MaiaEngine loadedEngine = new MaiaEngine(new Handler(Looper.getMainLooper())::post);
         maiaEngine = loadedEngine;
@@ -3763,6 +3772,7 @@ public class MainActivity extends AppCompatActivity
         try (InputStream model = getAssets().open(MaiaRatings.MODEL_RESOURCE)) {
             loadedEngine.start(model);
         } catch (IOException e) {
+            loadedMaiaRating = -1;
             binding.statusText.setText(
                     getString(R.string.status_maia_unavailable_format, e.getMessage()));
         }

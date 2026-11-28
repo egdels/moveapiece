@@ -268,7 +268,26 @@ public final class TrainingFlow {
             boolean hintsEnabled,
             boolean opponentDeviates,
             int plyIndex) {
-        startLine(line, humanSide, hintsEnabled, opponentDeviates);
+        return resume(line, humanSide, hintsEnabled, opponentDeviates, false, plyIndex);
+    }
+
+    /**
+     * {@link #resume(OpeningLine, Side, boolean, boolean, int)} for a drill that was started with
+     * variations ({@code variations}): if the line was picked from several of its opening, it is
+     * named only once the board shows which it is, as before the drill was saved.
+     */
+    public boolean resume(
+            OpeningLine line,
+            Side humanSide,
+            boolean hintsEnabled,
+            boolean opponentDeviates,
+            boolean variations,
+            int plyIndex) {
+        boolean concealed =
+                variations
+                        && OpeningVariations.of(OpeningVariations.openingOf(line), humanSide).size()
+                                > 1;
+        begin(line, humanSide, hintsEnabled, opponentDeviates, concealed);
         // What happened in the drill before it was saved is not known: it does not count.
         rated = false;
         if (plyIndex < 0 || plyIndex > session.totalPlies()) {

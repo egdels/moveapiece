@@ -86,8 +86,9 @@ souvient pour la prochaine fois.
   pièce mal posée apparaît comme un écart et n'est pas une faute ; un
   mauvais coup complet que l'échiquier signale en est une.
 - **Progression** dans le menu montre votre classement de problèmes et,
-  pour chaque ouverture et chaque couleur, combien de ses lignes sont
-  acquises. Les deux peuvent y être réinitialisés.
+  pour chaque ouverture et chaque couleur, si sa ligne principale est
+  acquise - ou, si vous jouez les variantes, combien d'entre elles le
+  sont. Les deux peuvent y être réinitialisés.
 - La **Bibliothèque d'ouvertures** dans le menu montre chaque ouverture
   coup par coup, sans partie, avec toutes ses variantes au choix.
 
