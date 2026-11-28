@@ -33,7 +33,12 @@ la próxima vez.
   motor, en peones, desde el punto de vista de las blancas: un más es
   bueno para las blancas. Está desactivada por defecto.
 - **Analizar partida** en el menú (los tres puntos) revisa una partida
-  jugada a jugada y enumera los errores de ambos bandos.
+  jugada a jugada y enumera los errores de ambos bandos. Si la partida
+  siguió una línea del Entrenamiento de aperturas - continuada desde un
+  entrenamiento o no -, el informe nombra la línea y su última jugada, no
+  valora esas jugadas y dice dónde llegó tu primer error después de la
+  línea, o que no hubo ninguno: si solo conoces las jugadas o también
+  sabes cómo seguir.
 - **Practicar errores** en ese informe plantea cada uno de tus errores y
   errores garrafales como un ejercicio: la posición antes de la última
   jugada del rival, esa jugada, y luego encuentras una jugada mejor que

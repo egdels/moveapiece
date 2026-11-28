@@ -12,6 +12,12 @@ candidates (`-rc`) and test tags are not listed.
 
 ### Added
 
+- Analyze Game, in both apps: a game that followed one of the Opening
+  Trainer's lines - continued from a drill, imported or simply played that
+  way - is recognised from its moves. The report names the line and its last
+  move and says where your first mistake after it came, or that there was
+  none.
+
 - Opening Trainer, in both apps: the app remembers which lines you know. A
   line is solid after three drills in a row without a mistake and without
   move hints; a wrong move, or a move taken back, starts the count again, and
@@ -43,6 +49,9 @@ candidates (`-rc`) and test tags are not listed.
 
 ### Changed
 
+- Analyze Game: the moves of a recognised opening line are no longer graded.
+  They do not show up as inaccuracies (2.f4 in the King's Gambit did), do not
+  count in the average loss and are not offered under "Practise mistakes".
 - Opening Trainer: a wrong move tapped on the screen is now shown briefly
   and taken back, as in the puzzles, instead of being ignored without a sign.
 

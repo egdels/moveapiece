@@ -41,7 +41,9 @@ JDK's own `jpackage`.
 - Practise your own mistakes: after the game analysis, every mistake and
   blunder can be replayed as a puzzle
 - Ask for a hint, see a live evaluation if you switch it on, get a blunder
-  warning, analyse the finished game
+  warning, analyse the finished game - with a word on the opening if the
+  game followed one of the trainer's lines: up to which move, and where
+  your first mistake after it came
 - Undo, redo, flip the board, import and export PGN (multi-game files
   included)
 - Sound effects, six UI languages (English, German, French, Spanish,

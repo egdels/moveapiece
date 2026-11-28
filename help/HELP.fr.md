@@ -33,7 +33,12 @@ souvient pour la prochaine fois.
   moteur, en pions, du point de vue des Blancs : un plus est bon pour les
   Blancs. Elle est désactivée par défaut.
 - **Analyser la partie** dans le menu (les trois points) examine une
-  partie coup par coup et liste les erreurs des deux camps.
+  partie coup par coup et liste les erreurs des deux camps. Si la partie
+  a suivi une ligne de l'Entraînement d'ouvertures - poursuivie depuis un
+  entraînement ou non -, le rapport nomme la ligne et son dernier coup,
+  ne note pas ces coups et dit où est venue votre première faute après la
+  ligne, ou qu'il n'y en a pas eu : connaissez-vous seulement les coups,
+  ou aussi la suite ?
 - **S'entraîner sur les erreurs** dans ce rapport présente chacune de vos
   erreurs et gaffes comme un problème : la position avant le dernier coup
   de l'adversaire, ce coup, puis vous trouvez un meilleur coup que le

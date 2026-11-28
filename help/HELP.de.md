@@ -33,7 +33,12 @@ nächste Mal.
   Engine in Bauern, aus Sicht von Weiß: Plus ist gut für Weiß.
   Standardmäßig ist sie aus.
 - **Partie analysieren** im Menü (die drei Punkte) prüft eine Partie Zug
-  für Zug und listet die Fehler beider Seiten auf.
+  für Zug und listet die Fehler beider Seiten auf. Ist die Partie einer
+  Linie des Eröffnungstrainings gefolgt - aus einem Training fortgesetzt
+  oder nicht -, nennt der Bericht die Linie und ihren letzten Zug, lässt
+  diese Züge unbewertet und sagt, wo dein erster Fehler nach der Linie
+  kam oder dass es keinen gab: ob du nur die Züge kennst oder auch weißt,
+  wie es danach weitergeht.
 - **Fehler üben** in diesem Bericht stellt jeden deiner Fehler und Patzer
   als Puzzle: die Stellung vor dem letzten Zug des Gegners, dieser Zug,
   dann findest du einen besseren als deinen. Einer der drei besten Züge

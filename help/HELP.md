@@ -30,7 +30,12 @@ the New Game dialog, and the app remembers it for next time.
   pawns, from White's point of view: plus is good for White. It is off by
   default.
 - **Analyze Game** in the menu (the three dots) checks a game move by
-  move and lists the mistakes of both sides.
+  move and lists the mistakes of both sides. If the game followed one of
+  the Opening Trainer's lines - continued from a drill or not - the
+  report names the line and its last move, leaves those moves ungraded,
+  and says where your first mistake after the line came, or that there
+  was none: whether you know only the moves or also what to do after
+  them.
 - **Practise mistakes** in that report sets each of your mistakes and
   blunders as a puzzle: the position before the opponent's last move,
   that move, then you find a better move than the one you played. One of

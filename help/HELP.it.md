@@ -32,7 +32,12 @@ successiva.
   in pedoni, dal punto di vista del Bianco: un più è buono per il Bianco.
   È disattivata per impostazione predefinita.
 - **Analizza partita** nel menu (i tre puntini) esamina una partita mossa
-  per mossa ed elenca gli errori di entrambe le parti.
+  per mossa ed elenca gli errori di entrambe le parti. Se la partita ha
+  seguito una linea dell'Allenamento aperture - proseguita da un
+  allenamento o no -, il rapporto nomina la linea e la sua ultima mossa,
+  non valuta quelle mosse e dice dove è arrivato il tuo primo errore dopo
+  la linea, o che non ce n'è stato nessuno: se conosci solo le mosse o
+  sai anche come proseguire.
 - **Esercitarsi sugli errori** in quel rapporto propone ogni tuo errore e
   svista come un problema: la posizione prima dell'ultima mossa
   dell'avversario, quella mossa, poi trovi una mossa migliore della tua.

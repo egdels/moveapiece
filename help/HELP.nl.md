@@ -31,7 +31,12 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   in pionnen, vanuit wit gezien: plus is goed voor wit. Standaard staat
   het uit.
 - **Partij analyseren** in het menu (de drie puntjes) controleert een
-  partij zet voor zet en somt de fouten van beide kanten op.
+  partij zet voor zet en somt de fouten van beide kanten op. Volgde de
+  partij een lijn van de Openingstraining - voortgezet vanuit een
+  training of niet -, dan noemt het overzicht de lijn en haar laatste
+  zet, beoordeelt die zetten niet en zegt waar je eerste fout na de lijn
+  kwam, of dat er geen was: of je alleen de zetten kent of ook weet hoe
+  het daarna verdergaat.
 - **Fouten oefenen** in dat overzicht zet elk van je fouten en blunders
   als puzzel neer: de stelling vóór de laatste zet van de tegenstander,
   die zet, en dan zoek je een betere zet dan de jouwe. Een van de drie
