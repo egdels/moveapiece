@@ -187,9 +187,12 @@ public class MainActivity extends AppCompatActivity
     private Runnable pendingMaiaMove;
     private long maiaRequestStartElapsedMs;
     private int maiaSearchGeneration = -1;
-    // The opening trainer's question to Maia that is still unanswered (TrainingFlow's request id),
-    // or -1. Maia answers in the order it was asked, so its next reply is the answer to this.
-    private int pendingTrainerRequest = -1;
+    // The opening trainer's questions to Maia that are still unanswered (TrainingFlow's request
+    // ids), oldest first. Maia answers in the order it was asked, so its next reply answers the
+    // oldest; a question the trainer has dropped meanwhile (undo, new drill) still gets its reply,
+    // which the flow then ignores by its id.
+    private final java.util.ArrayDeque<Integer> pendingTrainerRequests =
+            new java.util.ArrayDeque<>();
     // Set by "Repeat" at the end of a line: the next training start drills exactly the line it is
     // given instead of picking one of the opening's variations.
     private boolean repeatSameLine;
@@ -3696,7 +3699,7 @@ public class MainActivity extends AppCompatActivity
             maiaEngine.shutdown();
         }
         maiaReady = false;
-        pendingTrainerRequest = -1;
+        pendingTrainerRequests.clear();
         MaiaEngine loadedEngine = new MaiaEngine(new Handler(Looper.getMainLooper())::post);
         maiaEngine = loadedEngine;
         loadedEngine.setListener(
@@ -3719,11 +3722,10 @@ public class MainActivity extends AppCompatActivity
                         if (maiaEngine != loadedEngine) {
                             return;
                         }
-                        if (pendingTrainerRequest >= 0) {
+                        if (!pendingTrainerRequests.isEmpty()) {
                             // The trainer asked whether Maia plays the line's move; whether that
                             // question still stands is the flow's to decide.
-                            int requestId = pendingTrainerRequest;
-                            pendingTrainerRequest = -1;
+                            int requestId = pendingTrainerRequests.removeFirst();
                             trainingFlow.onOpponentMove(requestId, bestMoveUci);
                             return;
                         }
@@ -3743,11 +3745,10 @@ public class MainActivity extends AppCompatActivity
 
                     @Override
                     public void onEngineError(Exception error) {
-                        if (maiaEngine == loadedEngine && pendingTrainerRequest >= 0) {
+                        if (maiaEngine == loadedEngine && !pendingTrainerRequests.isEmpty()) {
                             // The drill goes on with the line's move.
                             Log.w(TAG, "Maia could not answer the trainer", error);
-                            int requestId = pendingTrainerRequest;
-                            pendingTrainerRequest = -1;
+                            int requestId = pendingTrainerRequests.removeFirst();
                             trainingFlow.onOpponentMove(requestId, null);
                             return;
                         }
@@ -3926,7 +3927,7 @@ public class MainActivity extends AppCompatActivity
             if (maiaEngine == null || !maiaReady) {
                 return false;
             }
-            pendingTrainerRequest = requestId;
+            pendingTrainerRequests.addLast(requestId);
             maiaRequestStartElapsedMs = SystemClock.elapsedRealtime();
             maiaEngine.setPosition(game.startFen(), game.toUciMoveList());
             maiaEngine.goFromBook(bookUci);

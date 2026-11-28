@@ -269,9 +269,12 @@ final class GameController
     // tell a fresh reply from one that's since been left behind by an undo/new game/PGN import -
     // see #scheduleMaiaMove.
     private int maiaSearchGeneration = -1;
-    // The opening trainer's question to Maia that is still unanswered (TrainingFlow's request id),
-    // or -1. Maia answers in the order it was asked, so its next reply is the answer to this.
-    private int pendingTrainerRequest = -1;
+    // The opening trainer's questions to Maia that are still unanswered (TrainingFlow's request
+    // ids), oldest first. Maia answers in the order it was asked, so its next reply answers the
+    // oldest; a question the trainer has dropped meanwhile (undo, new drill) still gets its reply,
+    // which the flow then ignores by its id.
+    private final java.util.ArrayDeque<Integer> pendingTrainerRequests =
+            new java.util.ArrayDeque<>();
     private long maiaRequestStartNanos;
     private PauseTransition pendingMaiaMove;
     private boolean waitingForEngineMove = false;
@@ -2107,7 +2110,7 @@ final class GameController
             maiaEngine.shutdown();
         }
         maiaReady = false;
-        pendingTrainerRequest = -1;
+        pendingTrainerRequests.clear();
         MaiaEngine loadedEngine = new MaiaEngine(Platform::runLater);
         maiaEngine = loadedEngine;
         loadedEngine.setListener(
@@ -2130,11 +2133,10 @@ final class GameController
                         if (maiaEngine != loadedEngine) {
                             return;
                         }
-                        if (pendingTrainerRequest >= 0) {
+                        if (!pendingTrainerRequests.isEmpty()) {
                             // The trainer asked whether Maia plays the line's move; whether that
                             // question still stands is the flow's to decide.
-                            int requestId = pendingTrainerRequest;
-                            pendingTrainerRequest = -1;
+                            int requestId = pendingTrainerRequests.removeFirst();
                             trainingFlow.onOpponentMove(requestId, bestMoveUci);
                             return;
                         }
@@ -2154,11 +2156,10 @@ final class GameController
 
                     @Override
                     public void onEngineError(Exception error) {
-                        if (maiaEngine == loadedEngine && pendingTrainerRequest >= 0) {
+                        if (maiaEngine == loadedEngine && !pendingTrainerRequests.isEmpty()) {
                             // The drill goes on with the line's move.
                             LOG.log(Level.WARNING, "Maia could not answer the trainer", error);
-                            int requestId = pendingTrainerRequest;
-                            pendingTrainerRequest = -1;
+                            int requestId = pendingTrainerRequests.removeFirst();
                             trainingFlow.onOpponentMove(requestId, null);
                             return;
                         }
@@ -3632,7 +3633,7 @@ final class GameController
             if (maiaEngine == null || !maiaReady) {
                 return false;
             }
-            pendingTrainerRequest = requestId;
+            pendingTrainerRequests.addLast(requestId);
             maiaRequestStartNanos = System.nanoTime();
             maiaEngine.setPosition(game.startFen(), game.toUciMoveList());
             maiaEngine.goFromBook(bookUci);
