@@ -50,6 +50,16 @@ public class OpeningRepositoryTest {
     }
 
     @Test
+    public void everyLine_leavesMovesAfterItsDefiningOnes() {
+        // The defining moves are a real beginning of the line: at least the first move, and not
+        // the whole line, or an opponent that may deviate never could.
+        for (OpeningLine line : OpeningRepository.ALL) {
+            assertTrue(line.id(), line.definingPlies() >= 1);
+            assertTrue(line.id(), line.definingPlies() < line.uciMoves().size());
+        }
+    }
+
+    @Test
     public void byId_findsKnownLineAndReturnsNullForUnknown() {
         OpeningLine first = OpeningRepository.ALL.get(0);
         assertTrue(OpeningRepository.byId(first.id()) == first);

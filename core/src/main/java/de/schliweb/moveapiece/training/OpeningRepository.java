@@ -18,6 +18,7 @@ public final class OpeningRepository {
                     Arrays.asList(
                             line(
                                     "ruy_lopez",
+                                    5,
                                     "e2e4",
                                     "e7e5",
                                     "g1f3",
@@ -29,10 +30,11 @@ public final class OpeningRepository {
                                     "e1g1",
                                     "f8e7"),
                             line(
-                                    "italian", "e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5",
+                                    "italian", 5, "e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5",
                                     "c2c3", "g8f6", "d2d3", "e8g8"),
                             line(
                                     "sicilian_najdorf",
+                                    7,
                                     "e2e4",
                                     "c7c5",
                                     "g1f3",
@@ -45,6 +47,7 @@ public final class OpeningRepository {
                                     "a7a6"),
                             line(
                                     "queens_gambit_declined",
+                                    4,
                                     "d2d4",
                                     "d7d5",
                                     "c2c4",
@@ -57,6 +60,7 @@ public final class OpeningRepository {
                                     "e8g8"),
                             line(
                                     "kings_indian",
+                                    6,
                                     "d2d4",
                                     "g8f6",
                                     "c2c4",
@@ -68,10 +72,11 @@ public final class OpeningRepository {
                                     "g1f3",
                                     "e8g8"),
                             line(
-                                    "french", "e2e4", "e7e6", "d2d4", "d7d5", "b1c3", "g8f6",
+                                    "french", 4, "e2e4", "e7e6", "d2d4", "d7d5", "b1c3", "g8f6",
                                     "c1g5", "f8e7", "e4e5", "f6d7"),
                             line(
                                     "caro_kann",
+                                    4,
                                     "e2e4",
                                     "c7c6",
                                     "d2d4",
@@ -83,10 +88,11 @@ public final class OpeningRepository {
                                     "e4g3",
                                     "f5g6"),
                             line(
-                                    "english", "c2c4", "e7e5", "b1c3", "g8f6", "g1f3", "b8c6",
+                                    "english", 1, "c2c4", "e7e5", "b1c3", "g8f6", "g1f3", "b8c6",
                                     "g2g3", "d7d5", "c4d5", "f6d5"),
                             line(
                                     "scandinavian",
+                                    2,
                                     "e2e4",
                                     "d7d5",
                                     "e4d5",
@@ -98,10 +104,11 @@ public final class OpeningRepository {
                                     "g1f3",
                                     "c7c6"),
                             line(
-                                    "slav", "d2d4", "d7d5", "c2c4", "c7c6", "g1f3", "g8f6", "b1c3",
-                                    "d5c4", "a2a4", "c8f5"),
+                                    "slav", 4, "d2d4", "d7d5", "c2c4", "c7c6", "g1f3", "g8f6",
+                                    "b1c3", "d5c4", "a2a4", "c8f5"),
                             line(
                                     "nimzo_indian",
+                                    6,
                                     "d2d4",
                                     "g8f6",
                                     "c2c4",
@@ -114,6 +121,7 @@ public final class OpeningRepository {
                                     "d7d5"),
                             line(
                                     "gruenfeld",
+                                    6,
                                     "d2d4",
                                     "g8f6",
                                     "c2c4",
@@ -125,19 +133,20 @@ public final class OpeningRepository {
                                     "e2e4",
                                     "d5c3"),
                             line(
-                                    "scotch", "e2e4", "e7e5", "g1f3", "b8c6", "d2d4", "e5d4",
+                                    "scotch", 5, "e2e4", "e7e5", "g1f3", "b8c6", "d2d4", "e5d4",
                                     "f3d4", "g8f6", "b1c3", "f8b4"),
                             line(
-                                    "pirc", "e2e4", "d7d6", "d2d4", "g8f6", "b1c3", "g7g6", "f2f4",
-                                    "f8g7", "g1f3", "e8g8"),
+                                    "pirc", 6, "e2e4", "d7d6", "d2d4", "g8f6", "b1c3", "g7g6",
+                                    "f2f4", "f8g7", "g1f3", "e8g8"),
                             line(
-                                    "london", "d2d4", "d7d5", "c1f4", "g8f6", "e2e3", "e7e6",
+                                    "london", 3, "d2d4", "d7d5", "c1f4", "g8f6", "e2e3", "e7e6",
                                     "g1f3", "f8d6", "f4g3", "e8g8"),
                             line(
-                                    "vienna", "e2e4", "e7e5", "b1c3", "g8f6", "f2f4", "d7d5",
+                                    "vienna", 3, "e2e4", "e7e5", "b1c3", "g8f6", "f2f4", "d7d5",
                                     "f4e5", "f6e4", "g1f3", "f8c5"),
                             line(
                                     "kings_gambit",
+                                    3,
                                     "e2e4",
                                     "e7e5",
                                     "f2f4",
@@ -149,13 +158,14 @@ public final class OpeningRepository {
                                     "f3e5",
                                     "g8f6"),
                             line(
-                                    "benoni", "d2d4", "g8f6", "c2c4", "c7c5", "d4d5", "e7e6",
+                                    "benoni", 6, "d2d4", "g8f6", "c2c4", "c7c5", "d4d5", "e7e6",
                                     "b1c3", "e6d5", "c4d5", "d7d6"),
                             line(
-                                    "catalan", "d2d4", "g8f6", "c2c4", "e7e6", "g2g3", "d7d5",
+                                    "catalan", 5, "d2d4", "g8f6", "c2c4", "e7e6", "g2g3", "d7d5",
                                     "f1g2", "f8e7", "g1f3", "e8g8"),
                             line(
                                     "trompowsky",
+                                    3,
                                     "d2d4",
                                     "g8f6",
                                     "c1g5",
@@ -178,7 +188,7 @@ public final class OpeningRepository {
         return null;
     }
 
-    private static OpeningLine line(String id, String... uciMoves) {
-        return new OpeningLine(id, new ArrayList<>(Arrays.asList(uciMoves)));
+    private static OpeningLine line(String id, int definingPlies, String... uciMoves) {
+        return new OpeningLine(id, new ArrayList<>(Arrays.asList(uciMoves)), definingPlies);
     }
 }

@@ -13,15 +13,29 @@ import java.util.List;
  * #id()} doubles as the lookup key each platform uses to resolve a localized display name from its
  * own resource system (Android string resources, a desktop {@code ResourceBundle}, ...) - this
  * module has no UI/localization dependency of its own.
+ *
+ * <p>{@link #definingPlies()} is how many of the line's first moves make the opening what its name
+ * says (1.d4 d5 2.c4 e6 for the Queen's Gambit Declined). An opponent that may leave the line (see
+ * {@code TrainingFlow}) still plays these.
  */
 public class OpeningLine {
 
     private final String id;
     private final List<String> uciMoves;
+    private final int definingPlies;
 
+    /** A line that is its opening from the first move to the last. */
     public OpeningLine(String id, List<String> uciMoves) {
+        this(id, uciMoves, uciMoves.size());
+    }
+
+    public OpeningLine(String id, List<String> uciMoves, int definingPlies) {
+        if (definingPlies < 0 || definingPlies > uciMoves.size()) {
+            throw new IllegalArgumentException("definingPlies outside the line: " + definingPlies);
+        }
         this.id = id;
         this.uciMoves = Collections.unmodifiableList(uciMoves);
+        this.definingPlies = definingPlies;
     }
 
     public String id() {
@@ -30,5 +44,10 @@ public class OpeningLine {
 
     public List<String> uciMoves() {
         return uciMoves;
+    }
+
+    /** The number of moves from the start that define the opening. */
+    public int definingPlies() {
+        return definingPlies;
     }
 }
