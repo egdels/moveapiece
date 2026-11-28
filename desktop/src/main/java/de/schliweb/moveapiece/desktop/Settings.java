@@ -126,7 +126,7 @@ final class Settings {
 
     /**
      * Which opening lines the trainee has drilled cleanly, see {@link TrainingProgress}: at most
-     * some 120 entries of a few dozen characters, within a preference value's 8192.
+     * some 130 entries of a few dozen characters, within a preference value's 8192.
      */
     static TrainingProgress getTrainingProgress() {
         return TrainingProgress.fromKey(PREFS.get(KEY_TRAINING_PROGRESS, null));

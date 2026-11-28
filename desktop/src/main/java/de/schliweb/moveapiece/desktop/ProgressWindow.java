@@ -55,6 +55,7 @@ final class ProgressWindow {
             Runnable resetPuzzles,
             Runnable resetOpenings) {
         if (open != null) {
+            open.setIconified(false);
             open.toFront();
             open.requestFocus();
             return;

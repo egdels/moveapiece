@@ -3754,6 +3754,10 @@ public class MainActivity extends AppCompatActivity
 
                     @Override
                     public void onEngineError(Exception error) {
+                        if (maiaEngine == loadedEngine && !maiaReady) {
+                            // The model did not load: the next drill tries again.
+                            loadedMaiaRating = -1;
+                        }
                         if (maiaEngine == loadedEngine && !pendingTrainerRequests.isEmpty()) {
                             // The drill goes on with the line's move.
                             Log.w(TAG, "Maia could not answer the trainer", error);
