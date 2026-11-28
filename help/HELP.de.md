@@ -61,7 +61,7 @@ nächste Mal.
   Ende kannst du die Linie wiederholen, eine andere wählen oder frei
   weiterspielen.
 - Jede Eröffnung hat mehrere Varianten. Ist dort **Varianten spielen**
-  angehakt, nimmt jeder Start eine davon statt der Hauptvariante, eine
+  angehakt, nimmt jeder Start eine davon, eine
   andere als zuletzt, und nennt sie, sobald die Wahl der anderen
   Seite auf dem Brett steht. Für dich gibt es weiterhin in jeder Stellung
   genau einen richtigen Zug. Die Varianten hängen von der Farbe ab, die
@@ -83,14 +83,13 @@ nächste Mal.
   falscher Zug auf dem Bildschirm kurz gezeigt und zurückgenommen. Der Dialog am Ende sagt, wie der Durchlauf gezählt hat.
   Mit Varianten kommen Linien, die noch nicht sitzen, öfter. Auf einem
   elektronischen Brett erscheint eine falsch gestellte Figur als
-  Abweichung und ist kein Fehler; ein vollständiger falscher Zug, den das
-  Brett meldet, ist einer.
+  Abweichung und ist kein Fehler.
 - **Fortschritt** im Menü zeigt deine Puzzle-Wertung und für jede
   Eröffnung und Farbe, ob die Hauptvariante sitzt - oder, wenn du
   Varianten spielst, wie viele davon. Beides lässt sich dort
   zurücksetzen.
 - Die **Eröffnungsbibliothek** im Menü zeigt jede Eröffnung Zug für Zug,
-  ohne Partie, mit allen Varianten zur Auswahl.
+  ohne Partie, mit ihren Varianten zur Auswahl.
 
 ## Puzzles
 

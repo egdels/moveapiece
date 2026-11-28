@@ -61,7 +61,7 @@ successiva.
   fine puoi ripetere la linea, sceglierne un'altra o continuare
   liberamente.
 - Ogni apertura ha più varianti. Con **Gioca le varianti** spuntato lì,
-  ogni avvio ne prende una invece della linea principale, diversa dalla
+  ogni avvio ne prende una, diversa dalla
   precedente, e la nomina appena la scelta dell'altra parte è sulla
   scacchiera. Per te resta una sola mossa giusta in ogni posizione. Le
   varianti dipendono dal colore che alleni: con il Bianco incontri le
@@ -82,13 +82,12 @@ successiva.
   finestra finale dice come ha contato il passaggio. Con le varianti, le
   linee non ancora acquisite escono più spesso. Su una scacchiera
   elettronica un pezzo messo sulla casa sbagliata appare come differenza
-  e non è un errore; una mossa sbagliata completa segnalata dalla
-  scacchiera lo è.
+  e non è un errore.
 - **Progressi** nel menu mostra il tuo punteggio problemi e, per ogni
   apertura e colore, se la sua linea principale è acquisita o, se giochi
   le varianti, quante di esse lo sono. Entrambi si possono azzerare lì.
 - La **Libreria delle aperture** nel menu mostra ogni apertura mossa per
-  mossa, senza partita, con tutte le varianti tra cui scegliere.
+  mossa, senza partita, con le sue varianti tra cui scegliere.
 
 ## Problemi
 

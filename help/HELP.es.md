@@ -61,7 +61,7 @@ la próxima vez.
   respuesta. Al final puedes repetir la línea, elegir otra o continuar
   libremente.
 - Cada apertura tiene varias variantes. Con **Jugar las variantes**
-  marcado allí, cada inicio toma una en lugar de la línea principal,
+  marcado allí, cada inicio toma una,
   distinta de la anterior, y la nombra en cuanto la elección del otro bando está
   en el tablero. Para ti sigue habiendo una sola jugada correcta en cada
   posición. Las variantes dependen del color que entrenas: con blancas
@@ -83,13 +83,13 @@ la próxima vez.
   diálogo final dice cómo ha contado la pasada. Con variantes, las líneas
   que aún no están dominadas salen más a menudo. En un tablero
   electrónico una pieza mal colocada aparece como diferencia y no es un
-  error; una jugada incorrecta completa que el tablero comunica sí lo es.
+  error.
 - **Progreso** en el menú muestra tu puntuación de ejercicios y, para
   cada apertura y color, si su línea principal está dominada o, si
   juegas las variantes, cuántas de ellas lo están. Ambos se pueden
   restablecer allí.
 - La **Biblioteca de aperturas** en el menú muestra cada apertura jugada
-  a jugada, sin partida, con todas sus variantes para elegir.
+  a jugada, sin partida, con sus variantes para elegir.
 
 ## Ejercicios
 

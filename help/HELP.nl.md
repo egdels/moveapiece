@@ -58,7 +58,7 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   antwoord; met "Zetsuggestie tonen" markeert ze dat antwoord. Aan het
   eind kun je de lijn herhalen, een andere kiezen of vrij verdergaan.
 - Elke opening heeft meerdere varianten. Is daar **Varianten spelen**
-  aangevinkt, dan neemt elke start er één in plaats van de hoofdvariant,
+  aangevinkt, dan neemt elke start er één,
   een andere dan de vorige keer, en noemt hem zodra de keuze van de andere
   kant op het bord staat. Voor jou blijft er in elke stelling precies één
   juiste zet. De varianten hangen af van de kleur die je oefent: met wit
@@ -79,13 +79,12 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   zet op het scherm even getoond en teruggenomen. Het venster aan het
   eind zegt hoe de beurt heeft geteld. Met varianten komen lijnen die nog
   niet zitten vaker. Op een elektronisch bord verschijnt een stuk op een
-  verkeerd veld als afwijking en is het geen fout; een volledige
-  verkeerde zet die het bord meldt, is er wel een.
+  verkeerd veld als afwijking en is het geen fout.
 - **Voortgang** in het menu toont je puzzelrating en per opening en
   kleur of de hoofdvariant zit - of, als je varianten speelt, hoeveel
   daarvan. Beide kun je daar terugzetten.
 - De **Openingsbibliotheek** in het menu toont elke opening zet voor zet,
-  zonder partij, met alle varianten om uit te kiezen.
+  zonder partij, met haar varianten om uit te kiezen.
 
 ## Puzzels
 

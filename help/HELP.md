@@ -56,7 +56,7 @@ the New Game dialog, and the app remembers it for next time.
   reply; with "Show move hint" it marks that reply. At the end you can
   repeat the line, pick another one or play on freely.
 - Every opening has several variations. With **Play variations** ticked
-  there, each start takes one of them instead of the main line, another
+  there, each start takes one of them, another
   one than last time, and names it as soon as the other side's
   choice is on the board. There is still one right move for you in every
   position. The variations depend on the colour you train: with White
@@ -76,12 +76,12 @@ the New Game dialog, and the app remembers it for next time.
   taken back. The dialog at the end says how the drill counted. With
   variations, lines that are not solid yet come up more often. On an
   electronic board a piece put on a wrong square shows as a mismatch and
-  is no mistake; a whole wrong move that the board reports is one.
+  is no mistake.
 - **Progress** in the menu shows your puzzle rating and, for each opening
   and colour, whether its main line is solid - or, if you play
   variations, how many of them are. Both can be reset there.
 - The **Opening Library** in the menu shows each opening move by move,
-  without a game, with every variation to choose from.
+  without a game, with its variations to choose from.
 
 ## Puzzles
 

@@ -62,7 +62,7 @@ souvient pour la prochaine fois.
   coup », elle marque cette réponse. À la fin, vous pouvez recommencer la
   ligne, en choisir une autre ou continuer librement.
 - Chaque ouverture a plusieurs variantes. Si **Jouer les variantes** y
-  est coché, chaque départ en prend une au lieu de la ligne principale,
+  est coché, chaque départ en prend une,
   différente de la précédente, et la nomme dès que le choix de l'autre
   camp est sur l'échiquier. Il n'y a toujours qu'un seul bon coup pour
   vous dans chaque position. Les variantes dépendent de la couleur que
@@ -83,14 +83,13 @@ souvient pour la prochaine fois.
   l'écran est montré brièvement puis repris. Le dialogue de fin dit
   comment le passage a compté. Avec les variantes, les lignes pas encore
   acquises reviennent plus souvent. Sur un échiquier électronique, une
-  pièce mal posée apparaît comme un écart et n'est pas une faute ; un
-  mauvais coup complet que l'échiquier signale en est une.
+  pièce mal posée apparaît comme un écart et n'est pas une faute.
 - **Progression** dans le menu montre votre classement de problèmes et,
   pour chaque ouverture et chaque couleur, si sa ligne principale est
   acquise - ou, si vous jouez les variantes, combien d'entre elles le
   sont. Les deux peuvent y être réinitialisés.
 - La **Bibliothèque d'ouvertures** dans le menu montre chaque ouverture
-  coup par coup, sans partie, avec toutes ses variantes au choix.
+  coup par coup, sans partie, avec ses variantes au choix.
 
 ## Problèmes
 
