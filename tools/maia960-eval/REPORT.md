@@ -576,3 +576,164 @@ Per line at rating 1500:
 - With 10 plies per line there are two to five book moves after the
   defining ones, so a deviation comes late and is followed by an ordinary
   game against Maia.
+
+## Study: Maia and the trainer's variations
+
+Question: the trainer's openings now have variations (OPENINGS_PROVENANCE.md),
+one of which is drilled per start if the trainee asks for them. With
+"Opponent may leave the line" ticked as well, how often is a line still
+played to its end - and would it help to let Maia choose among the
+variations, so that a move of another line of the opening goes on in that
+line instead of ending the drill?
+
+Computed by `VariationDeviationReport` from the policy of `maia3-5m.onnx`,
+nothing is drawn. Two ways:
+
+- **App**: one of the opening's lines is picked, each equally likely; the
+  book side plays it up to the move that sets it apart, then asks Maia
+  (`MaiaLineDeviation`, weight 3, bar 10 %); any other move leaves the line.
+- **Tree**: Maia is asked from the opening's defining moves on. Every move
+  one of the opening's lines offers there counts three times, every other
+  move needs 10 %. A move of another line goes on in that line.
+
+### Result
+
+| Rating | App: line completed, mean | lowest | highest | Tree: some line completed, mean | lowest | highest | Tree: most frequent line's share of the completed |
+|---|---|---|---|---|---|---|---|
+| 800 | 21 % | 0 % | 92 % | 20 % | 2 % | 91 % | 74 % |
+| 1100 | 25 % | 0 % | 94 % | 25 % | 2 % | 89 % | 72 % |
+| 1500 | 32 % | 0 % | 100 % | 33 % | 6 % | 90 % | 67 % |
+| 1900 | 43 % | 2 % | 100 % | 46 % | 13 % | 91 % | 64 % |
+| 2400 | 61 % | 12 % | 100 % | 67 % | 26 % | 95 % | 60 % |
+
+- As the app does it, a variation is played to its end in 32 % of the drills
+  at rating 1500, against 46 % for the 20 main lines alone: the variations
+  are longer and several of their moves are rare at that level.
+- The tree does not keep the drill going more often (33 %). What it changes
+  is which line is drilled: the most frequent line of an opening makes up
+  two thirds of the completed drills, and lines whose move Maia rarely plays
+  all but disappear (the Karpov Variation 1 %, the Hübner Variation and
+  7...Na6 in the King's Indian 0 %).
+- Where the lines of an opening share many moves after its defining ones
+  (King's Indian, Grünfeld, Najdorf with White), the tree asks Maia more
+  often than the app and ends far fewer drills in a line (King's Indian
+  73 % against 29 %, Grünfeld 71 % against 15 %).
+
+| Opening | Trainee | App: a line completed | Tree: a line completed | Tree: which line |
+|---|---|---|---|---|
+| ruy_lopez | white | 20 % | 20 % | main 8 %, berlin 4 %, open 1 %, steinitz 6 % |
+| ruy_lopez | black | 50 % | 63 % | main 37 %, exchange 17 %, d3 8 % |
+| italian | white | 22 % | 32 % | main 23 %, two_knights 8 %, d6 1 % |
+| italian | black | 46 % | 43 % | main 18 %, evans 6 %, center 19 % |
+| sicilian_najdorf | white | 59 % | 37 % | e5 28 %, e6 8 %, ng4 1 % |
+| sicilian_najdorf | black | 47 % | 36 % | english_attack 8 %, bg5 19 %, be2 10 % |
+| queens_gambit_declined | white | 40 % | 61 % | main 57 %, tarrasch 3 %, cambridge_springs 2 % |
+| queens_gambit_declined | black | 36 % | 35 % | main 26 %, exchange 4 %, bf4 5 % |
+| kings_indian | white | 73 % | 29 % | mar_del_plata 11 %, na6 0 %, c5 18 % |
+| kings_indian | black | 20 % | 19 % | classical 13 %, saemisch 1 %, fianchetto 6 % |
+| french | white | 27 % | 38 % | main 26 %, winawer 3 %, rubinstein 9 % |
+| french | black | 30 % | 43 % | main 6 %, advance 30 %, tarrasch 1 %, exchange 7 % |
+| caro_kann | white | 62 % | 90 % | main 56 %, karpov 1 %, tartakower 33 % |
+| caro_kann | black | 28 % | 36 % | main 15 %, advance 15 %, panov 6 % |
+| english | white | 16 % | 23 % | main 19 %, symmetrical 1 %, bb4 2 % |
+| english | black | 43 % | 33 % | main 15 %, e3 1 %, g3 18 % |
+| scandinavian | white | 13 % | 17 % | main 14 %, qd6 1 %, modern 2 % |
+| scandinavian | black | 40 % | 42 % | main 34 %, nf3 1 %, bc4 8 % |
+| slav | white | 11 % | 8 % | main 4 %, semi_slav 4 %, chebanenko 1 % |
+| slav | black | 20 % | 15 % | main 7 %, exchange 7 %, quiet 1 % |
+| nimzo_indian | white | 30 % | 39 % | main 33 %, huebner 0 %, b6 5 % |
+| nimzo_indian | black | 25 % | 22 % | main 8 %, classical 10 %, saemisch 5 % |
+| gruenfeld | white | 71 % | 15 % | rb1_cxd4 6 %, rb1_nc6 8 % |
+| gruenfeld | black | 6 % | 6 % | exchange 5 %, russian 1 %, bf4 0 % |
+| scotch | white | 44 % | 44 % | main 22 %, classical 23 % |
+| scotch | black | 55 % | 68 % | main 34 %, mieses 24 %, gambit 10 % |
+| pirc | white | 59 % | 88 % | main 87 %, c5 1 % |
+| pirc | black | 22 % | 25 % | main 11 %, classical 11 %, be3 2 % |
+| london | white | 34 % | 22 % | main 17 %, c5 2 %, g6 3 % |
+| london | black | 44 % | 57 % | main 51 %, nd2 3 %, bxd6 3 % |
+| vienna | white | 5 % | 6 % | main 4 %, be7 0 %, nc6 2 % |
+| vienna | black | 33 % | 27 % | main 24 %, bc4 1 %, g3 1 % |
+| kings_gambit | white | 13 % | 8 % | main 3 %, declined 0 %, falkbeer 3 %, modern 1 % |
+| kings_gambit | black | 38 % | 70 % | main 14 %, bishops 0 %, hanstein 56 % |
+| benoni | white | 27 % | 13 % | re8 9 %, a6 5 % |
+| benoni | black | 21 % | 20 % | classical 17 %, fianchetto 1 %, taimanov 1 % |
+| catalan | white | 11 % | 17 % | main 14 %, open 1 %, bb4 3 % |
+| catalan | black | 27 % | 15 % | qc2 9 %, ne5 6 % |
+| trompowsky | white | 16 % | 16 % | main 2 %, e6 5 %, d5 9 % |
+| trompowsky | black | 29 % | 39 % | main 29 %, bh4 8 %, d5_advance 2 % |
+
+### Where the lines part
+
+Maia's own probability, at rating 1500, of the moves the opening's lines
+offer at each point where they part. "All other moves" is what the lines do
+not cover; it is above half at 21 of the 60 points.
+
+| Opening | Trainee | After | Moves of the lines | All other moves |
+|---|---|---|---|---|
+| ruy_lopez | white | e2e4 e7e5 g1f3 b8c6 f1b5 | a7a6 21 %, g8f6 17 %, d7d6 26 % | 36 % |
+| ruy_lopez | white | e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 | f8e7 18 %, f6e4 12 % | 70 % |
+| ruy_lopez | black | e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 | b5a4 57 %, b5c6 41 % | 2 % |
+| ruy_lopez | black | e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 | e1g1 53 %, d2d3 28 % | 19 % |
+| italian | white | e2e4 e7e5 g1f3 b8c6 f1c4 | f8c5 33 %, g8f6 29 % | 37 % |
+| italian | white | e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 | e8g8 37 %, d7d6 23 % | 40 % |
+| italian | black | e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 | c2c3 27 %, b2b4 8 % | 65 % |
+| italian | black | e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 | d2d3 30 %, d2d4 53 % | 17 % |
+| sicilian_najdorf | white | e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1e3 | e7e5 38 %, e7e6 30 %, f6g4 1 % | 31 % |
+| sicilian_najdorf | black | e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 | c1e3 14 %, c1g5 25 %, f1e2 9 % | 52 % |
+| queens_gambit_declined | white | d2d4 d7d5 c2c4 e7e6 b1c3 | g8f6 56 %, c7c5 6 % | 38 % |
+| queens_gambit_declined | white | d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 | f8e7 56 %, b8d7 8 % | 36 % |
+| queens_gambit_declined | black | d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 | c1g5 37 %, c4d5 7 %, g1f3 31 % | 25 % |
+| kings_indian | white | d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 | e7e5 12 %, c7c5 10 % | 78 % |
+| kings_indian | white | d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 | b8c6 16 %, b8a6 0 % | 84 % |
+| kings_indian | black | d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 | e2e4 45 %, g1f3 26 % | 29 % |
+| kings_indian | black | d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 | g1f3 43 %, f2f3 4 % | 53 % |
+| french | white | e2e4 e7e6 d2d4 d7d5 b1c3 | g8f6 20 %, f8b4 16 %, d5e4 23 % | 41 % |
+| french | black | e2e4 e7e6 d2d4 d7d5 | b1c3 13 %, e4e5 50 %, b1d2 3 %, e4d5 31 % | 3 % |
+| caro_kann | white | e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 | c8f5 53 %, b8d7 4 %, g8f6 37 % | 5 % |
+| caro_kann | black | e2e4 c7c6 d2d4 d7d5 | b1c3 15 %, e4e5 53 %, e4d5 25 % | 7 % |
+| english | white | c2c4 | e7e5 40 %, c7c5 10 % | 50 % |
+| english | white | c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3 | d7d5 23 %, f8b4 21 % | 56 % |
+| english | black | c2c4 e7e5 | b1c3 61 %, g2g3 13 % | 26 % |
+| english | black | c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 | g2g3 29 %, e2e3 27 % | 44 % |
+| scandinavian | white | e2e4 d7d5 e4d5 | d8d5 73 %, g8f6 18 % | 8 % |
+| scandinavian | white | e2e4 d7d5 e4d5 d8d5 b1c3 | d5a5 31 %, d5d6 6 % | 63 % |
+| scandinavian | black | e2e4 d7d5 e4d5 d8d5 | b1c3 79 %, g1f3 9 % | 12 % |
+| scandinavian | black | e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 | d2d4 29 %, f1c4 7 % | 64 % |
+| slav | white | d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 | d5c4 5 %, e7e6 28 %, a7a6 2 % | 65 % |
+| slav | black | d2d4 d7d5 c2c4 c7c6 | g1f3 17 %, c4d5 10 % | 73 % |
+| slav | black | d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 | b1c3 42 %, e2e3 16 % | 42 % |
+| nimzo_indian | white | d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 | e8g8 24 %, c7c5 9 %, b7b6 7 % | 60 % |
+| nimzo_indian | black | d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 | e2e3 7 %, d1c2 12 %, a2a3 12 % | 69 % |
+| gruenfeld | white | d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 c4d5 f6d5 e2e4 d5c3 b2c3 f8g7 g1f3 c7c5 a1b1 e8g8 f1e2 | c5d4 29 %, b8c6 29 % | 41 % |
+| gruenfeld | black | d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 | c4d5 27 %, g1f3 23 %, c1f4 6 % | 44 % |
+| scotch | white | e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 | g8f6 11 %, f8c5 18 % | 72 % |
+| scotch | black | e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 | f3d4 72 %, f1c4 18 % | 10 % |
+| scotch | black | e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 | b1c3 37 %, d4c6 52 % | 11 % |
+| pirc | white | e2e4 d7d6 d2d4 g8f6 b1c3 g7g6 f2f4 f8g7 g1f3 | e8g8 59 %, c7c5 2 % | 38 % |
+| pirc | black | e2e4 d7d6 d2d4 g8f6 b1c3 g7g6 | f2f4 8 %, g1f3 37 %, c1e3 5 % | 50 % |
+| london | white | d2d4 d7d5 c1f4 g8f6 e2e3 | e7e6 30 %, c7c5 6 %, g7g6 5 % | 60 % |
+| london | black | d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 | g1f3 50 %, b1d2 6 % | 44 % |
+| london | black | d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 g1f3 f8d6 | f4g3 55 %, f4d6 10 % | 35 % |
+| vienna | white | e2e4 e7e5 b1c3 | g8f6 29 %, b8c6 39 % | 33 % |
+| vienna | white | e2e4 e7e5 b1c3 g8f6 f2f4 d7d5 f4e5 f6e4 g1f3 | f8c5 18 %, f8e7 2 % | 81 % |
+| vienna | black | e2e4 e7e5 b1c3 g8f6 | f2f4 40 %, f1c4 17 %, g2g3 1 % | 42 % |
+| kings_gambit | white | e2e4 e7e5 f2f4 | e5f4 43 %, f8c5 3 %, d7d5 6 % | 48 % |
+| kings_gambit | white | e2e4 e7e5 f2f4 e5f4 g1f3 | g7g5 12 %, d7d5 9 % | 79 % |
+| kings_gambit | black | e2e4 e7e5 f2f4 e5f4 | g1f3 89 %, f1c4 5 % | 6 % |
+| kings_gambit | black | e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 | h2h4 16 %, f1c4 52 % | 32 % |
+| benoni | white | d2d4 g8f6 c2c4 c7c5 d4d5 e7e6 b1c3 e6d5 c4d5 d7d6 e2e4 g7g6 g1f3 f8g7 f1e2 e8g8 e1g1 | f8e8 40 %, a7a6 16 % | 44 % |
+| benoni | black | d2d4 g8f6 c2c4 c7c5 d4d5 e7e6 b1c3 e6d5 c4d5 d7d6 | e2e4 68 %, g1f3 10 % | 22 % |
+| benoni | black | d2d4 g8f6 c2c4 c7c5 d4d5 e7e6 b1c3 e6d5 c4d5 d7d6 e2e4 g7g6 | g1f3 28 %, f2f4 7 % | 65 % |
+| catalan | white | d2d4 g8f6 c2c4 e7e6 g2g3 | d7d5 46 %, f8b4 20 % | 34 % |
+| catalan | white | d2d4 g8f6 c2c4 e7e6 g2g3 d7d5 f1g2 | f8e7 10 %, d5c4 18 % | 72 % |
+| catalan | black | d2d4 g8f6 c2c4 e7e6 g2g3 d7d5 f1g2 f8e7 g1f3 e8g8 e1g1 d5c4 | d1c2 19 %, f3e5 12 % | 69 % |
+| trompowsky | white | d2d4 g8f6 c1g5 | f6e4 11 %, e7e6 32 %, d7d5 17 % | 40 % |
+| trompowsky | black | d2d4 g8f6 c1g5 f6e4 | g5f4 36 %, g5h4 31 % | 33 % |
+| trompowsky | black | d2d4 g8f6 c1g5 f6e4 g5f4 c7c5 | f2f3 32 %, d4d5 13 % | 55 % |
+
+### Assessment
+
+The tree would not lengthen the drills, and it would replace the even choice
+among the variations by Maia's, under which the rarer variations hardly come
+up. As the app stands the two ticks are independent: the variation is picked
+evenly, and Maia may leave it after the move that sets it apart.

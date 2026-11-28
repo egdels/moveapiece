@@ -218,5 +218,5 @@ in the apps' move list.
   respective language.
 - The selection says nothing about how often a line is played. The lines of
   an opening are drilled equally often.
-- Maia's choice of leaving a line (MAIA_PROVENANCE.md, "Leaving a trainer
-  line") was measured on the 20 main lines only, not on the variations.
+- How often Maia leaves a variation is in MAIA_PROVENANCE.md ("Leaving a
+  trainer line").

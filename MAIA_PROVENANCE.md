@@ -209,8 +209,15 @@ stays in it; where they are rare at that level (the Slav's 4...dxc4 with
 5 % at 1500) it almost always leaves. The numbers per line, the weight of
 three and the 10 % bar: `tools/maia960-eval/REPORT.md` ("Study: Maia leaving
 a trainer line"), reproduced by `LineDeviationReport`. The numbers are for
-the 20 main lines; the variations added since (OPENINGS_PROVENANCE.md) have
-not been measured. **Both constants and
+the 20 main lines. With "Play variations" as well, a variation is played to
+its end less often - 21 %, 25 %, 32 %, 43 % and 61 % of the drills at the five
+ratings - because the variations are longer and several of their moves are
+rare at these levels. Letting Maia choose among the variations instead of
+ending the drill was measured as an alternative: it does not keep the drills
+going more often and nearly removes the rarer variations (REPORT.md, "Study:
+Maia and the trainer's variations", reproduced by
+`VariationDeviationReport`). The app picks the variation evenly and lets
+Maia leave it after the move that sets it apart. **Both constants and
 the defining moves belong to `maia3-5m.onnx` and to the 20 lines: they have
 to be measured again whenever either changes.**
 

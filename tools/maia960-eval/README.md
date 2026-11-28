@@ -10,6 +10,8 @@ includes it only with `-Pmaia960eval`.
 - `opening-study.sh`: the study of sampled opening moves in standard chess.
 - `LineDeviationReport`: how often Maia plays the opening trainer's lines to
   their end and how often it leaves them, from the policy alone.
+- `VariationDeviationReport`: the same for the trainer's variations, as the
+  app combines them with Maia and as a tree in which Maia chooses the line.
 - `OpeningLinesCheck`: what chess-openings and Scid's `scid.eco` call every
   line of the opening trainer and how Stockfish judges its moves, the table
   of OPENINGS_PROVENANCE.md.
