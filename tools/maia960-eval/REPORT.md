@@ -480,3 +480,99 @@ package, about four times the inference time, file-based model loading on
 Android, a golden test with a wider margin, and a provenance record for the
 quantization. 5M-int8 alone would save 14 MB at no measurable loss. Not
 adopted.
+
+## Study: Maia leaving a trainer line
+
+Question: the Opening Trainer's book side plays a fixed line. Can Maia play
+that side so that it leaves the line the way a human opponent does, and how
+has its choice to be narrowed so that the opening the trainee picked still
+comes onto the board?
+
+Computed by `LineDeviationReport` from the policy of `maia3-5m.onnx` for the
+trainer's 20 lines, both colours (40 cases) and five ratings; nothing is
+played or drawn, the probabilities are exact.
+
+### Maia left to itself
+
+| Rating | Line played to its end, free draw | Top move stays in the line |
+|---|---|---|
+| 800 | 0.2 % | 0 of 40 |
+| 1100 | 0.6 % | 0 of 40 |
+| 1500 | 1.1 % | 2 of 40 |
+| 1900 | 2.0 % | 4 of 40 |
+| 2400 | 3.7 % | 7 of 40 |
+
+With its top move Maia leaves the line within its first two moves in 26 of
+the 40 cases at 1500, that is on the moves that make the opening: 1.d4 has
+24 % (1.e4 64 %), 1...c5 15 %, 1...e6 9 %, the Catalan's 3.g3 2 %, the
+Vienna's 2.Nc3 7 %. Asked from the first move, Maia would rarely give the
+trainee the opening that was chosen.
+
+### The rule
+
+- Each line has its defining moves (`OpeningLine.definingPlies`); the book
+  side plays them without asking.
+- After them the move is drawn from the network's distribution over the
+  line's move, counted `BOOK_WEIGHT` times, and the other moves with at
+  least `MIN_PROBABILITY` (`MaiaLineDeviation`).
+
+Line played to its end, mean over the 40 cases at rating 1500, for other
+values of the two constants (computed the same way):
+
+| Weight of the line's move | Bar 10 % | Bar 15 % |
+|---|---|---|
+| 1 | 27 % | 31 % |
+| 2 | 38 % | 42 % |
+| 3 | 46 % | 50 % |
+| 4 | 52 % | 55 % |
+
+Adopted: weight 3, bar 10 %. The aim was that the end of a line is still
+seen in about every second to third game; the bar keeps out moves a player
+of that rating rarely plays, and raising it changes little because the moves
+Maia leaves with are mostly well above it.
+
+| Rating | Mean | Lowest | Highest |
+|---|---|---|---|
+| 800 | 33 % | 0 % | 96 % |
+| 1100 | 38 % | 1 % | 100 % |
+| 1500 | 46 % | 4 % | 100 % |
+| 1900 | 53 % | 7 % | 100 % |
+| 2400 | 61 % | 15 % | 100 % |
+
+Per line at rating 1500:
+
+| Line | Defining plies | Maia has White | Maia has Black |
+|---|---|---|---|
+| ruy_lopez | 5 | 65 % | 16 % |
+| italian | 5 | 37 % | 42 % |
+| sicilian_najdorf | 7 | 100 % | 81 % |
+| queens_gambit_declined | 4 | 41 % | 71 % |
+| kings_indian | 6 | 71 % | 86 % |
+| french | 4 | 15 % | 42 % |
+| caro_kann | 4 | 34 % | 81 % |
+| english | 1 | 22 % | 29 % |
+| scandinavian | 2 | 44 % | 18 % |
+| slav | 4 | 10 % | 6 % |
+| nimzo_indian | 6 | 11 % | 47 % |
+| gruenfeld | 6 | 53 % | 100 % |
+| scotch | 5 | 63 % | 29 % |
+| pirc | 6 | 24 % | 90 % |
+| london | 3 | 65 % | 22 % |
+| vienna | 3 | 30 % | 7 % |
+| kings_gambit | 3 | 28 % | 4 % |
+| benoni | 6 | 92 % | 100 % |
+| catalan | 5 | 82 % | 23 % |
+| trompowsky | 3 | 48 % | 4 % |
+
+### Limits
+
+- The spread is wide and follows the lines: a line whose later moves are
+  rare at a rating (the Slav's 4...dxc4, the King's Gambit's 3...g5) is
+  nearly always left there, and one whose moves are the common ones is
+  nearly never left. No per-line tuning was done.
+- The defining moves were set by hand, as the moves after which the opening
+  has its name.
+- Only the probability of a deviating move is bounded, not its quality.
+- With 10 plies per line there are two to five book moves after the
+  defining ones, so a deviation comes late and is followed by an ordinary
+  game against Maia.

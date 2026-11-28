@@ -170,11 +170,58 @@ rating (total variation distance 0.08–0.09, argmax 0.39–0.41), 24 opening
 families instead of two, 0.06 % of the sampled moves lose more than 200 cp,
 and the strength against Stockfish shifts by −18 Elo (95 % CI −57 to +20).
 
+## Leaving a trainer line
+
+In the Opening Trainer the book side plays a fixed line. With "Opponent may
+leave the line (Maia)" it asks Maia before each of its moves, at the rating
+last chosen for Maia. Left to itself Maia would hardly ever play a line of
+the trainer: over the 20 lines and both colours it follows one to the end in
+1.1 % of the games at rating 1500 when it draws from its own distribution,
+and its top move alone stays in 2 of the 40 cases. Most of the time it has
+left before the opening is on the board (1.d4 has 24 % at 1500, 1...c5 15 %).
+
+So the choice is narrowed in two ways:
+
+- Every line names its **defining moves** (`OpeningLine.definingPlies`, e.g.
+  1.d4 d5 2.c4 e6 for the Queen's Gambit Declined). These are always played.
+- After them Maia draws from the network's own distribution over the line's
+  move, counted three times, and every other move with a probability of at
+  least 10 % (`MaiaLineDeviation`). A rarer move is never played, so a
+  deviation is always something players of that rating commonly do there.
+
+A move other than the line's ends the drill; from then on Maia plays its top
+move, as in any game taken over from the trainer.
+
+Share of games in which the line is played to its end, over the 20 lines and
+both colours (computed from the policy, nothing is drawn):
+
+| Rating | Maia's own distribution | Rule above: mean | lowest | highest |
+|---|---|---|---|---|
+| 800 | 0.2 % | 33 % | 0 % | 96 % |
+| 1100 | 0.6 % | 38 % | 1 % | 100 % |
+| 1500 | 1.1 % | 46 % | 4 % | 100 % |
+| 1900 | 2.0 % | 53 % | 7 % | 100 % |
+| 2400 | 3.7 % | 61 % | 15 % | 100 % |
+
+The spread between lines is wide: where the line's moves are the ones
+players of that rating play anyway (the Open Sicilian after 4.Nxd4), Maia
+stays in it; where they are rare at that level (the Slav's 4...dxc4 with
+5 % at 1500) it almost always leaves. The numbers per line, the weight of
+three and the 10 % bar: `tools/maia960-eval/REPORT.md` ("Study: Maia leaving
+a trainer line"), reproduced by `LineDeviationReport`. **Both constants and
+the defining moves belong to `maia3-5m.onnx` and to the 20 lines: they have
+to be measured again whenever either changes.**
+
 ## Not covered
 
-- Apart from the first two moves above, the model plays the reference
-  presets' way: the highest-scoring legal move. The opening sampling and the
-  Chess960 castling bonus are MoveAPiece's own additions.
+- Apart from the first two moves above and the book side of a trainer line,
+  the model plays the reference presets' way: the highest-scoring legal
+  move. The opening sampling, the Chess960 castling bonus and the choice in
+  a trainer line are MoveAPiece's own additions.
+- How strong or how human-like the moves are with which Maia leaves a line
+  was not measured beyond their probability of at least 10 %; the opening
+  study above found 0.06 % of freely drawn first moves losing more than
+  200 cp.
 - ONNX Runtime 1.16.3, which the desktop build uses on Intel Macs, loads the
   file and returns the same result as 1.29.0, but that was checked with its
   Apple Silicon natives; on Intel hardware only CI exercises it.
