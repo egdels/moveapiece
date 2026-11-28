@@ -27,7 +27,7 @@ that it starts with its opening's defining moves.
 
 ## Check
 
-`tools/maia960-eval` (`OpeningLinesCheck`) holds every line against three
+`tools/maia960-eval` (`OpeningLinesCheck`) holds the lines of the table against three
 references:
 
 - **lichess-org/chess-openings**, <https://github.com/lichess-org/chess-openings>,
@@ -210,6 +210,8 @@ every one be compared with what the collections call the line.
   Harrwitz Attack in the Queen's Gambit, Center Attack in the Italian,
   Quiet Variation in the Slav, Czerniak Defense in the Benoni, Dragon
   Formation in the Pirc.
+- The Najdorf with 6.Bg5 is "Main Line (6.Bg5)": neither collection gives the
+  move a name of its own, and players know it as the main line.
 - The Catalan line with 3...Bb4+ is filed under the Bogo-Indian by both
   collections; drilled as a Catalan it is called "Closed Catalan, 3…Bb4+".
 - Where the two collections disagree and one of the names is the usual one,
@@ -222,7 +224,7 @@ every one be compared with what the collections call the line.
 | Caro-Kann, 4...Nd7 | Karpov Variation | Steinitz Variation | Karpov Variation |
 | Slav, 4...a6 | Chebanenko Variation | Chameleon Variation | Chebanenko Variation |
 | Vienna, 3.g3 | Mieses Variation | Smyslov Variation | Mieses Variation (3.g3) |
-| King's Gambit, 3...d5 | Modern Defense | Scandinavian (Abbazia) Variation | Modern Defense (3...d5) |
+| King's Gambit, 3...d5 | Modern Defense | Scandinavian (Abbazia) Variation | Modern Defense (3…d5) |
 
 Neither collection has names in other languages than English. The German,
 French, Spanish, Italian and Dutch names are translations made for

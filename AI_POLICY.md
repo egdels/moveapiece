@@ -67,18 +67,21 @@ This document is about how the software was **built**, not what it
 **does**. MoveAPiece makes no network calls at runtime — not to any AI
 service, not to anything else (see the [README](README.md)).
 
-The app does bundle two kinds of chess neural networks, both run entirely
+The app does bundle three kinds of neural networks, all run entirely
 on-device: the optional [Maia](https://github.com/CSSLab/maia3)
 opponent, one pre-trained network (AGPL-3.0, shipped as an `.onnx` file) that
 predicts human-like moves via a single ONNX Runtime forward pass per move,
 with ONNX Runtime's built-in telemetry disabled on both Android and desktop
-(see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)); and Stockfish's own
-NNUE evaluation networks, which are part of any modern Stockfish build.
-Both are chess-position models, not language models, and have nothing to do
-with the AI tooling used during development. Everything else the app does —
-the opening trainer, PGN handling, the physical-board link — is conventional
-code; the one place the two meet is the trainer's option to let Maia choose
-the book side's move.
+(see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)); Stockfish's own
+NNUE evaluation networks, which are part of any modern Stockfish build; and
+the piece recogniser, a small image model trained for this project that reads
+the pieces from a photo of a board (see
+[BOARD_VISION_PROVENANCE.md](BOARD_VISION_PROVENANCE.md)). None of them is a
+language model, and none has anything to do with the AI tooling used during
+development. Everything else the app does — the opening trainer, PGN
+handling, the physical-board link — is conventional code; the one place where
+a network takes part in the trainer is its option to let Maia choose the book
+side's move.
 
 ## Verification
 
