@@ -72,7 +72,7 @@ public final class OpeningNames {
         RES_BY_ID.put("queens_gambit_declined:bf4", R.string.opening_queens_gambit_declined_bf4);
         RES_BY_ID.put("kings_indian:mar_del_plata", R.string.opening_kings_indian_mar_del_plata);
         RES_BY_ID.put("kings_indian:na6", R.string.opening_kings_indian_na6);
-        RES_BY_ID.put("kings_indian:c5", R.string.opening_kings_indian_c5);
+        RES_BY_ID.put("kings_indian:nbd7", R.string.opening_kings_indian_nbd7);
         RES_BY_ID.put("kings_indian:classical", R.string.opening_kings_indian_classical);
         RES_BY_ID.put("kings_indian:saemisch", R.string.opening_kings_indian_saemisch);
         RES_BY_ID.put("kings_indian:fianchetto", R.string.opening_kings_indian_fianchetto);

@@ -136,8 +136,8 @@ public final class OpeningVariations {
                 kingsIndian + "e5 7. O-O Nc6 8. d5 Ne7",
                 "na6",
                 kingsIndian + "e5 7. O-O Na6 8. Be3 Ng4",
-                "c5",
-                kingsIndian + "c5 7. O-O cxd4 8. Nxd4 Nc6");
+                "nbd7",
+                kingsIndian + "e5 7. O-O Nbd7 8. Re1 c6");
         lines(
                 "kings_indian",
                 Side.BLACK,
@@ -284,7 +284,7 @@ public final class OpeningVariations {
                 "mieses",
                 "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nxc6 bxc6 6. e5 Qe7 7. Qe2 Nd5",
                 "gambit",
-                "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Bc5 5. c3 Nf6 6. cxd4 Bb4+");
+                "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Nf6 5. e5 d5 6. Bb5 Ne4 7. Nxd4 Bd7");
 
         lines(
                 "pirc",
