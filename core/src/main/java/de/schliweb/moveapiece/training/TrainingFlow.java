@@ -317,6 +317,10 @@ public final class TrainingFlow {
         }
         awaitingOpponent = false;
         if (uci == null || uci.equals(session.currentExpectedUci())) {
+            host.log(
+                    "opponent stays in the line at ply "
+                            + session.plyIndex()
+                            + (uci == null ? " (no answer)" : ": " + uci));
             opponentStaysAtPly = session.plyIndex();
             advance();
             return;
@@ -500,6 +504,7 @@ public final class TrainingFlow {
         int requestId = ++opponentRequestId;
         awaitingOpponent = true;
         if (!host.requestOpponentMove(requestId, session.currentExpectedUci())) {
+            host.log("nobody to ask at ply " + ply + ": the line's move is played");
             awaitingOpponent = false;
             opponentStaysAtPly = ply;
             return false;
