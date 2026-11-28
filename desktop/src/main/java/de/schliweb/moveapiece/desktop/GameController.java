@@ -2604,12 +2604,16 @@ final class GameController
             infoLabel.setText(puzzleInfoText(puzzleFlow.puzzle()));
         } else if (mode == Mode.TRAINING && trainingSession != null) {
             int shownPly = Math.min(trainingSession.plyIndex() + 1, trainingSession.totalPlies());
+            String name = OpeningNames.drillName(trainingSession.shownLine());
+            // The line's length would tell its variation before the board does.
             infoLabel.setText(
-                    Messages.get(
-                            "status_training_progress_format",
-                            OpeningNames.drillName(trainingSession.shownLine()),
-                            shownPly,
-                            trainingSession.totalPlies()));
+                    trainingSession.isLineRevealed()
+                            ? Messages.get(
+                                    "status_training_progress_format",
+                                    name,
+                                    shownPly,
+                                    trainingSession.totalPlies())
+                            : Messages.get("status_training_progress_open_format", name, shownPly));
         } else if (game.isChess960()) {
             // Which of the 960 starting positions this is, so the players can tell what to set up;
             // its number is unknown for e.g. an imported game in progress.

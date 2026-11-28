@@ -2073,12 +2073,17 @@ public class MainActivity extends AppCompatActivity
         } else if (mode == GameMode.PUZZLE && puzzleFlow.puzzle() != null) {
             info.setText(puzzleInfoText(puzzleFlow.puzzle()));
         } else if (mode == GameMode.TRAINING && trainingSession != null) {
+            String name = OpeningNames.drillName(this, trainingSession.shownLine());
+            int move = Math.min(trainingSession.plyIndex() + 1, trainingSession.totalPlies());
+            // The line's length would tell its variation before the board does.
             info.setText(
-                    getString(
-                            R.string.status_training_progress_format,
-                            OpeningNames.drillName(this, trainingSession.shownLine()),
-                            Math.min(trainingSession.plyIndex() + 1, trainingSession.totalPlies()),
-                            trainingSession.totalPlies()));
+                    trainingSession.isLineRevealed()
+                            ? getString(
+                                    R.string.status_training_progress_format,
+                                    name,
+                                    move,
+                                    trainingSession.totalPlies())
+                            : getString(R.string.status_training_progress_open_format, name, move));
         } else if (mode == GameMode.ENGINE) {
             info.setText(
                     withChess960(getString(R.string.status_engine_strength_format, engineElo)));

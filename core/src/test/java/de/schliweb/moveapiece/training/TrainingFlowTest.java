@@ -764,6 +764,7 @@ public class TrainingFlowTest {
         // 1. e4 e5 2. Nf3 Nc6 3. Bc4: still any Italian Game.
         for (String white : new String[] {"e2e4", "g1f3", "f1c4"}) {
             assertTrue(flow.session().shownLine() == italian);
+            assertFalse(flow.session().isLineRevealed());
             assertTrue(flow.onUserMove(white));
             assertTrue(flow.session().shownLine() == italian);
             host.scheduled.run();
@@ -771,10 +772,30 @@ public class TrainingFlowTest {
         // 3... Nf6 is on the board.
         assertEquals("e2e4 e7e5 g1f3 b8c6 f1c4 g8f6", game.toUciMoveList());
         assertTrue(flow.session().shownLine() == twoKnights);
+        assertTrue(flow.session().isLineRevealed());
 
         // Undo takes it back, and its name with it.
         assertTrue(flow.undo());
         assertTrue(flow.session().shownLine() == italian);
+    }
+
+    @Test
+    public void mainLineDrilledNextToVariations_keepsItsLengthToItselfUntilItShows() {
+        board.connected = false;
+        OpeningLine italian = OpeningRepository.byId("italian");
+        flow.startLine(italian, Side.WHITE, true, false);
+        flow.advance();
+        // With White the Italian parts from its last variation at Black's fifth move, ply 9.
+        assertEquals(10, OpeningVariations.revealPly(italian, Side.WHITE));
+        for (String white : new String[] {"e2e4", "g1f3", "f1c4", "c2c3", "d2d3"}) {
+            assertFalse(flow.session().isLineRevealed());
+            assertTrue(flow.onUserMove(white));
+            host.scheduled.run();
+        }
+        assertTrue(flow.session().isLineRevealed());
+        // A line of its own, like every test line here, has nothing to hide.
+        flow.start(RUY_LOPEZ, Side.WHITE, true);
+        assertTrue(flow.session().isLineRevealed());
     }
 
     @Test

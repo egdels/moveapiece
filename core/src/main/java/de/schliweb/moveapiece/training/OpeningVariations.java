@@ -42,7 +42,11 @@ public final class OpeningVariations {
     private static final Map<String, Map<Side, List<OpeningLine>>> BY_OPENING = new HashMap<>();
     private static final Map<String, OpeningLine> BY_ID = new LinkedHashMap<>();
 
-    /** Plies after which a variation differs from every other line of its opening and colour. */
+    /**
+     * Plies after which a line differs from every other line of its opening and colour, by the
+     * variation's id - or, for a main line that is one of the lines, by its id, a slash and the
+     * trainee's colour.
+     */
     private static final Map<String, Integer> REVEAL_PLY = new HashMap<>();
 
     static {
@@ -446,6 +450,23 @@ public final class OpeningVariations {
     }
 
     /**
+     * How many plies have to be played before a trainee with {@code trainee} can tell {@code line}
+     * from the other lines of its opening: until then a drill does not show how long the line is,
+     * which would give it away. Unlike {@link #revealPly(OpeningLine)} this also counts for a main
+     * line that is drilled next to variations. 0 for a line that is drilled alone.
+     */
+    public static int revealPly(OpeningLine line, Side trainee) {
+        if (line.isVariation()) {
+            return revealPly(line);
+        }
+        Integer ply =
+                OpeningRepository.byId(line.id()) == line
+                        ? REVEAL_PLY.get(line.id() + "/" + trainee)
+                        : null;
+        return ply == null ? 0 : ply;
+    }
+
+    /**
      * Every line of {@code opening} for the opening library, the main line first, then the
      * variations met with White and those met with Black; a line both colours share is listed once.
      */
@@ -512,10 +533,6 @@ public final class OpeningVariations {
         }
         List<OpeningLine> lines = new ArrayList<>();
         for (int i = 0; i < ids.size(); i++) {
-            if (ids.get(i).equals(openingId)) {
-                lines.add(opening);
-                continue;
-            }
             // The plies up to the move that sets this line apart from each of the others.
             int reveal = 0;
             for (int j = 0; j < ids.size(); j++) {
@@ -524,6 +541,11 @@ public final class OpeningVariations {
                 }
             }
             reveal = Math.min(reveal, moves.get(i).size());
+            if (ids.get(i).equals(openingId)) {
+                REVEAL_PLY.put(openingId + "/" + trainee, reveal);
+                lines.add(opening);
+                continue;
+            }
             OpeningLine line =
                     new OpeningLine(
                             ids.get(i),

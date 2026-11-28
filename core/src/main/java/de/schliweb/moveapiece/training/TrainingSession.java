@@ -63,6 +63,14 @@ public class TrainingSession {
                 : line;
     }
 
+    /**
+     * Whether the board already shows which of its opening's lines this is. Until then the line's
+     * length is not to be shown either: the lines of an opening differ in it.
+     */
+    public boolean isLineRevealed() {
+        return plyIndex >= OpeningVariations.revealPly(line, humanSide);
+    }
+
     public int plyIndex() {
         return plyIndex;
     }

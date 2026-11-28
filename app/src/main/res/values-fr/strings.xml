@@ -41,6 +41,7 @@
     <string name="status_maia_thinking">Maia réfléchit…</string>
     <string name="status_training_auto_move">Coup en cours…</string>
     <string name="status_training_progress_format">%1$s – coup %2$d sur %3$d</string>
+    <string name="status_training_progress_open_format">%1$s – coup %2$d</string>
     <string name="status_checkmate_white">Échec et mat – les Blancs gagnent</string>
     <string name="status_checkmate_black">Échec et mat – les Noirs gagnent</string>
     <string name="status_stalemate">Pat – nulle</string>
