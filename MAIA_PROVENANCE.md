@@ -208,7 +208,9 @@ players of that rating play anyway (the Open Sicilian after 4.Nxd4), Maia
 stays in it; where they are rare at that level (the Slav's 4...dxc4 with
 5 % at 1500) it almost always leaves. The numbers per line, the weight of
 three and the 10 % bar: `tools/maia960-eval/REPORT.md` ("Study: Maia leaving
-a trainer line"), reproduced by `LineDeviationReport`. **Both constants and
+a trainer line"), reproduced by `LineDeviationReport`. The numbers are for
+the 20 main lines; the variations added since (OPENINGS_PROVENANCE.md) have
+not been measured. **Both constants and
 the defining moves belong to `maia3-5m.onnx` and to the 20 lines: they have
 to be measured again whenever either changes.**
 
