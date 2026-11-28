@@ -210,7 +210,7 @@ stays in it; where they are rare at that level (the Slav's 4...dxc4 with
 three and the 10 % bar: `tools/maia960-eval/REPORT.md` ("Study: Maia leaving
 a trainer line"), reproduced by `LineDeviationReport`. The numbers are for
 the 20 main lines. With "Play variations" as well, a line is played to its
-end less often - 22 %, 26 %, 33 %, 44 % and 62 % at the five ratings, as the
+end less often - 21 %, 25 %, 32 %, 44 % and 62 % at the five ratings, as the
 mean over openings and colours with each of an opening's lines equally
 likely - because the variations are longer and several of their moves are
 rare at these levels. Letting Maia choose among the variations instead of

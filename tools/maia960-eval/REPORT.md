@@ -634,24 +634,25 @@ a colour. Two ways:
 
 | Rating | App: a line completed, mean | lowest | highest | Tree: some line completed, mean | lowest | highest | Tree: most frequent line's share of the completed |
 |---|---|---|---|---|---|---|---|
-| 800 | 22 % | 2 % | 68 % | 20 % | 2 % | 91 % | 74 % |
-| 1100 | 26 % | 3 % | 71 % | 25 % | 2 % | 89 % | 72 % |
-| 1500 | 33 % | 5 % | 73 % | 33 % | 6 % | 90 % | 67 % |
-| 1900 | 44 % | 12 % | 88 % | 46 % | 13 % | 91 % | 64 % |
+| 800 | 21 % | 2 % | 68 % | 20 % | 2 % | 91 % | 75 % |
+| 1100 | 25 % | 3 % | 71 % | 25 % | 2 % | 89 % | 73 % |
+| 1500 | 32 % | 5 % | 71 % | 33 % | 6 % | 90 % | 67 % |
+| 1900 | 44 % | 12 % | 80 % | 46 % | 13 % | 91 % | 64 % |
 | 2400 | 62 % | 25 % | 92 % | 67 % | 26 % | 95 % | 60 % |
 
-- As the app does it, a line is played to its end in 33 % of the drills at
+- As the app does it, a line is played to its end in 32 % of the drills at
   rating 1500, against 46 % for the 20 main lines alone: the variations are
   longer and several of their moves are rare at that level.
-- The tree does not keep the drill going more often (33 %). What it changes
-  is which line is drilled: the most frequent line of an opening makes up
-  two thirds of the completed drills, and lines whose move Maia rarely plays
-  all but disappear (the Karpov Variation 1 %, the Hübner Variation and
-  7...Na6 in the King's Indian 0 %).
+- The tree does not keep the drill going noticeably more often (33 %). What
+  it changes is which line is drilled: the most frequent line of an opening
+  makes up two thirds of the completed drills, and lines whose move Maia
+  rarely plays all but disappear (in the table below the Karpov Variation
+  of the Caro-Kann, the Hübner Variation of the Nimzo-Indian and 7...Na6 in
+  the King's Indian).
 - Where the lines of an opening share many moves after its defining ones
   (King's Indian, Grünfeld, Najdorf with White), the tree asks Maia more
-  often than the app and completes far fewer drills (King's Indian 73 %
-  against 29 %, Grünfeld 71 % against 15 %).
+  often than the app and completes far fewer drills (King's Indian 58 %
+  against 16 %, Grünfeld 71 % against 15 %).
 
 | Opening | Trainee | App: a line completed | Tree: a line completed | Tree: which line |
 |---|---|---|---|---|
@@ -663,7 +664,7 @@ a colour. Two ways:
 | sicilian_najdorf | black | 47 % | 36 % | english_attack 8 %, bg5 19 %, be2 10 % |
 | queens_gambit_declined | white | 40 % | 61 % | main 57 %, tarrasch 3 %, cambridge_springs 2 % |
 | queens_gambit_declined | black | 36 % | 35 % | main 26 %, exchange 4 %, bf4 5 % |
-| kings_indian | white | 73 % | 29 % | mar_del_plata 11 %, na6 0 %, c5 18 % |
+| kings_indian | white | 58 % | 16 % | mar_del_plata 12 %, na6 0 %, nbd7 4 % |
 | kings_indian | black | 20 % | 19 % | classical 13 %, saemisch 1 %, fianchetto 6 % |
 | french | white | 27 % | 38 % | main 26 %, winawer 3 %, rubinstein 9 % |
 | french | black | 30 % | 43 % | main 6 %, advance 30 %, tarrasch 1 %, exchange 7 % |
@@ -680,7 +681,7 @@ a colour. Two ways:
 | gruenfeld | white | 71 % | 15 % | rb1_cxd4 6 %, rb1_nc6 8 % |
 | gruenfeld | black | 6 % | 6 % | exchange 5 %, russian 1 %, bf4 0 % |
 | scotch | white | 44 % | 44 % | main 22 %, classical 23 % |
-| scotch | black | 55 % | 68 % | main 34 %, mieses 24 %, gambit 10 % |
+| scotch | black | 53 % | 66 % | main 34 %, mieses 24 %, gambit 9 % |
 | pirc | white | 59 % | 88 % | main 87 %, c5 1 % |
 | pirc | black | 22 % | 25 % | main 11 %, classical 11 %, be3 2 % |
 | london | white | 34 % | 22 % | main 17 %, c5 2 %, g6 3 % |
@@ -700,7 +701,7 @@ a colour. Two ways:
 
 Maia's own probability, at rating 1500, of the moves the opening's lines
 offer at each point where they part. "All other moves" is what the lines do
-not cover; it is above half at 21 of the 60 points.
+not cover; it is above half at 20 of the 59 points.
 
 | Opening | Trainee | After | Moves of the lines | All other moves |
 |---|---|---|---|---|
@@ -717,8 +718,7 @@ not cover; it is above half at 21 of the 60 points.
 | queens_gambit_declined | white | d2d4 d7d5 c2c4 e7e6 b1c3 | g8f6 56 %, c7c5 6 % | 38 % |
 | queens_gambit_declined | white | d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 | f8e7 56 %, b8d7 8 % | 36 % |
 | queens_gambit_declined | black | d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 | c1g5 37 %, c4d5 7 %, g1f3 31 % | 25 % |
-| kings_indian | white | d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 | e7e5 12 %, c7c5 10 % | 78 % |
-| kings_indian | white | d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 | b8c6 16 %, b8a6 0 % | 84 % |
+| kings_indian | white | d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 | b8c6 16 %, b8a6 0 %, b8d7 10 % | 74 % |
 | kings_indian | black | d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 | e2e4 45 %, g1f3 26 % | 29 % |
 | kings_indian | black | d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 | g1f3 43 %, f2f3 4 % | 53 % |
 | french | white | e2e4 e7e6 d2d4 d7d5 b1c3 | g8f6 20 %, f8b4 16 %, d5e4 23 % | 41 % |
