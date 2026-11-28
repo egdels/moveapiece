@@ -25,6 +25,15 @@ final class OpeningNames {
         return Messages.get("opening_" + line.openingId()) + " – " + variationName(line);
     }
 
+    /**
+     * What the line above the board calls the line being drilled: the opening's name, or - once the
+     * variation has shown itself - the variation's alone, which the trainee chose the opening of
+     * and which keeps that line from wrapping.
+     */
+    static String drillName(OpeningLine line) {
+        return line.isVariation() ? variationName(line) : displayName(line);
+    }
+
     /** A variation's own name without its opening's; "Main line" for an opening's main line. */
     static String variationName(OpeningLine line) {
         return line.isVariation()

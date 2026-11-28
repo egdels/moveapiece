@@ -2076,7 +2076,7 @@ public class MainActivity extends AppCompatActivity
             info.setText(
                     getString(
                             R.string.status_training_progress_format,
-                            OpeningNames.displayName(this, trainingSession.shownLine()),
+                            OpeningNames.drillName(this, trainingSession.shownLine()),
                             Math.min(trainingSession.plyIndex() + 1, trainingSession.totalPlies()),
                             trainingSession.totalPlies()));
         } else if (mode == GameMode.ENGINE) {

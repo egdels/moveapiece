@@ -2607,7 +2607,7 @@ final class GameController
             infoLabel.setText(
                     Messages.get(
                             "status_training_progress_format",
-                            OpeningNames.displayName(trainingSession.shownLine()),
+                            OpeningNames.drillName(trainingSession.shownLine()),
                             shownPly,
                             trainingSession.totalPlies()));
         } else if (game.isChess960()) {

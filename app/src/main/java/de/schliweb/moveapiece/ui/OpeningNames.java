@@ -150,6 +150,15 @@ public final class OpeningNames {
         return name(context, line.openingId()) + " – " + name(context, line.id());
     }
 
+    /**
+     * What the line above the board calls the line being drilled: the opening's name, or - once the
+     * variation has shown itself - the variation's alone, which the trainee chose the opening of
+     * and which keeps that line from wrapping and the board from shifting.
+     */
+    public static String drillName(Context context, OpeningLine line) {
+        return line.isVariation() ? variationName(context, line) : displayName(context, line);
+    }
+
     /** A variation's own name without its opening's; "Main line" for an opening's main line. */
     public static String variationName(Context context, OpeningLine line) {
         return line.isVariation()
