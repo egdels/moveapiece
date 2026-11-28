@@ -77,8 +77,8 @@ public class MaiaEngine {
     }
 
     /**
-     * @param random used only for temperature-based sampling in {@link #go(double)} - exposed for
-     *     tests.
+     * @param random used only for the draws in {@link #go(double)} and {@link #goFromBook} -
+     *     exposed for tests.
      */
     MaiaEngine(Consumer<Runnable> mainThreadDispatcher, Random random) {
         this.mainThreadDispatcher = mainThreadDispatcher;
@@ -189,7 +189,16 @@ public class MaiaEngine {
      *     reference implementation's presets do); 1.0 samples from the network's own distribution.
      */
     public void go(double temperature) {
-        ioExecutor.execute(() -> runInference(temperature));
+        ioExecutor.execute(() -> runInference(temperature, null));
+    }
+
+    /**
+     * Runs one forward pass for the book side of an opening line whose next move is {@code
+     * bookUci}, and reports that move or another one a player of this rating commonly plays here -
+     * see {@link MaiaLineDeviation}.
+     */
+    public void goFromBook(String bookUci) {
+        ioExecutor.execute(() -> runInference(0.0, bookUci));
     }
 
     public synchronized void shutdown() {
@@ -227,7 +236,7 @@ public class MaiaEngine {
         history.addLast(MaiaPositionEncoder.placement(board));
     }
 
-    private void runInference(double temperature) {
+    private void runInference(double temperature, String bookUci) {
         try {
             List<Move> legalMoves = board.legalMoves();
             if (legalMoves.isEmpty()) {
@@ -252,7 +261,7 @@ public class MaiaEngine {
                     // Logits in the reference implementation's order: loss, draw, win.
                     float[] wdl = softmax(extractRow(result, WDL_OUTPUT_NAME));
 
-                    Move chosen = chooseMove(legalMoves, policy, temperature);
+                    Move chosen = chooseMove(legalMoves, policy, temperature, bookUci);
                     String bestMoveUci = chosen.toString();
                     post(l -> l.onBestMove(bestMoveUci, wdl[2], wdl[1], wdl[0]));
                 }
@@ -266,10 +275,18 @@ public class MaiaEngine {
         }
     }
 
-    private Move chooseMove(List<Move> legalMoves, float[] policy, double temperature) {
+    private Move chooseMove(
+            List<Move> legalMoves, float[] policy, double temperature, String bookUci) {
         float[] logits = new float[legalMoves.size()];
+        int bookAt = -1;
         for (int i = 0; i < logits.length; i++) {
             logits[i] = MaiaMoveIndexer.logitOf(board, legalMoves.get(i), policy);
+            if (legalMoves.get(i).toString().equals(bookUci)) {
+                bookAt = i;
+            }
+        }
+        if (bookUci != null) {
+            return legalMoves.get(MaiaLineDeviation.choose(logits, bookAt, random));
         }
         if (temperature > 0.0) {
             return legalMoves.get(MaiaOpeningSampling.sample(logits, temperature, random));
