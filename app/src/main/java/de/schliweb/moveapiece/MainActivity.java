@@ -2809,7 +2809,8 @@ public class MainActivity extends AppCompatActivity
                             R.string.analysis_first_mistake_format,
                             mistake.plyLabel(),
                             mistake.san(),
-                            String.format(Locale.ROOT, "%.1f", mistake.lossPawns()),
+                            // In the reader's number format, like the list of flagged moves below.
+                            String.format(Locale.getDefault(), "%.1f", mistake.lossPawns()),
                             String.valueOf(debrief.mistakeMove()));
         }
         if (debrief.movesAfterLine() > 0) {
