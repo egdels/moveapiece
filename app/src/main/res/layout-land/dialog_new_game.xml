@@ -262,6 +262,18 @@
         app:layout_constraintStart_toEndOf="@id/columnGuideline"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Trainer only: the book side may leave the line the way a human opponent would. -->
+    <CheckBox
+        android:id="@+id/deviateCheckBox"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:text="@string/dialog_training_deviate_checkbox"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/hintCheckBox"
+        app:layout_constraintStart_toEndOf="@id/columnGuideline"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Below whichever of the opponent's controls are shown (Elo or Maia rating slider, colour
          choice), so at the top of the right-hand column for a human opponent. The checkbox is
          offered for every opponent but the trainer (see MainActivity#updateDialogVisibility). -->

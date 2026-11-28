@@ -265,6 +265,9 @@ final class GameController
     // tell a fresh reply from one that's since been left behind by an undo/new game/PGN import -
     // see #scheduleMaiaMove.
     private int maiaSearchGeneration = -1;
+    // The opening trainer's question to Maia that is still unanswered (TrainingFlow's request id),
+    // or -1. Maia answers in the order it was asked, so its next reply is the answer to this.
+    private int pendingTrainerRequest = -1;
     private long maiaRequestStartNanos;
     private PauseTransition pendingMaiaMove;
     private boolean waitingForEngineMove = false;
@@ -654,7 +657,13 @@ final class GameController
                             : OpeningRepository.byId(saved.trainingLine());
             if (line == null
                     || !trainingFlow.resume(
-                            line, savedSide, saved.trainingHints(), saved.trainingPly())) {
+                            line,
+                            savedSide,
+                            saved.trainingHints(),
+                            // A drill in progress was started from the remembered setup.
+                            lastSetup.opponent() == Opponent.TRAINER
+                                    && lastSetup.opponentDeviates(),
+                            saved.trainingPly())) {
                 return false;
             }
             trainingSession = trainingFlow.session();
@@ -726,6 +735,7 @@ final class GameController
         if (mode == Mode.HUMAN_VS_MAIA) {
             loadMaiaEngine(currentMaiaRating);
         } else if (mode == Mode.TRAINING) {
+            loadTrainingOpponent();
             trainingFlow.advance();
         }
     }
@@ -1933,7 +1943,12 @@ final class GameController
             case HUMAN -> startHumanVsHuman();
             case STOCKFISH -> startStockfishGame(setup.side());
             case MAIA -> startMaiaGame(setup.side(), Settings.getMaiaRating());
-            case TRAINER -> startTraining(setup.opening(), setup.side(), setup.hintsEnabled());
+            case TRAINER ->
+                    startTraining(
+                            setup.opening(),
+                            setup.side(),
+                            setup.hintsEnabled(),
+                            setup.opponentDeviates());
             case PUZZLE -> startPuzzles();
         }
     }
@@ -2034,6 +2049,7 @@ final class GameController
             maiaEngine.shutdown();
         }
         maiaReady = false;
+        pendingTrainerRequest = -1;
         MaiaEngine loadedEngine = new MaiaEngine(Platform::runLater);
         maiaEngine = loadedEngine;
         loadedEngine.setListener(
@@ -2053,8 +2069,18 @@ final class GameController
                             float winProbability,
                             float drawProbability,
                             float lossProbability) {
-                        if (maiaEngine != loadedEngine
-                                || maiaSearchGeneration != searchFlow.generation()) {
+                        if (maiaEngine != loadedEngine) {
+                            return;
+                        }
+                        if (pendingTrainerRequest >= 0) {
+                            // The trainer asked whether Maia plays the line's move; whether that
+                            // question still stands is the flow's to decide.
+                            int requestId = pendingTrainerRequest;
+                            pendingTrainerRequest = -1;
+                            trainingFlow.onOpponentMove(requestId, bestMoveUci);
+                            return;
+                        }
+                        if (maiaSearchGeneration != searchFlow.generation()) {
                             // Stale: the game moved on (undo/new game/PGN import/...) while this
                             // reply was in flight - discard it rather than applying a move to a
                             // position it no longer matches.
@@ -2070,6 +2096,14 @@ final class GameController
 
                     @Override
                     public void onEngineError(Exception error) {
+                        if (maiaEngine == loadedEngine && pendingTrainerRequest >= 0) {
+                            // The drill goes on with the line's move.
+                            LOG.log(Level.WARNING, "Maia could not answer the trainer", error);
+                            int requestId = pendingTrainerRequest;
+                            pendingTrainerRequest = -1;
+                            trainingFlow.onOpponentMove(requestId, null);
+                            return;
+                        }
                         waitingForEngineMove = false;
                         maiaRatingSlider.setDisable(false);
                         statusLabel.setText(
@@ -2424,12 +2458,14 @@ final class GameController
 
     // ---- opening trainer ------------------------------------------------------
 
-    private void startTraining(OpeningLine opening, Side side, boolean hintsEnabled) {
+    private void startTraining(
+            OpeningLine opening, Side side, boolean hintsEnabled, boolean opponentDeviates) {
         searchFlow.abandonPendingSearches();
         stopPuzzles();
-        trainingFlow.start(opening, side, hintsEnabled);
+        trainingFlow.start(opening, side, hintsEnabled, opponentDeviates);
         trainingSession = trainingFlow.session();
         mode = Mode.TRAINING;
+        loadTrainingOpponent();
         humanSide = side;
         boardFlipped = side == Side.BLACK;
         boardCanvas.setFlipped(boardFlipped);
@@ -2461,6 +2497,39 @@ final class GameController
         String tapped =
                 from.toString().toLowerCase(Locale.ROOT) + to.toString().toLowerCase(Locale.ROOT);
         trainingFlow.onUserMove(tapped);
+    }
+
+    /**
+     * Loads Maia at the remembered rating for a drill whose opponent may leave the line; it is
+     * usually ready by the time the line's defining moves are played. Until then, and if it cannot
+     * be loaded, the book side keeps to the line.
+     */
+    private void loadTrainingOpponent() {
+        TrainingSession session = trainingFlow.session();
+        if (session != null && session.opponentDeviates()) {
+            currentMaiaRating = Settings.getMaiaRating();
+            loadMaiaEngine(currentMaiaRating);
+        }
+    }
+
+    /**
+     * The trainer's opponent played {@code uci} instead of the line's move: from here on this is a
+     * game against Maia, as after "Continue freely" at the end of a line but without a dialog, and
+     * {@code uci} is Maia's first move in it. The remembered setup stays the drill, so New Game
+     * (and the board's NEW GAME button) offers the line again.
+     */
+    private void continueAgainstMaiaAfterLineLeft(String uci) {
+        trainingSession = null;
+        mode = Mode.HUMAN_VS_MAIA;
+        newGameStarted = false;
+        boardCanvas.setTrainingHint(null, null);
+        strengthSlider.setDisable(true);
+        updateStrengthControlsVisibility();
+        moveQualityNote = Messages.get("status_line_left_format", currentMaiaRating);
+        waitingForEngineMove = true;
+        refresh();
+        maiaSearchGeneration = searchFlow.generation();
+        scheduleMaiaMove(uci);
     }
 
     /**
@@ -2575,6 +2644,7 @@ final class GameController
         OpeningLine line = trainingSession.line();
         Side side = trainingSession.humanSide();
         boolean hintsEnabled = trainingSession.hintsEnabled();
+        boolean opponentDeviates = trainingSession.opponentDeviates();
 
         ButtonType repeatType = new ButtonType(Messages.get("action_repeat"));
         ButtonType pickType = new ButtonType(Messages.get("action_pick_opening"));
@@ -2602,7 +2672,7 @@ final class GameController
             return;
         }
         if (result.get() == repeatType) {
-            startTraining(line, side, hintsEnabled);
+            startTraining(line, side, hintsEnabled, opponentDeviates);
         } else if (result.get() == pickType) {
             openGameSetupDialog();
         } else if (result.get() == continueType) {
@@ -2654,7 +2724,8 @@ final class GameController
                         null,
                         true,
                         false,
-                        lastSetup.puzzleDifficulty()));
+                        lastSetup.puzzleDifficulty(),
+                        lastSetup.opponentDeviates()));
         switch (choice.get().opponent()) {
             case STOCKFISH -> {
                 mode = Mode.HUMAN_VS_STOCKFISH;
@@ -3429,6 +3500,23 @@ final class GameController
                 pendingBookMove.stop();
                 pendingBookMove = null;
             }
+        }
+
+        @Override
+        public boolean requestOpponentMove(int requestId, String bookUci) {
+            if (maiaEngine == null || !maiaReady) {
+                return false;
+            }
+            pendingTrainerRequest = requestId;
+            maiaRequestStartNanos = System.nanoTime();
+            maiaEngine.setPosition(game.startFen(), game.toUciMoveList());
+            maiaEngine.goFromBook(bookUci);
+            return true;
+        }
+
+        @Override
+        public void lineLeft(String uci) {
+            continueAgainstMaiaAfterLineLeft(uci);
         }
 
         @Override

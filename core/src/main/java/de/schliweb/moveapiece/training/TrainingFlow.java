@@ -17,6 +17,13 @@ import de.schliweb.moveapiece.logic.UciMoves;
  * and every transition in between that the physical board can trigger - board back in sync, guide
  * finished, guide skipped because the board was mid-move.
  *
+ * <p>If the session lets the opponent deviate ({@link TrainingSession#opponentDeviates()}), the
+ * book side asks the host's human-like opponent before each of its moves after the line's defining
+ * ones ({@link Host#requestOpponentMove}). The line's move is played as before. Any other move ends
+ * the training: the flow stops and hands that move to the host ({@link Host#lineLeft}), which plays
+ * it as that opponent's move of an ordinary game - so on a board it takes the engine move's path,
+ * not this flow's.
+ *
  * <p>No UI and no threading of its own: the two hosts feed it their events on their main thread and
  * implement {@link Host} (screen effects) and {@link Board} (the Pegasus bridge). Everything that
  * was observed to go wrong on real hardware on 2026-09-25 lives here as a testable transition - see
@@ -67,6 +74,21 @@ public final class TrainingFlow {
 
         void cancelScheduledBookMove();
 
+        /**
+         * Asks the human-like opponent for the book side's move in the game's current position,
+         * where the line plays {@code bookUci}. The answer comes back, at once or later, through
+         * {@link TrainingFlow#onOpponentMove} with the same {@code requestId}. Returns false if
+         * there is nobody to ask (not loaded yet, failed to load); the line's move is played then.
+         */
+        boolean requestOpponentMove(int requestId, String bookUci);
+
+        /**
+         * The opponent played {@code uci} instead of the line's move. Training has stopped and the
+         * move is not on the game yet: the host goes on as a game against that opponent and plays
+         * the move as its reply.
+         */
+        void lineLeft(String uci);
+
         void log(String message);
     }
 
@@ -93,6 +115,15 @@ public final class TrainingFlow {
     /** A disconnected book move is queued via {@link Host#scheduleBookMove}. */
     private boolean bookMoveScheduled;
 
+    /** The opponent has been asked for the book side's move and has not answered yet. */
+    private boolean awaitingOpponent;
+
+    /** Identifies the latest question to the opponent; an answer to an older one is ignored. */
+    private int opponentRequestId;
+
+    /** The ply at which the opponent chose the line's move (or could not be asked), or -1. */
+    private int opponentStaysAtPly = -1;
+
     public TrainingFlow(ChessGame game, Board board, Host host) {
         this.game = game;
         this.board = board;
@@ -106,11 +137,22 @@ public final class TrainingFlow {
      * (and resets the board's tracking) and calls {@link #advance()}.
      */
     public void start(OpeningLine line, Side humanSide, boolean hintsEnabled) {
+        start(line, humanSide, hintsEnabled, false);
+    }
+
+    /**
+     * {@link #start(OpeningLine, Side, boolean)}, with the book side free to leave the line after
+     * its defining moves if {@code opponentDeviates}.
+     */
+    public void start(
+            OpeningLine line, Side humanSide, boolean hintsEnabled, boolean opponentDeviates) {
         cancelScheduledBookMove();
-        session = new TrainingSession(line, humanSide, hintsEnabled);
+        session = new TrainingSession(line, humanSide, hintsEnabled, opponentDeviates);
         bookMovePending = false;
         bookMoveWasCapture = false;
         guidingHumanMove = false;
+        awaitingOpponent = false;
+        opponentStaysAtPly = -1;
         game.reset();
     }
 
@@ -123,7 +165,17 @@ public final class TrainingFlow {
      * game reset, if {@code plyIndex} lies outside the line.
      */
     public boolean resume(OpeningLine line, Side humanSide, boolean hintsEnabled, int plyIndex) {
-        start(line, humanSide, hintsEnabled);
+        return resume(line, humanSide, hintsEnabled, false, plyIndex);
+    }
+
+    /** {@link #resume(OpeningLine, Side, boolean, int)} for a session started the same way. */
+    public boolean resume(
+            OpeningLine line,
+            Side humanSide,
+            boolean hintsEnabled,
+            boolean opponentDeviates,
+            int plyIndex) {
+        start(line, humanSide, hintsEnabled, opponentDeviates);
         if (plyIndex < 0 || plyIndex > session.totalPlies()) {
             stop();
             return false;
@@ -145,6 +197,7 @@ public final class TrainingFlow {
         session = null;
         bookMovePending = false;
         guidingHumanMove = false;
+        awaitingOpponent = false;
     }
 
     // ------------------------------------------------------------------ queries
@@ -166,6 +219,11 @@ public final class TrainingFlow {
         return bookMoveScheduled;
     }
 
+    /** The opponent has been asked whether it plays the line's move and has not answered yet. */
+    public boolean isAwaitingOpponent() {
+        return awaitingOpponent;
+    }
+
     /**
      * The book side is to move but its move is being held back because the connected board is out
      * of sync - what the mismatch banner reports as "the app's move is waiting".
@@ -185,7 +243,8 @@ public final class TrainingFlow {
      * Drives the line forward from the current ply: guides the trainee's next move on a connected
      * board (the screen stays interactive either way), or plays the book side's move - applied at
      * once and guided when a board is connected and in sync, held back while it is not, or
-     * auto-played after a pause without a board.
+     * auto-played after a pause without a board. An opponent that may deviate is asked first, once
+     * the board can follow.
      */
     public void advance() {
         if (session == null || game.isGameOver()) {
@@ -217,6 +276,9 @@ public final class TrainingFlow {
                 host.refresh();
                 return;
             }
+            if (askOpponent()) {
+                return;
+            }
             String uci = session.currentExpectedUci();
             boolean wasCapture = isCapture(uci);
             if (applyToGame(uci, false)) { // sound follows on physical confirmation
@@ -226,6 +288,9 @@ public final class TrainingFlow {
             host.refresh();
             board.guideMove(uci, true);
             // session.advance() happens in onGuidanceComplete(), once physically confirmed.
+            return;
+        }
+        if (askOpponent()) {
             return;
         }
         host.refresh();
@@ -238,6 +303,33 @@ public final class TrainingFlow {
                     }
                 },
                 AUTO_MOVE_DELAY_MS);
+    }
+
+    /**
+     * The opponent's answer to {@link Host#requestOpponentMove}: {@code uci} is the move it plays,
+     * or null if it could not answer. The line's move (or no answer) lets the line go on; any other
+     * move ends the training and goes to {@link Host#lineLeft}. An answer nobody waits for any more
+     * - after an undo, a stop or a newer question - is ignored.
+     */
+    public void onOpponentMove(int requestId, String uci) {
+        if (session == null || !awaitingOpponent || requestId != opponentRequestId) {
+            return;
+        }
+        awaitingOpponent = false;
+        if (uci == null || uci.equals(session.currentExpectedUci())) {
+            opponentStaysAtPly = session.plyIndex();
+            advance();
+            return;
+        }
+        host.log(
+                "opponent leaves the line at ply "
+                        + session.plyIndex()
+                        + ": "
+                        + uci
+                        + " instead of "
+                        + session.currentExpectedUci());
+        stop();
+        host.lineLeft(uci);
     }
 
     /**
@@ -327,6 +419,8 @@ public final class TrainingFlow {
         }
         cancelScheduledBookMove();
         guidingHumanMove = false;
+        awaitingOpponent = false;
+        opponentStaysAtPly = -1;
         if (bookMovePending) {
             game.undoLastMove();
             bookMovePending = false;
@@ -384,6 +478,37 @@ public final class TrainingFlow {
         host.refresh();
         syncBoard();
         advance();
+    }
+
+    /**
+     * Asks the opponent for the book side's move if this session lets it deviate, the line's
+     * defining moves are played and it has not answered for this ply yet. Returns true while the
+     * answer is outstanding - the book move must wait for {@link #onOpponentMove}.
+     */
+    private boolean askOpponent() {
+        if (awaitingOpponent) {
+            return true;
+        }
+        int ply = session.plyIndex();
+        if (!session.opponentDeviates()
+                || bookMovePending
+                || ply < session.line().definingPlies()
+                || opponentStaysAtPly == ply) {
+            return false;
+        }
+        TrainingSession asked = session;
+        int requestId = ++opponentRequestId;
+        awaitingOpponent = true;
+        if (!host.requestOpponentMove(requestId, session.currentExpectedUci())) {
+            awaitingOpponent = false;
+            opponentStaysAtPly = ply;
+            return false;
+        }
+        // The host may have answered inside the call; then everything has already happened.
+        if (awaitingOpponent && session == asked) {
+            host.refresh();
+        }
+        return true;
     }
 
     private boolean applyToGame(String uci, boolean withSound) {

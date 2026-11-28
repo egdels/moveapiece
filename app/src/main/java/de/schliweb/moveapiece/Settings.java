@@ -30,6 +30,7 @@ final class Settings {
     private static final String KEY_LAST_OPENING = "lastOpening";
     private static final String KEY_LAST_TRAINING_HINTS = "lastTrainingHints";
     private static final String KEY_LAST_CHESS960 = "lastChess960";
+    private static final String KEY_LAST_OPPONENT_DEVIATES = "lastOpponentDeviates";
     private static final String KEY_LAST_PUZZLE_DIFFICULTY = "lastPuzzleDifficulty";
     private static final String KEY_PUZZLE_RATING = "puzzleRating";
     private static final String KEY_RECENT_PUZZLES = "recentPuzzles";
@@ -97,7 +98,8 @@ final class Settings {
                 prefs.getString(KEY_LAST_OPENING, null),
                 prefs.getBoolean(KEY_LAST_TRAINING_HINTS, true),
                 prefs.getBoolean(KEY_LAST_CHESS960, false),
-                prefs.getString(KEY_LAST_PUZZLE_DIFFICULTY, null));
+                prefs.getString(KEY_LAST_PUZZLE_DIFFICULTY, null),
+                prefs.getBoolean(KEY_LAST_OPPONENT_DEVIATES, false));
     }
 
     void setLastGameSetup(GameSetup setup) {
@@ -108,6 +110,7 @@ final class Settings {
                 .putBoolean(KEY_LAST_TRAINING_HINTS, setup.hintsEnabled())
                 .putBoolean(KEY_LAST_CHESS960, setup.chess960())
                 .putString(KEY_LAST_PUZZLE_DIFFICULTY, setup.puzzleDifficulty().key())
+                .putBoolean(KEY_LAST_OPPONENT_DEVIATES, setup.opponentDeviates())
                 .apply();
     }
 

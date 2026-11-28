@@ -232,6 +232,17 @@
         android:text="@string/dialog_training_hint_checkbox"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/openingSpinner"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Trainer only: the book side may leave the line the way a human opponent would. -->
+    <CheckBox
+        android:id="@+id/deviateCheckBox"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="@string/dialog_training_deviate_checkbox"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/hintCheckBox"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

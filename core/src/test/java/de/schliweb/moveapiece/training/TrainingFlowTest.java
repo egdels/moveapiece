@@ -42,6 +42,16 @@ public class TrainingFlowTest {
     /** A two-ply line: complete after the trainee's first move. */
     private static final OpeningLine SHORT = new OpeningLine("short", List.of("e2e4", "e7e5"));
 
+    /**
+     * 1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 - the Queen's Gambit Declined, which it is after its
+     * first four plies: an opponent that may deviate plays those in any case.
+     */
+    private static final OpeningLine QGD =
+            new OpeningLine(
+                    "queens_gambit_declined",
+                    List.of("d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6", "c1g5", "f8e7"),
+                    4);
+
     private static final class FakeBoard implements TrainingFlow.Board {
         boolean connected = true;
         boolean inSync = true;
@@ -106,6 +116,36 @@ public class TrainingFlowTest {
         long scheduledDelayMs;
         int cancelled;
         final List<String> logs = new ArrayList<>();
+
+        /** Whether there is an opponent to ask (false = Maia not loaded). */
+        boolean opponentAvailable = true;
+
+        final List<String> asked = new ArrayList<>(); // the line's move, per question
+        int lastRequestId;
+
+        /** If set, the opponent answers inside the question with this move. */
+        String answersAtOnce;
+
+        TrainingFlow answerTo;
+        final List<String> lineLeft = new ArrayList<>();
+
+        @Override
+        public boolean requestOpponentMove(int requestId, String bookUci) {
+            if (!opponentAvailable) {
+                return false;
+            }
+            asked.add(bookUci);
+            lastRequestId = requestId;
+            if (answersAtOnce != null) {
+                answerTo.onOpponentMove(requestId, answersAtOnce);
+            }
+            return true;
+        }
+
+        @Override
+        public void lineLeft(String uci) {
+            lineLeft.add(uci);
+        }
 
         @Override
         public void moveApplied(String uci, boolean wasCapture, boolean withSound) {
@@ -422,6 +462,263 @@ public class TrainingFlowTest {
         assertEquals("e2e4 e7e5 g1f3 b8c6", game.toUciMoveList());
         assertTrue(host.applied.isEmpty());
         assertEquals(0, host.rewrites);
+    }
+
+    // ------------------------------------------------------------ opponent may deviate
+
+    /** Starts QGD with an opponent that may deviate; the trainee has Black, no board. */
+    private void startDeviatingWithoutBoard() {
+        board.connected = false;
+        flow.start(QGD, Side.BLACK, true, true);
+        flow.advance();
+        host.scheduled.run(); // 1. d4
+        flow.onUserMove("d7d5");
+        host.scheduled.run(); // 2. c4
+        host.scheduled = null;
+    }
+
+    @Test
+    public void plainSession_neverAsksTheOpponent() {
+        board.connected = false;
+        flow.start(QGD, Side.BLACK, true);
+        flow.advance();
+        host.scheduled.run();
+        flow.onUserMove("d7d5");
+        host.scheduled.run();
+        flow.onUserMove("e7e6");
+
+        assertTrue(host.asked.isEmpty());
+        assertNotNull(host.scheduled); // 3. Nc3 queued as ever
+        assertFalse(flow.isAwaitingOpponent());
+    }
+
+    @Test
+    public void definingMoves_arePlayedWithoutAsking_thenTheOpponentIsAsked() {
+        startDeviatingWithoutBoard();
+        assertTrue(host.asked.isEmpty());
+
+        flow.onUserMove("e7e6");
+
+        assertEquals(List.of("b1c3"), host.asked);
+        assertTrue(flow.isAwaitingOpponent());
+        assertNull(host.scheduled); // the book move waits for the answer
+        assertEquals("d2d4 d7d5 c2c4 e7e6", game.toUciMoveList());
+    }
+
+    @Test
+    public void opponentPlaysTheLinesMove_lineGoesOnAndItIsAskedAgainNextTime() {
+        startDeviatingWithoutBoard();
+        flow.onUserMove("e7e6");
+
+        flow.onOpponentMove(host.lastRequestId, "b1c3");
+
+        assertFalse(flow.isAwaitingOpponent());
+        assertEquals(TrainingFlow.AUTO_MOVE_DELAY_MS, host.scheduledDelayMs);
+        host.scheduled.run();
+        assertEquals("d2d4 d7d5 c2c4 e7e6 b1c3", game.toUciMoveList());
+        assertEquals(1, host.asked.size()); // not asked twice for the same move
+
+        flow.onUserMove("g8f6");
+        assertEquals(List.of("b1c3", "c1g5"), host.asked);
+        assertTrue(host.lineLeft.isEmpty());
+    }
+
+    @Test
+    public void opponentPlaysAnotherMove_trainingStopsAndTheMoveGoesToTheHost() {
+        startDeviatingWithoutBoard();
+        flow.onUserMove("e7e6");
+        int appliedBefore = host.applied.size();
+
+        flow.onOpponentMove(host.lastRequestId, "g1f3");
+
+        assertEquals(List.of("g1f3"), host.lineLeft);
+        assertFalse(flow.isActive());
+        assertNull(flow.session());
+        assertFalse(flow.isAwaitingOpponent());
+        // The move is the host's to play: neither applied nor queued here.
+        assertEquals(appliedBefore, host.applied.size());
+        assertNull(host.scheduled);
+        assertEquals("d2d4 d7d5 c2c4 e7e6", game.toUciMoveList());
+        assertFalse(host.completeShown);
+    }
+
+    @Test
+    public void opponentWithoutAnAnswer_playsTheLinesMove() {
+        startDeviatingWithoutBoard();
+        flow.onUserMove("e7e6");
+
+        flow.onOpponentMove(host.lastRequestId, null); // the engine failed
+
+        assertTrue(host.lineLeft.isEmpty());
+        host.scheduled.run();
+        assertEquals("d2d4 d7d5 c2c4 e7e6 b1c3", game.toUciMoveList());
+    }
+
+    @Test
+    public void nobodyToAsk_playsTheLinesMove() {
+        host.opponentAvailable = false;
+        startDeviatingWithoutBoard();
+
+        flow.onUserMove("e7e6");
+
+        assertFalse(flow.isAwaitingOpponent());
+        assertNotNull(host.scheduled);
+        host.scheduled.run();
+        assertEquals("d2d4 d7d5 c2c4 e7e6 b1c3", game.toUciMoveList());
+    }
+
+    @Test
+    public void answerInsideTheQuestion_isHandledLikeALaterOne() {
+        host.answerTo = flow;
+        host.answersAtOnce = "b1c3";
+        startDeviatingWithoutBoard();
+        flow.onUserMove("e7e6");
+
+        assertFalse(flow.isAwaitingOpponent());
+        host.scheduled.run();
+        assertEquals("d2d4 d7d5 c2c4 e7e6 b1c3", game.toUciMoveList());
+
+        host.answersAtOnce = "h2h3";
+        flow.onUserMove("g8f6");
+        assertEquals(List.of("h2h3"), host.lineLeft);
+        assertFalse(flow.isActive());
+    }
+
+    @Test
+    public void undoWhileTheOpponentIsAsked_dropsItsAnswer_andAsksAgainLater() {
+        startDeviatingWithoutBoard();
+        flow.onUserMove("e7e6");
+        int staleRequest = host.lastRequestId;
+
+        assertTrue(flow.undo()); // takes e6 back
+        assertFalse(flow.isAwaitingOpponent());
+        flow.onOpponentMove(staleRequest, "g1f3");
+
+        assertTrue(flow.isActive());
+        assertTrue(host.lineLeft.isEmpty());
+        assertEquals("d2d4 d7d5 c2c4", game.toUciMoveList());
+
+        flow.onUserMove("e7e6");
+        assertEquals(List.of("b1c3", "b1c3"), host.asked);
+        // The old answer still does not count; the new one does.
+        flow.onOpponentMove(staleRequest, "g1f3");
+        assertTrue(flow.isActive());
+        flow.onOpponentMove(host.lastRequestId, "g1f3");
+        assertEquals(List.of("g1f3"), host.lineLeft);
+    }
+
+    @Test
+    public void undoAfterTheOpponentStayed_asksAgainForThatMove() {
+        startDeviatingWithoutBoard();
+        flow.onUserMove("e7e6");
+        flow.onOpponentMove(host.lastRequestId, "b1c3");
+        host.scheduled.run(); // 3. Nc3
+
+        assertTrue(flow.undo()); // Nc3 and e6
+        flow.onUserMove("e7e6");
+
+        assertEquals(List.of("b1c3", "b1c3"), host.asked);
+        assertTrue(flow.isAwaitingOpponent());
+    }
+
+    @Test
+    public void stopWhileTheOpponentIsAsked_dropsItsAnswer() {
+        startDeviatingWithoutBoard();
+        flow.onUserMove("e7e6");
+
+        flow.stop();
+        flow.onOpponentMove(host.lastRequestId, "g1f3");
+
+        assertTrue(host.lineLeft.isEmpty());
+    }
+
+    @Test
+    public void traineeWithWhite_opponentIsAskedForBlacksMoves() {
+        board.connected = false;
+        flow.start(QGD, Side.WHITE, true, true);
+        flow.advance();
+        flow.onUserMove("d2d4");
+        host.scheduled.run(); // 1... d5
+        flow.onUserMove("c2c4");
+        host.scheduled.run(); // 2... e6
+        assertTrue(host.asked.isEmpty());
+
+        flow.onUserMove("b1c3");
+        assertEquals(List.of("g8f6"), host.asked);
+
+        flow.onOpponentMove(host.lastRequestId, "c7c6");
+        assertEquals(List.of("c7c6"), host.lineLeft);
+    }
+
+    @Test
+    public void onTheBoard_opponentIsAskedOnceTheBoardCanFollow_thenTheLinesMoveIsGuided() {
+        flow.start(QGD, Side.BLACK, true, true);
+        flow.advance(); // 1. d4 applied and guided
+        board.finishGuide(game.toFen());
+        flow.onGuidanceComplete(); // guides the trainee's d5
+        board.finishGuide(fenAfter("d2d4", "d7d5"));
+        flow.onGuidanceComplete(); // d5 applied, 2. c4 applied and guided
+        board.finishGuide(game.toFen());
+        flow.onGuidanceComplete(); // guides e6
+        board.finishGuide(fenAfter("d2d4", "d7d5", "c2c4", "e7e6"));
+        board.inSync = false; // the trainee's hand is still on the board
+        flow.onGuidanceComplete(); // e6 applied; 3. Nc3 is next
+
+        assertTrue(host.asked.isEmpty()); // nobody is asked while the board cannot follow
+        assertTrue(flow.isAutoMoveHeld());
+
+        board.inSync = true;
+        flow.onBoardInSync();
+        assertEquals(List.of("b1c3"), host.asked);
+        assertTrue(flow.isAwaitingOpponent());
+        assertEquals(List.of("d2d4", "d7d5", "c2c4", "e7e6"), board.guided);
+
+        flow.onBoardInSync(); // a second report while waiting changes nothing
+        assertEquals(1, host.asked.size());
+
+        flow.onOpponentMove(host.lastRequestId, "b1c3");
+        assertEquals("b1c3", board.guided.get(4));
+        assertTrue(flow.isBookMovePending());
+        assertEquals("d2d4 d7d5 c2c4 e7e6 b1c3", game.toUciMoveList());
+    }
+
+    @Test
+    public void onTheBoard_anotherMoveIsNeitherAppliedNorGuidedHere() {
+        flow.start(QGD, Side.BLACK, true, true);
+        assertTrue(flow.resume(QGD, Side.BLACK, true, true, 4));
+        board.trackedFen = game.toFen();
+        flow.advance();
+        assertEquals(List.of("b1c3"), host.asked);
+
+        flow.onOpponentMove(host.lastRequestId, "g1f3");
+
+        assertEquals(List.of("g1f3"), host.lineLeft);
+        assertTrue(board.guided.isEmpty());
+        assertFalse(flow.isBookMovePending());
+        assertEquals("d2d4 d7d5 c2c4 e7e6", game.toUciMoveList());
+        // What the board reports from here on is no longer this flow's business.
+        assertFalse(flow.onGuidanceComplete());
+    }
+
+    @Test
+    public void resume_keepsTheOpponentFreeToDeviate() {
+        board.connected = false;
+        assertTrue(flow.resume(QGD, Side.BLACK, true, true, 4));
+        assertTrue(flow.session().opponentDeviates());
+
+        flow.advance();
+        assertEquals(List.of("b1c3"), host.asked);
+
+        assertTrue(flow.resume(QGD, Side.BLACK, true, 4));
+        assertFalse(flow.session().opponentDeviates());
+    }
+
+    private static String fenAfter(String... moves) {
+        ChessGame replay = new ChessGame();
+        for (String move : moves) {
+            replay.applyUciMove(move);
+        }
+        return replay.toFen();
     }
 
     @Test

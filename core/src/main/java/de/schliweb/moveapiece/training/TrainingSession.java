@@ -17,12 +17,19 @@ public class TrainingSession {
     private final OpeningLine line;
     private final Side humanSide;
     private final boolean hintsEnabled;
+    private final boolean opponentDeviates;
     private int plyIndex = 0;
 
     public TrainingSession(OpeningLine line, Side humanSide, boolean hintsEnabled) {
+        this(line, humanSide, hintsEnabled, false);
+    }
+
+    public TrainingSession(
+            OpeningLine line, Side humanSide, boolean hintsEnabled, boolean opponentDeviates) {
         this.line = line;
         this.humanSide = humanSide;
         this.hintsEnabled = hintsEnabled;
+        this.opponentDeviates = opponentDeviates;
     }
 
     public OpeningLine line() {
@@ -36,6 +43,14 @@ public class TrainingSession {
     /** Whether the trainee's own moves get a visible hint (LEDs / on-screen highlight). */
     public boolean hintsEnabled() {
         return hintsEnabled;
+    }
+
+    /**
+     * Whether the book side may leave the line after its {@link OpeningLine#definingPlies()}, the
+     * way a human opponent would; see {@link TrainingFlow}.
+     */
+    public boolean opponentDeviates() {
+        return opponentDeviates;
     }
 
     public int plyIndex() {

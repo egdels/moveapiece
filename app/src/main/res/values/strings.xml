@@ -28,6 +28,8 @@
     <string name="color_black">Black</string>
     <string name="dialog_opening_title">Opening</string>
     <string name="dialog_training_hint_checkbox">Show move hint</string>
+    <string name="dialog_training_deviate_checkbox">Opponent may leave the line (Maia)</string>
+    <string name="status_line_left_format">Maia (%1$d) has left the line – play on freely</string>
     <string name="dialog_chess960_checkbox">Chess960 (random starting position)</string>
 
     <string name="dialog_strength_format">Stockfish playing strength (Elo): %1$d</string>

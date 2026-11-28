@@ -25,6 +25,8 @@
     <string name="color_black">Nero</string>
     <string name="dialog_opening_title">Apertura</string>
     <string name="dialog_training_hint_checkbox">Mostra suggerimento mossa</string>
+    <string name="dialog_training_deviate_checkbox">L\'avversario può uscire dalla linea (Maia)</string>
+    <string name="status_line_left_format">Maia (%1$d) è uscita dalla linea: continua liberamente</string>
     <string name="dialog_chess960_checkbox">Chess960 (posizione iniziale casuale)</string>
 
     <string name="dialog_strength_format">Forza di gioco di Stockfish (Elo): %1$d</string>

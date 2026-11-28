@@ -130,6 +130,10 @@ final class GameSetupDialog {
         CheckBox hintsBox = new CheckBox(Messages.get("dialog_training_hint_checkbox"));
         hintsBox.setSelected(initial.hintsEnabled());
 
+        // Trainer only: the book side may leave the line the way a human opponent would.
+        CheckBox deviatesBox = new CheckBox(Messages.get("dialog_training_deviate_checkbox"));
+        deviatesBox.setSelected(initial.opponentDeviates());
+
         CheckBox chess960Box = new CheckBox(Messages.get("dialog_chess960_checkbox"));
         chess960Box.setSelected(initial.chess960());
 
@@ -160,7 +164,8 @@ final class GameSetupDialog {
                         chess960Box,
                         difficultyBox,
                         openingBox,
-                        hintsBox);
+                        hintsBox,
+                        deviatesBox);
         // No explicit prefHeight: unlike the old opening-trainer-only dialog, this one's height
         // must vary with which opponent is selected (the search list below is only shown for the
         // trainer) - an explicit height would otherwise reserve that list's space even when hidden.
@@ -182,6 +187,8 @@ final class GameSetupDialog {
                     openingBox.setManaged(isTrainer);
                     hintsBox.setVisible(isTrainer);
                     hintsBox.setManaged(isTrainer);
+                    deviatesBox.setVisible(isTrainer);
+                    deviatesBox.setManaged(isTrainer);
                     boolean offersChess960 = !isTrainer && !isPuzzle;
                     chess960Box.setVisible(offersChess960);
                     chess960Box.setManaged(offersChess960);
@@ -254,7 +261,8 @@ final class GameSetupDialog {
                             opening,
                             hintsBox.isSelected(),
                             chess960Box.isSelected(),
-                            difficulty);
+                            difficulty,
+                            deviatesBox.isSelected());
                 });
 
         return dialog;
