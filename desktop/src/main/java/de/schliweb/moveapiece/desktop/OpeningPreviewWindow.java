@@ -10,10 +10,12 @@ import com.github.bhlangonijr.chesslib.Square;
 import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningLinePlayer;
+import de.schliweb.moveapiece.training.OpeningVariations;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.HBox;
@@ -21,6 +23,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 /**
  * Read-only step-through viewer for a single {@link OpeningLine}: a non-interactive board plus
@@ -31,15 +34,16 @@ final class OpeningPreviewWindow {
 
     private OpeningPreviewWindow() {}
 
-    static void show(Stage owner, OpeningLine line) {
-        OpeningLinePlayer player = new OpeningLinePlayer(line);
+    static void show(Stage owner, OpeningLine opening) {
+        // One element, replaced when another variation is chosen.
+        OpeningLinePlayer[] current = {new OpeningLinePlayer(opening)};
 
         BoardCanvas board = new BoardCanvas();
         board.setInteractive(false);
 
         Label progressLabel = new Label();
         progressLabel.getStyleClass().add("training-progress-label");
-        TextArea moveListArea = new TextArea(fullSan(line));
+        TextArea moveListArea = new TextArea(fullSan(opening));
         moveListArea.setEditable(false);
         moveListArea.setWrapText(true);
         moveListArea.setPrefRowCount(4);
@@ -50,6 +54,7 @@ final class OpeningPreviewWindow {
 
         Runnable refresh =
                 () -> {
+                    OpeningLinePlayer player = current[0];
                     ChessGame game = player.gameAtCurrentPly();
                     Piece[] pieces = new Piece[64];
                     for (int i = 0; i < 64; i++) {
@@ -71,14 +76,43 @@ final class OpeningPreviewWindow {
 
         previousButton.setOnAction(
                 e -> {
-                    player.previous();
+                    current[0].previous();
                     refresh.run();
                 });
         nextButton.setOnAction(
                 e -> {
-                    player.next();
+                    current[0].next();
                     refresh.run();
                 });
+
+        // The opening's variations; choosing one keeps the position as far as the lines agree.
+        ComboBox<OpeningLine> variationBox = new ComboBox<>();
+        variationBox.getItems().setAll(OpeningVariations.library(opening));
+        variationBox.setConverter(
+                new StringConverter<>() {
+                    @Override
+                    public String toString(OpeningLine line) {
+                        return line == null ? "" : OpeningNames.variationName(line);
+                    }
+
+                    @Override
+                    public OpeningLine fromString(String name) {
+                        return null;
+                    }
+                });
+        variationBox.getSelectionModel().select(opening);
+        variationBox.setMaxWidth(Double.MAX_VALUE);
+        variationBox.setAccessibleText(Messages.get("opening_variation_label"));
+        variationBox
+                .valueProperty()
+                .addListener(
+                        (obs, old, line) -> {
+                            if (line != null) {
+                                current[0] = new OpeningLinePlayer(line, current[0]);
+                                moveListArea.setText(fullSan(line));
+                                refresh.run();
+                            }
+                        });
 
         StackPane boardHolder = new StackPane(board);
         boardHolder.getStyleClass().add("card");
@@ -94,15 +128,23 @@ final class OpeningPreviewWindow {
         Label movesHeading = new Label(Messages.get("move_history_title"));
         movesHeading.getStyleClass().add("section-label");
 
-        VBox root = new VBox(10, boardHolder, progressLabel, navBox, movesHeading, moveListArea);
+        VBox root =
+                new VBox(
+                        10,
+                        variationBox,
+                        boardHolder,
+                        progressLabel,
+                        navBox,
+                        movesHeading,
+                        moveListArea);
         VBox.setVgrow(boardHolder, Priority.ALWAYS);
         root.setPadding(new Insets(16));
         root.setAlignment(Pos.TOP_CENTER);
 
         Stage stage = new Stage();
         stage.initOwner(owner);
-        stage.setTitle(OpeningNames.displayName(line));
-        Scene scene = new Scene(root, 420, 600);
+        stage.setTitle(OpeningNames.displayName(opening));
+        Scene scene = new Scene(root, 420, 640);
         Styles.apply(scene);
         stage.setScene(scene);
 

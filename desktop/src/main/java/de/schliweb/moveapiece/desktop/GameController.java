@@ -1948,7 +1948,8 @@ final class GameController
                             setup.opening(),
                             setup.side(),
                             setup.hintsEnabled(),
-                            setup.opponentDeviates());
+                            setup.opponentDeviates(),
+                            false);
             case PUZZLE -> startPuzzles();
         }
     }
@@ -2458,11 +2459,23 @@ final class GameController
 
     // ---- opening trainer ------------------------------------------------------
 
+    /**
+     * @param exactLine true to drill {@code opening} as it is (repeating a line); false to let the
+     *     trainer pick one of the opening's variations
+     */
     private void startTraining(
-            OpeningLine opening, Side side, boolean hintsEnabled, boolean opponentDeviates) {
+            OpeningLine opening,
+            Side side,
+            boolean hintsEnabled,
+            boolean opponentDeviates,
+            boolean exactLine) {
         searchFlow.abandonPendingSearches();
         stopPuzzles();
-        trainingFlow.start(opening, side, hintsEnabled, opponentDeviates);
+        if (exactLine) {
+            trainingFlow.startLine(opening, side, hintsEnabled, opponentDeviates);
+        } else {
+            trainingFlow.start(opening, side, hintsEnabled, opponentDeviates);
+        }
         trainingSession = trainingFlow.session();
         mode = Mode.TRAINING;
         loadTrainingOpponent();
@@ -2594,7 +2607,7 @@ final class GameController
             infoLabel.setText(
                     Messages.get(
                             "status_training_progress_format",
-                            OpeningNames.displayName(trainingSession.line()),
+                            OpeningNames.displayName(trainingSession.shownLine()),
                             shownPly,
                             trainingSession.totalPlies()));
         } else if (game.isChess960()) {
@@ -2672,7 +2685,7 @@ final class GameController
             return;
         }
         if (result.get() == repeatType) {
-            startTraining(line, side, hintsEnabled, opponentDeviates);
+            startTraining(line, side, hintsEnabled, opponentDeviates, true);
         } else if (result.get() == pickType) {
             openGameSetupDialog();
         } else if (result.get() == continueType) {

@@ -6,6 +6,9 @@
 package de.schliweb.moveapiece.ui;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import androidx.appcompat.app.AppCompatActivity;
 import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Square;
@@ -15,6 +18,9 @@ import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningLinePlayer;
 import de.schliweb.moveapiece.training.OpeningRepository;
+import de.schliweb.moveapiece.training.OpeningVariations;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Read-only step-through viewer for a single {@link OpeningLine}: a non-interactive board plus
@@ -25,6 +31,7 @@ public class OpeningPreviewActivity extends AppCompatActivity {
 
     public static final String EXTRA_OPENING_ID = "opening_id";
     private static final String STATE_PLY = "ply";
+    private static final String STATE_LINE = "line";
 
     private ActivityOpeningPreviewBinding binding;
     private OpeningLinePlayer player;
@@ -34,10 +41,20 @@ public class OpeningPreviewActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         String openingId = getIntent().getStringExtra(EXTRA_OPENING_ID);
-        OpeningLine line = openingId == null ? null : OpeningRepository.byId(openingId);
-        if (line == null) {
+        OpeningLine opening = openingId == null ? null : OpeningRepository.byId(openingId);
+        if (opening == null) {
             finish();
             return;
+        }
+        // The opening's variations, the main line first; a rotation keeps the one being shown.
+        List<OpeningLine> lines = OpeningVariations.library(opening);
+        String savedLineId =
+                savedInstanceState == null ? null : savedInstanceState.getString(STATE_LINE);
+        OpeningLine line = opening;
+        for (OpeningLine candidate : lines) {
+            if (candidate.id().equals(savedLineId)) {
+                line = candidate;
+            }
         }
 
         binding = ActivityOpeningPreviewBinding.inflate(getLayoutInflater());
@@ -47,7 +64,7 @@ public class OpeningPreviewActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
-        setTitle(OpeningNames.displayName(this, line));
+        setTitle(OpeningNames.displayName(this, opening));
 
         player = new OpeningLinePlayer(line);
         // Unlike MainActivity, this Activity declares no configChanges, so a
@@ -61,6 +78,34 @@ public class OpeningPreviewActivity extends AppCompatActivity {
         }
         binding.previewBoardView.setInteractive(false);
         binding.moveListText.setText(fullSan(line));
+
+        List<String> variationNames = new ArrayList<>();
+        for (OpeningLine candidate : lines) {
+            variationNames.add(OpeningNames.variationName(this, candidate));
+        }
+        ArrayAdapter<String> variationAdapter =
+                new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, variationNames);
+        variationAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.variationSpinner.setAdapter(variationAdapter);
+        binding.variationSpinner.setSelection(lines.indexOf(line));
+        binding.variationSpinner.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(
+                            AdapterView<?> parent, View view, int position, long id) {
+                        OpeningLine chosen = lines.get(position);
+                        if (chosen == player.line()) {
+                            return; // the spinner reporting its initial selection
+                        }
+                        // Stays on the position as far as the two lines agree.
+                        player = new OpeningLinePlayer(chosen, player);
+                        binding.moveListText.setText(fullSan(chosen));
+                        refresh();
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {}
+                });
 
         binding.previousButton.setOnClickListener(
                 v -> {
@@ -86,6 +131,7 @@ public class OpeningPreviewActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_PLY, player.ply());
+        outState.putString(STATE_LINE, player.line().id());
     }
 
     private static String fullSan(OpeningLine line) {

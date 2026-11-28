@@ -24,6 +24,15 @@ public class OpeningLinePlayer {
         this.line = line;
     }
 
+    /**
+     * A player of {@code line} standing where {@code other} stands, as far as the two lines agree:
+     * for switching to another variation of the same opening without starting over.
+     */
+    public OpeningLinePlayer(OpeningLine line, OpeningLinePlayer other) {
+        this.line = line;
+        this.ply = Math.min(other.ply, OpeningVariations.firstDifference(line, other.line));
+    }
+
     public OpeningLine line() {
         return line;
     }

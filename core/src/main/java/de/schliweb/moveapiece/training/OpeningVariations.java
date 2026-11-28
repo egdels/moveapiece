@@ -484,7 +484,7 @@ public final class OpeningVariations {
     }
 
     /** Index of the first ply at which two lines differ, or the shorter one's length. */
-    static int firstDifference(OpeningLine a, OpeningLine b) {
+    public static int firstDifference(OpeningLine a, OpeningLine b) {
         int shared = Math.min(a.uciMoves().size(), b.uciMoves().size());
         for (int i = 0; i < shared; i++) {
             if (!a.uciMoves().get(i).equals(b.uciMoves().get(i))) {

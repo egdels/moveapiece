@@ -17,7 +17,18 @@ final class OpeningNames {
 
     private OpeningNames() {}
 
+    /** The opening's name; for a variation the opening's name, a dash and the variation's. */
     static String displayName(OpeningLine line) {
-        return Messages.get("opening_" + line.id());
+        if (!line.isVariation()) {
+            return Messages.get("opening_" + line.id());
+        }
+        return Messages.get("opening_" + line.openingId()) + " – " + variationName(line);
+    }
+
+    /** A variation's own name without its opening's; "Main line" for an opening's main line. */
+    static String variationName(OpeningLine line) {
+        return line.isVariation()
+                ? Messages.get("opening_" + line.id().replace(':', '_'))
+                : Messages.get("opening_main_line");
     }
 }

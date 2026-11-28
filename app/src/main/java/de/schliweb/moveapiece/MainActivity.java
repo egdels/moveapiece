@@ -187,6 +187,9 @@ public class MainActivity extends AppCompatActivity
     // The opening trainer's question to Maia that is still unanswered (TrainingFlow's request id),
     // or -1. Maia answers in the order it was asked, so its next reply is the answer to this.
     private int pendingTrainerRequest = -1;
+    // Set by "Repeat" at the end of a line: the next training start drills exactly the line it is
+    // given instead of picking one of the opening's variations.
+    private boolean repeatSameLine;
     private MoveSoundPlayer soundPlayer;
     private Settings settings;
 
@@ -1929,8 +1932,13 @@ public class MainActivity extends AppCompatActivity
         engineElo = chosenElo;
         settings.setEngineElo(engineElo);
         if (mode == GameMode.TRAINING) {
-            trainingFlow.start(chosenOpening, chosenSide, hintsEnabled, opponentDeviates);
+            if (repeatSameLine) {
+                trainingFlow.startLine(chosenOpening, chosenSide, hintsEnabled, opponentDeviates);
+            } else {
+                trainingFlow.start(chosenOpening, chosenSide, hintsEnabled, opponentDeviates);
+            }
         }
+        repeatSameLine = false;
         trainingSession = trainingFlow.session();
         binding.undoButton.setEnabled(true);
 
@@ -2068,7 +2076,7 @@ public class MainActivity extends AppCompatActivity
             info.setText(
                     getString(
                             R.string.status_training_progress_format,
-                            OpeningNames.displayName(this, trainingSession.line()),
+                            OpeningNames.displayName(this, trainingSession.shownLine()),
                             Math.min(trainingSession.plyIndex() + 1, trainingSession.totalPlies()),
                             trainingSession.totalPlies()));
         } else if (mode == GameMode.ENGINE) {
@@ -3073,16 +3081,18 @@ public class MainActivity extends AppCompatActivity
                                         OpeningNames.displayName(this, line)))
                         .setPositiveButton(
                                 R.string.action_repeat,
-                                (d, w) ->
-                                        startNewGame(
-                                                GameMode.TRAINING,
-                                                side,
-                                                engineElo,
-                                                currentMaiaRating,
-                                                line,
-                                                hintsEnabled,
-                                                false,
-                                                opponentDeviates))
+                                (d, w) -> {
+                                    repeatSameLine = true;
+                                    startNewGame(
+                                            GameMode.TRAINING,
+                                            side,
+                                            engineElo,
+                                            currentMaiaRating,
+                                            line,
+                                            hintsEnabled,
+                                            false,
+                                            opponentDeviates);
+                                })
                         .setNegativeButton(
                                 R.string.action_pick_opening, (d, w) -> showNewGameDialog())
                         .setNeutralButton(

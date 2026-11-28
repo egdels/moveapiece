@@ -79,4 +79,23 @@ public class OpeningLinePlayerTest {
         assertEquals(3, game.moveCount());
         assertEquals(Side.BLACK, game.sideToMove());
     }
+
+    @Test
+    public void switchingToAnotherVariation_keepsThePositionAsFarAsTheLinesAgree() {
+        OpeningLine italian = OpeningRepository.byId("italian");
+        OpeningLine twoKnights = OpeningRepository.byId("italian:two_knights");
+        // The two part at Black's third move, ply 5.
+        OpeningLinePlayer player = new OpeningLinePlayer(italian);
+        for (int i = 0; i < 3; i++) {
+            player.next();
+        }
+        assertEquals(3, new OpeningLinePlayer(twoKnights, player).ply());
+        for (int i = 0; i < 5; i++) {
+            player.next();
+        }
+        OpeningLinePlayer switched = new OpeningLinePlayer(twoKnights, player);
+        assertEquals(5, switched.ply());
+        assertEquals(twoKnights, switched.line());
+        assertEquals(player.line().uciMoves().subList(0, 5), twoKnights.uciMoves().subList(0, 5));
+    }
 }
