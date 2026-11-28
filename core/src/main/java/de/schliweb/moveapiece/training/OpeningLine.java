@@ -46,6 +46,20 @@ public class OpeningLine {
         return uciMoves;
     }
 
+    /**
+     * The id of the opening this line belongs to: the id itself, or for a variation ({@code
+     * "italian:two_knights"}) the part before the colon. See {@link OpeningVariations}.
+     */
+    public String openingId() {
+        int colon = id.indexOf(':');
+        return colon < 0 ? id : id.substring(0, colon);
+    }
+
+    /** Whether this is a variation of an opening rather than its main line. */
+    public boolean isVariation() {
+        return id.indexOf(':') >= 0;
+    }
+
     /** The number of moves from the start that define the opening. */
     public int definingPlies() {
         return definingPlies;

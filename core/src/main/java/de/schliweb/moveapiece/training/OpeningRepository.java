@@ -179,13 +179,14 @@ public final class OpeningRepository {
 
     private OpeningRepository() {}
 
+    /** One of the 20 openings by its id, or a variation of one by its ({@code "italian:evans"}). */
     public static OpeningLine byId(String id) {
         for (OpeningLine line : ALL) {
             if (line.id().equals(id)) {
                 return line;
             }
         }
-        return null;
+        return id != null && id.indexOf(':') >= 0 ? OpeningVariations.byId(id) : null;
     }
 
     private static OpeningLine line(String id, int definingPlies, String... uciMoves) {
