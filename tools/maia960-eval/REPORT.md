@@ -494,19 +494,20 @@ played or drawn, the probabilities are exact.
 
 ### Maia left to itself
 
-| Rating | Line played to its end, free draw | Top move stays in the line |
-|---|---|---|
-| 800 | 0.2 % | 0 of 40 |
-| 1100 | 0.6 % | 0 of 40 |
-| 1500 | 1.1 % | 2 of 40 |
-| 1900 | 2.0 % | 4 of 40 |
-| 2400 | 3.7 % | 7 of 40 |
+| Rating | Line played to its end, free draw | Top move stays in the line | Top move leaves in its first two moves |
+|---|---|---|---|
+| 800 | 0.2 % | 0 of 40 | 30 of 40 |
+| 1100 | 0.6 % | 0 of 40 | 29 of 40 |
+| 1500 | 1.1 % | 2 of 40 | 26 of 40 |
+| 1900 | 2.0 % | 4 of 40 | 25 of 40 |
+| 2400 | 3.7 % | 7 of 40 | 28 of 40 |
 
 With its top move Maia leaves the line within its first two moves in 26 of
 the 40 cases at 1500, that is on the moves that make the opening: 1.d4 has
 24 % (1.e4 64 %), 1...c5 15 %, 1...e6 9 %, the Catalan's 3.g3 2 %, the
-Vienna's 2.Nc3 7 %. Asked from the first move, Maia would rarely give the
-trainee the opening that was chosen.
+Vienna's 2.Nc3 7 % (the table of every move's probability is at the end of
+this study). Asked from the first move, Maia would rarely give the trainee
+the opening that was chosen.
 
 ### The rule
 
@@ -573,9 +574,37 @@ Per line at rating 1500:
 - The defining moves were set by hand, as the moves after which the opening
   has its name.
 - Only the probability of a deviating move is bounded, not its quality.
-- With 10 plies per line there are two to five book moves after the
-  defining ones, so a deviation comes late and is followed by an ordinary
-  game against Maia.
+- With 10 plies per line there are one to five book moves after the
+  defining ones (one in the Najdorf with Maia as White, which is why it is
+  never left there), so a deviation comes late and is followed by an
+  ordinary game against Maia.
+
+### Every move of the lines
+
+Maia's own probability, at rating 1500, of each move of the 20 lines.
+
+| Line | Moves |
+|---|---|
+| ruy_lopez | e2e4 64 % e7e5 48 % g1f3 62 % b8c6 63 % f1b5 23 % a7a6 21 % b5a4 57 % g8f6 36 % e1g1 53 % f8e7 18 % |
+| italian | e2e4 64 % e7e5 48 % g1f3 62 % b8c6 63 % f1c4 45 % f8c5 33 % c2c3 27 % g8f6 56 % d2d3 30 % e8g8 37 % |
+| sicilian_najdorf | e2e4 64 % c7c5 15 % g1f3 52 % d7d6 30 % d2d4 42 % c5d4 93 % f3d4 86 % g8f6 60 % b1c3 83 % a7a6 62 % |
+| queens_gambit_declined | d2d4 24 % d7d5 48 % c2c4 38 % e7e6 23 % b1c3 52 % g8f6 56 % c1g5 37 % f8e7 56 % e2e3 33 % e8g8 38 % |
+| kings_indian | d2d4 24 % g8f6 14 % c2c4 38 % g7g6 30 % b1c3 71 % f8g7 84 % e2e4 45 % d7d6 75 % g1f3 43 % e8g8 64 % |
+| french | e2e4 64 % e7e6 9 % d2d4 37 % d7d5 61 % b1c3 13 % g8f6 20 % c1g5 22 % f8e7 70 % e4e5 50 % f6d7 71 % |
+| caro_kann | e2e4 64 % c7c6 7 % d2d4 36 % d7d5 93 % b1c3 15 % d5e4 73 % c3e4 93 % c8f5 53 % e4g3 53 % f5g6 93 % |
+| english | c2c4 3 % e7e5 40 % b1c3 61 % g8f6 37 % g1f3 18 % b8c6 44 % g2g3 29 % d7d5 23 % c4d5 89 % f6d5 98 % |
+| scandinavian | e2e4 64 % d7d5 9 % e4d5 70 % d8d5 73 % b1c3 79 % d5a5 31 % d2d4 29 % g8f6 35 % g1f3 35 % c7c6 15 % |
+| slav | d2d4 24 % d7d5 48 % c2c4 38 % c7c6 16 % g1f3 17 % g8f6 46 % b1c3 42 % d5c4 5 % a2a4 12 % c8f5 17 % |
+| nimzo_indian | d2d4 24 % g8f6 14 % c2c4 38 % e7e6 32 % b1c3 65 % f8b4 49 % e2e3 7 % e8g8 24 % f1d3 25 % d7d5 41 % |
+| gruenfeld | d2d4 24 % g8f6 14 % c2c4 38 % g7g6 30 % b1c3 71 % d7d5 10 % c4d5 27 % f6d5 99 % e2e4 62 % d5c3 91 % |
+| scotch | e2e4 64 % e7e5 48 % g1f3 62 % b8c6 63 % d2d4 17 % e5d4 79 % f3d4 72 % g8f6 11 % b1c3 37 % f8b4 58 % |
+| pirc | e2e4 64 % d7d6 3 % d2d4 40 % g8f6 52 % b1c3 68 % g7g6 64 % f2f4 8 % f8g7 94 % g1f3 58 % e8g8 59 % |
+| london | d2d4 24 % d7d5 48 % c1f4 23 % g8f6 26 % e2e3 60 % e7e6 30 % g1f3 50 % f8d6 46 % f4g3 55 % e8g8 31 % |
+| vienna | e2e4 64 % e7e5 48 % b1c3 7 % g8f6 29 % f2f4 40 % d7d5 8 % f4e5 77 % f6e4 89 % g1f3 17 % f8c5 18 % |
+| kings_gambit | e2e4 64 % e7e5 48 % f2f4 6 % e5f4 43 % g1f3 89 % g7g5 12 % h2h4 16 % g5g4 57 % f3e5 36 % g8f6 4 % |
+| benoni | d2d4 24 % g8f6 14 % c2c4 38 % c7c5 5 % d4d5 49 % e7e6 32 % b1c3 73 % e6d5 74 % c4d5 78 % d7d6 68 % |
+| catalan | d2d4 24 % g8f6 14 % c2c4 38 % e7e6 32 % g2g3 2 % d7d5 46 % f1g2 65 % f8e7 10 % g1f3 62 % e8g8 59 % |
+| trompowsky | d2d4 24 % g8f6 14 % c1g5 4 % f6e4 11 % g5f4 36 % c7c5 4 % f2f3 32 % d8a5 44 % c2c3 87 % e4f6 71 % |
 
 ## Study: Maia and the trainer's variations
 
@@ -587,28 +616,33 @@ variations, so that a move of another line of the opening goes on in that
 line instead of ending the drill?
 
 Computed by `VariationDeviationReport` from the policy of `maia3-5m.onnx`,
-nothing is drawn. Two ways:
+nothing is drawn. Every number is a mean over the 40 cases of an opening and
+a colour. Two ways:
 
-- **App**: one of the opening's lines is picked, each equally likely; the
-  book side plays it up to the move that sets it apart, then asks Maia
-  (`MaiaLineDeviation`, weight 3, bar 10 %); any other move leaves the line.
+- **App**: one of the opening's lines is picked, each equally likely - as
+  the app does for a trainee to whom all of them are equally new; it picks a
+  line that is not solid yet three times as often as a solid one, which this
+  study does not model. The book side plays the line's defining moves (for a
+  variation up to the move that sets it apart, for a main line the
+  opening's), then asks Maia (`MaiaLineDeviation`, weight 3, bar 10 %); any
+  other move leaves the line.
 - **Tree**: Maia is asked from the opening's defining moves on. Every move
   one of the opening's lines offers there counts three times, every other
   move needs 10 %. A move of another line goes on in that line.
 
 ### Result
 
-| Rating | App: line completed, mean | lowest | highest | Tree: some line completed, mean | lowest | highest | Tree: most frequent line's share of the completed |
+| Rating | App: a line completed, mean | lowest | highest | Tree: some line completed, mean | lowest | highest | Tree: most frequent line's share of the completed |
 |---|---|---|---|---|---|---|---|
-| 800 | 21 % | 0 % | 92 % | 20 % | 2 % | 91 % | 74 % |
-| 1100 | 25 % | 0 % | 94 % | 25 % | 2 % | 89 % | 72 % |
-| 1500 | 32 % | 0 % | 100 % | 33 % | 6 % | 90 % | 67 % |
-| 1900 | 43 % | 2 % | 100 % | 46 % | 13 % | 91 % | 64 % |
-| 2400 | 61 % | 12 % | 100 % | 67 % | 26 % | 95 % | 60 % |
+| 800 | 22 % | 2 % | 68 % | 20 % | 2 % | 91 % | 74 % |
+| 1100 | 26 % | 3 % | 71 % | 25 % | 2 % | 89 % | 72 % |
+| 1500 | 33 % | 5 % | 73 % | 33 % | 6 % | 90 % | 67 % |
+| 1900 | 44 % | 12 % | 88 % | 46 % | 13 % | 91 % | 64 % |
+| 2400 | 62 % | 25 % | 92 % | 67 % | 26 % | 95 % | 60 % |
 
-- As the app does it, a variation is played to its end in 32 % of the drills
-  at rating 1500, against 46 % for the 20 main lines alone: the variations
-  are longer and several of their moves are rare at that level.
+- As the app does it, a line is played to its end in 33 % of the drills at
+  rating 1500, against 46 % for the 20 main lines alone: the variations are
+  longer and several of their moves are rare at that level.
 - The tree does not keep the drill going more often (33 %). What it changes
   is which line is drilled: the most frequent line of an opening makes up
   two thirds of the completed drills, and lines whose move Maia rarely plays
@@ -616,8 +650,8 @@ nothing is drawn. Two ways:
   7...Na6 in the King's Indian 0 %).
 - Where the lines of an opening share many moves after its defining ones
   (King's Indian, Grünfeld, Najdorf with White), the tree asks Maia more
-  often than the app and ends far fewer drills in a line (King's Indian
-  73 % against 29 %, Grünfeld 71 % against 15 %).
+  often than the app and completes far fewer drills (King's Indian 73 %
+  against 29 %, Grünfeld 71 % against 15 %).
 
 | Opening | Trainee | App: a line completed | Tree: a line completed | Tree: which line |
 |---|---|---|---|---|
@@ -733,7 +767,7 @@ not cover; it is above half at 21 of the 60 points.
 
 ### Assessment
 
-The tree would not lengthen the drills, and it would replace the even choice
-among the variations by Maia's, under which the rarer variations hardly come
-up. As the app stands the two ticks are independent: the variation is picked
-evenly, and Maia may leave it after the move that sets it apart.
+The tree would not lengthen the drills, and it would put Maia's choice in
+place of the trainer's, under which the rarer variations hardly come up. As
+the app stands the two ticks are independent: the trainer picks the
+variation, and Maia may leave it after its defining moves.
