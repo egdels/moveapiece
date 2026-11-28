@@ -469,20 +469,36 @@ public final class OpeningVariations {
 
     /**
      * Every line of {@code opening} for the opening library, the main line first, then the
-     * variations met with White and those met with Black; a line both colours share is listed once.
+     * variations met with White and those met with Black. A variation that is only the beginning of
+     * another one - the two colours often drill the same line to different lengths - is left out in
+     * favour of the longer.
      */
     public static List<OpeningLine> library(OpeningLine opening) {
-        List<OpeningLine> all = new ArrayList<>();
-        all.add(opening);
+        List<OpeningLine> variations = new ArrayList<>();
         for (Side side : new Side[] {Side.WHITE, Side.BLACK}) {
             for (OpeningLine line : of(opening, side)) {
-                boolean known = false;
-                for (OpeningLine listed : all) {
-                    known |= listed.uciMoves().equals(line.uciMoves());
+                if (line != opening) {
+                    variations.add(line);
                 }
-                if (!known) {
-                    all.add(line);
-                }
+            }
+        }
+        List<OpeningLine> all = new ArrayList<>();
+        all.add(opening);
+        for (OpeningLine line : variations) {
+            boolean beginsAnother = false;
+            for (OpeningLine other : variations) {
+                beginsAnother |=
+                        other != line
+                                && other.uciMoves().size() > line.uciMoves().size()
+                                && firstDifference(line, other) == line.uciMoves().size();
+            }
+            // Two variations with the very same moves: the first one stands for both.
+            boolean listed = false;
+            for (OpeningLine shown : all) {
+                listed |= shown.uciMoves().equals(line.uciMoves());
+            }
+            if (!beginsAnother && !listed) {
+                all.add(line);
             }
         }
         return all;

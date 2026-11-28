@@ -154,12 +154,39 @@ public class OpeningVariationsTest {
             for (OpeningLine line : library) {
                 assertTrue(line.id(), moves.add(line.uciMoves()));
             }
+            // Every drilled line is in the library, as itself or as the beginning of a longer
+            // variation.
             for (Side side : SIDES) {
                 for (OpeningLine line : OpeningVariations.of(opening, side)) {
-                    assertTrue(line.id(), moves.contains(line.uciMoves()));
+                    boolean shown = false;
+                    for (OpeningLine listed : library) {
+                        shown |=
+                                OpeningVariations.firstDifference(line, listed)
+                                        == line.uciMoves().size();
+                    }
+                    assertTrue(line.id(), shown);
+                }
+            }
+            // No variation listed is merely the beginning of another one.
+            for (OpeningLine a : library.subList(1, library.size())) {
+                for (OpeningLine b : library.subList(1, library.size())) {
+                    assertTrue(
+                            a.id() + " / " + b.id(),
+                            a == b
+                                    || OpeningVariations.firstDifference(a, b)
+                                            < Math.min(a.uciMoves().size(), b.uciMoves().size()));
                 }
             }
         }
+    }
+
+    @Test
+    public void library_showsTheLongerOfTwoVariationsThatBeginAlike() {
+        // With Black the King's Indian is drilled to 7... Nc6, with White on to 8. d5 Ne7.
+        List<OpeningLine> library =
+                OpeningVariations.library(OpeningRepository.byId("kings_indian"));
+        assertTrue(library.contains(OpeningRepository.byId("kings_indian:mar_del_plata")));
+        assertFalse(library.contains(OpeningRepository.byId("kings_indian:classical")));
     }
 
     @Test
