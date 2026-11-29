@@ -10,6 +10,8 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-11-29
+
 ### Added
 
 - Analyze Game, in both apps: a game that followed one of the Opening
@@ -571,6 +573,7 @@ Linux .deb).
 - Windows: move sounds were silent because of a malformed ID3 tag in the
   mp3 files.
 
+[1.12.0]: https://github.com/egdels/moveapiece/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/egdels/moveapiece/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/egdels/moveapiece/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/egdels/moveapiece/compare/v1.8.1-rc1...v1.9.0
