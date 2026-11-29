@@ -934,10 +934,16 @@ public class TrainingFlowTest {
 
         assertEquals(TrainingProgress.Status.SOLID, flow.progress().status(SHORT, Side.WHITE));
         assertEquals(reports, host.progressReports.size());
-        assertEquals(TrainingFlow.Result.CLEAN, flow.result());
-        // Played to the end once more, the same drill does not count a second time.
+        // Played to the end once more, the same drill does not count a second time - and the
+        // second pass, whatever happened in it, is not called clean.
+        assertEquals(TrainingFlow.Result.UNRATED, flow.result());
+        assertFalse(flow.onUserMove("a2a3"));
+        if (flow.isWrongMoveShown()) {
+            host.scheduled.run(); // the wrong move is taken back
+        }
         assertTrue(flow.onUserMove("e2e4"));
         host.scheduled.run();
+        assertEquals(TrainingFlow.Result.UNRATED, flow.result());
         assertEquals(reports, host.progressReports.size());
         assertEquals(3, flow.progress().cleanRuns(SHORT, Side.WHITE));
     }

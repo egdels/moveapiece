@@ -40,7 +40,8 @@ public final class TrainingProgress {
      * An opening's lines for one colour.
      *
      * @param solid how many of them are solid
-     * @param tried how many have been drilled at all
+     * @param tried how many have been drilled at all; at least one if the opening was drilled in
+     *     another way than the one summed up
      * @param total how many there are
      */
     public record Summary(int solid, int tried, int total) {
@@ -109,6 +110,9 @@ public final class TrainingProgress {
      * solid: with {@code variations} the opening's lines for that colour, without them its main
      * line alone - which in some openings is not one of the variations. So every opening can be
      * solid whichever way the trainee drills.
+     *
+     * <p>An opening drilled the other way only is not new: it then counts as tried, so that it
+     * shows as shaky rather than as never played.
      */
     public Summary summary(OpeningLine opening, Side trainee, boolean variations) {
         Set<OpeningLine> lines = new LinkedHashSet<>();
@@ -124,7 +128,23 @@ public final class TrainingProgress {
             solid += status == Status.SOLID ? 1 : 0;
             tried += status == Status.NEW ? 0 : 1;
         }
+        if (tried == 0 && isTriedAtAll(opening, trainee)) {
+            tried = 1;
+        }
         return new Summary(solid, tried, lines.size());
+    }
+
+    /** Whether the main line or any variation of {@code opening} was drilled with that colour. */
+    private boolean isTriedAtAll(OpeningLine opening, Side trainee) {
+        if (status(opening, trainee) != Status.NEW) {
+            return true;
+        }
+        for (OpeningLine line : OpeningVariations.of(opening, trainee)) {
+            if (status(line, trainee) != Status.NEW) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean isEmpty() {

@@ -115,7 +115,10 @@ public final class TrainingFlow {
         MISTAKES,
         /** Drilled with move hints: practice, which does not count. */
         HINTS,
-        /** Taken up from a saved drill: what happened before is not known. */
+        /**
+         * Taken up from a saved drill - what happened before is not known - or gone over again
+         * after it was finished and counted.
+         */
         UNRATED
     }
 
@@ -628,6 +631,11 @@ public final class TrainingFlow {
                 session.retreat();
                 ownMoveTakenBack = true;
             }
+        }
+        if (result != null) {
+            // The drill is finished and counted. Whatever is played from here is a look back over
+            // it: it changes nothing, and reaching the end again makes no claim about this pass.
+            result = Result.UNRATED;
         }
         if (ownMoveTakenBack) {
             markMistake();

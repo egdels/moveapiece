@@ -126,6 +126,28 @@ public class TrainingProgressTest {
     }
 
     @Test
+    public void openingDrilledTheOtherWay_isNotNew() {
+        // The Najdorf's main line is not one of its variations with White.
+        OpeningLine najdorf = OpeningRepository.byId("sicilian_najdorf");
+        TrainingProgress mainLineSolid = TrainingProgress.EMPTY;
+        for (int i = 0; i < 3; i++) {
+            mainLineSolid = mainLineSolid.afterCleanRun(najdorf, Side.WHITE);
+        }
+        TrainingProgress.Summary withVariations = mainLineSolid.summary(najdorf, Side.WHITE, true);
+        assertEquals(Status.SHAKY, withVariations.status());
+        assertEquals(0, withVariations.solid());
+        assertFalse(withVariations.isPartlySolid());
+        // The other colour, and an opening never drilled, stay new.
+        assertEquals(Status.NEW, mainLineSolid.summary(najdorf, Side.BLACK, true).status());
+        assertEquals(Status.NEW, mainLineSolid.summary(ITALIAN, Side.WHITE, true).status());
+
+        OpeningLine variation = OpeningVariations.of(najdorf, Side.WHITE).get(0);
+        TrainingProgress variationTried =
+                TrainingProgress.EMPTY.afterPractice(variation, Side.WHITE);
+        assertEquals(Status.SHAKY, variationTried.summary(najdorf, Side.WHITE, false).status());
+    }
+
+    @Test
     public void everyOpening_canBecomeSolidWhicheverWayItIsDrilled() {
         // The Najdorf's main line is drilled without variations only; its variations continue
         // it. Neither way of drilling waits for lines the other one has.
