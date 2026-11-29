@@ -67,10 +67,10 @@ public final class OpeningLinesCheck {
     private final Map<String, Named> scid = new HashMap<>();
     private final Map<String, Integer> evalCache = new HashMap<>();
 
-    /** For the summary under the table: "loss in centipawns | move | line", and the ends. */
-    private final List<String[]> losses = new ArrayList<>();
+    /** For the summary under the table. */
+    private final List<LineLosses.Loss> losses = new ArrayList<>();
 
-    private final List<String[]> ends = new ArrayList<>();
+    private final List<LineLosses.End> ends = new ArrayList<>();
     private int variations;
     private int namedByLichess;
     private int namedByScid;
@@ -168,28 +168,18 @@ public final class OpeningLinesCheck {
         // What the prose of OPENINGS_PROVENANCE.md says about the table, so that it is copied
         // from here and not worked out by hand.
         System.out.println();
-        losses.sort((a, b) -> Integer.compare(Integer.parseInt(b[0]), Integer.parseInt(a[0])));
         System.out.println("Largest losses of a single move (pawns, move, line):");
-        Set<String> moves = new LinkedHashSet<>();
-        for (String[] loss : losses) {
-            // A move shared by several lines counts once, under the first line that has it.
-            if (moves.add(loss[1]) && moves.size() <= 6) {
-                System.out.printf(
-                        Locale.ROOT,
-                        "- %.2f %s (%s)%n",
-                        Integer.parseInt(loss[0]) / 100.0,
-                        loss[1],
-                        loss[2]);
-            }
-        }
-        ends.sort((a, b) -> Integer.compare(Integer.parseInt(a[0]), Integer.parseInt(b[0])));
-        System.out.println("Ends of the lines for White, lowest two and highest two:");
-        for (int i : new int[] {0, 1, ends.size() - 2, ends.size() - 1}) {
+        for (LineLosses.Loss loss : LineLosses.largest(losses, 6)) {
             System.out.printf(
                     Locale.ROOT,
-                    "- %+.2f %s%n",
-                    Integer.parseInt(ends.get(i)[0]) / 100.0,
-                    ends.get(i)[1]);
+                    "- %.2f %s (%s)%n",
+                    loss.centipawns() / 100.0,
+                    loss.label(),
+                    loss.lineId());
+        }
+        System.out.println("Ends of the lines for White, lowest two and highest two:");
+        for (LineLosses.End end : LineLosses.extremes(ends)) {
+            System.out.printf(Locale.ROOT, "- %+.2f %s%n", end.centipawns() / 100.0, end.lineId());
         }
         System.out.printf(
                 Locale.ROOT,
@@ -232,17 +222,19 @@ public final class OpeningLinesCheck {
         // Evaluations for the side to move before each ply, in centipawns.
         int worst = 0;
         String worstMove = "";
+        String worstUpTo = "";
         for (int ply = 0; ply < moves.size(); ply++) {
             int before = eval(moves.subList(0, ply));
             int after = -eval(moves.subList(0, ply + 1));
             if (before - after > worst) {
                 worst = before - after;
                 worstMove = (ply / 2 + 1) + (ply % 2 == 0 ? ". " : "... ") + moves.get(ply);
+                worstUpTo = String.join(" ", moves.subList(0, ply + 1));
             }
         }
         int end = eval(moves) * (moves.size() % 2 == 0 ? 1 : -1);
-        losses.add(new String[] {String.valueOf(worst), worstMove, line.id()});
-        ends.add(new String[] {String.valueOf(end), line.id()});
+        losses.add(new LineLosses.Loss(worst, worstMove, line.id(), worstUpTo));
+        ends.add(new LineLosses.End(end, line.id()));
         return String.format(
                 Locale.ROOT,
                 "| %s | %s | %d | %s | %s | %s | %.2f%s | %+.2f |",

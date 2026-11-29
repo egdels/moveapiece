@@ -17,6 +17,7 @@ dependencies {
     implementation project(':core')
     implementation project(':chesslib')
     implementation "com.microsoft.onnxruntime:onnxruntime:${rootProject.ext.onnxruntimeVersion}"
+    testImplementation 'junit:junit:4.13.2'
 }
 
 application {
