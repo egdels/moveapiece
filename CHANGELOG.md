@@ -62,6 +62,15 @@ candidates (`-rc`) and test tags are not listed.
   20,000 puzzles, and a puzzle now comes back after 1,000 others at the
   earliest instead of 500.
 
+### Fixed
+
+- Opening Trainer: Redo that plays the last move of a line now ends the
+  drill with its dialog, instead of leaving the finished line on the screen.
+- Desktop, French: the battery warning of a DGT Pegasus and the message
+  about a file that cannot be written show their values again instead of
+  "{0}" and "{1}".
+- German: the London System is called "Londoner System".
+
 ## [1.11.0] - 2026-11-26
 
 ### Added
