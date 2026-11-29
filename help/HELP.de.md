@@ -126,7 +126,7 @@ nächste Mal.
   drückst du ihn zweimal.
 - Wird die App geschlossen, bleibt ein angefangenes Puzzle erhalten;
   nach einem beendeten geht es beim nächsten Start mit einem neuen
-  Puzzle weiter. Die rund 4.600 Puzzles stammen aus der freien
+  Puzzle weiter. Die rund 20.000 Puzzles stammen aus der freien
   Puzzle-Datenbank von Lichess.
 
 ## Chess960

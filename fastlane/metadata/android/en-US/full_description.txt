@@ -14,7 +14,7 @@ LEARN CHESS OPENINGS
 • Optional move hints while you learn
 
 SOLVE TACTICS PUZZLES
-• About 4,600 puzzles from real games, from the free Lichess puzzle database
+• About 20,000 puzzles from real games, from the free Lichess puzzle database
 • Picked to match your level: your puzzle rating adjusts after every puzzle, and you can make them easier or harder
 • A hint or the whole solution when you are stuck
 • Practise the mistakes of your own games: after the analysis, each one comes back as a puzzle

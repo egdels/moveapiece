@@ -58,6 +58,9 @@ candidates (`-rc`) and test tags are not listed.
 - Opening Trainer: without an electronic board connected, a wrong move
   tapped on the screen is now shown briefly and taken back, as in the
   puzzles, instead of being ignored without a sign.
+- Tactics puzzles: the bundled set has grown from about 4,600 to about
+  20,000 puzzles, and a puzzle now comes back after 1,000 others at the
+  earliest instead of 500.
 
 ## [1.11.0] - 2026-11-26
 

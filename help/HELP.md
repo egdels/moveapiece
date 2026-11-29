@@ -113,7 +113,7 @@ the New Game dialog, and the app remembers it for next time.
   screen. The NEW GAME button of a Chessnut starts the next puzzle;
   while a puzzle is unsolved, press it twice.
 - When the app is closed, a puzzle in progress is kept; after a finished
-  one, the next start goes on with a new puzzle. The roughly 4,600
+  one, the next start goes on with a new puzzle. The roughly 20,000
   puzzles come from the free Lichess puzzle database.
 
 ## Chess960

@@ -34,7 +34,7 @@ JDK's own `jpackage`.
 - See what you know: the app remembers which opening lines you have played
   without a mistake three times in a row, and a progress page shows that
   next to your puzzle rating
-- Solve tactics puzzles: about 4,600 positions from real games (Lichess
+- Solve tactics puzzles: about 20,000 positions from real games (Lichess
   puzzle database, CC0), picked close to a puzzle rating that adapts after
   every puzzle, with an Easier/Normal/Harder choice, hints and the full
   solution on request

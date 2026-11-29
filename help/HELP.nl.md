@@ -121,7 +121,7 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   keer op.
 - Als de app wordt gesloten, blijft een begonnen puzzel bewaard; na een
   afgeronde puzzel gaat de volgende start verder met een nieuwe puzzel.
-  De ongeveer 4.600 puzzels komen uit de vrije puzzeldatabase van
+  De ongeveer 20.000 puzzels komen uit de vrije puzzeldatabase van
   Lichess.
 
 ## Chess960

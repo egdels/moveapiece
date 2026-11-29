@@ -129,7 +129,7 @@ souvient pour la prochaine fois.
   n'est pas résolu, appuyez deux fois.
 - Quand l'application est fermée, un problème en cours est conservé ;
   après un problème terminé, le prochain démarrage continue avec un
-  nouveau problème. Les quelque 4 600 problèmes proviennent de la base
+  nouveau problème. Les quelque 20 000 problèmes proviennent de la base
   de problèmes libre de Lichess.
 
 ## Chess960

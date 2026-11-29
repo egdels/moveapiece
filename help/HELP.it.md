@@ -125,7 +125,7 @@ successiva.
   non è risolto, premilo due volte.
 - Quando l'app viene chiusa, un problema iniziato viene conservato; dopo
   un problema concluso, l'avvio successivo prosegue con un problema
-  nuovo. I circa 4.600 problemi provengono dal database libero di
+  nuovo. I circa 20.000 problemi provengono dal database libero di
   problemi di Lichess.
 
 ## Chess960

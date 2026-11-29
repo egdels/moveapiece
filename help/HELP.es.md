@@ -128,7 +128,7 @@ la próxima vez.
   ejercicio no esté resuelto, púlsalo dos veces.
 - Al cerrar la aplicación, un ejercicio empezado se conserva; tras uno
   terminado, el próximo inicio sigue con un ejercicio nuevo. Los cerca
-  de 4.600 ejercicios proceden de la base de datos libre de ejercicios
+  de 20.000 ejercicios proceden de la base de datos libre de ejercicios
   de Lichess.
 
 ## Chess960
