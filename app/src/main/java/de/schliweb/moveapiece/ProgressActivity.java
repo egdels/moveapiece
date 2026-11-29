@@ -30,8 +30,15 @@ import de.schliweb.moveapiece.ui.SystemBars;
  */
 public class ProgressActivity extends AppCompatActivity {
 
+    private static final String STATE_ASKING = "asking";
+
     private ActivityProgressBinding binding;
     private Settings settings;
+
+    /** The title of the question that is open, or 0: asked again after a rotation. */
+    private int asking;
+
+    private androidx.appcompat.app.AlertDialog question;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,16 +53,19 @@ public class ProgressActivity extends AppCompatActivity {
         }
 
         binding.resetPuzzlesButton.setOnClickListener(
-                v ->
-                        confirm(
-                                R.string.progress_reset_puzzles,
-                                () -> settings.setPuzzleRating(PuzzleRating.START)));
+                v -> confirm(R.string.progress_reset_puzzles));
         binding.resetOpeningsButton.setOnClickListener(
-                v ->
-                        confirm(
-                                R.string.progress_reset_openings,
-                                () -> settings.setTrainingProgress(TrainingProgress.EMPTY)));
+                v -> confirm(R.string.progress_reset_openings));
         refresh();
+        if (savedInstanceState != null && savedInstanceState.getInt(STATE_ASKING) != 0) {
+            confirm(savedInstanceState.getInt(STATE_ASKING));
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_ASKING, asking);
     }
 
     @Override
@@ -64,18 +74,41 @@ public class ProgressActivity extends AppCompatActivity {
         return true;
     }
 
-    private void confirm(int title, Runnable reset) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(title)
-                .setMessage(R.string.progress_reset_confirm)
-                .setPositiveButton(
-                        R.string.action_ok,
-                        (dialog, which) -> {
-                            reset.run();
-                            refresh();
-                        })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
+    @Override
+    protected void onDestroy() {
+        if (question != null) {
+            question.dismiss();
+        }
+        super.onDestroy();
+    }
+
+    private void confirm(int title) {
+        asking = title;
+        question =
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(title)
+                        .setMessage(R.string.progress_reset_confirm)
+                        .setPositiveButton(
+                                R.string.action_ok,
+                                (dialog, which) -> {
+                                    if (title == R.string.progress_reset_puzzles) {
+                                        settings.setPuzzleRating(PuzzleRating.START);
+                                    } else {
+                                        settings.setTrainingProgress(TrainingProgress.EMPTY);
+                                    }
+                                    refresh();
+                                })
+                        .setNegativeButton(R.string.action_cancel, null)
+                        .setOnDismissListener(
+                                dialog -> {
+                                    // Not while the page is taken down for a rotation: then the
+                                    // question
+                                    // is still open and is asked again.
+                                    if (!isChangingConfigurations()) {
+                                        asking = 0;
+                                    }
+                                })
+                        .show();
     }
 
     private void refresh() {
