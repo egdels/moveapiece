@@ -43,7 +43,7 @@ public class PuzzleRepositoryTest {
 
     @Test
     public void bundledSet_coversAllStrengths() {
-        assertTrue("only " + bundled.size() + " puzzles", bundled.size() >= 4000);
+        assertTrue("only " + bundled.size() + " puzzles", bundled.size() >= 20000);
         List<Puzzle> all = bundled.all();
         assertTrue("easiest: " + all.get(0).rating(), all.get(0).rating() < 700);
         assertTrue(

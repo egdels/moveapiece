@@ -34,14 +34,17 @@ A puzzle is kept if
 
 The candidates are grouped into rating bands of 100 points. Within each band
 they are ordered by the SHA-256 of their id, not by their place in the dump,
-and the first 210 are taken. The result is sorted by rating, then id.
+and the first 1,000 are taken. The result is sorted by rating, then id.
 
-Result: 4,616 puzzles, rated 502 to 2765. Every band from 600 to 2699 is full;
-there are only 194 candidates in 500-599, 12 in 2700-2799 and none below 500.
-1,326 end in checkmate. 597 have a one-move solution, 2,095 two moves, 1,505
-three, 419 four. File size 593,855 bytes, SHA-256
-`bf3afc6a11c2b6b0856e6ff5523faad6aa626231565c04cb3fb4b3a9a354fb06`. Two runs
+Result: 20,566 puzzles, rated 502 to 2765. Every band from 600 to 2599 is full;
+there are only 194 candidates in 500-599, 360 in 2600-2699, 12 in 2700-2799
+and none below 500. 5,564 end in checkmate. 2,339 have a one-move solution,
+9,578 two moves, 6,797 three, 1,852 four. File size 2,651,822 bytes, SHA-256
+`e2c946b2769de6b458dde75aa817b989a81822247ddb97c240b37ab88e21b384`. Two runs
 on the same dump produced the same bytes.
+
+The set first shipped took 210 per band (4,616 puzzles); because of the order
+by hash, the larger set contains all of them.
 
 ## Format
 

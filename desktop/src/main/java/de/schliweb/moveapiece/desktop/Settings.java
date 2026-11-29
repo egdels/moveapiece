@@ -145,7 +145,7 @@ final class Settings {
         return RecentPuzzles.fromKey(PREFS.get(KEY_RECENT_PUZZLES, null));
     }
 
-    /** At most {@link RecentPuzzles#CAPACITY} ids of a few characters: well within a value. */
+    /** At most {@link RecentPuzzles#CAPACITY} ids of five characters: within a value's 8192. */
     static void setRecentPuzzles(RecentPuzzles recent) {
         PREFS.put(KEY_RECENT_PUZZLES, recent.toKey());
     }

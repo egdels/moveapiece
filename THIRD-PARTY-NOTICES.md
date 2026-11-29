@@ -153,7 +153,7 @@ One file, copied by each app's build into its resources (desktop:
 `de/schliweb/moveapiece/desktop/puzzles/puzzles.csv`) or assets (Android:
 `puzzles.csv`):
 
-- `puzzles/puzzles.csv`: 4,616 puzzles selected from the Lichess puzzle
+- `puzzles/puzzles.csv`: 20,566 puzzles selected from the Lichess puzzle
   database (https://database.lichess.org/#puzzles) by
   `tools/puzzle-export/export_puzzles.py`
 - License: CC0 (public domain dedication), as stated on the database page;

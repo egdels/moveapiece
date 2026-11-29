@@ -29,7 +29,7 @@ import sys
 MIN_RATING = 400
 MAX_RATING = 2800
 BAND_WIDTH = 100
-PER_BAND = 210
+PER_BAND = 1000
 
 # Quality filters, see PUZZLE_PROVENANCE.md.
 MAX_RATING_DEVIATION = 80  # the rating has settled

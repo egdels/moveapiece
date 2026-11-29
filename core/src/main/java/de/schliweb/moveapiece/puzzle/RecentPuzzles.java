@@ -18,10 +18,12 @@ import java.util.Set;
 public final class RecentPuzzles {
 
     /**
-     * About a tenth of the bundled set: no repeat within the last 500 puzzles, while enough stay
-     * available around any rating (a 100-point band holds 210).
+     * No repeat within the last 1000 puzzles, while enough stay available around any rating (a
+     * 100-point band holds 1000 where the source has that many). Not more than that: the desktop
+     * app keeps the ids in one preferences value, which holds 8192 characters, and an id and its
+     * separator take six.
      */
-    public static final int CAPACITY = 500;
+    public static final int CAPACITY = 1000;
 
     private final int capacity;
     private final Deque<String> order = new ArrayDeque<>();
