@@ -949,6 +949,21 @@ public class TrainingFlowTest {
     }
 
     @Test
+    public void redoThatPlaysTheLinesLastMoves_endsTheDrill() {
+        board.connected = false;
+        flow.startLine(SHORT, Side.WHITE, false, false);
+        flow.advance();
+        assertFalse(host.completeShown);
+
+        assertTrue(flow.redo()); // 1. e4 e5, played for the trainee: the line is over
+
+        assertTrue(flow.session().isComplete());
+        assertTrue(host.completeShown);
+        assertEquals(TrainingFlow.Result.MISTAKES, flow.result());
+        assertEquals(0, flow.progress().cleanRuns(SHORT, Side.WHITE));
+    }
+
+    @Test
     public void undoBeforeTheTraineeHasMoved_isNothingToUndoAndNoMistake() {
         board.connected = false;
         flow.start(RUY_LOPEZ, Side.BLACK, false);

@@ -687,6 +687,11 @@ public final class TrainingFlow {
         host.historyRewritten();
         host.refresh();
         syncBoard();
+        if (session.isComplete() && (!board.isConnected() || board.isInSync())) {
+            // The line's last move was replayed: the drill ends as if it had been played. Not
+            // with a board that still has to follow - there the pieces come first.
+            advance();
+        }
         return true;
     }
 
