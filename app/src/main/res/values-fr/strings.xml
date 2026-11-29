@@ -305,7 +305,7 @@
     <string name="progress_reset_puzzles">Réinitialiser le classement</string>
     <string name="progress_reset_openings">Réinitialiser la progression</string>
     <string name="progress_reset_confirm">Cette action est irréversible.</string>
-    <string name="training_result_clean_format">Sans faute (%1$d sur 3).</string>
+    <string name="training_result_clean_format">Sans faute (%1$d sur %2$d).</string>
     <string name="training_result_solid">Sans faute – la ligne est acquise.</string>
     <string name="training_result_mistakes">Pas sans faute – le compte repart de zéro.</string>
     <string name="training_result_hints">Travaillé avec suggestions ; seuls les passages sans elles comptent.</string>

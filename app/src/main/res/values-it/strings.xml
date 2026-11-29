@@ -305,7 +305,7 @@
     <string name="progress_reset_puzzles">Azzera il punteggio</string>
     <string name="progress_reset_openings">Azzera i progressi</string>
     <string name="progress_reset_confirm">L\'operazione non può essere annullata.</string>
-    <string name="training_result_clean_format">Senza errori (%1$d di 3).</string>
+    <string name="training_result_clean_format">Senza errori (%1$d di %2$d).</string>
     <string name="training_result_solid">Senza errori: la linea è acquisita.</string>
     <string name="training_result_mistakes">Non senza errori: il conteggio riparte.</string>
     <string name="training_result_hints">Allenato con suggerimenti; contano solo i passaggi senza.</string>

@@ -304,7 +304,7 @@
     <string name="progress_reset_puzzles">Puzzle-Wertung zurücksetzen</string>
     <string name="progress_reset_openings">Eröffnungsfortschritt zurücksetzen</string>
     <string name="progress_reset_confirm">Das lässt sich nicht rückgängig machen.</string>
-    <string name="training_result_clean_format">Fehlerfrei (%1$d von 3).</string>
+    <string name="training_result_clean_format">Fehlerfrei (%1$d von %2$d).</string>
     <string name="training_result_solid">Fehlerfrei – die Linie sitzt.</string>
     <string name="training_result_mistakes">Nicht fehlerfrei – die Zählung beginnt neu.</string>
     <string name="training_result_hints">Mit Zugvorschlag geübt; es zählen nur Durchläufe ohne.</string>

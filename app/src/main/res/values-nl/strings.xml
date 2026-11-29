@@ -304,7 +304,7 @@
     <string name="progress_reset_puzzles">Puzzelrating terugzetten</string>
     <string name="progress_reset_openings">Openingsvoortgang terugzetten</string>
     <string name="progress_reset_confirm">Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="training_result_clean_format">Foutloos (%1$d van 3).</string>
+    <string name="training_result_clean_format">Foutloos (%1$d van %2$d).</string>
     <string name="training_result_solid">Foutloos – de lijn zit.</string>
     <string name="training_result_mistakes">Niet foutloos – de telling begint opnieuw.</string>
     <string name="training_result_hints">Geoefend met zetsuggestie; alleen beurten zonder tellen.</string>

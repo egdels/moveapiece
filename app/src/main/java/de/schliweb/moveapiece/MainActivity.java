@@ -3191,7 +3191,10 @@ public class MainActivity extends AppCompatActivity
                 counted =
                         runs >= TrainingProgress.RUNS_TO_SIT
                                 ? getString(R.string.training_result_solid)
-                                : getString(R.string.training_result_clean_format, runs);
+                                : getString(
+                                        R.string.training_result_clean_format,
+                                        runs,
+                                        TrainingProgress.RUNS_TO_SIT);
                 break;
             case MISTAKES:
                 counted = getString(R.string.training_result_mistakes);

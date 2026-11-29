@@ -2598,7 +2598,8 @@ final class GameController
                 int runs = trainingFlow.progress().cleanRuns(line, side);
                 yield runs >= TrainingProgress.RUNS_TO_SIT
                         ? Messages.get("training_result_solid")
-                        : Messages.get("training_result_clean_format", runs);
+                        : Messages.get(
+                                "training_result_clean_format", runs, TrainingProgress.RUNS_TO_SIT);
             }
             case MISTAKES -> Messages.get("training_result_mistakes");
             case HINTS -> Messages.get("training_result_hints");

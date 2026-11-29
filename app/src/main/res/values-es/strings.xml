@@ -305,7 +305,7 @@
     <string name="progress_reset_puzzles">Restablecer la puntuación</string>
     <string name="progress_reset_openings">Restablecer el progreso</string>
     <string name="progress_reset_confirm">Esto no se puede deshacer.</string>
-    <string name="training_result_clean_format">Sin errores (%1$d de 3).</string>
+    <string name="training_result_clean_format">Sin errores (%1$d de %2$d).</string>
     <string name="training_result_solid">Sin errores: la línea está dominada.</string>
     <string name="training_result_mistakes">No sin errores: la cuenta empieza de nuevo.</string>
     <string name="training_result_hints">Practicado con sugerencias; solo cuentan las pasadas sin ellas.</string>

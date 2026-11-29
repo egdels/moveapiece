@@ -308,7 +308,7 @@
     <string name="progress_reset_puzzles">Reset puzzle rating</string>
     <string name="progress_reset_openings">Reset opening progress</string>
     <string name="progress_reset_confirm">This cannot be undone.</string>
-    <string name="training_result_clean_format">No mistakes (%1$d of 3).</string>
+    <string name="training_result_clean_format">No mistakes (%1$d of %2$d).</string>
     <string name="training_result_solid">No mistakes – this line is solid.</string>
     <string name="training_result_mistakes">Not without mistakes – the count starts again.</string>
     <string name="training_result_hints">Practised with move hints; only drills without them count.</string>
