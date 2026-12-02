@@ -53,7 +53,10 @@ of one position can be laid on each other before step 4.
 - **Output** `logits`: float32 `[N, 13]`, classes in the order of
   `squares.CLASSES` (`empty`, `white_pawn`, `white_knight`, `white_bishop`,
   `white_rook`, `white_queen`, `white_king`, then the same in black).
-- **Start weights**: torchvision's ImageNet weights `IMAGENET1K_V1`.
+- **Start weights**: torchvision's ImageNet weights `IMAGENET1K_V1`. ImageNet's
+  terms of access allow only non-commercial research and educational use; see
+  [BOARD_VISION_PROVENANCE.md](../BOARD_VISION_PROVENANCE.md), "The start
+  weights".
 - **Shipped form**: ONNX opset 17, weights as float16 with float32 in and out,
   3.15 MB. Hardswish and Hardsigmoid are written out with basic operations (see
   section 8).
