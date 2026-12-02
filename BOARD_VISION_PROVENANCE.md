@@ -21,10 +21,12 @@ everything that went into it. How it was trained is described in
 
 - Weights that are in the repository may only be trained on data with a clear,
   free licence: CC0, CC BY 4.0, our own photos and videos, our own renderings.
-- Non-commercial licences are not used at all - not as training data, not as a
-  teacher model, not for pseudo-labels.
-- A fine-tuned network inherits the terms of everything in its lineage,
-  including the weights it was initialised from.
+- Non-commercial licences are not used - not as training data, not as a
+  teacher model, not for pseudo-labels. The one exception is the start weights
+  (stage 0), see "The start weights" below.
+- Everything in a network's lineage is recorded here, including the weights it
+  was initialised from, because the terms of what went into it may carry over
+  to the network.
 - Photos, videos, generated images and checkpoints are never committed; only
   scripts, documentation and the exported network are.
 
@@ -64,9 +66,14 @@ went into this network.
 | BiRefNet, model `birefnet-general-lite`, run through [rembg](https://github.com/danielgatis/rembg) | <https://github.com/ZhengPeng7/BiRefNet> | MIT (both) | cutting the single pieces out of their photos; a tool, its weights are not part of the network |
 
 **The start weights:** the torchvision code is BSD-3-Clause; its weights were
-trained on ImageNet-1k, whose images are not freely licensed. Shipping networks
-initialised from such weights is common practice, and this network is shipped
-that way by decision; torchvision is named in
+trained on ImageNet-1k, whose images are not freely licensed. ImageNet's terms
+of access allow the database to be used only for non-commercial research and
+educational purposes (https://image-net.org/download). This is the one
+exception to the rules above. Whether these terms carry over to weights trained
+on ImageNet, and from there to a network fine-tuned from them, is not settled.
+Shipping networks initialised from such weights is common practice, and this
+network is shipped that way by decision; if you reuse it, assess this for your
+own use. torchvision is named in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and
 [OPEN-SOURCE-LICENSES.md](OPEN-SOURCE-LICENSES.md). Training from random weights
 (`pretrain_on_videos.py --no-pretrained`) has not been tried.

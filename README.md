@@ -349,7 +349,9 @@ Model, training pipeline, the data used, and how the chain is measured:
 
 All training data are our own photos and videos of a DGT Pegasus and its
 pieces. No public dataset is used. The model is initialised from torchvision's
-ImageNet weights for MobileNetV3-Small, as recorded in the provenance file.
+ImageNet weights for MobileNetV3-Small. ImageNet's terms of access allow only
+non-commercial research and educational use; the provenance file explains this
+exception to our training-data rules.
 
 ## License
 

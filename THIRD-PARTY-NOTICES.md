@@ -110,7 +110,10 @@ above): says which piece stands on a square in a photo of a DGT Pegasus - see
 - Start weights: the network was initialised from torchvision's
   MobileNetV3-Small weights `IMAGENET1K_V1`
   (https://github.com/pytorch/vision, BSD 3-Clause, Copyright (c) Soumith
-  Chintala 2016), which were trained on ImageNet-1k.
+  Chintala 2016), which were trained on ImageNet-1k. ImageNet's terms of
+  access allow the database to be used only for non-commercial research and
+  educational purposes; whether this affects the weights is not settled. See
+  `BOARD_VISION_PROVENANCE.md`, "The start weights".
 
 ## Maia neural network (human-like opponent, desktop and Android)
 
