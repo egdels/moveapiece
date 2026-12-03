@@ -432,6 +432,47 @@ public class PegasusGameBridgeTest {
     }
 
     /**
+     * A host that does not take a move made on the board - the opponent's move in a position looked
+     * at again, where only the reply played then counts - puts its own position back from inside
+     * the callback. The squares to put right must stay lit: the confirmed move must not switch them
+     * off and report the board as in sync again.
+     */
+    @Test
+    public void moveTheHostPutsBackInTheCallback_staysLitAsAMismatch() throws InterruptedException {
+        FakeTransport transport = new FakeTransport();
+        AtomicReference<PegasusGameBridge> bridgeRef = new AtomicReference<>();
+        AtomicReference<Boolean> lastMismatch = new AtomicReference<>();
+        String startFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+        RecordingListener listener =
+                new RecordingListener() {
+                    @Override
+                    public void onPhysicalMoveConfirmed(String uci) {
+                        bridgeRef.get().syncBoardToPosition(startFen);
+                        super.onPhysicalMoveConfirmed(uci);
+                    }
+
+                    @Override
+                    public void onBoardMismatch(boolean mismatched) {
+                        lastMismatch.set(mismatched);
+                        super.onBoardMismatch(mismatched);
+                    }
+                };
+        PegasusGameBridge bridge = newBridgeOnMainThread(transport, listener);
+        bridgeRef.set(bridge);
+        connectAndSyncStartingPosition(bridge, transport, listener);
+
+        transport.feed(fieldUpdateFrame("e2", 0));
+        transport.feed(fieldUpdateFrame("e4", 1));
+        assertTrue(listener.moveConfirmed.await(TIMEOUT_SECONDS, TimeUnit.SECONDS));
+        main.runSync(() -> {});
+
+        assertEquals(true, lastMismatch.get());
+        boolean[] mismatched = new boolean[1];
+        main.runSync(() -> mismatched[0] = bridge.isBoardMismatched());
+        assertTrue(mismatched[0]);
+    }
+
+    /**
      * The board is occupancy-only and can never tell which piece a promoted pawn should become, so
      * it must ask the UI - and must not silently drop the move (regression coverage for a real bug:
      * routing PROMOTION_REQUIRED through the generic mismatch path turned the LEDs off and reported

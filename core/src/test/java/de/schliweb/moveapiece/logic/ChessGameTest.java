@@ -579,25 +579,28 @@ public class ChessGameTest {
     }
 
     @Test
-    public void jumpToPlyAgainstAnAutomaticOpponent_landsOnThePlayersTurn() {
+    public void undoAndRedoFromAPositionWithTheAutomaticOpponentToMove_landOnThePlayersTurn() {
         ChessGame game = gameAfter("e2e4", "e7e5", "g1f3", "b8c6");
 
-        // Ply 1 has Black, the automatic side, to move: go on to its reply.
-        assertEquals(2, game.jumpToPly(1, Side.BLACK));
-        assertEquals("e7e5", game.lastMoveUci());
-        // Same entry again: same position, however it was reached.
-        assertEquals(2, game.jumpToPly(2, Side.BLACK));
-        assertEquals(3, game.jumpToPly(3, null));
-        assertEquals("g1f3", game.lastMoveUci());
+        // Ply 3: Black, the automatic side, to move, its reply still known.
+        game.jumpToPly(3);
+        assertTrue(game.redoMove(Side.BLACK));
+        assertEquals(4, game.moveCount());
+
+        game.jumpToPly(3);
+        assertTrue(game.undoLastMove(Side.BLACK));
+        assertEquals(2, game.moveCount());
+        assertEquals("g1f3", game.redoMoveUci());
     }
 
     @Test
-    public void jumpToPly_reportsATargetOutOfRange() {
-        ChessGame game = gameAfter("e2e4", "e7e5");
+    public void redoMoveUci_isTheNextMoveOfTheKnownLine() {
+        ChessGame game = gameAfter("e2e4", "e7e5", "g1f3");
+        assertNull(game.redoMoveUci());
 
-        assertEquals(-1, game.jumpToPly(5, null));
-        assertEquals(0, game.jumpToPly(0, Side.BLACK));
-        assertNull(game.lastMoveUci());
+        game.jumpToPly(1);
+
+        assertEquals("e7e5", game.redoMoveUci());
     }
 
     @Test

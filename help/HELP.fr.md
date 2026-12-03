@@ -20,8 +20,12 @@ souvient pour la prochaine fois.
 - **Annuler le coup** et **Rétablir le coup** parcourent les coups ;
   contre un moteur, Annuler reprend votre coup et sa réponse ensemble.
   **Retourner l'échiquier** inverse l'échiquier.
-- Touchez ou cliquez un coup dans l'historique des coups pour revenir à
-  cette position ; jouez à partir de là ou revenez avec Rétablir le coup.
+- Touchez ou cliquez un coup dans l'historique des coups pour voir
+  exactement cette position ; le coup est marqué dans la liste. Si c'est
+  à vous de jouer, vous pouvez continuer à partir de là. Contre Stockfish
+  ou Maia, une position où c'est à l'adversaire de jouer est seulement
+  affichée : continuez avec Rétablir le coup ou un autre coup de
+  l'historique.
 
 ## Aide pendant la partie
 

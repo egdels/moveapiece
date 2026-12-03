@@ -849,7 +849,7 @@ final class GameController
         moveListGrid.setHgap(4);
         moveListScroll.getStyleClass().add("move-scroll");
         // Narrow number column, White and Black share the rest evenly.
-        moveListGrid.getColumnConstraints().setAll(column(16), column(42), column(42));
+        moveListGrid.getColumnConstraints().setAll(column(14), column(43), column(43));
         moveListScroll.setFitToWidth(true);
         moveListScroll.setPrefHeight(180);
         VBox.setVgrow(moveListScroll, Priority.ALWAYS);
@@ -1107,10 +1107,7 @@ final class GameController
     }
 
     private void maybeStartEngineMove() {
-        if (!isPairedEngineMode() || game.isGameOver()) {
-            return;
-        }
-        if (game.sideToMove() == humanSide) {
+        if (!isEngineDueToMove()) {
             return;
         }
         if (mode == Mode.HUMAN_VS_MAIA) {
@@ -1271,6 +1268,22 @@ final class GameController
         }
         if (mode == Mode.TRAINING) {
             onTrainingMoveConfirmedByDetection(uci);
+            return;
+        }
+        if (isPairedEngineMode() && game.sideToMove() != humanSide && game.canRedo()) {
+            // An earlier position with the engine to move (see jumpToPly): its move is not the
+            // player's to choose. The reply it played then, made on the board, leads on in the
+            // line; anything else is put back.
+            if (uci.equals(game.redoMoveUci())) {
+                // The board already stands on the position after the move: nothing to sync.
+                boolean wasCapture = game.isCapture(UciMoves.from(uci), UciMoves.to(uci));
+                game.redoMove();
+                boardCanvas.setLastMove(UciMoves.from(uci), UciMoves.to(uci));
+                playMoveSound(wasCapture);
+                refresh();
+            } else {
+                syncPegasusPosition();
+            }
             return;
         }
         if (!applyUciToGame(uci)) {
@@ -2250,8 +2263,8 @@ final class GameController
      * Whether the current {@link #mode} plays exactly one engine reply after each human move
      * (Stockfish or Maia) - as opposed to {@code HUMAN_VS_HUMAN} (no engine turn at all) or {@code
      * TRAINING} (its own book-move logic). Shared by every place that treats a human move and its
-     * paired engine reply as one unit: undo/redo, move-history highlighting, and history navigation
-     * ({@link #jumpToPly}) all skip past the reply together rather than landing between the two.
+     * paired engine reply as one unit: undo and redo skip past the reply together rather than
+     * landing between the two. Clicking a move in the history does not, see {@link #jumpToPly}.
      */
     private boolean isPairedEngineMode() {
         return mode == Mode.HUMAN_VS_STOCKFISH || mode == Mode.HUMAN_VS_MAIA;
@@ -2322,6 +2335,9 @@ final class GameController
         boardCanvas.setLastMove(null, null);
         refresh();
         syncPegasusPosition();
+        // The end of the line with the engine to move - its search was dropped when the player
+        // stepped back - is where it has to move again, as in jumpToPly.
+        maybeStartEngineMove();
     }
 
     private void refresh() {
@@ -2370,25 +2386,15 @@ final class GameController
      * <p>Uses {@link ChessGame#toFullSan()}, not {@link ChessGame#toSan()}, outside TRAINING mode:
      * after stepping back via undo/{@link #jumpToPly}, the moves ahead are still redoable and must
      * stay visible and clickable, or the user could never navigate back and forth in the history -
-     * only playing a genuinely new move should drop them. The move(s) that make up the position
+     * only playing a genuinely new move should drop them. The move that led to the position
      * currently on the board - however reached (a played move, {@link #undo()}/{@link #redo()}, or
-     * a previous history click) - additionally get the {@code move-cell-current} style, so the list
-     * always shows where you currently are.
-     *
-     * <p>In a paired-engine mode ({@link #isPairedEngineMode}, Stockfish or Maia) that's always the
-     * human's move plus the engine's paired reply (see {@link #jumpToPly}'s own pairing -
-     * navigation there can never land between the two), so both get the style, not just {@link
-     * ChessGame#moveCount()} alone: highlighting only the second half would look contradictory
-     * after clicking the human's own move - the reply next to it would light up instead of the one
-     * actually clicked. Outside those modes there is no such pairing, so only the exact current
-     * move gets it.
+     * a previous history click) - additionally gets the {@code move-cell-current} style, so the
+     * list always shows where you currently are.
      */
     private void updateMoveHistory() {
         moveListGrid.getChildren().clear();
         boolean drill = isDrillMode();
         int currentPly = game.moveCount();
-        int currentRoundStart =
-                !drill && isPairedEngineMode() && currentPly > 1 ? currentPly - 1 : currentPly;
         Label currentCell = null;
         int rowIndex = 0;
         for (MoveTable.Row row : MoveTable.rows(drill ? game.toSan() : game.toFullSan())) {
@@ -2411,7 +2417,7 @@ final class GameController
                         cell.getStyleClass().add("move-cell-link");
                         cell.setOnMouseClicked(e -> jumpToPly(ply));
                     }
-                    if (ply >= currentRoundStart && ply <= currentPly) {
+                    if (ply == currentPly) {
                         cell.getStyleClass().add("move-cell-current");
                         currentCell = cell;
                     }
@@ -2427,7 +2433,11 @@ final class GameController
         // new (possibly taller) content yet, so scrolling now would go by the previous height.
         Platform.runLater(
                 () -> {
-                    if (toEnd) {
+                    // A game taken up again on an earlier position shows that one, not its end.
+                    if (toEnd && !game.canRedo()) {
+                        // Laid out first: the pane does not know the new row's height yet.
+                        moveListScroll.applyCss();
+                        moveListScroll.layout();
                         moveListScroll.setVvalue(1.0);
                     } else if (visibleCell != null) {
                         keepInMoveListView(visibleCell);
@@ -2483,22 +2493,17 @@ final class GameController
      * trigger, and highlights the landed-on move like any other applied move. Only reachable
      * outside TRAINING mode - see {@link #updateMoveHistory()}.
      *
-     * <p>In a paired-engine mode ({@link #isPairedEngineMode}), never leaves the browsed position
-     * frozen on the engine's own turn - always advances one further ply forward instead, redoing
-     * the engine's already-recorded reply (mirroring {@link #undo()}/{@link #redo()}'s own pairing,
-     * never triggering a fresh engine decision - like other chess GUIs' history navigation, only
-     * already-recorded moves are ever skipped past). Always forward, regardless of which direction
-     * {@code targetPly} was reached from: pairing backward would instead undo the very move that
-     * was clicked on, and would make clicking the same history entry repeatedly land on a different
-     * position each time (the first click's pairing changes where the next click's "direction" is
-     * computed from) - this way {@code jumpToPly} is a pure function of {@code targetPly} alone,
-     * idempotent under repeated clicks on the same entry.
+     * <p>Always exactly that position, against Stockfish or Maia too: on a position with the engine
+     * to move the board only shows it. Its reply is already part of the line - the next entry of
+     * the history, or redo, leads on - and no new one is searched ({@link #isEngineDueToMove}).
+     * Only at the end of the line, where no reply is known yet, the engine moves.
      */
     private void jumpToPly(int targetPly) {
-        searchFlow.abandonPendingSearches();
-        if (game.jumpToPly(targetPly, autoMoveSide()) < 0) {
-            return; // out of range; nothing changed
+        if (waitingForEngineMove) {
+            return; // as in the Android app: no leafing through the game while the engine thinks
         }
+        searchFlow.abandonPendingSearches();
+        game.jumpToPly(targetPly);
         String uci = game.lastMoveUci();
         if (uci != null) {
             boardCanvas.setLastMove(UciMoves.from(uci), UciMoves.to(uci));
@@ -2507,6 +2512,19 @@ final class GameController
         }
         refresh();
         syncPegasusPosition();
+        maybeStartEngineMove();
+    }
+
+    /**
+     * Whether Stockfish or Maia has to find a move now: its turn, and no reply of its own known for
+     * this position. While the player looks at an earlier position of the game ({@link
+     * #jumpToPly}), the reply played then is still there to be redone, and the engine stays quiet.
+     */
+    private boolean isEngineDueToMove() {
+        return isPairedEngineMode()
+                && !game.isGameOver()
+                && game.sideToMove() != humanSide
+                && !game.canRedo();
     }
 
     private boolean isBoardInteractiveNow() {
@@ -3459,7 +3477,7 @@ final class GameController
         // before finishing - same "stopped and superseded" pattern already used everywhere else
         // searches chain here, and harmless: the flow grades the move when Maia's reply is
         // applied, from what the search has found by then.
-        return mode == Mode.HUMAN_VS_STOCKFISH && game.sideToMove() != humanSide;
+        return mode == Mode.HUMAN_VS_STOCKFISH && isEngineDueToMove();
     }
 
     @Override

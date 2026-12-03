@@ -62,8 +62,10 @@ public final class EngineSearchFlow {
         boolean isBoardInteractive();
 
         /**
-         * Whether Stockfish is the opponent and to move: {@link #startEngineMoveSearch} then
-         * evaluates the position itself, and a separate analysis search would be redundant.
+         * Whether Stockfish is the opponent and about to search its move: {@link
+         * #startEngineMoveSearch} then evaluates the position itself, and a separate analysis
+         * search would be redundant. Not so on an earlier position of the game the player looks at
+         * again, where its reply is already known and no search follows.
          */
         boolean isEngineAboutToMove();
 

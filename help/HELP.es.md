@@ -19,8 +19,11 @@ la próxima vez.
 - **Deshacer jugada** y **Rehacer jugada** recorren las jugadas; contra
   un motor, Deshacer retira tu jugada y su respuesta a la vez. **Girar
   tablero** da la vuelta al tablero.
-- Toca o haz clic en una jugada del historial para volver a esa
-  posición; sigue jugando desde ahí o vuelve con Rehacer jugada.
+- Toca o haz clic en una jugada del historial para ver exactamente esa
+  posición; la jugada queda marcada en la lista. Si allí te toca a ti,
+  puedes seguir jugando desde ella. Contra Stockfish o Maia, una
+  posición en la que le toca al rival solo se muestra: continúa con
+  Rehacer jugada o con otra jugada del historial.
 
 ## Ayuda durante la partida
 

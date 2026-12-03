@@ -19,9 +19,11 @@ nächste Mal.
 - **Zug zurücknehmen** und **Zug wiederholen** gehen durch die Züge;
   gegen eine Engine nimmt Zurücknehmen deinen Zug und die Antwort
   zusammen zurück. **Brett drehen** dreht das Brett um.
-- Ein Tipp oder Klick auf einen Zug im Zugverlauf springt zu dieser
-  Stellung; von dort spielst du weiter oder kehrst mit Zug wiederholen
-  zurück.
+- Ein Tipp oder Klick auf einen Zug im Zugverlauf zeigt genau diese
+  Stellung; der Zug ist in der Liste markiert. Bist du dort am Zug,
+  kannst du von dort weiterspielen. Gegen Stockfish oder Maia wird eine
+  Stellung mit dem Gegner am Zug nur angezeigt: weiter geht es mit Zug
+  wiederholen oder einem anderen Zug im Verlauf.
 
 ## Hilfe während der Partie
 

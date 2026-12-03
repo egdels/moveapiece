@@ -7,6 +7,6 @@
 
     <!-- The move history (see values/colors.xml). -->
     <color name="move_number">#A0A0A0</color>
-    <color name="move_current_background">@color/brand_primary_dark</color>
-    <color name="move_current_text">#C8E6C9</color>
+    <color name="move_current_background">#81C784</color>
+    <color name="move_current_text">#10240F</color>
 </resources>

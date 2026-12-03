@@ -272,8 +272,7 @@ public class ChessGame {
      * Jumps to the position right after {@code targetPly} moves from the start (0 = starting
      * position), via repeated {@link #undoLastMove()}/{@link #redoMove()} - same two stacks, no
      * rebuild from scratch, so this is exactly what clicking a move in the history and landing on
-     * it does. Clamped to what undo/redo can actually reach (negative or beyond the redo stack);
-     * callers compare the returned ply against {@code targetPly} to detect that.
+     * it does. Clamped to what undo/redo can actually reach (negative or beyond the redo stack).
      *
      * @return the ply actually reached, i.e. the new {@link #moveCount()}
      */
@@ -288,25 +287,11 @@ public class ChessGame {
     }
 
     /**
-     * {@link #jumpToPly(int)} for a game against an opponent that moves by itself: landing on a
-     * position with {@code autoSide} to move goes one ply further, to its reply, wherever the jump
-     * came from. Pairing forward only makes the result depend on {@code targetPly} alone, so
-     * clicking the same history entry twice lands on the same position both times.
-     *
-     * @param autoSide the side that is not played by hand, or {@code null} if both are
-     * @return the ply reached, or -1 if {@code targetPly} is out of range (nothing was changed
-     *     beyond the clamping of {@link #jumpToPly(int)})
+     * The move {@link #redoMove()} would reapply, in UCI notation, or null if there is none - the
+     * next move of the known line when the position on the board is an earlier one.
      */
-    public int jumpToPly(int targetPly, Side autoSide) {
-        int before = moveCount();
-        int reached = jumpToPly(targetPly);
-        if (reached != targetPly) {
-            return -1;
-        }
-        if (reached != before && autoSide != null && sideToMove() == autoSide) {
-            redoMove();
-        }
-        return moveCount();
+    public String redoMoveUci() {
+        return redoHistory.isEmpty() ? null : redoHistory.get(redoHistory.size() - 1).toString();
     }
 
     /** The move that led to the current position in UCI notation, or null at the start. */

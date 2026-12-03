@@ -19,8 +19,8 @@
     <color name="text_brand">@color/brand_primary</color>
 
     <!-- The move history: the muted move numbers, and the move of the position on the board,
-         which stands on a filled background (brand green in light mode, a dark green in
-         values-night). -->
+         which stands on a filled background (brand green in light mode, a light green
+         with dark text in values-night). -->
     <color name="move_number">#6B6B6B</color>
     <color name="move_current_background">@color/brand_primary</color>
     <color name="move_current_text">#FFFFFF</color>

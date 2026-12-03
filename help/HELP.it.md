@@ -19,8 +19,12 @@ successiva.
 - **Annulla mossa** e **Ripeti mossa** scorrono le mosse; contro un
   motore, Annulla ritira la tua mossa e la sua risposta insieme. **Ruota
   scacchiera** capovolge la scacchiera.
-- Tocca o fai clic su una mossa nella cronologia delle mosse per tornare
-  a quella posizione; gioca da lì o torna avanti con Ripeti mossa.
+- Tocca o fai clic su una mossa nella cronologia delle mosse per vedere
+  esattamente quella posizione; la mossa è evidenziata nell'elenco. Se lì
+  tocca a te, puoi continuare a giocare da quella posizione. Contro
+  Stockfish o Maia, una posizione in cui tocca all'avversario viene solo
+  mostrata: prosegui con Ripeti mossa o con un'altra mossa della
+  cronologia.
 
 ## Aiuto durante la partita
 

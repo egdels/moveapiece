@@ -781,6 +781,12 @@ public class PegasusGameBridge {
         return status.isLow() ? BatteryLevel.LOW : BatteryLevel.OK;
     }
 
+    /**
+     * Counts the calls of {@link #syncBoardToPosition}, so that {@link #dispatchDetectionResult}
+     * notices one made from inside {@link Listener#onPhysicalMoveConfirmed}.
+     */
+    private int positionSyncs;
+
     private void dispatchDetectionResult(MoveDetectionResult result) {
         if (result.kind() != MoveDetectionResult.Kind.NO_CHANGE) {
             clearBoardHint();
@@ -797,7 +803,14 @@ public class PegasusGameBridge {
             updateCheckIndicator();
             Listener l = listener();
             if (l != null) {
+                int syncsBefore = positionSyncs;
                 l.onPhysicalMoveConfirmed(result.move().uci());
+                if (positionSyncs != syncsBefore) {
+                    // The host did not take the move and set its own position again from inside
+                    // the callback (syncBoardToPosition). LEDs and mismatch state now belong to
+                    // that position; the confirmed move must not switch them off again below.
+                    return;
+                }
             }
         } else if (result.kind() == MoveDetectionResult.Kind.IN_PROGRESS
                 && !moveDetector.pendingCandidates().isEmpty()) {
@@ -1442,6 +1455,7 @@ public class PegasusGameBridge {
      * matches.
      */
     public void syncBoardToPosition(String fen) {
+        positionSyncs++;
         clearBoardHint();
         try {
             ChessPosition target = ChessPosition.fromFen(fen);

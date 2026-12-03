@@ -17,9 +17,11 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
 - **Zet terugnemen** en **Zet opnieuw uitvoeren** lopen door de zetten;
   tegen een engine neemt Terugnemen jouw zet en het antwoord samen terug.
   **Bord draaien** draait het bord om.
-- Tik of klik op een zet in de zetgeschiedenis om naar die stelling
-  terug te gaan; speel vanaf daar verder of keer terug met Zet opnieuw
-  uitvoeren.
+- Tik of klik op een zet in de zetgeschiedenis om precies die stelling te
+  zien; de zet is in de lijst gemarkeerd. Ben je daar aan zet, dan kun je
+  vanaf daar verder spelen. Tegen Stockfish of Maia wordt een stelling
+  waarin de tegenstander aan zet is alleen getoond: ga verder met Zet
+  opnieuw uitvoeren of een andere zet uit de geschiedenis.
 
 ## Hulp tijdens de partij
 

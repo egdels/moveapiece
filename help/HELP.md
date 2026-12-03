@@ -17,8 +17,10 @@ the New Game dialog, and the app remembers it for next time.
 - **Undo** and **Redo** step through the moves; against an engine, Undo
   takes back your move and its reply together. **Flip Board** turns the
   board around.
-- Tap or click a move in the move history to go back to that position;
-  play on from there or return with Redo.
+- Tap or click a move in the move history to see exactly that position;
+  the move is marked in the list. If it is your turn there, you can play
+  on from it. Against Stockfish or Maia, a position with the opponent to
+  move is only shown: go on with Redo or another move of the history.
 
 ## Help during a game
 

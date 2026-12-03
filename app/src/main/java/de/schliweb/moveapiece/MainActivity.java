@@ -766,7 +766,7 @@ public class MainActivity extends AppCompatActivity
         binding.boardView.setOnMoveListener(this);
         binding.boardView.setFlipped(boardFlipped);
         binding.boardView.setLastMove(lastMoveFrom, lastMoveTo);
-        // Required for the ClickableSpans set on it by clickableMoveHistory() to respond to taps.
+        // Required for the ClickableSpans set on it by showMoveTable() to respond to taps.
         binding.moveListText.setMovementMethod(LinkMovementMethod.getInstance());
 
         binding.newGameButton.setOnClickListener(v -> showNewGameDialog());
@@ -1252,6 +1252,22 @@ public class MainActivity extends AppCompatActivity
         }
         if (mode == GameMode.TRAINING) {
             onTrainingMoveConfirmedByDetection(uci);
+            return;
+        }
+        if (isPairedEngineMode() && game.sideToMove() == engineSide && game.canRedo()) {
+            // An earlier position with the opponent to move (see jumpToPly): its move is not the
+            // player's to choose. The reply it played then, made on the board, leads on in the
+            // line; anything else is put back.
+            if (uci.equals(game.redoMoveUci())) {
+                // The board already stands on the position after the move: nothing to sync.
+                boolean wasCapture = game.isCapture(UciMoves.from(uci), UciMoves.to(uci));
+                game.redoMove();
+                setLastMove(UciMoves.from(uci), UciMoves.to(uci));
+                playMoveSound(wasCapture);
+                refreshBoard();
+            } else {
+                syncPegasusPosition();
+            }
             return;
         }
         applyConfirmedMove(uci, false);
@@ -2043,9 +2059,8 @@ public class MainActivity extends AppCompatActivity
      * Whether the current {@link #mode} plays exactly one opponent reply after each human move
      * (Stockfish or Maia) - as opposed to {@code HUMAN} (no opponent turn at all) or {@code
      * TRAINING} (its own book-move logic). Shared by every place that treats a human move and its
-     * paired opponent reply as one unit: undo/redo, move-history highlighting, and history
-     * navigation ({@link #jumpToPly}) all skip past the reply together rather than landing between
-     * the two.
+     * paired opponent reply as one unit: undo and redo skip past the reply together rather than
+     * landing between the two. Clicking a move in the history does not, see {@link #jumpToPly}.
      */
     private boolean isPairedEngineMode() {
         return mode == GameMode.ENGINE || mode == GameMode.MAIA;
@@ -2242,7 +2257,8 @@ public class MainActivity extends AppCompatActivity
         // taller) content yet, so scrolling now would go by the previous, shorter text.
         binding.moveListScroll.post(
                 () -> {
-                    if (toEnd) {
+                    // A game taken up again on an earlier position shows that one, not its end.
+                    if (toEnd && !game.canRedo()) {
                         binding.moveListScroll.fullScroll(View.FOCUS_DOWN);
                     } else if (currentOffset >= 0) {
                         keepInMoveListView(currentOffset);
@@ -2263,8 +2279,10 @@ public class MainActivity extends AppCompatActivity
         }
         int line = layout.getLineForOffset(offset);
         int textTop = binding.moveListText.getTop() + binding.moveListText.getTotalPaddingTop();
-        int lineTop = textTop + layout.getLineTop(line);
-        int lineBottom = textTop + layout.getLineBottom(line);
+        // A little more than the line itself: the background of the current move reaches beyond.
+        int slack = Math.round(4 * getResources().getDisplayMetrics().density);
+        int lineTop = Math.max(0, textTop + layout.getLineTop(line) - slack);
+        int lineBottom = textTop + layout.getLineBottom(line) + slack;
         int viewTop = binding.moveListScroll.getScrollY();
         int viewHeight = binding.moveListScroll.getHeight();
         if (lineTop < viewTop) {
@@ -2290,28 +2308,19 @@ public class MainActivity extends AppCompatActivity
      * e4 e5 2. Nf3") as a table in the move list: one line per move number, White's and Black's
      * move in two columns set by tab stops (see {@link MoveTable}). With {@code clickable}, every
      * move is a {@link ClickableSpan} that jumps the game to the position right after it via {@link
-     * #jumpToPly}. The move(s) that make up the position currently on the board - however reached
-     * (a played move, {@link #undo()}/{@link #redo()}, or a previous history tap) - are bold on a
+     * #jumpToPly}. The move that led to the position currently on the board - however reached (a
+     * played move, {@link #undo()}/{@link #redo()}, or a previous history tap) - is bold on a
      * coloured background, so the list always shows where you currently are.
-     *
-     * <p>In a paired-engine mode ({@link #isPairedEngineMode}, Stockfish or Maia) that's always the
-     * human's move plus the opponent's paired reply (see {@link #jumpToPly}'s own pairing -
-     * navigation there can never land between the two), so both get highlighted, not just {@link
-     * ChessGame#moveCount()} alone: highlighting only the second half would look contradictory
-     * after clicking the human's own move - the reply next to it would light up instead of the one
-     * actually clicked. Outside a paired-engine mode there is no such pairing, so only the exact
-     * current move is highlighted.
      *
      * @return the text offset of the current move, -1 if there is none
      */
     private int showMoveTable(String san, boolean clickable) {
         SpannableStringBuilder text = new SpannableStringBuilder();
         int currentPly = game.moveCount();
-        int currentRoundStart =
-                clickable && isPairedEngineMode() && currentPly > 1 ? currentPly - 1 : currentPly;
         int currentOffset = -1;
         float density = getResources().getDisplayMetrics().density;
-        for (MoveTable.Row row : MoveTable.rows(san)) {
+        List<MoveTable.Row> rows = MoveTable.rows(san);
+        for (MoveTable.Row row : rows) {
             if (text.length() > 0) {
                 text.append('\n');
             }
@@ -2337,7 +2346,7 @@ public class MainActivity extends AppCompatActivity
                 if (ply == 0) {
                     continue;
                 }
-                boolean isCurrent = ply >= currentRoundStart && ply <= currentPly;
+                boolean isCurrent = ply == currentPly;
                 if (clickable) {
                     // Starts at the tab in front of the move, so the gap is part of the tap
                     // target too.
@@ -2372,13 +2381,14 @@ public class MainActivity extends AppCompatActivity
         }
         if (text.length() > 0) {
             // Paragraph spans over the whole text: the columns of White's and Black's moves.
+            int[] columns = moveColumns(rows, density);
             text.setSpan(
-                    new TabStopSpan.Standard(Math.round(MOVE_COLUMN_WHITE_DP * density)),
+                    new TabStopSpan.Standard(columns[0]),
                     0,
                     text.length(),
                     Spannable.SPAN_INCLUSIVE_INCLUSIVE);
             text.setSpan(
-                    new TabStopSpan.Standard(Math.round(MOVE_COLUMN_BLACK_DP * density)),
+                    new TabStopSpan.Standard(columns[1]),
                     0,
                     text.length(),
                     Spannable.SPAN_INCLUSIVE_INCLUSIVE);
@@ -2386,6 +2396,51 @@ public class MainActivity extends AppCompatActivity
         binding.moveListText.setText(text);
         return currentOffset;
     }
+
+    /**
+     * Where the columns of White's and Black's moves start, in pixels: at their usual places, but
+     * further right where the text needs it - a large system font, move numbers of three digits -
+     * so that a number never runs into White's column nor a move of White's into Black's. Black's
+     * column in turn gives way to the left as far as White's moves allow if its widest move would
+     * not fit the line otherwise.
+     */
+    private int[] moveColumns(List<MoveTable.Row> rows, float density) {
+        TextPaint paint = binding.moveListText.getPaint();
+        float gap = 16 * density;
+        float number = paint.measureText(rows.get(rows.size() - 1).number() + ".");
+        float widestWhite = paint.measureText("\u2026");
+        float widestBlack = 0;
+        for (MoveTable.Row row : rows) {
+            if (row.white() != null) {
+                widestWhite = Math.max(widestWhite, paint.measureText(row.white()));
+            }
+            if (row.black() != null) {
+                widestBlack = Math.max(widestBlack, paint.measureText(row.black()));
+            }
+        }
+        float white = Math.max(MOVE_COLUMN_WHITE_DP * density, number + gap);
+        float blackAtLeast = white + widestWhite + gap;
+        float black = Math.max(MOVE_COLUMN_BLACK_DP * density, blackAtLeast);
+        int width = binding.moveListText.getWidth();
+        if (width > 0) {
+            // The background of the current move reaches 6dp beyond its text.
+            black = Math.max(blackAtLeast, Math.min(black, width - widestBlack - 6 * density));
+        } else if (!moveTableAwaitsWidth) {
+            // Not laid out yet (first display, a turned screen): once more when the width is known.
+            moveTableAwaitsWidth = true;
+            binding.moveListText.post(
+                    () -> {
+                        moveTableAwaitsWidth = false;
+                        if (binding.moveListText.getWidth() > 0) {
+                            updateMoveHistory();
+                        }
+                    });
+        }
+        return new int[] {Math.round(white), Math.round(black)};
+    }
+
+    /** See {@link #moveColumns}: the table is shown once more as soon as its width is known. */
+    private boolean moveTableAwaitsWidth;
 
     /**
      * Draws the move of the position on the board in bold on a filled, rounded background. The
@@ -2445,7 +2500,7 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
-    /** Where the columns of White's and Black's moves start in the move list. */
+    /** Where the columns of White's and Black's moves start at least, see {@link #moveColumns}. */
     private static final int MOVE_COLUMN_WHITE_DP = 48;
 
     private static final int MOVE_COLUMN_BLACK_DP = 192;
@@ -2458,25 +2513,18 @@ public class MainActivity extends AppCompatActivity
      * trigger, and highlights the landed-on move like any other applied move. Only reachable
      * outside TRAINING mode - see {@link #updateMoveHistory()}.
      *
-     * <p>In a paired-engine mode ({@link #isPairedEngineMode}), never leaves the browsed position
-     * frozen on the opponent's own turn - always advances one further ply forward instead, redoing
-     * the opponent's already-recorded reply (mirroring {@link #undo()}/{@link #redo()}'s own
-     * pairing, never triggering a fresh engine decision - like other chess GUIs' history
-     * navigation, only already-recorded moves are ever skipped past). Always forward, regardless of
-     * which direction {@code targetPly} was reached from: pairing backward would instead undo the
-     * very move that was clicked on, and would make clicking the same history entry repeatedly land
-     * on a different position each time (the first click's pairing changes where the next click's
-     * "direction" is computed from) - this way {@code jumpToPly} is a pure function of {@code
-     * targetPly} alone, idempotent under repeated clicks on the same entry.
+     * <p>Always exactly that position, against Stockfish or Maia too: on a position with the
+     * opponent to move the board only shows it. Its reply is already part of the line - the next
+     * entry of the history, or redo, leads on - and no new one is searched ({@link
+     * #isEngineDueToMove}). Only at the end of the line, where no reply is known yet, the opponent
+     * moves.
      */
     private void jumpToPly(int targetPly) {
         if (waitingForEngineMove) {
             return;
         }
         searchFlow.abandonPendingSearches();
-        if (game.jumpToPly(targetPly, autoMoveSide()) < 0) {
-            return; // out of range; nothing changed
-        }
+        game.jumpToPly(targetPly);
         String uci = game.lastMoveUci();
         if (uci != null) {
             setLastMove(UciMoves.from(uci), UciMoves.to(uci));
@@ -2485,6 +2533,20 @@ public class MainActivity extends AppCompatActivity
         }
         refreshBoard();
         syncPegasusPosition();
+        maybeTriggerEngineMove();
+    }
+
+    /**
+     * Whether Stockfish or Maia has to find a move now: its turn, and no reply of its own known for
+     * this position. While the player looks at an earlier position of the game ({@link
+     * #jumpToPly}), the reply played then is still there to be redone, and the opponent stays
+     * quiet.
+     */
+    private boolean isEngineDueToMove() {
+        return isPairedEngineMode()
+                && !game.isGameOver()
+                && game.sideToMove() == engineSide
+                && !game.canRedo();
     }
 
     private void updateStatusText() {
@@ -2554,6 +2616,9 @@ public class MainActivity extends AppCompatActivity
         setLastMove(null, null);
         refreshBoard();
         syncPegasusPosition();
+        // The end of the line with the opponent to move - its search was dropped when the player
+        // stepped back - is where it has to move again, as in jumpToPly.
+        maybeTriggerEngineMove();
     }
 
     /**
@@ -2771,7 +2836,7 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void maybeTriggerEngineMove() {
-        if (!isPairedEngineMode() || game.isGameOver() || game.sideToMove() != engineSide) {
+        if (!isEngineDueToMove()) {
             return;
         }
         if (mode == GameMode.MAIA) {
@@ -3708,7 +3773,7 @@ public class MainActivity extends AppCompatActivity
         // superseded" pattern already used everywhere else searches chain here, and harmless: the
         // flow grades the move when Maia's reply is applied, from what the search has found by
         // then.
-        return mode == GameMode.ENGINE && game.sideToMove() == engineSide;
+        return mode == GameMode.ENGINE && isEngineDueToMove();
     }
 
     @Override
