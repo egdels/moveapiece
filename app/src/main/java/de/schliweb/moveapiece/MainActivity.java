@@ -10,16 +10,23 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.Layout;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.ReplacementSpan;
+import android.text.style.TabStopSpan;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -70,6 +77,7 @@ import de.schliweb.moveapiece.logic.BoardTypeDetection;
 import de.schliweb.moveapiece.logic.Chess960;
 import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.logic.GameSetup;
+import de.schliweb.moveapiece.logic.MoveTable;
 import de.schliweb.moveapiece.logic.Opponent;
 import de.schliweb.moveapiece.logic.PgnGames;
 import de.schliweb.moveapiece.logic.UciMoves;
@@ -2217,25 +2225,52 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void updateMoveHistory() {
-        if (isDrillMode()) {
-            // The training line has its own guided navigation (retreat()/advance() paired with
-            // undo/redo) - letting the trainee freely jump around the line would cut across the
-            // "prove you know the move" hinting, so its history stays plain, unclickable text
-            // (and only ever shows what's actually been played, not a redoable future).
-            binding.moveListText.setText(game.toSan());
-        } else {
-            // toFullSan(), not toSan(): after stepping back via undo/jumpToPly, the moves ahead
-            // are still redoable and must stay visible and clickable, or the user could never
-            // navigate back and forth in the history - only playing a genuinely new move should
-            // drop them.
-            binding.moveListText.setText(clickableMoveHistory(game.toFullSan()));
+        // The training line has its own guided navigation (retreat()/advance() paired with
+        // undo/redo) - letting the trainee freely jump around the line would cut across the
+        // "prove you know the move" hinting, so its moves are not clickable (and it only ever
+        // shows what's actually been played, not a redoable future).
+        //
+        // Otherwise toFullSan(), not toSan(): after stepping back via undo/jumpToPly, the moves
+        // ahead are still redoable and must stay visible and clickable, or the user could never
+        // navigate back and forth in the history - only playing a genuinely new move should
+        // drop them.
+        boolean drill = isDrillMode();
+        int currentOffset = showMoveTable(drill ? game.toSan() : game.toFullSan(), !drill);
+        boolean toEnd = scrollMoveHistoryToEnd;
+        scrollMoveHistoryToEnd = false;
+        // Posted, not called directly: the TextView hasn't been laid out with its new (possibly
+        // taller) content yet, so scrolling now would go by the previous, shorter text.
+        binding.moveListScroll.post(
+                () -> {
+                    if (toEnd) {
+                        binding.moveListScroll.fullScroll(View.FOCUS_DOWN);
+                    } else if (currentOffset >= 0) {
+                        keepInMoveListView(currentOffset);
+                    }
+                });
+    }
+
+    /**
+     * Scrolls the move list just far enough that the line holding the character at {@code offset}
+     * is inside the visible part - after undo/redo the current move would otherwise wander out of
+     * sight in a long game. Does nothing while the line is visible, so tapping a move never makes
+     * the list jump.
+     */
+    private void keepInMoveListView(int offset) {
+        Layout layout = binding.moveListText.getLayout();
+        if (layout == null || offset > layout.getText().length()) {
+            return;
         }
-        if (scrollMoveHistoryToEnd) {
-            scrollMoveHistoryToEnd = false;
-            // Posted, not called directly: the TextView hasn't been laid out with its new
-            // (possibly taller) content yet, so fullScroll() would scroll to the previous,
-            // shorter bottom instead of the true new one.
-            binding.moveListScroll.post(() -> binding.moveListScroll.fullScroll(View.FOCUS_DOWN));
+        int line = layout.getLineForOffset(offset);
+        int textTop = binding.moveListText.getTop() + binding.moveListText.getTotalPaddingTop();
+        int lineTop = textTop + layout.getLineTop(line);
+        int lineBottom = textTop + layout.getLineBottom(line);
+        int viewTop = binding.moveListScroll.getScrollY();
+        int viewHeight = binding.moveListScroll.getHeight();
+        if (lineTop < viewTop) {
+            binding.moveListScroll.smoothScrollTo(0, lineTop);
+        } else if (lineBottom > viewTop + viewHeight) {
+            binding.moveListScroll.smoothScrollTo(0, lineBottom - viewHeight);
         }
     }
 
@@ -2245,18 +2280,19 @@ public class MainActivity extends AppCompatActivity
      * #finishPgnImport} (a whole new game was just loaded), consumed by the next {@link
      * #updateMoveHistory()} call to scroll the move list down to it. Deliberately not set by
      * undo/redo/{@link #jumpToPly} - those are the user explicitly choosing to look at a specific
-     * point in the history, which auto-scrolling away from would defeat the purpose of.
+     * point in the history, which auto-scrolling away from would defeat the purpose of; there the
+     * list only moves as far as needed to keep the current move in view.
      */
     private boolean scrollMoveHistoryToEnd;
 
     /**
-     * Turns {@link ChessGame#toFullSan()}'s numbered movetext (e.g. "1. e4 e5 2. Nf3") into a
-     * version where every move (not the move-number tokens) is a {@link ClickableSpan} that jumps
-     * the game to the position right after it via {@link #jumpToPly}. The move(s) that make up the
-     * position currently on the board - however reached (a played move, {@link #undo()}/{@link
-     * #redo()}, or a previous history click) - are additionally bolded and drawn in a stronger
-     * shade (darker in light mode, lighter in dark mode), so the list always shows where you
-     * currently are.
+     * Shows numbered movetext ({@link ChessGame#toSan()} or {@link ChessGame#toFullSan()}, e.g. "1.
+     * e4 e5 2. Nf3") as a table in the move list: one line per move number, White's and Black's
+     * move in two columns set by tab stops (see {@link MoveTable}). With {@code clickable}, every
+     * move is a {@link ClickableSpan} that jumps the game to the position right after it via {@link
+     * #jumpToPly}. The move(s) that make up the position currently on the board - however reached
+     * (a played move, {@link #undo()}/{@link #redo()}, or a previous history tap) - are bold on a
+     * coloured background, so the list always shows where you currently are.
      *
      * <p>In a paired-engine mode ({@link #isPairedEngineMode}, Stockfish or Maia) that's always the
      * human's move plus the opponent's paired reply (see {@link #jumpToPly}'s own pairing -
@@ -2265,51 +2301,154 @@ public class MainActivity extends AppCompatActivity
      * after clicking the human's own move - the reply next to it would light up instead of the one
      * actually clicked. Outside a paired-engine mode there is no such pairing, so only the exact
      * current move is highlighted.
+     *
+     * @return the text offset of the current move, -1 if there is none
      */
-    private CharSequence clickableMoveHistory(String toSan) {
+    private int showMoveTable(String san, boolean clickable) {
         SpannableStringBuilder text = new SpannableStringBuilder();
-        int ply = 0;
         int currentPly = game.moveCount();
         int currentRoundStart =
-                isPairedEngineMode() && currentPly > 1 ? currentPly - 1 : currentPly;
-        for (String token : toSan.split("\\s+")) {
-            if (token.isEmpty()) {
-                continue;
-            }
+                clickable && isPairedEngineMode() && currentPly > 1 ? currentPly - 1 : currentPly;
+        int currentOffset = -1;
+        float density = getResources().getDisplayMetrics().density;
+        for (MoveTable.Row row : MoveTable.rows(san)) {
             if (text.length() > 0) {
-                text.append(' ');
+                text.append('\n');
             }
-            int start = text.length();
-            text.append(token);
-            if (!token.matches(ChessGame.MOVE_NUMBER_TOKEN)) {
-                ply++;
-                int targetPly = ply;
+            int numberStart = text.length();
+            text.append(String.valueOf(row.number())).append('.');
+            text.setSpan(
+                    new ForegroundColorSpan(getColor(R.color.move_number)),
+                    numberStart,
+                    text.length(),
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            // A game Black opens has no White move in its first row.
+            String[] sans = {row.white() == null ? "\u2026" : row.white(), row.black()};
+            int[] plies = {row.whitePly(), row.blackPly()};
+            for (int side = 0; side < 2; side++) {
+                if (sans[side] == null) {
+                    continue;
+                }
+                int cellStart = text.length();
+                text.append('\t');
+                int start = text.length();
+                text.append(sans[side]);
+                int ply = plies[side];
+                if (ply == 0) {
+                    continue;
+                }
                 boolean isCurrent = ply >= currentRoundStart && ply <= currentPly;
-                text.setSpan(
-                        new ClickableSpan() {
-                            @Override
-                            public void onClick(View widget) {
-                                jumpToPly(targetPly);
-                            }
+                if (clickable) {
+                    // Starts at the tab in front of the move, so the gap is part of the tap
+                    // target too.
+                    text.setSpan(
+                            new ClickableSpan() {
+                                @Override
+                                public void onClick(View widget) {
+                                    jumpToPly(ply);
+                                }
 
-                            @Override
-                            public void updateDrawState(TextPaint ds) {
-                                ds.setColor(
-                                        getColor(
-                                                isCurrent
-                                                        ? R.color.text_brand_strong
-                                                        : R.color.text_brand));
-                                ds.setUnderlineText(false);
-                                ds.setFakeBoldText(isCurrent);
-                            }
-                        },
-                        start,
-                        text.length(),
-                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                @Override
+                                public void updateDrawState(TextPaint ds) {
+                                    ds.setUnderlineText(false);
+                                }
+                            },
+                            cellStart,
+                            text.length(),
+                            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+                if (isCurrent) {
+                    currentOffset = start;
+                    text.setSpan(
+                            new CurrentMoveSpan(
+                                    getColor(R.color.move_current_background),
+                                    getColor(R.color.move_current_text),
+                                    density),
+                            start,
+                            text.length(),
+                            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
             }
         }
-        return text;
+        if (text.length() > 0) {
+            // Paragraph spans over the whole text: the columns of White's and Black's moves.
+            text.setSpan(
+                    new TabStopSpan.Standard(Math.round(MOVE_COLUMN_WHITE_DP * density)),
+                    0,
+                    text.length(),
+                    Spannable.SPAN_INCLUSIVE_INCLUSIVE);
+            text.setSpan(
+                    new TabStopSpan.Standard(Math.round(MOVE_COLUMN_BLACK_DP * density)),
+                    0,
+                    text.length(),
+                    Spannable.SPAN_INCLUSIVE_INCLUSIVE);
+        }
+        binding.moveListText.setText(text);
+        return currentOffset;
     }
+
+    /**
+     * Draws the move of the position on the board in bold on a filled, rounded background. The
+     * background reaches a little beyond the text on both sides without taking any room, so the
+     * move stays in line with the others of its column.
+     */
+    private static final class CurrentMoveSpan extends ReplacementSpan {
+        private final int backgroundColor;
+        private final int textColor;
+        private final float density;
+        private final RectF background = new RectF();
+
+        CurrentMoveSpan(int backgroundColor, int textColor, float density) {
+            this.backgroundColor = backgroundColor;
+            this.textColor = textColor;
+            this.density = density;
+        }
+
+        @Override
+        public int getSize(
+                Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
+            if (fm != null) {
+                paint.getFontMetricsInt(fm);
+            }
+            return (int) Math.ceil(bold(paint).measureText(text, start, end));
+        }
+
+        @Override
+        public void draw(
+                Canvas canvas,
+                CharSequence text,
+                int start,
+                int end,
+                float x,
+                int top,
+                int y,
+                int bottom,
+                Paint paint) {
+            Paint bold = bold(paint);
+            float width = bold.measureText(text, start, end);
+            Paint.FontMetrics metrics = bold.getFontMetrics();
+            background.set(
+                    x - 6 * density,
+                    y + metrics.ascent - density,
+                    x + width + 6 * density,
+                    y + metrics.descent + density);
+            bold.setColor(backgroundColor);
+            canvas.drawRoundRect(background, 6 * density, 6 * density, bold);
+            bold.setColor(textColor);
+            canvas.drawText(text, start, end, x, y, bold);
+        }
+
+        private static Paint bold(Paint paint) {
+            Paint bold = new Paint(paint);
+            bold.setFakeBoldText(true);
+            return bold;
+        }
+    }
+
+    /** Where the columns of White's and Black's moves start in the move list. */
+    private static final int MOVE_COLUMN_WHITE_DP = 48;
+
+    private static final int MOVE_COLUMN_BLACK_DP = 192;
 
     /**
      * Jumps the game to the position right after ply {@code targetPly} (1-based, matching a move's

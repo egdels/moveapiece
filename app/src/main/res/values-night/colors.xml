@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Lighter shades of the brand green for text on the dark background (see values/colors.xml).
-         Both reach well over the 4.5:1 contrast WCAG asks for normal text on Material 3's dark
-         surface (#141218); the current move in the history is the lighter one, as the strong
-         shade is the darker one in light mode. -->
+    <!-- A lighter shade of the brand green for text on the dark background (see
+         values/colors.xml). It reaches well over the 4.5:1 contrast WCAG asks for normal text on
+         Material 3's dark surface (#141218). -->
     <color name="text_brand">#81C784</color>
-    <color name="text_brand_strong">#C8E6C9</color>
+
+    <!-- The move history (see values/colors.xml). -->
+    <color name="move_number">#A0A0A0</color>
+    <color name="move_current_background">@color/brand_primary_dark</color>
+    <color name="move_current_text">#C8E6C9</color>
 </resources>

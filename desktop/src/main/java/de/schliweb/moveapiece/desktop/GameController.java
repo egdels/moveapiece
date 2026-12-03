@@ -37,6 +37,7 @@ import de.schliweb.moveapiece.logic.BoardTypeDetection;
 import de.schliweb.moveapiece.logic.Chess960;
 import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.logic.GameSetup;
+import de.schliweb.moveapiece.logic.MoveTable;
 import de.schliweb.moveapiece.logic.Opponent;
 import de.schliweb.moveapiece.logic.PgnGames;
 import de.schliweb.moveapiece.logic.UciMoves;
@@ -80,7 +81,6 @@ import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -99,13 +99,13 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
-import javafx.scene.text.Text;
-import javafx.scene.text.TextFlow;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Popup;
@@ -160,8 +160,8 @@ final class GameController
     private final BoardCanvas boardCanvas = new BoardCanvas();
     private final Label statusLabel = new Label();
     private final Label pegasusMismatchLabel = new Label();
-    private final TextFlow moveListFlow = new TextFlow();
-    private final ScrollPane moveListScroll = new ScrollPane(moveListFlow);
+    private final GridPane moveListGrid = new GridPane();
+    private final ScrollPane moveListScroll = new ScrollPane(moveListGrid);
     private final Slider strengthSlider = new Slider(1320, 3190, Settings.getEngineElo());
     private final Label strengthLabel = new Label();
     // Live-adjustable counterpart to strengthSlider/strengthLabel for HUMAN_VS_MAIA: picking a new
@@ -844,7 +844,12 @@ final class GameController
         maiaRatingSlider.managedProperty().bind(maiaRatingSlider.visibleProperty());
         maiaRatingSlider.setVisible(false);
 
-        moveListFlow.getStyleClass().add("move-list");
+        moveListGrid.getStyleClass().add("move-table");
+        moveListGrid.setVgap(2);
+        moveListGrid.setHgap(4);
+        moveListScroll.getStyleClass().add("move-scroll");
+        // Narrow number column, White and Black share the rest evenly.
+        moveListGrid.getColumnConstraints().setAll(column(16), column(42), column(42));
         moveListScroll.setFitToWidth(true);
         moveListScroll.setPrefHeight(180);
         VBox.setVgrow(moveListScroll, Priority.ALWAYS);
@@ -2355,20 +2360,20 @@ final class GameController
     }
 
     /**
-     * Turns {@link ChessGame#toSan()}'s numbered movetext (e.g. "1. e4 e5 2. Nf3") into individual
-     * {@link Text} nodes in {@link #moveListFlow}: move-number tokens stay plain, every actual move
-     * is clickable and jumps the game to the position right after it via {@link #jumpToPly}. The
-     * training line has its own guided navigation (retreat()/advance() paired with undo/redo), so
-     * its history stays plain, unclickable text - letting the trainee freely jump around it would
-     * cut across the "prove you know the move" hinting.
+     * Shows the move history as a table in {@link #moveListGrid}: one row per move number with
+     * White's and Black's move side by side (see {@link MoveTable}). Every move is clickable and
+     * jumps the game to the position right after it via {@link #jumpToPly}. The training line has
+     * its own guided navigation (retreat()/advance() paired with undo/redo), so its moves are not
+     * clickable - letting the trainee freely jump around it would cut across the "prove you know
+     * the move" hinting.
      *
      * <p>Uses {@link ChessGame#toFullSan()}, not {@link ChessGame#toSan()}, outside TRAINING mode:
      * after stepping back via undo/{@link #jumpToPly}, the moves ahead are still redoable and must
      * stay visible and clickable, or the user could never navigate back and forth in the history -
      * only playing a genuinely new move should drop them. The move(s) that make up the position
      * currently on the board - however reached (a played move, {@link #undo()}/{@link #redo()}, or
-     * a previous history click) - additionally get the {@code move-history-current} style, so the
-     * list always shows where you currently are.
+     * a previous history click) - additionally get the {@code move-cell-current} style, so the list
+     * always shows where you currently are.
      *
      * <p>In a paired-engine mode ({@link #isPairedEngineMode}, Stockfish or Maia) that's always the
      * human's move plus the engine's paired reply (see {@link #jumpToPly}'s own pairing -
@@ -2379,46 +2384,84 @@ final class GameController
      * move gets it.
      */
     private void updateMoveHistory() {
-        moveListFlow.getChildren().clear();
-        if (isDrillMode()) {
-            moveListFlow.getChildren().add(new Text(game.toSan()));
-        } else {
-            int ply = 0;
-            int currentPly = game.moveCount();
-            int currentRoundStart =
-                    isPairedEngineMode() && currentPly > 1 ? currentPly - 1 : currentPly;
-            boolean first = true;
-            for (String token : game.toFullSan().split("\\s+")) {
-                if (token.isEmpty()) {
+        moveListGrid.getChildren().clear();
+        boolean drill = isDrillMode();
+        int currentPly = game.moveCount();
+        int currentRoundStart =
+                !drill && isPairedEngineMode() && currentPly > 1 ? currentPly - 1 : currentPly;
+        Label currentCell = null;
+        int rowIndex = 0;
+        for (MoveTable.Row row : MoveTable.rows(drill ? game.toSan() : game.toFullSan())) {
+            Label number = new Label(row.number() + ".");
+            number.getStyleClass().add("move-number");
+            moveListGrid.add(number, 0, rowIndex);
+            // A game Black opens has no White move in its first row.
+            String[] sans = {row.white() == null ? "\u2026" : row.white(), row.black()};
+            int[] plies = {row.whitePly(), row.blackPly()};
+            for (int side = 0; side < 2; side++) {
+                if (sans[side] == null) {
                     continue;
                 }
-                if (!first) {
-                    moveListFlow.getChildren().add(new Text(" "));
-                }
-                first = false;
-                if (token.matches(ChessGame.MOVE_NUMBER_TOKEN)) {
-                    moveListFlow.getChildren().add(new Text(token));
-                } else {
-                    ply++;
-                    int targetPly = ply;
-                    Text moveText = new Text(token);
-                    moveText.getStyleClass().add("move-history-link");
-                    if (ply >= currentRoundStart && ply <= currentPly) {
-                        moveText.getStyleClass().add("move-history-current");
+                Label cell = new Label(sans[side]);
+                cell.setMaxWidth(Double.MAX_VALUE);
+                cell.getStyleClass().add("move-cell");
+                int ply = plies[side];
+                if (ply > 0) {
+                    if (!drill) {
+                        cell.getStyleClass().add("move-cell-link");
+                        cell.setOnMouseClicked(e -> jumpToPly(ply));
                     }
-                    moveText.setCursor(Cursor.HAND);
-                    moveText.setOnMouseClicked(e -> jumpToPly(targetPly));
-                    moveListFlow.getChildren().add(moveText);
+                    if (ply >= currentRoundStart && ply <= currentPly) {
+                        cell.getStyleClass().add("move-cell-current");
+                        currentCell = cell;
+                    }
                 }
+                moveListGrid.add(cell, side + 1, rowIndex);
             }
+            rowIndex++;
         }
-        if (scrollMoveHistoryToEnd) {
-            scrollMoveHistoryToEnd = false;
-            // Deferred, not called directly: the ScrollPane hasn't been laid out against
-            // moveListFlow's new (possibly taller) content yet, so setVvalue(1.0) now would
-            // scroll to the previous, shorter bottom instead of the true new one.
-            Platform.runLater(() -> moveListScroll.setVvalue(1.0));
+        boolean toEnd = scrollMoveHistoryToEnd;
+        scrollMoveHistoryToEnd = false;
+        Label visibleCell = currentCell;
+        // Deferred, not called directly: the ScrollPane hasn't been laid out against the grid's
+        // new (possibly taller) content yet, so scrolling now would go by the previous height.
+        Platform.runLater(
+                () -> {
+                    if (toEnd) {
+                        moveListScroll.setVvalue(1.0);
+                    } else if (visibleCell != null) {
+                        keepInMoveListView(visibleCell);
+                    }
+                });
+    }
+
+    /**
+     * Scrolls the move list just far enough that {@code cell} is inside the visible part - after
+     * undo/redo the current move would otherwise wander out of sight in a long game. Does nothing
+     * while the cell is visible, so clicking a move never makes the list jump.
+     */
+    private void keepInMoveListView(Label cell) {
+        moveListScroll.applyCss();
+        moveListScroll.layout();
+        double viewHeight = moveListScroll.getViewportBounds().getHeight();
+        double scrollable = moveListGrid.getBoundsInLocal().getHeight() - viewHeight;
+        if (scrollable <= 0 || cell.getParent() != moveListGrid) {
+            return;
         }
+        double top = moveListScroll.getVvalue() * scrollable;
+        double cellTop = cell.getBoundsInParent().getMinY();
+        double cellBottom = cell.getBoundsInParent().getMaxY();
+        if (cellTop < top) {
+            moveListScroll.setVvalue(cellTop / scrollable);
+        } else if (cellBottom > top + viewHeight) {
+            moveListScroll.setVvalue(Math.min(1.0, (cellBottom - viewHeight) / scrollable));
+        }
+    }
+
+    private static ColumnConstraints column(double percentWidth) {
+        ColumnConstraints constraints = new ColumnConstraints();
+        constraints.setPercentWidth(percentWidth);
+        return constraints;
     }
 
     /**
@@ -2427,7 +2470,8 @@ final class GameController
      * #finishPgnImport} (a whole new game was just loaded), consumed by the next {@link
      * #updateMoveHistory()} call to scroll the move list down to it. Deliberately not set by
      * undo/redo/{@link #jumpToPly} - those are the user explicitly choosing to look at a specific
-     * point in the history, which auto-scrolling away from would defeat the purpose of.
+     * point in the history, which auto-scrolling away from would defeat the purpose of; there the
+     * list only moves as far as needed to keep the current move in view.
      */
     private boolean scrollMoveHistoryToEnd;
 

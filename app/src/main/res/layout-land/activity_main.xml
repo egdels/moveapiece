@@ -302,9 +302,9 @@
                 android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="16dp"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:lineSpacingExtra="4dp"
-                tools:text="1. e4 e5 2. Nf3 Nc6 3. Bb5" />
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:lineSpacingExtra="6dp"
+                tools:text="1.  e4  e5\n2.  Nf3  Nc6\n3.  Bb5" />
 
         </ScrollView>
 
