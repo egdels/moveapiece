@@ -25,6 +25,10 @@ candidates (`-rc`) and test tags are not listed.
   played then leads on as well; any other move for the opponent is shown as
   a deviation.
 
+- While an earlier position of the game is on the board, the status line
+  says so ("Earlier position"). In the desktop app the left and right arrow
+  keys go through the moves one by one.
+
 ### Fixed
 
 - Desktop app: stepping back while the engine was thinking and then forward

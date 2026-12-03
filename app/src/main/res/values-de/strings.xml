@@ -38,6 +38,7 @@
 
     <string name="status_white_to_move">Weiß am Zug</string>
     <string name="status_black_to_move">Schwarz am Zug</string>
+    <string name="status_earlier_position">Frühere Stellung · %1$s</string>
     <string name="status_engine_thinking">Stockfish denkt …</string>
     <string name="status_maia_thinking">Maia denkt …</string>
     <string name="status_training_auto_move">Zug wird ausgeführt …</string>

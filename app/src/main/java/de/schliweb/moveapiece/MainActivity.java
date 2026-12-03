@@ -2573,11 +2573,26 @@ public class MainActivity extends AppCompatActivity
         } else if (game.isCheck()) {
             status.setText(R.string.status_check);
         } else {
-            status.setText(
+            int turn =
                     game.sideToMove() == Side.WHITE
                             ? R.string.status_white_to_move
-                            : R.string.status_black_to_move);
+                            : R.string.status_black_to_move;
+            if (isEarlierPositionShown()) {
+                // A move made here drops the moves that followed: say where the board is.
+                status.setText(getString(R.string.status_earlier_position, getString(turn)));
+            } else {
+                status.setText(turn);
+            }
         }
+    }
+
+    /**
+     * Whether the board shows an earlier position of the game, with the moves that followed still
+     * in the list: after a click on a move or after Undo. Not in the training line, which leads
+     * through its moves itself.
+     */
+    private boolean isEarlierPositionShown() {
+        return game.canRedo() && !isDrillMode();
     }
 
     private void undo() {

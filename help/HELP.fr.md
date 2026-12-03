@@ -26,6 +26,10 @@ souvient pour la prochaine fois.
   ou Maia, une position où c'est à l'adversaire de jouer est seulement
   affichée : continuez avec Rétablir le coup ou un autre coup de
   l'historique.
+- Tant qu'une position antérieure est sur l'échiquier, la ligne d'état
+  l'indique ; un coup joué là supprime les coups suivants. Dans
+  l'application de bureau, les flèches gauche et droite parcourent les
+  coups.
 
 ## Aide pendant la partie
 

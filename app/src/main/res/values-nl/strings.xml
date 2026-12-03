@@ -38,6 +38,7 @@
 
     <string name="status_white_to_move">Wit aan zet</string>
     <string name="status_black_to_move">Zwart aan zet</string>
+    <string name="status_earlier_position">Eerdere stelling · %1$s</string>
     <string name="status_engine_thinking">Stockfish denkt na…</string>
     <string name="status_maia_thinking">Maia denkt na…</string>
     <string name="status_training_auto_move">Zet wordt uitgevoerd…</string>

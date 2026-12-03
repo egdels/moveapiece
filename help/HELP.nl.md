@@ -22,6 +22,9 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   vanaf daar verder spelen. Tegen Stockfish of Maia wordt een stelling
   waarin de tegenstander aan zet is alleen getoond: ga verder met Zet
   opnieuw uitvoeren of een andere zet uit de geschiedenis.
+- Zolang er een eerdere stelling op het bord staat, meldt de statusregel
+  dat; een zet die je daar doet, laat de zetten erna vervallen. In de
+  desktop-app lopen de pijltoetsen naar links en rechts door de zetten.
 
 ## Hulp tijdens de partij
 

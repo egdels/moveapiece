@@ -24,6 +24,9 @@ nächste Mal.
   kannst du von dort weiterspielen. Gegen Stockfish oder Maia wird eine
   Stellung mit dem Gegner am Zug nur angezeigt: weiter geht es mit Zug
   wiederholen oder einem anderen Zug im Verlauf.
+- Solange eine frühere Stellung auf dem Brett steht, sagt die Statuszeile
+  das; ein Zug, den du dort machst, verwirft die Züge danach. In der
+  Desktop-App gehen die Pfeiltasten links und rechts durch die Züge.
 
 ## Hilfe während der Partie
 

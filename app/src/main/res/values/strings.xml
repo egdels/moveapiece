@@ -42,6 +42,7 @@
 
     <string name="status_white_to_move">White to move</string>
     <string name="status_black_to_move">Black to move</string>
+    <string name="status_earlier_position">Earlier position · %1$s</string>
     <string name="status_engine_thinking">Stockfish is thinking…</string>
     <string name="status_maia_thinking">Maia is thinking…</string>
     <string name="status_training_auto_move">Playing move…</string>

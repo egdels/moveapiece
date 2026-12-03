@@ -38,6 +38,7 @@
 
     <string name="status_white_to_move">Muove il Bianco</string>
     <string name="status_black_to_move">Muove il Nero</string>
+    <string name="status_earlier_position">Posizione precedente · %1$s</string>
     <string name="status_engine_thinking">Stockfish sta pensando…</string>
     <string name="status_maia_thinking">Maia sta pensando…</string>
     <string name="status_training_auto_move">Mossa in corso…</string>

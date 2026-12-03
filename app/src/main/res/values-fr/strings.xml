@@ -38,6 +38,7 @@
 
     <string name="status_white_to_move">Les Blancs jouent</string>
     <string name="status_black_to_move">Les Noirs jouent</string>
+    <string name="status_earlier_position">Position antérieure · %1$s</string>
     <string name="status_engine_thinking">Stockfish réfléchit…</string>
     <string name="status_maia_thinking">Maia réfléchit…</string>
     <string name="status_training_auto_move">Coup en cours…</string>

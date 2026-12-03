@@ -38,6 +38,7 @@
 
     <string name="status_white_to_move">Juegan las blancas</string>
     <string name="status_black_to_move">Juegan las negras</string>
+    <string name="status_earlier_position">Posición anterior · %1$s</string>
     <string name="status_engine_thinking">Stockfish está pensando…</string>
     <string name="status_maia_thinking">Maia está pensando…</string>
     <string name="status_training_auto_move">Ejecutando jugada…</string>

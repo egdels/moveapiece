@@ -25,6 +25,10 @@ successiva.
   Stockfish o Maia, una posizione in cui tocca all'avversario viene solo
   mostrata: prosegui con Ripeti mossa o con un'altra mossa della
   cronologia.
+- Finché sulla scacchiera c'è una posizione precedente, la riga di stato
+  lo indica; una mossa fatta lì elimina le mosse successive.
+  Nell'applicazione desktop le frecce sinistra e destra scorrono le
+  mosse.
 
 ## Aiuto durante la partita
 

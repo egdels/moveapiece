@@ -21,6 +21,9 @@ the New Game dialog, and the app remembers it for next time.
   the move is marked in the list. If it is your turn there, you can play
   on from it. Against Stockfish or Maia, a position with the opponent to
   move is only shown: go on with Redo or another move of the history.
+- While an earlier position is on the board, the status line says so; a
+  move you make there drops the moves that followed. In the desktop app
+  the left and right arrow keys go through the moves.
 
 ## Help during a game
 

@@ -850,6 +850,21 @@ final class GameController
         moveListScroll.getStyleClass().add("move-scroll");
         // Narrow number column, White and Black share the rest evenly.
         moveListGrid.getColumnConstraints().setAll(column(14), column(43), column(43));
+        moveListGrid
+                .sceneProperty()
+                .addListener(
+                        (observable, before, scene) -> {
+                            if (scene != null) {
+                                stepThroughMovesWithArrowKeys(scene);
+                                // The board has the keyboard at the start and after a click on
+                                // it, not the strength slider, which would take the arrows.
+                                boardCanvas.setFocusTraversable(true);
+                                boardCanvas.addEventHandler(
+                                        javafx.scene.input.MouseEvent.MOUSE_PRESSED,
+                                        event -> boardCanvas.requestFocus());
+                                javafx.application.Platform.runLater(boardCanvas::requestFocus);
+                            }
+                        });
         moveListScroll.setFitToWidth(true);
         moveListScroll.setPrefHeight(180);
         VBox.setVgrow(moveListScroll, Priority.ALWAYS);
@@ -2498,6 +2513,55 @@ final class GameController
      * the history, or redo, leads on - and no new one is searched ({@link #isEngineDueToMove}).
      * Only at the end of the line, where no reply is known yet, the engine moves.
      */
+    /**
+     * Whether the board shows an earlier position of the game, with the moves that followed still
+     * in the list: after a click on a move, an arrow key or Undo. Not in the training line or a
+     * puzzle, which lead through their moves themselves.
+     */
+    private boolean isEarlierPositionShown() {
+        return game.canRedo() && !isDrillMode();
+    }
+
+    /**
+     * The left and right arrow keys go one move back or forth through the game, as a click on the
+     * neighbouring move in the list would. A control that uses the arrows itself - a slider, a text
+     * field, a list - keeps them while it has the focus.
+     */
+    private void stepThroughMovesWithArrowKeys(Scene scene) {
+        scene.addEventFilter(
+                javafx.scene.input.KeyEvent.KEY_PRESSED,
+                event -> {
+                    javafx.scene.input.KeyCode code = event.getCode();
+                    if (code != javafx.scene.input.KeyCode.LEFT
+                            && code != javafx.scene.input.KeyCode.RIGHT) {
+                        return;
+                    }
+                    if (event.isShortcutDown() || event.isAltDown() || event.isControlDown()) {
+                        return;
+                    }
+                    javafx.scene.Node focus = scene.getFocusOwner();
+                    if (focus instanceof Slider
+                            || focus instanceof javafx.scene.control.TextInputControl
+                            || focus instanceof javafx.scene.control.ComboBoxBase
+                            || focus instanceof javafx.scene.control.ChoiceBox
+                            || focus instanceof javafx.scene.control.Spinner
+                            || focus instanceof javafx.scene.control.ListView
+                            || focus instanceof javafx.scene.control.MenuBar) {
+                        return;
+                    }
+                    if (isDrillMode() || waitingForEngineMove) {
+                        return;
+                    }
+                    int target =
+                            game.moveCount() + (code == javafx.scene.input.KeyCode.LEFT ? -1 : 1);
+                    if (target < 0 || target > game.totalPlyCount()) {
+                        return;
+                    }
+                    event.consume();
+                    jumpToPly(target);
+                });
+    }
+
     private void jumpToPly(int targetPly) {
         if (waitingForEngineMove) {
             return; // as in the Android app: no leafing through the game while the engine thinks
@@ -2577,7 +2641,11 @@ final class GameController
                         game.sideToMove() == Side.WHITE
                                 ? "status_white_to_move"
                                 : "status_black_to_move");
-        return game.isCheck() ? turn + " (" + Messages.get("status_check") + ")" : turn;
+        if (game.isCheck()) {
+            turn = turn + " (" + Messages.get("status_check") + ")";
+        }
+        // A move made here drops the moves that followed: say where the board is.
+        return isEarlierPositionShown() ? Messages.get("status_earlier_position", turn) : turn;
     }
 
     private void showGameOverAlert() {

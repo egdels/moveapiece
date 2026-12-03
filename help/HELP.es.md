@@ -24,6 +24,10 @@ la próxima vez.
   puedes seguir jugando desde ella. Contra Stockfish o Maia, una
   posición en la que le toca al rival solo se muestra: continúa con
   Rehacer jugada o con otra jugada del historial.
+- Mientras hay una posición anterior en el tablero, la línea de estado lo
+  indica; una jugada que hagas allí descarta las jugadas siguientes. En
+  la aplicación de escritorio, las teclas de flecha izquierda y derecha
+  recorren las jugadas.
 
 ## Ayuda durante la partida
 
