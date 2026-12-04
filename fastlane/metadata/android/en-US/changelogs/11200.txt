@@ -2,3 +2,4 @@
 * New Progress page: your puzzle rating and your openings.
 * Game analysis recognises the trainer's openings.
 * About 20,000 puzzles instead of 4,600.
+* Move history as a table.

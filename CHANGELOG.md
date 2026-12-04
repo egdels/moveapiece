@@ -10,43 +10,6 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
-### Changed
-
-- Move history, in both apps: a table with one row per move number, White's
-  and Black's moves side by side, in a larger font. The move of the position
-  on the board stands on a filled background, and the list follows it when
-  you step back and forth.
-
-- Against Stockfish or Maia, a tap or click on a move of the history shows
-  exactly that position, with only that move marked; before, it went on to
-  the opponent's reply. A position with the opponent to move is only shown:
-  Redo or another move of the history leads on, and the opponent does not
-  search a new move there. With an electronic board, making the reply it
-  played then leads on as well; any other move for the opponent is shown as
-  a deviation.
-
-- While an earlier position of the game is on the board, the status line
-  says so ("Earlier position"). In the desktop app the left and right arrow
-  keys go through the moves one by one.
-
-- Android: a tap anywhere in a row of the move history counts for a move
-  of that row, not only one on its letters, and the rows stand a little
-  further apart.
-
-- Move history, in both apps: with "Show evaluation" switched on, the
-  engine's score stands beside each row as the game goes on. After "Analyze
-  game" every row has its score, and the moves the analysis graded carry
-  their mark (?!, ?, ??) in the list.
-
-### Fixed
-
-- Desktop app: stepping back while the engine was thinking and then forward
-  again to the end of the game with Redo left the engine silent; it now
-  moves.
-
-- DGT Pegasus: the squares to put right went dark at once when the app did
-  not take a move made on the board.
-
 ## [1.12.0] - 2026-11-29
 
 ### Added
@@ -101,6 +64,32 @@ candidates (`-rc`) and test tags are not listed.
   20,000 puzzles, and a puzzle now comes back after 1,000 others at the
   earliest instead of 500.
 
+- Move history, in both apps: a table with one row per move number, White's
+  and Black's moves side by side, in a larger font. The move of the position
+  on the board stands on a filled background, and the list follows it when
+  you step back and forth.
+
+- Against Stockfish or Maia, a tap or click on a move of the history shows
+  exactly that position, with only that move marked; before, it went on to
+  the opponent's reply. A position with the opponent to move is only shown:
+  Redo or another move of the history leads on, and the opponent does not
+  search a new move there. With an electronic board, making the reply it
+  played then leads on as well; any other move for the opponent is shown as
+  a deviation.
+
+- While an earlier position of the game is on the board, the status line
+  says so ("Earlier position"). In the desktop app the left and right arrow
+  keys go through the moves one by one.
+
+- Android: a tap anywhere in a row of the move history counts for a move
+  of that row, not only one on its letters, and the rows stand a little
+  further apart.
+
+- Move history, in both apps: with "Show evaluation" switched on, the
+  engine's score stands beside each row as the game goes on. After "Analyze
+  game" every row has its score, and the moves the analysis graded carry
+  their mark (?!, ?, ??) in the list.
+
 ### Fixed
 
 - Opening Trainer: Redo that plays the last move of a line now ends the
@@ -109,6 +98,13 @@ candidates (`-rc`) and test tags are not listed.
   about a file that cannot be written show their values again instead of
   "{0}" and "{1}".
 - German: the London System is called "Londoner System".
+
+- Desktop app: stepping back while the engine was thinking and then forward
+  again to the end of the game with Redo left the engine silent; it now
+  moves.
+
+- DGT Pegasus: the squares to put right went dark at once when the app did
+  not take a move made on the board.
 
 ## [1.11.0] - 2026-11-26
 
