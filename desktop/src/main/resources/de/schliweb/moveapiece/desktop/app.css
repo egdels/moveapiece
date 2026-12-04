@@ -166,11 +166,11 @@
 
 .move-number {
     -fx-text-fill: -text-muted;
-    -fx-padding: 3 0 3 2;
+    -fx-padding: 4 0 4 2;
 }
 
 .move-cell {
-    -fx-padding: 3 5 3 5;
+    -fx-padding: 4 5 4 5;
     -fx-background-radius: 5;
 }
 

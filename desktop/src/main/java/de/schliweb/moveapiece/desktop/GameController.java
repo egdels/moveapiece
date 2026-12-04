@@ -845,8 +845,9 @@ final class GameController
         maiaRatingSlider.setVisible(false);
 
         moveListGrid.getStyleClass().add("move-table");
-        moveListGrid.setVgap(2);
-        moveListGrid.setHgap(4);
+        // No gaps: every point of a row belongs to one of its cells and takes the click.
+        moveListGrid.setVgap(0);
+        moveListGrid.setHgap(0);
         moveListScroll.getStyleClass().add("move-scroll");
         // Narrow number column, White and Black share the rest evenly.
         moveListGrid.getColumnConstraints().setAll(column(14), column(43), column(43));
@@ -2415,6 +2416,12 @@ final class GameController
         for (MoveTable.Row row : MoveTable.rows(drill ? game.toSan() : game.toFullSan())) {
             Label number = new Label(row.number() + ".");
             number.getStyleClass().add("move-number");
+            number.setMaxWidth(Double.MAX_VALUE);
+            // A click on the number is one on the row's first move.
+            int firstPly = row.whitePly() > 0 ? row.whitePly() : row.blackPly();
+            if (!drill && firstPly > 0) {
+                number.setOnMouseClicked(e -> jumpToPly(firstPly));
+            }
             moveListGrid.add(number, 0, rowIndex);
             // A game Black opens has no White move in its first row.
             String[] sans = {row.white() == null ? "\u2026" : row.white(), row.black()};
