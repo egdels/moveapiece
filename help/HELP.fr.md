@@ -30,6 +30,9 @@ souvient pour la prochaine fois.
   l'indique ; un coup joué là supprime les coups suivants. Dans
   l'application de bureau, les flèches gauche et droite parcourent les
   coups.
+- Quand l'évaluation est activée, elle figure à côté de chaque ligne de
+  l'historique. Après une analyse, chaque ligne a son évaluation et les
+  coups relevés portent leur signe (?!, ?, ??).
 
 ## Aide pendant la partie
 

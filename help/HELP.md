@@ -24,6 +24,9 @@ the New Game dialog, and the app remembers it for next time.
 - While an earlier position is on the board, the status line says so; a
   move you make there drops the moves that followed. In the desktop app
   the left and right arrow keys go through the moves.
+- With the evaluation switched on, the score stands beside each row of the
+  move history. After an analysis every row has its score, and the graded
+  moves carry their mark (?!, ?, ??).
 
 ## Help during a game
 

@@ -25,6 +25,9 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
 - Zolang er een eerdere stelling op het bord staat, meldt de statusregel
   dat; een zet die je daar doet, laat de zetten erna vervallen. In de
   desktop-app lopen de pijltoetsen naar links en rechts door de zetten.
+- Staat de evaluatie aan, dan staat die naast elke regel van de
+  zetgeschiedenis. Na een analyse heeft elke regel zijn evaluatie en
+  dragen de opvallende zetten hun teken (?!, ?, ??).
 
 ## Hulp tijdens de partij
 

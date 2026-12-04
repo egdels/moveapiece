@@ -52,6 +52,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import de.schliweb.chessnut.core.game.NewGamePressGate;
 import de.schliweb.chessnut.core.protocol.ChessnutUuids;
 import de.schliweb.moveapiece.analysis.EngineSearchFlow;
+import de.schliweb.moveapiece.analysis.MoveNotes;
 import de.schliweb.moveapiece.analysis.MoveQuality;
 import de.schliweb.moveapiece.analysis.OpeningDebrief;
 import de.schliweb.moveapiece.analysis.PostGameReport;
@@ -808,6 +809,8 @@ public class MainActivity extends AppCompatActivity
                     settings.setEvaluationDisplayEnabled(checked);
                     if (!checked) {
                         binding.evaluationText.setText("");
+                        moveNotes.forgetLive();
+                        updateMoveHistory();
                     } else {
                         maybeTriggerAnalysis();
                     }
@@ -2250,6 +2253,7 @@ public class MainActivity extends AppCompatActivity
         // navigate back and forth in the history - only playing a genuinely new move should
         // drop them.
         boolean drill = isDrillMode();
+        moveNotes.follow(game.startFen(), game.toFullUciMoveList());
         int currentOffset = showMoveTable(drill ? game.toSan() : game.toFullSan(), !drill);
         boolean toEnd = scrollMoveHistoryToEnd;
         scrollMoveHistoryToEnd = false;
@@ -2320,7 +2324,24 @@ public class MainActivity extends AppCompatActivity
         int currentOffset = -1;
         float density = getResources().getDisplayMetrics().density;
         List<MoveTable.Row> rows = MoveTable.rows(san);
+        // Beside the moves of a game (not of a training line or a puzzle): the grades of an
+        // analysis behind the moves, and the engine's score of each row in a third column.
+        List<MoveTable.Row> shown = new ArrayList<>();
+        List<String> scores = new ArrayList<>();
         for (MoveTable.Row row : rows) {
+            String white = row.white();
+            String black = row.black();
+            if (clickable) {
+                white = white == null ? null : white + moveNotes.symbol(row.whitePly());
+                black = black == null ? null : black + moveNotes.symbol(row.blackPly());
+            }
+            shown.add(
+                    new MoveTable.Row(row.number(), white, black, row.whitePly(), row.blackPly()));
+            scores.add(clickable ? moveNotes.rowText(row.whitePly(), row.blackPly()) : "");
+        }
+        int[] columns = shown.isEmpty() ? new int[3] : moveColumns(shown, scores, density);
+        for (int index = 0; index < shown.size(); index++) {
+            MoveTable.Row row = shown.get(index);
             if (text.length() > 0) {
                 text.append('\n');
             }
@@ -2348,8 +2369,8 @@ public class MainActivity extends AppCompatActivity
                 }
                 boolean isCurrent = ply == currentPly;
                 if (clickable) {
-                    // Starts at the tab in front of the move, so the gap is part of the tap
-                    // target too.
+                    // The way in for the screen reader; a finger's tap is taken by the row (see
+                    // takeTapsOnMoveTable).
                     text.setSpan(
                             new ClickableSpan() {
                                 @Override
@@ -2366,6 +2387,7 @@ public class MainActivity extends AppCompatActivity
                             text.length(),
                             Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                 }
+                MoveQuality grade = clickable ? moveNotes.grade(ply) : null;
                 if (isCurrent) {
                     currentOffset = start;
                     text.setSpan(
@@ -2376,22 +2398,36 @@ public class MainActivity extends AppCompatActivity
                             start,
                             text.length(),
                             Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                } else if (grade != null) {
+                    text.setSpan(
+                            new ForegroundColorSpan(getColor(moveQualityColorRes(grade))),
+                            start,
+                            text.length(),
+                            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                 }
+            }
+            if (columns[2] > 0 && !scores.get(index).isEmpty()) {
+                // A row without Black's move passes Black's column on the way.
+                int scoreStart = text.length();
+                text.append(row.black() == null ? "\t\t" : "\t").append(scores.get(index));
+                text.setSpan(
+                        new ForegroundColorSpan(getColor(R.color.move_number)),
+                        scoreStart,
+                        text.length(),
+                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
         }
         if (text.length() > 0) {
-            // Paragraph spans over the whole text: the columns of White's and Black's moves.
-            int[] columns = moveColumns(rows, density);
-            text.setSpan(
-                    new TabStopSpan.Standard(columns[0]),
-                    0,
-                    text.length(),
-                    Spannable.SPAN_INCLUSIVE_INCLUSIVE);
-            text.setSpan(
-                    new TabStopSpan.Standard(columns[1]),
-                    0,
-                    text.length(),
-                    Spannable.SPAN_INCLUSIVE_INCLUSIVE);
+            // Paragraph spans over the whole text: the columns of the moves and of the scores.
+            for (int column : columns) {
+                if (column > 0) {
+                    text.setSpan(
+                            new TabStopSpan.Standard(column),
+                            0,
+                            text.length(),
+                            Spannable.SPAN_INCLUSIVE_INCLUSIVE);
+                }
+            }
         }
         binding.moveListText.setText(text);
         tappableMoveRows = clickable ? rows : List.of();
@@ -2479,7 +2515,7 @@ public class MainActivity extends AppCompatActivity
      * column in turn gives way to the left as far as White's moves allow if its widest move would
      * not fit the line otherwise.
      */
-    private int[] moveColumns(List<MoveTable.Row> rows, float density) {
+    private int[] moveColumns(List<MoveTable.Row> rows, List<String> scores, float density) {
         TextPaint paint = binding.moveListText.getPaint();
         float gap = 16 * density;
         float number = paint.measureText(rows.get(rows.size() - 1).number() + ".");
@@ -2512,7 +2548,25 @@ public class MainActivity extends AppCompatActivity
                     });
         }
         blackTapsFrom = Math.round((white + widestWhite + black) / 2);
-        return new int[] {Math.round(white), Math.round(black)};
+        // The scores stand at the right edge, if the moves leave them the room.
+        float widestScore = 0;
+        for (String score : scores) {
+            widestScore = Math.max(widestScore, paint.measureText(score));
+        }
+        float score = width - widestScore - 2 * density;
+        boolean room = widestScore > 0 && width > 0 && score >= black + widestBlack + gap;
+        return new int[] {Math.round(white), Math.round(black), room ? Math.round(score) : 0};
+    }
+
+    /** The scores and grades shown beside the moves of the game. */
+    private final MoveNotes moveNotes = new MoveNotes();
+
+    private static int moveQualityColorRes(MoveQuality quality) {
+        return switch (quality) {
+            case INACCURACY -> R.color.move_inaccuracy;
+            case MISTAKE -> R.color.move_mistake;
+            case BLUNDER -> R.color.move_blunder;
+        };
     }
 
     /** See {@link #moveColumns}: the table is shown once more as soon as its width is known. */
@@ -3046,6 +3100,10 @@ public class MainActivity extends AppCompatActivity
         int bookPlies = opening == null ? 0 : opening.plies();
         PostGameReport analysis =
                 PostGameReport.of(uciMoves, evals, sanMoves, game.startPly(), bookPlies);
+        // The history shows what the analysis found: its scores and its grades.
+        moveNotes.follow(game.startFen(), game.toFullUciMoveList());
+        moveNotes.setAnalysis(game.startPly(), evals, analysis.flaggedMoves());
+        updateMoveHistory();
         StringBuilder flaggedMoves = new StringBuilder();
         for (PostGameReport.FlaggedMove move : analysis.flaggedMoves()) {
             if (flaggedMoves.length() > 0) {
@@ -3906,6 +3964,7 @@ public class MainActivity extends AppCompatActivity
     public void onEvaluation(int whiteRelativeCp) {
         binding.evaluationText.setText(
                 String.format(Locale.ROOT, "%+.1f", whiteRelativeCp / 100.0));
+        noteScore(new MoveNotes.Score(false, whiteRelativeCp));
     }
 
     @Override
@@ -3914,6 +3973,14 @@ public class MainActivity extends AppCompatActivity
                 getString(whiteRelativeMateIn >= 0 ? R.string.color_white : R.string.color_black);
         binding.evaluationText.setText(
                 getString(R.string.evaluation_mate_format, Math.abs(whiteRelativeMateIn), side));
+        noteScore(new MoveNotes.Score(true, whiteRelativeMateIn));
+    }
+
+    /** Keeps the score of the position on the board for the move history. */
+    private void noteScore(MoveNotes.Score score) {
+        if (!isDrillMode() && moveNotes.recordLive(game.moveCount(), score)) {
+            updateMoveHistory();
+        }
     }
 
     @Override

@@ -28,6 +28,9 @@ la próxima vez.
   indica; una jugada que hagas allí descarta las jugadas siguientes. En
   la aplicación de escritorio, las teclas de flecha izquierda y derecha
   recorren las jugadas.
+- Con la evaluación activada, esta aparece junto a cada fila del
+  historial. Tras un análisis cada fila tiene su evaluación, y las jugadas
+  señaladas llevan su marca (?!, ?, ??).
 
 ## Ayuda durante la partida
 

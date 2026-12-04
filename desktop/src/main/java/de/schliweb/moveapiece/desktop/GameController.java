@@ -13,6 +13,7 @@ import de.schliweb.chessnut.core.game.InvalidPositionException;
 import de.schliweb.chessnut.core.game.NewGamePressGate;
 import de.schliweb.chessnut.core.protocol.ChessnutUuids;
 import de.schliweb.moveapiece.analysis.EngineSearchFlow;
+import de.schliweb.moveapiece.analysis.MoveNotes;
 import de.schliweb.moveapiece.analysis.MoveQuality;
 import de.schliweb.moveapiece.analysis.OpeningDebrief;
 import de.schliweb.moveapiece.analysis.PostGameReport;
@@ -776,6 +777,8 @@ final class GameController
                     Settings.setEvaluationDisplayEnabled(evaluationEnabled);
                     if (!evaluationEnabled) {
                         evaluationLabel.setText("");
+                        moveNotes.forgetLive();
+                        updateMoveHistory();
                     } else {
                         maybeTriggerAnalysis();
                     }
@@ -849,8 +852,8 @@ final class GameController
         moveListGrid.setVgap(0);
         moveListGrid.setHgap(0);
         moveListScroll.getStyleClass().add("move-scroll");
-        // Narrow number column, White and Black share the rest evenly.
-        moveListGrid.getColumnConstraints().setAll(column(14), column(43), column(43));
+        // Narrow number column, White and Black share most of the rest, the scores stand last.
+        moveListGrid.getColumnConstraints().setAll(column(12), column(34), column(34), column(20));
         moveListGrid
                 .sceneProperty()
                 .addListener(
@@ -1852,6 +1855,10 @@ final class GameController
         int bookPlies = opening == null ? 0 : opening.plies();
         PostGameReport analysis =
                 PostGameReport.of(uciMoves, evals, sanMoves, game.startPly(), bookPlies);
+        // The history shows what the analysis found: its scores and its grades.
+        moveNotes.follow(game.startFen(), game.toFullUciMoveList());
+        moveNotes.setAnalysis(game.startPly(), evals, analysis.flaggedMoves());
+        updateMoveHistory();
         StringBuilder flaggedMoves = new StringBuilder();
         for (PostGameReport.FlaggedMove move : analysis.flaggedMoves()) {
             if (flaggedMoves.length() > 0) {
@@ -2410,6 +2417,7 @@ final class GameController
     private void updateMoveHistory() {
         moveListGrid.getChildren().clear();
         boolean drill = isDrillMode();
+        moveNotes.follow(game.startFen(), game.toFullUciMoveList());
         int currentPly = game.moveCount();
         Label currentCell = null;
         int rowIndex = 0;
@@ -2430,10 +2438,16 @@ final class GameController
                 if (sans[side] == null) {
                     continue;
                 }
-                Label cell = new Label(sans[side]);
+                int ply = plies[side];
+                // Behind a move of a game: the grade an analysis gave it.
+                MoveQuality grade = drill || ply == 0 ? null : moveNotes.grade(ply);
+                Label cell =
+                        new Label(grade == null ? sans[side] : sans[side] + moveNotes.symbol(ply));
                 cell.setMaxWidth(Double.MAX_VALUE);
                 cell.getStyleClass().add("move-cell");
-                int ply = plies[side];
+                if (grade != null) {
+                    cell.getStyleClass().add("move-" + grade.name().toLowerCase(Locale.ROOT));
+                }
                 if (ply > 0) {
                     if (!drill) {
                         cell.getStyleClass().add("move-cell-link");
@@ -2445,6 +2459,14 @@ final class GameController
                     }
                 }
                 moveListGrid.add(cell, side + 1, rowIndex);
+            }
+            // The engine's score of the row, where one is known.
+            String score = drill ? "" : moveNotes.rowText(row.whitePly(), row.blackPly());
+            if (!score.isEmpty()) {
+                Label note = new Label(score);
+                note.setMaxWidth(Double.MAX_VALUE);
+                note.getStyleClass().add("move-score");
+                moveListGrid.add(note, 3, rowIndex);
             }
             rowIndex++;
         }
@@ -3591,6 +3613,7 @@ final class GameController
     @Override
     public void onEvaluation(int whiteRelativeCp) {
         evaluationLabel.setText(String.format(Locale.ROOT, "%+.1f", whiteRelativeCp / 100.0));
+        noteScore(new MoveNotes.Score(false, whiteRelativeCp));
     }
 
     @Override
@@ -3598,6 +3621,17 @@ final class GameController
         String side = Messages.get(whiteRelativeMateIn >= 0 ? "color_white" : "color_black");
         evaluationLabel.setText(
                 Messages.get("evaluation_mate_format", Math.abs(whiteRelativeMateIn), side));
+        noteScore(new MoveNotes.Score(true, whiteRelativeMateIn));
+    }
+
+    /** The scores and grades shown beside the moves of the game. */
+    private final MoveNotes moveNotes = new MoveNotes();
+
+    /** Keeps the score of the position on the board for the move history. */
+    private void noteScore(MoveNotes.Score score) {
+        if (!isDrillMode() && moveNotes.recordLive(game.moveCount(), score)) {
+            updateMoveHistory();
+        }
     }
 
     @Override

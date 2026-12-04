@@ -29,6 +29,9 @@ successiva.
   lo indica; una mossa fatta lì elimina le mosse successive.
   Nell'applicazione desktop le frecce sinistra e destra scorrono le
   mosse.
+- Con la valutazione attiva, questa compare accanto a ogni riga della
+  cronologia. Dopo un'analisi ogni riga ha la sua valutazione e le mosse
+  segnalate portano il loro segno (?!, ?, ??).
 
 ## Aiuto durante la partita
 

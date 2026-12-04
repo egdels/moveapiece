@@ -33,6 +33,11 @@ candidates (`-rc`) and test tags are not listed.
   of that row, not only one on its letters, and the rows stand a little
   further apart.
 
+- Move history, in both apps: with "Show evaluation" switched on, the
+  engine's score stands beside each row as the game goes on. After "Analyze
+  game" every row has its score, and the moves the analysis graded carry
+  their mark (?!, ?, ??) in the list.
+
 ### Fixed
 
 - Desktop app: stepping back while the engine was thinking and then forward

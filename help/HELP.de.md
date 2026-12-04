@@ -27,6 +27,9 @@ nächste Mal.
 - Solange eine frühere Stellung auf dem Brett steht, sagt die Statuszeile
   das; ein Zug, den du dort machst, verwirft die Züge danach. In der
   Desktop-App gehen die Pfeiltasten links und rechts durch die Züge.
+- Ist die Bewertung eingeschaltet, steht sie neben jeder Zeile des
+  Zugverlaufs. Nach einer Analyse hat jede Zeile ihre Bewertung, und die
+  auffälligen Züge tragen ihr Zeichen (?!, ?, ??).
 
 ## Hilfe während der Partie
 

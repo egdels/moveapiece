@@ -9,4 +9,7 @@
     <color name="move_number">#A0A0A0</color>
     <color name="move_current_background">#81C784</color>
     <color name="move_current_text">#10240F</color>
+    <color name="move_inaccuracy">#FFB74D</color>
+    <color name="move_mistake">#FF8A65</color>
+    <color name="move_blunder">#EF9A9A</color>
 </resources>

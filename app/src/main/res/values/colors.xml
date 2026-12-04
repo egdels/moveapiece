@@ -24,4 +24,7 @@
     <color name="move_number">#6B6B6B</color>
     <color name="move_current_background">@color/brand_primary</color>
     <color name="move_current_text">#FFFFFF</color>
+    <color name="move_inaccuracy">#9A5B00</color>
+    <color name="move_mistake">#C2410C</color>
+    <color name="move_blunder">#C62828</color>
 </resources>
