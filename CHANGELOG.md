@@ -29,6 +29,10 @@ candidates (`-rc`) and test tags are not listed.
   says so ("Earlier position"). In the desktop app the left and right arrow
   keys go through the moves one by one.
 
+- Android: a tap anywhere in a row of the move history counts for a move
+  of that row, not only one on its letters, and the rows stand a little
+  further apart.
+
 ### Fixed
 
 - Desktop app: stepping back while the engine was thinking and then forward

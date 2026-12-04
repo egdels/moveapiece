@@ -22,12 +22,13 @@ import android.text.Layout;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
-import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.ReplacementSpan;
 import android.text.style.TabStopSpan;
 import android.util.Log;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.ArrayAdapter;
@@ -766,8 +767,7 @@ public class MainActivity extends AppCompatActivity
         binding.boardView.setOnMoveListener(this);
         binding.boardView.setFlipped(boardFlipped);
         binding.boardView.setLastMove(lastMoveFrom, lastMoveTo);
-        // Required for the ClickableSpans set on it by showMoveTable() to respond to taps.
-        binding.moveListText.setMovementMethod(LinkMovementMethod.getInstance());
+        takeTapsOnMoveTable();
 
         binding.newGameButton.setOnClickListener(v -> showNewGameDialog());
         binding.undoButton.setOnClickListener(v -> undo());
@@ -2394,7 +2394,82 @@ public class MainActivity extends AppCompatActivity
                     Spannable.SPAN_INCLUSIVE_INCLUSIVE);
         }
         binding.moveListText.setText(text);
+        tappableMoveRows = clickable ? rows : List.of();
         return currentOffset;
+    }
+
+    /** The rows of the table as shown, for {@link #moveAt}; empty where a tap does nothing. */
+    private List<MoveTable.Row> tappableMoveRows = List.of();
+
+    /**
+     * Where Black's half of the table as shown begins for a tap, in pixels from the text's left
+     * edge: halfway between the end of White's widest move and the start of Black's column.
+     */
+    private int blackTapsFrom;
+
+    /**
+     * A tap anywhere in a row of the move table counts for a move of that row, not only one on its
+     * few letters: left of Black's column for White's move, from there on for Black's. A finger is
+     * wider than "e4", and a tap that just misses the text should not be lost or land on the
+     * neighbouring move. The moves keep their ClickableSpans for the screen reader.
+     */
+    @SuppressWarnings("ClickableViewAccessibility") // the spans are the accessible way in
+    private void takeTapsOnMoveTable() {
+        GestureDetector taps =
+                new GestureDetector(
+                        this,
+                        new GestureDetector.SimpleOnGestureListener() {
+                            @Override
+                            public boolean onDown(MotionEvent event) {
+                                return true;
+                            }
+
+                            @Override
+                            public boolean onSingleTapUp(MotionEvent event) {
+                                int ply = moveAt(event.getX(), event.getY());
+                                if (ply > 0) {
+                                    jumpToPly(ply);
+                                }
+                                return true;
+                            }
+                        });
+        binding.moveListText.setOnTouchListener((view, event) -> taps.onTouchEvent(event));
+        // Rows a finger can tell apart: the text's own height and 12dp of air. (The line spacing
+        // of the layout file has no say, the text appearance brings a line height of its own.)
+        TextPaint paint = binding.moveListText.getPaint();
+        float density = getResources().getDisplayMetrics().density;
+        androidx.core.widget.TextViewCompat.setLineHeight(
+                binding.moveListText, Math.round(paint.getFontSpacing() + 12 * density));
+    }
+
+    /**
+     * The move a tap at this point of the move table means, as its 1-based position in the game; 0
+     * if there is none.
+     */
+    private int moveAt(float x, float y) {
+        Layout layout = binding.moveListText.getLayout();
+        if (layout == null || tappableMoveRows.isEmpty()) {
+            return 0;
+        }
+        int line =
+                layout.getLineForVertical(
+                        Math.round(y) - binding.moveListText.getTotalPaddingTop());
+        // One paragraph per row; a row that wraps (a very large font) has more than one line.
+        CharSequence text = layout.getText();
+        int row = 0;
+        for (int i = layout.getLineStart(line) - 1; i >= 0; i--) {
+            if (text.charAt(i) == '\n') {
+                row++;
+            }
+        }
+        if (row >= tappableMoveRows.size()) {
+            return 0;
+        }
+        MoveTable.Row moves = tappableMoveRows.get(row);
+        boolean black = x - binding.moveListText.getTotalPaddingLeft() >= blackTapsFrom;
+        int ply = black ? moves.blackPly() : moves.whitePly();
+        // A row with one move only: the tap is for that one.
+        return ply > 0 ? ply : black ? moves.whitePly() : moves.blackPly();
     }
 
     /**
@@ -2436,6 +2511,7 @@ public class MainActivity extends AppCompatActivity
                         }
                     });
         }
+        blackTapsFrom = Math.round((white + widestWhite + black) / 2);
         return new int[] {Math.round(white), Math.round(black)};
     }
 
