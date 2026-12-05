@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="library_opening_moves_only">Alleen de openingszetten</string>
-    <string name="library_side_white">met wit</string>
-    <string name="library_side_black">met zwart</string>
-    <string name="library_side_both">met wit en zwart</string>
+    <string name="library_side_white">met Wit</string>
+    <string name="library_side_black">met Zwart</string>
+    <string name="library_side_both">met Wit en Zwart</string>
 </resources>

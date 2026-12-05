@@ -13,9 +13,9 @@
     <string name="action_replace">Sostituisci</string>
     <string name="board_bluetooth_off">Il Bluetooth è disattivato</string>
     <string name="board_no_board_found">Nessuna scacchiera trovata. È accesa e vicina?</string>
-    <string name="board_permission_settings_message">Per collegare una scacchiera, l’app ha bisogno dell’autorizzazione per i dispositivi nelle vicinanze. Puoi concederla nelle impostazioni dell’app.</string>
+    <string name="board_permission_settings_message">Per connettere una scacchiera, l’app ha bisogno dell’autorizzazione per i dispositivi nelle vicinanze. Puoi concederla nelle impostazioni dell’app.</string>
     <string name="action_open_settings">Apri impostazioni</string>
-    <string name="board_error_connect">Impossibile collegare la scacchiera</string>
+    <string name="board_error_connect">Impossibile connettere la scacchiera</string>
     <string name="board_error_lost">La connessione alla scacchiera si è interrotta</string>
     <string name="board_error_unsupported">Questo dispositivo non è una scacchiera supportata</string>
     <string name="board_error_communication">La scacchiera non ha risposto come previsto</string>

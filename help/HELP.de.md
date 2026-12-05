@@ -1,12 +1,12 @@
 # MoveAPiece Hilfe
 
 MoveAPiece startet direkt in eine Partie. Alles, was sich einstellen
-lässt, steht im Dialog Neues Spiel, und die App merkt es sich für das
+lässt, steht im Dialog Neue Partie, und die App merkt es sich für das
 nächste Mal.
 
 ## Spielen
 
-- **Neues Spiel** (der erste Knopf) wählt den Gegner: Stockfish, Maia,
+- **Neue Partie** (der erste Knopf) wählt den Gegner: Stockfish, Maia,
   eine zweite Person am selben Bildschirm, das Eröffnungstraining oder
   Puzzles. Dort wählst du auch Farbe und Spielstärke.
 - **Stockfish** spielt mit einer Elo-Stärke von 1320 bis 3190. **Maia**
@@ -16,14 +16,14 @@ nächste Mal.
 - Zum Ziehen tippst oder klickst du eine Figur an und dann ihr Zielfeld.
   Erreicht ein Bauer die letzte Reihe, fragt die App, welche Figur er
   wird.
-- **Zug zurücknehmen** und **Zug wiederholen** gehen durch die Züge;
+- **Zug zurücknehmen** und **Zug wiederherstellen** gehen durch die Züge;
   gegen eine Engine nimmt Zurücknehmen deinen Zug und die Antwort
   zusammen zurück. **Brett drehen** dreht das Brett um.
-- Ein Tipp oder Klick auf einen Zug im Zugverlauf zeigt genau diese
+- Tippst oder klickst du einen Zug im Zugverlauf an, zeigt das genau diese
   Stellung; der Zug ist in der Liste markiert. Bist du dort am Zug,
   kannst du von dort weiterspielen. Gegen Stockfish oder Maia wird eine
   Stellung mit dem Gegner am Zug nur angezeigt: weiter geht es mit Zug
-  wiederholen oder einem anderen Zug im Verlauf.
+  wiederherstellen oder einem anderen Zug im Verlauf.
 - Solange eine frühere Stellung auf dem Brett steht, sagt die Statuszeile
   das; ein Zug, den du dort machst, verwirft die Züge danach. In der
   Desktop-App gehen die Pfeiltasten links und rechts durch die Züge.
@@ -42,8 +42,8 @@ nächste Mal.
   Standardmäßig ist sie aus.
 - **Partie analysieren** im Menü (die drei Punkte) prüft eine Partie Zug
   für Zug und listet die Fehler beider Seiten auf. Ist die Partie einer
-  Linie des Eröffnungstrainings gefolgt - aus einem Training fortgesetzt
-  oder nicht -, nennt der Bericht die Linie und ihren letzten Zug, lässt
+  Linie des Eröffnungstrainings gefolgt – aus einem Training fortgesetzt
+  oder nicht –, nennt der Bericht die Linie und ihren letzten Zug, lässt
   diese Züge unbewertet und sagt, wo dein erster Fehler nach der Linie
   kam oder dass es keinen gab: ob du nur die Züge kennst oder auch weißt,
   wie es danach weitergeht.
@@ -57,13 +57,13 @@ nächste Mal.
   zeigen** funktionieren wie bei den Puzzles; für die Puzzle-Wertung
   zählt nichts davon. Nach einer sauberen Lösung folgt der nächste Fehler
   von selbst; **Nächster Fehler** geht jederzeit weiter, und beim letzten
-  stellt **Zurück zur Partie** die Partie wieder her, wie sie war. Neues
-  Spiel und PGN importieren beenden das Üben. Auch das Schließen der App
+  stellt **Zurück zur Partie** die Partie wieder her, wie sie war. Neue
+  Partie und PGN importieren beenden das Üben. Auch das Schließen der App
   beendet es; eine noch laufende Partie bleibt erhalten.
 
 ## Eröffnungen
 
-- Das **Eröffnungstraining** unter Neues Spiel übt eine von 20 bekannten
+- Das **Eröffnungstraining** unter Neue Partie übt eine von 20 bekannten
   Eröffnungen. Die App spielt die andere Seite und nimmt nur die richtige
   Antwort an; mit „Zugvorschlag anzeigen“ markiert sie diese Antwort. Am
   Ende kannst du die Linie wiederholen, eine andere wählen oder frei
@@ -80,20 +80,20 @@ nächste Mal.
   dem Brett steht, spielt Maia mit der zuletzt für sie gewählten Wertung
   manchmal einen anderen üblichen Zug als den der Linie. Ein Hinweis
   sagt das, und die Partie geht gegen Maia weiter; Zug zurücknehmen
-  wirkt dann wie in jeder Partie gegen Maia. Neues Spiel bietet die
+  wirkt dann wie in jeder Partie gegen Maia. Neue Partie bietet die
   Linie wieder an. Wie oft die Linie verlassen wird, hängt von der
   Eröffnung und der Wertung ab.
 - Die App merkt sich, wie gut du eine Linie kannst. Ein Durchlauf zählt,
   wenn er ohne Zugvorschlag bis zum Ende gespielt wird: drei davon in
   Folge ohne Fehler, und die Linie sitzt. Ein falscher Zug, ein
-  zurückgenommener Zug oder einer, den „Zug wiederholen“ für dich spielt,
+  zurückgenommener Zug oder einer, den „Zug wiederherstellen“ für dich spielt,
   lässt die Zählung neu beginnen. Ohne elektronisches Brett wird ein
   falscher Zug auf dem Bildschirm kurz gezeigt und zurückgenommen. Der Dialog am Ende sagt, wie der Durchlauf gezählt hat.
   Mit Varianten kommen Linien, die noch nicht sitzen, öfter. Auf einem
   elektronischen Brett erscheint eine falsch gestellte Figur als
   Abweichung und ist kein Fehler.
 - **Fortschritt** im Menü zeigt deine Puzzle-Wertung und für jede
-  Eröffnung und Farbe, ob die Hauptvariante sitzt - oder, wenn du
+  Eröffnung und Farbe, ob die Hauptvariante sitzt – oder, wenn du
   Varianten spielst, wie viele davon. Beides lässt sich dort
   zurücksetzen.
 - Die **Eröffnungsbibliothek** im Menü zeigt jede Eröffnung Zug für Zug,
@@ -101,7 +101,7 @@ nächste Mal.
 
 ## Puzzles
 
-- **Puzzles** unter Neues Spiel stellt Taktikaufgaben: Stellungen aus
+- **Puzzles** unter Neue Partie stellt Taktikaufgaben: Stellungen aus
   echten Partien, in denen ein Zug oder eine kurze Zugfolge Material
   gewinnt oder mattsetzt. Welche Farbe du spielst, bestimmt das Puzzle.
 - Zuerst zieht der Gegner; sein Zug ist auf dem Brett markiert. Dann
@@ -119,10 +119,10 @@ nächste Mal.
   Puzzles zählen am stärksten, so findet die Wertung dein Niveau meist
   nach wenigen Puzzles. Das nächste Puzzle wird nahe deiner Wertung
   ausgesucht; kürzlich gespielte Puzzles kommen nicht so bald wieder.
-  Verlässt du ein Puzzle ungelöst, für ein neues Spiel oder ein anderes
+  Verlässt du ein Puzzle ungelöst, für eine neue Partie oder ein anderes
   Puzzle, zählt es als nicht gelöst.
 - Sind dir die Puzzles trotzdem zu leicht oder zu schwer, stelle sie
-  unter Neues Spiel **Leichter** oder **Schwerer** als deine Wertung, um
+  unter Neue Partie **Leichter** oder **Schwerer** als deine Wertung, um
   etwa 300 Punkte; **Normal** ist voreingestellt. Deine Wertung zählt
   dabei genauso: Ein schwereres Puzzle bringt beim Lösen einfach mehr.
 - Nach einer sauberen Lösung folgt das nächste Puzzle von selbst. Sonst
@@ -139,7 +139,7 @@ nächste Mal.
 
 ## Chess960
 
-- Mit **Chess960** unter Neues Spiel beginnt jede Partie aus einer
+- Mit **Chess960** unter Neue Partie beginnt jede Partie aus einer
   zufälligen der 960 Startstellungen: Die Figuren der Grundreihe stehen
   gemischt, für beide Seiten gleich, die Bauern wie gewohnt. Das geht
   gegen Stockfish, Maia oder eine zweite Person; die App zeigt die
@@ -195,8 +195,8 @@ Pro und Go über Bluetooth.
   Gerät gelesen und nicht gespeichert.
 - **Chessnut**: Das Brett erkennt jede Figur. Eine auf dem Brett
   aufgebaute Stellung lässt sich übernehmen: Tippe oder klicke auf den
-  Hinweis, der dann erscheint. Der NEW-GAME-Knopf am Brett startet ein
-  neues Spiel; während einer Partie drückst du ihn zweimal.
+  Hinweis, der dann erscheint. Der NEW-GAME-Knopf am Brett startet eine
+  neue Partie; während einer Partie drückst du ihn zweimal.
 - Ein erneuter Druck auf den Brett-Knopf trennt die Verbindung.
 
 ## Gut zu wissen

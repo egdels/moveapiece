@@ -10,7 +10,7 @@ la próxima vez.
   una segunda persona en la misma pantalla, el Entrenamiento de
   aperturas o los Ejercicios. Ahí eliges también el color y la fuerza.
 - **Stockfish** juega con una fuerza Elo de 1320 a 3190. **Maia** juega
-  como un jugador humano del rating elegido, de 800 a 2400, errores
+  como un jugador humano de la puntuación elegida, de 800 a 2400, errores
   incluidos. En el escritorio la fuerza también se puede cambiar durante
   la partida con el control deslizante junto al tablero.
 - Para mover, toca o haz clic en una pieza y luego en su casilla de
@@ -44,8 +44,8 @@ la próxima vez.
   bueno para las blancas. Está desactivada por defecto.
 - **Analizar partida** en el menú (los tres puntos) revisa una partida
   jugada a jugada y enumera los errores de ambos bandos. Si la partida
-  siguió una línea del Entrenamiento de aperturas - continuada desde un
-  entrenamiento o no -, el informe nombra la línea y su última jugada, no
+  siguió una línea del Entrenamiento de aperturas – continuada desde un
+  entrenamiento o no –, el informe nombra la línea y su última jugada, no
   valora esas jugadas y dice dónde llegó tu primer error después de la
   línea, o que no hubo ninguno: si solo conoces las jugadas o también
   sabes cómo seguir.
@@ -79,11 +79,11 @@ la próxima vez.
   blancas.
 - Con **El rival puede salirse de la línea (Maia)** marcado allí, el
   otro bando juega como un rival humano: una vez que la apertura está en
-  el tablero, Maia, con el rating elegido para ella la última vez, juega
+  el tablero, Maia, con la puntuación elegida para ella la última vez, juega
   a veces otra jugada habitual en lugar de la de la línea. Un aviso lo
   indica y la partida sigue contra Maia; Deshacer jugada funciona
   entonces como en cualquier partida contra Maia. Partida nueva vuelve a
-  ofrecer la línea. La frecuencia depende de la apertura y del rating.
+  ofrecer la línea. La frecuencia depende de la apertura y de la puntuación.
 - La aplicación recuerda lo bien que conoces una línea. Una pasada
   cuenta si se juega hasta el final sin sugerencia de jugada: tres
   seguidas sin errores, y la línea está dominada. Una jugada incorrecta,
@@ -187,7 +187,7 @@ por Bluetooth.
   y los LED las señalan. La jugada de la aplicación espera hasta que el
   tablero esté bien.
 - **Pegasus**: el tablero solo detecta que una casilla está ocupada, no
-  con qué pieza. Las promociones se eligen en la pantalla. Si una captura
+  con qué pieza. Las coronaciones se eligen en la pantalla. Si una captura
   no está clara, levanta brevemente la pieza de la casilla de destino.
   Una posición colocada en el tablero se puede adoptar en la aplicación de
   Android con una foto: elige «Tomar la posición del tablero» en el menú o

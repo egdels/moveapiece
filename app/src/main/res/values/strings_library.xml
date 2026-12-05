@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The opening library's preview names its lines with the colour that drills them;
+<!-- The opening library's preview names its lines with the color that drills them;
      the Progress page's table rows for TalkBack. -->
 <resources>
     <string name="library_opening_moves_only">Opening moves only</string>

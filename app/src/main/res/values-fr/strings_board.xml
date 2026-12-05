@@ -18,6 +18,6 @@
     <string name="board_a11y_state_capture">prise possible</string>
     <string name="board_a11y_state_last_move">dernier coup</string>
     <string name="board_a11y_state_check">échec</string>
-    <string name="board_a11y_state_hint">indice de l\'entraîneur</string>
-    <string name="board_a11y_state_mismatch">ne correspond pas à l\'échiquier connecté</string>
+    <string name="board_a11y_state_hint">suggestion de l’entraîneur</string>
+    <string name="board_a11y_state_mismatch">ne correspond pas à l’échiquier connecté</string>
 </resources>

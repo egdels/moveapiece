@@ -15,7 +15,7 @@
     <!-- The help page in this language, from help/ (copied into the assets by app/build.gradle). -->
     <string name="help_asset">HELP.md</string>
     <string name="menu_opponent">Opponent</string>
-    <string name="menu_board_connect">Connect board…</string>
+    <string name="menu_board_connect">Connect Board…</string>
     <string name="menu_board_disconnect_format">Disconnect %1$s</string>
 
     <string name="dialog_new_game_title">New Game</string>
@@ -27,7 +27,7 @@
     <string name="color_white">White</string>
     <string name="color_black">Black</string>
     <string name="dialog_opening_title">Opening</string>
-    <string name="dialog_training_hint_checkbox">Show move hint (drills with hints do not count towards progress)</string>
+    <string name="dialog_training_hint_checkbox">Show move hint (drills with hints do not count toward progress)</string>
     <string name="dialog_training_variations_checkbox">Play variations</string>
     <string name="dialog_training_deviate_checkbox">Opponent may leave the line (Maia)</string>
     <string name="status_line_left_format">Maia (%1$d) has left the line – play on freely</string>
@@ -76,16 +76,16 @@
     <string name="action_analyze_game">Analyze Game</string>
     <string name="action_analyzing_format">Analyzing… (%1$d/%2$d)</string>
     <string name="analysis_dialog_title">Game Analysis</string>
-    <string name="analysis_side_summary_format">%1$s: average loss %2$s pawns per move — %3$s, %4$s, %5$s</string>
+    <string name="analysis_side_summary_format">%1$s: average loss %2$s pawns per move – %3$s, %4$s, %5$s</string>
     <string name="analysis_flagged_moves_header">Flagged moves:</string>
     <string name="analysis_no_flagged_moves">No notable mistakes – well played!</string>
-    <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$s)</string>
+    <string name="analysis_flagged_move_format">%1$s %2$s – %3$s (%4$s)</string>
     <string name="analysis_opening_format">Opening: %1$s, up to %2$s %3$s.</string>
     <string name="analysis_opening_only_format">Opening: %1$s.</string>
     <string name="analysis_first_mistake_format">First mistake after it: %1$s %2$s (%3$s), move %4$s after the line.</string>
     <string name="analysis_no_mistake_after_format">No mistake after it (moves after the line: %1$s).</string>
 
-    <string name="dialog_training_complete_title">Opening complete</string>
+    <string name="dialog_training_complete_title">Opening Complete</string>
     <string name="dialog_training_complete_message_format">“%1$s” is complete.</string>
     <string name="action_repeat">Repeat</string>
     <string name="action_pick_opening">Choose Another Opening</string>
@@ -102,7 +102,7 @@
     <string name="action_ok">OK</string>
     <string name="action_cancel">Cancel</string>
 
-    <string name="dialog_board_connect">Connect board</string>
+    <string name="dialog_board_connect">Connect Board</string>
     <string name="pegasus_scan_empty">Searching for devices…</string>
     <string name="pegasus_scan_failed">Bluetooth scan failed</string>
     <string name="board_connected_format">%1$s connected</string>
@@ -110,27 +110,27 @@
     <string name="pegasus_permission_required">Bluetooth permission required</string>
     <string name="pegasus_location_required">Turn on device location to scan for Bluetooth devices</string>
     <string name="board_battery_format">%1$s battery: %2$d %%</string>
-    <string name="pegasus_battery_critical_format">Pegasus board battery critically low (%1$d %%) — it will shut down soon</string>
+    <string name="pegasus_battery_critical_format">Pegasus board battery critically low (%1$d %%) – it will shut down soon</string>
     <string name="board_battery_low_format">%1$s battery low (%2$d %%)</string>
-    <string name="pegasus_board_mismatch">Board does not match the position — fix the pieces as shown by the LEDs</string>
+    <string name="pegasus_board_mismatch">Board does not match the position – fix the pieces as shown by the LEDs</string>
     <string name="pegasus_auto_move_held">The app\'s move is waiting until the board matches</string>
     <string name="pegasus_mismatch_squares_format">Squares: %1$s</string>
     <string name="board_promotion_piece_needed_format">Pawn reached %1$s – replace it with the promotion piece</string>
     <string name="board_load_position_hint">Tap to take the position from the board</string>
-    <string name="dialog_load_position_title">Take position from board</string>
+    <string name="dialog_load_position_title">Take Position from Board</string>
     <string name="dialog_load_position_side">Who is to move?</string>
     <string name="board_photo_reading">Reading the position…</string>
     <string name="board_photo_not_found">No board found in the photo. Take it again at an angle, with the whole board in the picture.</string>
-    <string name="board_photo_check_title">Check the position</string>
+    <string name="board_photo_check_title">Check the Position</string>
     <string name="board_photo_check_hint">Compare every piece with the board. Tap a square to change or empty it. A further photo from another side makes the reading surer.</string>
     <string name="board_photo_changed">The pieces on the board have been moved since the photo. Take a new photo.</string>
     <string name="board_photo_empty">Empty square</string>
-    <string name="board_photo_add">Add a photo</string>
+    <string name="board_photo_add">Add a Photo</string>
     <plurals name="board_photo_count">
         <item quantity="one">Read from %d photo</item>
         <item quantity="other">Read from %d photos</item>
     </plurals>
-    <string name="board_photo_retake">New photo</string>
+    <string name="board_photo_retake">New Photo</string>
     <string name="board_photo_piece_title">Which piece?</string>
     <string name="board_camera_searching">Point the camera at the whole board</string>
     <string name="board_camera_steeper">Hold the phone higher and look down more steeply</string>
@@ -138,7 +138,7 @@
     <string name="board_camera_closer">Move closer</string>
     <string name="board_camera_farther">Move back a little – the board and its pieces must be in the picture</string>
     <string name="board_camera_hold">Good – hold still…</string>
-    <string name="board_camera_shutter">Take photo</string>
+    <string name="board_camera_shutter">Take Photo</string>
     <string name="board_camera_denied">Without the camera no photo can be taken</string>
     <string name="board_position_invalid_kings">Each side needs exactly one king</string>
     <string name="board_position_invalid_pawns">Pawns cannot stand on the first or last rank</string>
@@ -258,7 +258,7 @@
     <string name="opening_trompowsky_d5">2…d5</string>
     <string name="opening_trompowsky_bh4">3.Bh4</string>
     <string name="opening_trompowsky_d5_advance">4.d5</string>
-    <string name="opening_main_line">Main line</string>
+    <string name="opening_main_line">Main Line</string>
     <string name="opening_variation_label">Variation</string>
 
     <string name="opening_library_title">Opening Library</string>
@@ -274,8 +274,8 @@
     <string name="puzzle_difficulty_easier">Easier</string>
     <string name="puzzle_difficulty_normal">Normal</string>
     <string name="puzzle_difficulty_harder">Harder</string>
-    <string name="action_show_solution">Show solution</string>
-    <string name="action_next_puzzle">Next puzzle</string>
+    <string name="action_show_solution">Show Solution</string>
+    <string name="action_next_puzzle">Next Puzzle</string>
     <string name="status_puzzle_find_move_white">White to move – find the best move</string>
     <string name="status_puzzle_find_move_black">Black to move – find the best move</string>
     <string name="status_puzzle_wrong">Not this move – try again</string>
@@ -286,28 +286,28 @@
     <string name="puzzle_info_rated_format">Puzzle rating %1$d · Your rating %2$d (%3$s)</string>
     <string name="error_puzzles_unavailable">The puzzles could not be loaded.</string>
 
-    <!-- Practising mistakes -->
-    <string name="action_practice_mistakes">Practise mistakes</string>
-    <string name="action_next_mistake">Next mistake</string>
-    <string name="action_back_to_game">Back to the game</string>
-    <string name="status_practice_done">All mistakes practised</string>
-    <string name="status_mistake_practised">Mistake practised</string>
+    <!-- Practicing mistakes -->
+    <string name="action_practice_mistakes">Practice Mistakes</string>
+    <string name="action_next_mistake">Next Mistake</string>
+    <string name="action_back_to_game">Back to the Game</string>
+    <string name="status_practice_done">All mistakes practiced</string>
+    <string name="status_mistake_practised">Mistake practiced</string>
     <string name="practice_info_format">Mistake %1$d of %2$d · played: %3$s %4$s</string>
     <string name="menu_progress">Progress</string>
     <string name="progress_puzzles_heading">Puzzles</string>
     <string name="progress_puzzle_rating_format">Puzzle rating: %1$d</string>
     <string name="progress_puzzles_played_format">Puzzles played: %1$d</string>
     <string name="progress_openings_heading">Openings</string>
-    <string name="progress_openings_explanation">For each colour: whether the opening\'s main line is solid - or, with \"Play variations\" ticked in New Game, how many of its variations are. A line is solid after three drills in a row without a mistake and without move hints.</string>
+    <string name="progress_openings_explanation">For each color: whether the opening\'s main line is solid – or, with “Play variations” ticked in New Game, how many of its variations are. A line is solid after three drills in a row without a mistake and without move hints.</string>
     <string name="progress_status_new">new</string>
     <string name="progress_status_shaky">shaky</string>
     <string name="progress_status_solid">solid</string>
     <string name="progress_status_some_format">%1$d of %2$d</string>
-    <string name="progress_reset_puzzles">Reset puzzle rating</string>
-    <string name="progress_reset_openings">Reset opening progress</string>
+    <string name="progress_reset_puzzles">Reset Puzzle Rating</string>
+    <string name="progress_reset_openings">Reset Opening Progress</string>
     <string name="progress_reset_confirm">This cannot be undone.</string>
     <string name="training_result_clean_format">No mistakes (%1$d of %2$d).</string>
     <string name="training_result_solid">No mistakes – this line is solid.</string>
     <string name="training_result_mistakes">Not without mistakes – the count starts again.</string>
-    <string name="training_result_hints">Practised with move hints; only drills without them count.</string>
+    <string name="training_result_hints">Practiced with move hints; only drills without them count.</string>
 </resources>

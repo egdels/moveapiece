@@ -1,11 +1,11 @@
 # MoveAPiece Help
 
 MoveAPiece begint meteen met een partij. Alles wat je kunt kiezen staat
-in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
+in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 
 ## Spelen
 
-- **Nieuw spel** (de eerste knop) kiest de tegenstander: Stockfish, Maia,
+- **Nieuwe partij** (de eerste knop) kiest de tegenstander: Stockfish, Maia,
   een tweede persoon aan hetzelfde scherm, de Openingstraining of
   Puzzels. Daar kies je ook de kleur en de speelsterkte.
 - **Stockfish** speelt met een Elo-sterkte van 1320 tot 3190. **Maia**
@@ -35,13 +35,13 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   andere goede zetten.
 - Na elke zet van jou tegen een engine wordt een zwakke zet aangeduid als
   onnauwkeurigheid, fout of blunder, met het verlies in pionnen.
-- **Waardering tonen** toont het oordeel van de engine over de stelling,
+- **Evaluatie tonen** toont het oordeel van de engine over de stelling,
   in pionnen, vanuit wit gezien: plus is goed voor wit. Standaard staat
   het uit.
 - **Partij analyseren** in het menu (de drie puntjes) controleert een
   partij zet voor zet en somt de fouten van beide kanten op. Volgde de
-  partij een lijn van de Openingstraining - voortgezet vanuit een
-  training of niet -, dan noemt het overzicht de lijn en haar laatste
+  partij een lijn van de Openingstraining – voortgezet vanuit een
+  training of niet –, dan noemt het overzicht de lijn en haar laatste
   zet, beoordeelt die zetten niet en zegt waar je eerste fout na de lijn
   kwam, of dat er geen was: of je alleen de zetten kent of ook weet hoe
   het daarna verdergaat.
@@ -55,15 +55,15 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   tonen** werken zoals bij puzzels, en niets telt mee voor je
   puzzelrating. Na een foutloze oplossing volgt de volgende fout vanzelf;
   **Volgende fout** gaat op elk moment verder, en bij de laatste zet
-  **Terug naar de partij** de partij terug zoals hij was. Nieuw spel en
+  **Terug naar de partij** de partij terug zoals hij was. Nieuwe partij en
   PGN importeren beëindigen het oefenen. Ook het sluiten van de app
   beëindigt het; een partij die nog loopt blijft bewaard.
 
 ## Openingen
 
-- De **Openingstraining** in Nieuw spel oefent een van 20 bekende
+- De **Openingstraining** in Nieuwe partij oefent een van 20 bekende
   openingen. De app speelt de andere kant en accepteert alleen het juiste
-  antwoord; met "Zetsuggestie tonen" markeert ze dat antwoord. Aan het
+  antwoord; met ‘Zetsuggestie tonen’ markeert ze dat antwoord. Aan het
   eind kun je de lijn herhalen, een andere kiezen of vrij verdergaan.
 - Elke opening heeft meerdere varianten. Is daar **Varianten spelen**
   aangevinkt, dan neemt elke start er één,
@@ -76,7 +76,7 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   opening op het bord staat, speelt Maia, met de rating die het laatst
   voor haar is gekozen, soms een andere gebruikelijke zet dan die van de
   lijn. Een melding zegt dat, en de partij gaat verder tegen Maia; Zet
-  terugnemen werkt dan zoals in elke partij tegen Maia. Nieuw spel biedt
+  terugnemen werkt dan zoals in elke partij tegen Maia. Nieuwe partij biedt
   de lijn opnieuw aan. Hoe vaak dat gebeurt, hangt af van de opening en
   de rating.
 - De app onthoudt hoe goed je een lijn kent. Een beurt telt als hij
@@ -89,14 +89,14 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   niet zitten vaker. Op een elektronisch bord verschijnt een stuk op een
   verkeerd veld als afwijking en is het geen fout.
 - **Voortgang** in het menu toont je puzzelrating en per opening en
-  kleur of de hoofdvariant zit - of, als je varianten speelt, hoeveel
+  kleur of de hoofdvariant zit – of, als je varianten speelt, hoeveel
   daarvan. Beide kun je daar terugzetten.
 - De **Openingsbibliotheek** in het menu toont elke opening zet voor zet,
   zonder partij, met haar varianten om uit te kiezen.
 
 ## Puzzels
 
-- **Puzzels** in Nieuw spel geeft tactische opgaven: stellingen uit
+- **Puzzels** in Nieuwe partij geeft tactische opgaven: stellingen uit
   echte partijen waarin één zet of een korte reeks materiaal wint of mat
   zet. De puzzel bepaalt welke kleur je speelt.
 - Eerst zet de tegenstander; die zet is op het bord gemarkeerd. Zoek dan
@@ -114,15 +114,15 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
   De eerste puzzels tellen het zwaarst, zo vindt de rating meestal na
   een paar puzzels je niveau. De volgende puzzel wordt dicht bij je
   rating gekozen; puzzels die je kort geleden speelde, komen niet snel
-  terug. Verlaat je een puzzel onopgelost, voor een nieuw spel of een
+  terug. Verlaat je een puzzel onopgelost, voor een nieuwe partij of een
   andere puzzel, dan telt hij als niet opgelost.
-- Zijn de puzzels toch te makkelijk of te moeilijk, zet ze dan in Nieuw
-  spel op **Makkelijker** of **Moeilijker** dan je rating, met ongeveer
+- Zijn de puzzels toch te makkelijk of te moeilijk, zet ze dan in Nieuwe
+  partij op **Makkelijker** of **Moeilijker** dan je rating, met ongeveer
   300 punten; **Normaal** is de standaard. Je rating telt op dezelfde
   manier: een moeilijkere puzzel oplossen levert gewoon meer op.
 - Na een foutloze oplossing volgt de volgende puzzel vanzelf. Anders
   blijft de stelling staan tot je op **Volgende puzzel** drukt.
-- Zet terugnemen, de waardering en de hints van de engine staan uit bij
+- Zet terugnemen, de evaluatie en de hints van de engine staan uit bij
   puzzels. Elektronische borden worden nog niet voor puzzels gebruikt;
   los ze op het scherm op. De NEW GAME-knop van een Chessnut start de
   volgende puzzel; zolang een puzzel niet is opgelost, druk je er twee
@@ -134,7 +134,7 @@ in het venster Nieuw spel, en de app onthoudt het voor de volgende keer.
 
 ## Chess960
 
-- Met **Chess960** bij Nieuw spel begint elke partij vanuit een van de
+- Met **Chess960** bij Nieuwe partij begint elke partij vanuit een van de
   960 beginopstellingen, willekeurig gekozen: de stukken op de achterste
   rij staan door elkaar, voor beide kanten gelijk, en de pionnen staan
   zoals altijd. Dat kan tegen Stockfish, Maia of een tweede persoon; de
@@ -187,7 +187,7 @@ via Bluetooth.
   toestel gelezen en niet bewaard.
 - **Chessnut**: het bord herkent elk stuk. Een stelling die op het bord
   is opgezet kan worden overgenomen: tik of klik op de melding die
-  verschijnt. De NEW GAME-knop op het bord start een nieuw spel; tijdens
+  verschijnt. De NEW GAME-knop op het bord start een nieuwe partij; tijdens
   een partij druk je er twee keer op.
 - Druk nogmaals op de bordknop om de verbinding te verbreken.
 

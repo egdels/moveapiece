@@ -1,36 +1,36 @@
 # Guida di MoveAPiece
 
 MoveAPiece parte subito con una partita. Tutto ciò che si può scegliere
-si trova nella finestra Nuova partita, e l'app lo ricorda per la volta
+si trova nella finestra Nuova partita, e l’app lo ricorda per la volta
 successiva.
 
 ## Giocare
 
-- **Nuova partita** (il primo pulsante) sceglie l'avversario: Stockfish,
-  Maia, una seconda persona allo stesso schermo, l'Allenamento aperture o
+- **Nuova partita** (il primo pulsante) sceglie l’avversario: Stockfish,
+  Maia, una seconda persona allo stesso schermo, l’Allenamento aperture o
   i Problemi. Lì scegli anche il colore e la forza.
 - **Stockfish** gioca con una forza Elo da 1320 a 3190. **Maia** gioca
-  come un giocatore umano del rating scelto, da 800 a 2400, errori
+  come un giocatore umano con il punteggio scelto, da 800 a 2400, errori
   compresi. Sul desktop la forza si può cambiare anche durante la partita
   con il cursore accanto alla scacchiera.
 - Per muovere, tocca o fai clic su un pezzo e poi sulla casa di arrivo.
-  Un pedone che raggiunge l'ultima traversa chiede in quale pezzo
+  Un pedone che raggiunge l’ultima traversa chiede in quale pezzo
   promuovere.
-- **Annulla mossa** e **Ripeti mossa** scorrono le mosse; contro un
+- **Annulla mossa** e **Ripristina mossa** scorrono le mosse; contro un
   motore, Annulla ritira la tua mossa e la sua risposta insieme. **Ruota
   scacchiera** capovolge la scacchiera.
 - Tocca o fai clic su una mossa nella cronologia delle mosse per vedere
-  esattamente quella posizione; la mossa è evidenziata nell'elenco. Se lì
+  esattamente quella posizione; la mossa è evidenziata nell’elenco. Se lì
   tocca a te, puoi continuare a giocare da quella posizione. Contro
-  Stockfish o Maia, una posizione in cui tocca all'avversario viene solo
-  mostrata: prosegui con Ripeti mossa o con un'altra mossa della
+  Stockfish o Maia, una posizione in cui tocca all’avversario viene solo
+  mostrata: prosegui con Ripristina mossa o con un’altra mossa della
   cronologia.
-- Finché sulla scacchiera c'è una posizione precedente, la riga di stato
+- Finché sulla scacchiera c’è una posizione precedente, la riga di stato
   lo indica; una mossa fatta lì elimina le mosse successive.
-  Nell'applicazione desktop le frecce sinistra e destra scorrono le
+  Nell’applicazione desktop le frecce sinistra e destra scorrono le
   mosse.
 - Con la valutazione attiva, questa compare accanto a ogni riga della
-  cronologia. Dopo un'analisi ogni riga ha la sua valutazione e le mosse
+  cronologia. Dopo un’analisi ogni riga ha la sua valutazione e le mosse
   segnalate portano il loro segno (?!, ?, ??).
 
 ## Aiuto durante la partita
@@ -38,56 +38,56 @@ successiva.
 - **Suggerimento** evidenzia la mossa migliore sulla scacchiera e
   elenca altre buone mosse sotto i pulsanti.
 - Dopo ogni tua mossa contro un motore, una mossa debole viene indicata
-  come imprecisione, errore o svista, con la perdita in pedoni.
+  come imprecisione, errore o errore grave, con la perdita in pedoni.
 - **Mostra valutazione** mostra il giudizio del motore sulla posizione,
   in pedoni, dal punto di vista del Bianco: un più è buono per il Bianco.
   È disattivata per impostazione predefinita.
 - **Analizza partita** nel menu (i tre puntini) esamina una partita mossa
   per mossa ed elenca gli errori di entrambe le parti. Se la partita ha
-  seguito una linea dell'Allenamento aperture - proseguita da un
-  allenamento o no -, il rapporto nomina la linea e la sua ultima mossa,
+  seguito una linea dell’Allenamento aperture – proseguita da un
+  allenamento o no –, il rapporto nomina la linea e la sua ultima mossa,
   non valuta quelle mosse e dice dove è arrivato il tuo primo errore dopo
-  la linea, o che non ce n'è stato nessuno: se conosci solo le mosse o
+  la linea, o che non ce n’è stato nessuno: se conosci solo le mosse o
   sai anche come proseguire.
-- **Esercitarsi sugli errori** in quel rapporto propone ogni tuo errore e
-  svista come un problema: la posizione prima dell'ultima mossa
-  dell'avversario, quella mossa, poi trovi una mossa migliore della tua.
+- **Esercitarsi sugli errori** in quel rapporto propone ognuno dei tuoi errori
+  ed errori gravi come un problema: la posizione prima dell’ultima mossa
+  dell’avversario, quella mossa, poi trovi una mossa migliore della tua.
   Conta anche una delle tre migliori mosse del motore se è a meno di
   mezzo pedone dalla migliore, così come qualsiasi mossa che dà matto.
   Contro Stockfish o Maia si esercitano solo i tuoi errori; in una
   partita giocata in due o importata, quelli di entrambe le parti.
   **Suggerimento** e **Mostra soluzione** funzionano come nei problemi, e
   nulla conta per il punteggio problemi. Dopo una soluzione pulita
-  l'errore successivo arriva da solo; **Errore successivo** va avanti in
-  qualsiasi momento, e sull'ultimo **Torna alla partita** rimette la
-  partita com'era. Nuova partita e Importa PGN terminano l'esercizio.
-  Anche chiudere l'app lo termina; una partita ancora in corso viene
+  l’errore successivo arriva da solo; **Errore successivo** va avanti in
+  qualsiasi momento, e sull’ultimo **Torna alla partita** rimette la
+  partita com’era. Nuova partita e Importa PGN terminano l’esercizio.
+  Anche chiudere l’app lo termina; una partita ancora in corso viene
   conservata.
 
 ## Aperture
 
-- L'**Allenamento aperture** in Nuova partita esercita una di 20
-  aperture note. L'app gioca l'altra parte e accetta solo la risposta
+- L’**Allenamento aperture** in Nuova partita esercita una di 20
+  aperture note. L’app gioca l’altra parte e accetta solo la risposta
   giusta; con «Mostra suggerimento mossa» evidenzia quella risposta. Alla
-  fine puoi ripetere la linea, sceglierne un'altra o continuare
+  fine puoi ripetere la linea, sceglierne un’altra o continuare
   liberamente.
 - Ogni apertura ha più varianti. Con **Gioca le varianti** spuntato lì,
   ogni avvio ne prende una, diversa dalla
-  precedente, e la nomina appena la scelta dell'altra parte è sulla
+  precedente, e la nomina appena la scelta dell’altra parte è sulla
   scacchiera. Per te resta una sola mossa giusta in ogni posizione. Le
   varianti dipendono dal colore che alleni: con il Bianco incontri le
   scelte del Nero, con il Nero quelle del Bianco.
-- Con **L'avversario può uscire dalla linea (Maia)** spuntato lì,
-  l'altra parte gioca come un avversario umano: una volta che l'apertura
-  è sulla scacchiera, Maia, con il rating scelto per lei l'ultima volta,
-  gioca a volte un'altra mossa comune invece di quella della linea. Una
+- Con **L’avversario può uscire dalla linea (Maia)** spuntato lì,
+  l’altra parte gioca come un avversario umano: una volta che l’apertura
+  è sulla scacchiera, Maia, con il punteggio scelto per lei l’ultima volta,
+  gioca a volte un’altra mossa comune invece di quella della linea. Una
   nota lo segnala e la partita prosegue contro Maia; Annulla mossa
   funziona allora come in ogni partita contro Maia. Nuova partita
-  ripropone la linea. La frequenza dipende dall'apertura e dal rating.
-- L'app ricorda quanto bene conosci una linea. Un passaggio conta se
+  ripropone la linea. La frequenza dipende dall’apertura e dal punteggio.
+- L’app ricorda quanto bene conosci una linea. Un passaggio conta se
   viene giocato fino alla fine senza suggerimento mossa: tre di fila
   senza errori, e la linea è acquisita. Una mossa sbagliata, una mossa
-  annullata con Annulla mossa o una giocata per te con Ripeti mossa fa
+  annullata con Annulla mossa o una giocata per te con Ripristina mossa fa
   ripartire il conteggio. Senza scacchiera elettronica, una mossa
   sbagliata sullo schermo viene mostrata per un attimo e ritirata. La
   finestra finale dice come ha contato il passaggio. Con le varianti, le
@@ -105,9 +105,9 @@ successiva.
 - **Problemi** in Nuova partita propone problemi tattici: posizioni di
   partite vere in cui una mossa o una breve sequenza guadagna materiale o
   dà matto. È il problema a decidere quale colore giochi.
-- Muove prima l'avversario; la sua mossa è evidenziata sulla scacchiera.
+- Muove prima l’avversario; la sua mossa è evidenziata sulla scacchiera.
   Poi trova la mossa migliore per la tua parte. Se la soluzione ha più
-  mosse, l'app risponde a ogni mossa giusta finché il problema è risolto.
+  mosse, l’app risponde a ogni mossa giusta finché il problema è risolto.
   Qualsiasi mossa che dà matto lo risolve, anche se la soluzione salvata
   dà matto in un altro modo.
 - Una mossa sbagliata viene mostrata per un attimo e ritirata; riprova.
@@ -123,7 +123,7 @@ successiva.
   per una nuova partita o un altro problema, conta come non risolto.
 - Se i problemi restano troppo facili o troppo difficili, impostali
   **Più facile** o **Più difficile** rispetto al tuo punteggio in Nuova
-  partita, di circa 300 punti; **Normale** è l'impostazione predefinita.
+  partita, di circa 300 punti; **Normale** è l’impostazione predefinita.
   Il tuo punteggio conta allo stesso modo: un problema più difficile
   risolto porta semplicemente di più.
 - Dopo una soluzione pulita il problema successivo arriva da solo.
@@ -134,8 +134,8 @@ successiva.
   ancora usate per i problemi; risolvili sullo schermo. Il pulsante NEW
   GAME di una Chessnut avvia il problema successivo; finché un problema
   non è risolto, premilo due volte.
-- Quando l'app viene chiusa, un problema iniziato viene conservato; dopo
-  un problema concluso, l'avvio successivo prosegue con un problema
+- Quando l’app viene chiusa, un problema iniziato viene conservato; dopo
+  un problema concluso, l’avvio successivo prosegue con un problema
   nuovo. I circa 20.000 problemi provengono dal database libero di
   problemi di Lichess.
 
@@ -144,7 +144,7 @@ successiva.
 - Con **Chess960** in Nuova partita, ogni partita inizia da una delle
   960 posizioni iniziali, scelta a caso: i pezzi della prima traversa
   sono mescolati, uguali per entrambi i colori, e i pedoni stanno come
-  al solito. Funziona contro Stockfish, Maia o un'altra persona; l'app
+  al solito. Funziona contro Stockfish, Maia o un’altra persona; l’app
   mostra il numero della posizione.
 - Maia ha imparato solo da partite di scacchi normali. In Chess960 gioca
   in modo sensibilmente più debole rispetto al punteggio scelto; un
@@ -154,21 +154,21 @@ successiva.
   mossa normale del re porta su g1 o c1, puoi anche muovere il re
   direttamente lì.
   Quando selezioni il re, anche la torre mostra un punto
-  verde: indica l'arrocco, non la cattura di un tuo pezzo.
+  verde: indica l’arrocco, non la cattura di un tuo pezzo.
 - Su una scacchiera elettronica, disponi i pezzi come sullo schermo;
   finché non corrispondono, le case diverse si illuminano. Arrocca come
   raccomandano le regole FIDE: solleva il re, muovi la torre, posa il
   re. Se re e torre si scambiano soltanto le case, la Pegasus non nota la
-  differenza; esegui quell'arrocco sullo schermo.
+  differenza; esegui quell’arrocco sullo schermo.
 
 ## Salvare e caricare partite
 
 - **Esporta PGN** nel menu passa la partita in corso in formato PGN,
-  quello letto dagli altri programmi di scacchi: su Android a un'app a tua
+  quello letto dagli altri programmi di scacchi: su Android a un’app a tua
   scelta, sul desktop come file.
 - **Importa PGN** apre un file PGN. Se contiene più partite, scegline
-  una. La partita viene caricata all'ultima mossa; Annulla mossa la
-  ripercorre all'indietro, e puoi continuare a giocare da qualsiasi
+  una. La partita viene caricata all’ultima mossa; Annulla mossa la
+  ripercorre all’indietro, e puoi continuare a giocare da qualsiasi
   punto.
 
 ## Scacchiere elettroniche
@@ -177,34 +177,34 @@ MoveAPiece funziona con la DGT Pegasus e le Chessnut Air, Air+, Pro e Go
 tramite Bluetooth.
 
 - Accendi la scacchiera e premi il pulsante della scacchiera (accanto a
-  Suggerimento). Scegli la tua scacchiera dall'elenco; l'app ne riconosce
-  il tipo da sola. Su Android, consenti l'accesso Bluetooth quando
+  Suggerimento). Scegli la tua scacchiera dall’elenco; l’app ne riconosce
+  il tipo da sola. Su Android, consenti l’accesso Bluetooth quando
   richiesto.
 - Le mosse fatte sulla scacchiera compaiono sullo schermo, e la risposta
-  dell'avversario si illumina sulla scacchiera: eseguila lì. Puoi
+  dell’avversario si illumina sulla scacchiera: eseguila lì. Puoi
   continuare a muovere anche sullo schermo.
 - Se i pezzi non corrispondono alla partita, una nota indica le case e i
-  LED le mostrano. La mossa dell'app aspetta finché la scacchiera è a
+  LED le mostrano. La mossa dell’app aspetta finché la scacchiera è a
   posto.
 - **Pegasus**: la scacchiera rileva solo che una casa è occupata, non da
   quale pezzo. Le promozioni si scelgono sullo schermo. Se una cattura non
   è chiara, solleva brevemente il pezzo sulla casa di arrivo.
-  Una posizione disposta sulla scacchiera può essere ripresa nell'app
+  Una posizione disposta sulla scacchiera può essere ripresa nell’app
   Android con una foto: scegli «Riprendi la posizione dalla scacchiera»
   nel menu o tocca la nota che compare, e fotografa la scacchiera di
-  sbieco, tutta nell'immagine. Confronta ogni pezzo della posizione letta
+  sbieco, tutta nell’immagine. Confronta ogni pezzo della posizione letta
   con la scacchiera, tocca una casa per cambiarlo e conferma. La foto viene letta sul tuo dispositivo e
   non viene conservata.
 - **Chessnut**: la scacchiera riconosce ogni pezzo. Una posizione
   disposta sulla scacchiera può essere ripresa: tocca o fai clic sulla
   nota che compare. Il pulsante NEW GAME della scacchiera avvia una nuova
   partita; durante una partita, premilo due volte.
-- Premi di nuovo il pulsante della scacchiera per scollegarla.
+- Premi di nuovo il pulsante della scacchiera per disconnetterla.
 
 ## Buono a sapersi
 
 - MoveAPiece funziona completamente offline e non raccoglie dati;
-  l'informativa sulla privacy è nel menu.
-- L'app è software libero sotto licenza GPL. Codice sorgente, versioni e
+  l’informativa sulla privacy è nel menu.
+- L’app è software libero sotto licenza GPL. Codice sorgente, versioni e
   il tracker delle segnalazioni per domande e bug sono su
   github.com/egdels/moveapiece.

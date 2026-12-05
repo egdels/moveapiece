@@ -18,6 +18,6 @@
     <string name="board_a11y_state_capture">mogelijke slag</string>
     <string name="board_a11y_state_last_move">laatste zet</string>
     <string name="board_a11y_state_check">schaak</string>
-    <string name="board_a11y_state_hint">hint van de trainer</string>
+    <string name="board_a11y_state_hint">zetsuggestie van de trainer</string>
     <string name="board_a11y_state_mismatch">wijkt af van het verbonden bord</string>
 </resources>

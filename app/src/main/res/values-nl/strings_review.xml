@@ -2,8 +2,8 @@
 <!-- Strings added for the fixes of the Android review. -->
 <resources>
     <string name="analysis_tap_to_cancel">Tik om te annuleren</string>
-    <string name="status_engine_unavailable_retry">Stockfish is niet beschikbaar. ‘Nieuw spel’ probeert het opnieuw.</string>
-    <string name="status_maia_unavailable_retry">Maia is niet beschikbaar. ‘Nieuw spel’ probeert het opnieuw.</string>
+    <string name="status_engine_unavailable_retry">Stockfish is niet beschikbaar. ‘Nieuwe partij’ probeert het opnieuw.</string>
+    <string name="status_maia_unavailable_retry">Maia is niet beschikbaar. ‘Nieuwe partij’ probeert het opnieuw.</string>
     <string name="action_save_pgn">PGN als bestand opslaan</string>
     <string name="pgn_saved">PGN opgeslagen</string>
     <string name="pgn_save_failed">PGN kon niet worden opgeslagen</string>

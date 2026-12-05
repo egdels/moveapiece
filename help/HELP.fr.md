@@ -1,144 +1,144 @@
 # Aide de MoveAPiece
 
 MoveAPiece démarre directement une partie. Tout ce qui peut se régler se
-trouve dans la boîte de dialogue Nouvelle partie, et l'application s'en
+trouve dans la boîte de dialogue Nouvelle partie, et l’application s’en
 souvient pour la prochaine fois.
 
 ## Jouer
 
-- **Nouvelle partie** (le premier bouton) choisit l'adversaire :
+- **Nouvelle partie** (le premier bouton) choisit l’adversaire :
   Stockfish, Maia, une deuxième personne devant le même écran,
-  l'Entraînement d'ouvertures ou les Problèmes. Vous y choisissez aussi
+  l’Entraînement d’ouvertures ou les Problèmes. Vous y choisissez aussi
   la couleur et la force.
 - **Stockfish** joue avec une force Elo de 1320 à 3190. **Maia** joue
   comme un joueur humain du classement choisi, de 800 à 2400, erreurs
   comprises. Sur ordinateur, la force peut aussi être modifiée en cours
-  de partie avec le curseur à côté de l'échiquier.
-- Pour jouer, touchez ou cliquez une pièce, puis sa case d'arrivée. Un
+  de partie avec le curseur à côté de l’échiquier.
+- Pour jouer, touchez ou cliquez une pièce, puis sa case d’arrivée. Un
   pion qui atteint la dernière rangée demande en quelle pièce il se
   transforme.
-- **Annuler le coup** et **Rétablir le coup** parcourent les coups ;
+- **Annuler le coup** et **Rétablir le coup** parcourent les coups ;
   contre un moteur, Annuler reprend votre coup et sa réponse ensemble.
-  **Retourner l'échiquier** inverse l'échiquier.
-- Touchez ou cliquez un coup dans l'historique des coups pour voir
-  exactement cette position ; le coup est marqué dans la liste. Si c'est
+  **Retourner l’échiquier** inverse l’échiquier.
+- Touchez ou cliquez un coup dans l’historique des coups pour voir
+  exactement cette position ; le coup est marqué dans la liste. Si c’est
   à vous de jouer, vous pouvez continuer à partir de là. Contre Stockfish
-  ou Maia, une position où c'est à l'adversaire de jouer est seulement
-  affichée : continuez avec Rétablir le coup ou un autre coup de
-  l'historique.
-- Tant qu'une position antérieure est sur l'échiquier, la ligne d'état
-  l'indique ; un coup joué là supprime les coups suivants. Dans
-  l'application de bureau, les flèches gauche et droite parcourent les
+  ou Maia, une position où c’est à l’adversaire de jouer est seulement
+  affichée : continuez avec Rétablir le coup ou un autre coup de
+  l’historique.
+- Tant qu’une position antérieure est sur l’échiquier, la ligne d’état
+  l’indique ; un coup joué là supprime les coups suivants. Dans
+  l’application de bureau, les flèches gauche et droite parcourent les
   coups.
-- Quand l'évaluation est activée, elle figure à côté de chaque ligne de
-  l'historique. Après une analyse, chaque ligne a son évaluation et les
+- Quand l’évaluation est activée, elle figure à côté de chaque ligne de
+  l’historique. Après une analyse, chaque ligne a son évaluation et les
   coups relevés portent leur signe (?!, ?, ??).
 
 ## Aide pendant la partie
 
-- **Indice** marque le meilleur coup sur l'échiquier et cite d'autres
+- **Indice** marque le meilleur coup sur l’échiquier et cite d’autres
   bons coups sous les boutons.
 - Après chacun de vos coups contre un moteur, un coup faible est signalé
   comme imprécision, erreur ou gaffe, avec la perte en pions.
-- **Afficher l'évaluation** montre l'appréciation de la position par le
-  moteur, en pions, du point de vue des Blancs : un plus est bon pour les
+- **Afficher l’évaluation** montre l’appréciation de la position par le
+  moteur, en pions, du point de vue des Blancs : un plus est bon pour les
   Blancs. Elle est désactivée par défaut.
 - **Analyser la partie** dans le menu (les trois points) examine une
   partie coup par coup et liste les erreurs des deux camps. Si la partie
-  a suivi une ligne de l'Entraînement d'ouvertures - poursuivie depuis un
-  entraînement ou non -, le rapport nomme la ligne et son dernier coup,
-  ne note pas ces coups et dit où est venue votre première faute après la
-  ligne, ou qu'il n'y en a pas eu : connaissez-vous seulement les coups,
-  ou aussi la suite ?
-- **S'entraîner sur les erreurs** dans ce rapport présente chacune de vos
-  erreurs et gaffes comme un problème : la position avant le dernier coup
-  de l'adversaire, ce coup, puis vous trouvez un meilleur coup que le
-  vôtre. L'un des trois meilleurs coups du moteur compte aussi s'il est à
-  moins d'un demi-pion du meilleur, de même que tout coup qui fait mat.
-  Contre Stockfish ou Maia, seules vos propres erreurs sont travaillées ;
+  a suivi une ligne de l’Entraînement d’ouvertures – poursuivie depuis un
+  entraînement ou non –, le rapport nomme la ligne et son dernier coup,
+  ne note pas ces coups et dit où est venue votre première erreur après la
+  ligne, ou qu’il n’y en a pas eu : connaissez-vous seulement les coups,
+  ou aussi la suite ?
+- **S’entraîner sur les erreurs** dans ce rapport présente chacune de vos
+  erreurs et gaffes comme un problème : la position avant le dernier coup
+  de l’adversaire, ce coup, puis vous trouvez un meilleur coup que le
+  vôtre. L’un des trois meilleurs coups du moteur compte aussi s’il est à
+  moins d’un demi-pion du meilleur, de même que tout coup qui fait mat.
+  Contre Stockfish ou Maia, seules vos propres erreurs sont travaillées ;
   dans une partie à deux ou une partie importée, celles des deux camps.
   **Indice** et **Voir la solution** fonctionnent comme pour les
   problèmes, et rien ne compte pour le classement de problèmes. Après une
-  résolution sans faute, l'erreur suivante arrive toute seule ; **Erreur
+  résolution sans erreur, l’erreur suivante arrive toute seule ; **Erreur
   suivante** passe à la suite à tout moment, et sur la dernière, **Retour
-  à la partie** remet la partie telle qu'elle était. Nouvelle partie et
-  Importer un PGN mettent fin à l'entraînement. Fermer l'application y
-  met fin aussi ; une partie encore en cours est conservée.
+  à la partie** remet la partie telle qu’elle était. Nouvelle partie et
+  Importer un PGN mettent fin à l’entraînement. Fermer l’application y
+  met fin aussi ; une partie encore en cours est conservée.
 
 ## Ouvertures
 
-- L'**Entraînement d'ouvertures** dans Nouvelle partie fait travailler
-  l'une de 20 ouvertures connues. L'application joue l'autre camp et
-  n'accepte que la bonne réponse ; avec « Afficher une suggestion de
-  coup », elle marque cette réponse. À la fin, vous pouvez recommencer la
+- L’**Entraînement d’ouvertures** dans Nouvelle partie fait travailler
+  l’une de 20 ouvertures connues. L’application joue l’autre camp et
+  n’accepte que la bonne réponse ; avec « Afficher une suggestion de
+  coup », elle marque cette réponse. À la fin, vous pouvez recommencer la
   ligne, en choisir une autre ou continuer librement.
 - Chaque ouverture a plusieurs variantes. Si **Jouer les variantes** y
   est coché, chaque départ en prend une,
-  différente de la précédente, et la nomme dès que le choix de l'autre
-  camp est sur l'échiquier. Il n'y a toujours qu'un seul bon coup pour
+  différente de la précédente, et la nomme dès que le choix de l’autre
+  camp est sur l’échiquier. Il n’y a toujours qu’un seul bon coup pour
   vous dans chaque position. Les variantes dépendent de la couleur que
-  vous travaillez : avec les Blancs vous rencontrez les choix des Noirs,
+  vous travaillez : avec les Blancs vous rencontrez les choix des Noirs,
   avec les Noirs ceux des Blancs.
-- Si **L'adversaire peut quitter la ligne (Maia)** y est coché, l'autre
-  camp joue comme un adversaire humain : une fois l'ouverture sur
-  l'échiquier, Maia, au classement choisi pour elle en dernier, joue
+- Si **L’adversaire peut quitter la ligne (Maia)** y est coché, l’autre
+  camp joue comme un adversaire humain : une fois l’ouverture sur
+  l’échiquier, Maia, au classement choisi pour elle en dernier, joue
   parfois un autre coup courant que celui de la ligne. Une note le
-  signale et la partie continue contre Maia ; Annuler le coup fonctionne
+  signale et la partie continue contre Maia ; Annuler le coup fonctionne
   alors comme dans toute partie contre Maia. Nouvelle partie propose de
-  nouveau la ligne. La fréquence dépend de l'ouverture et du classement.
-- L'application retient à quel point vous connaissez une ligne. Un
-  passage compte s'il est joué jusqu'au bout sans suggestion de coup :
-  trois de suite sans faute, et la ligne est acquise. Un mauvais coup, un
+  nouveau la ligne. La fréquence dépend de l’ouverture et du classement.
+- L’application retient à quel point vous connaissez une ligne. Un
+  passage compte s’il est joué jusqu’au bout sans suggestion de coup :
+  trois de suite sans erreur, et la ligne est acquise. Un mauvais coup, un
   coup repris avec Annuler le coup ou un coup joué pour vous avec Rétablir
   le coup fait repartir le compte. Sans échiquier électronique, un mauvais coup joué à
-  l'écran est montré brièvement puis repris. Le dialogue de fin dit
+  l’écran est montré brièvement puis repris. Le dialogue de fin dit
   comment le passage a compté. Avec les variantes, les lignes pas encore
   acquises reviennent plus souvent. Sur un échiquier électronique, une
-  pièce mal posée apparaît comme un écart et n'est pas une faute.
+  pièce mal posée apparaît comme un écart et n’est pas une erreur.
 - **Progression** dans le menu montre votre classement de problèmes et,
   pour chaque ouverture et chaque couleur, si sa ligne principale est
-  acquise - ou, si vous jouez les variantes, combien d'entre elles le
+  acquise – ou, si vous jouez les variantes, combien d’entre elles le
   sont. Les deux peuvent y être réinitialisés.
-- La **Bibliothèque d'ouvertures** dans le menu montre chaque ouverture
+- La **Bibliothèque d’ouvertures** dans le menu montre chaque ouverture
   coup par coup, sans partie, avec ses variantes au choix.
 
 ## Problèmes
 
-- **Problèmes** dans Nouvelle partie propose des problèmes tactiques :
+- **Problèmes** dans Nouvelle partie propose des problèmes tactiques :
   des positions de vraies parties dans lesquelles un coup ou une courte
   suite gagne du matériel ou fait mat. Le problème décide de la couleur
   que vous jouez.
-- L'adversaire joue en premier ; son coup est marqué sur l'échiquier.
+- L’adversaire joue en premier ; son coup est marqué sur l’échiquier.
   Trouvez ensuite le meilleur coup pour votre camp. Si la solution
-  compte plusieurs coups, l'application répond à chaque bon coup jusqu'à
+  compte plusieurs coups, l’application répond à chaque bon coup jusqu’à
   ce que le problème soit résolu. Tout coup qui fait mat le résout, même
   si la solution enregistrée mate autrement.
-- Un mauvais coup est montré brièvement puis repris ; réessayez.
+- Un mauvais coup est montré brièvement puis repris ; réessayez.
 - **Indice** marque la pièce qui doit jouer. **Voir la solution** joue
   le reste de la solution coup par coup.
-- Votre **classement de problèmes** commence à 1200 et s'affiche à côté
+- Votre **classement de problèmes** commence à 1200 et s’affiche à côté
   du classement du problème. Résoudre un problème sans mauvais coup,
-  indice ni solution le fait monter ; sinon il baisse, et les problèmes
+  indice ni solution le fait monter ; sinon il baisse, et les problèmes
   plus difficiles comptent davantage. Les premiers problèmes comptent le
   plus, si bien que le classement trouve en général votre niveau en
   quelques problèmes. Le problème suivant est choisi près de votre
-  classement ; les problèmes joués récemment ne reviennent pas de sitôt.
+  classement ; les problèmes joués récemment ne reviennent pas de sitôt.
   Quitter un problème non résolu, pour une nouvelle partie ou un autre
   problème, compte comme non résolu.
 - Si les problèmes restent trop faciles ou trop difficiles, rendez-les
   **Plus facile** ou **Plus difficile** que votre classement dans
-  Nouvelle partie, d'environ 300 points ; **Normal** est la valeur par
-  défaut. Votre classement compte de la même façon : un problème plus
+  Nouvelle partie, d’environ 300 points ; **Normal** est la valeur par
+  défaut. Votre classement compte de la même façon : un problème plus
   difficile résolu rapporte simplement davantage.
-- Après une résolution sans faute, le problème suivant arrive tout seul.
-  Sinon, la position reste affichée jusqu'à ce que vous appuyiez sur
+- Après une résolution sans erreur, le problème suivant arrive tout seul.
+  Sinon, la position reste affichée jusqu’à ce que vous appuyiez sur
   **Problème suivant**.
-- Annuler le coup, l'évaluation et les indices du moteur sont désactivés
+- Annuler le coup, l’évaluation et les indices du moteur sont désactivés
   pendant les problèmes. Les échiquiers électroniques ne sont pas encore
-  utilisés pour les problèmes ; résolvez-les à l'écran. Le bouton NEW
-  GAME d'un Chessnut lance le problème suivant ; tant qu'un problème
-  n'est pas résolu, appuyez deux fois.
-- Quand l'application est fermée, un problème en cours est conservé ;
+  utilisés pour les problèmes ; résolvez-les à l’écran. Le bouton NEW
+  GAME d’un Chessnut lance le problème suivant ; tant qu’un problème
+  n’est pas résolu, appuyez deux fois.
+- Quand l’application est fermée, un problème en cours est conservé ;
   après un problème terminé, le prochain démarrage continue avec un
   nouveau problème. Les quelque 20 000 problèmes proviennent de la base
   de problèmes libre de Lichess.
@@ -146,36 +146,36 @@ souvient pour la prochaine fois.
 ## Chess960
 
 - Avec **Chess960** dans Nouvelle partie, chaque partie commence à
-  partir de l'une des 960 positions de départ, tirée au hasard : les
+  partir de l’une des 960 positions de départ, tirée au hasard : les
   pièces de la première rangée sont mélangées, de la même façon pour les
   deux camps, et les pions sont à leur place habituelle. Cela fonctionne
-  contre Stockfish, Maia ou une deuxième personne ; l'application
+  contre Stockfish, Maia ou une deuxième personne ; l’application
   affiche le numéro de la position.
-- Maia n'a appris que sur des parties d'échecs classiques. En Chess960,
-  Maia joue nettement plus faiblement que le classement choisi ; un
-  classement plus élevé reste toutefois plus fort qu'un classement plus
+- Maia n’a appris que sur des parties d’échecs classiques. En Chess960,
+  Maia joue nettement plus faiblement que le classement choisi ; un
+  classement plus élevé reste toutefois plus fort qu’un classement plus
   bas.
 - Pour roquer, placez le roi sur sa propre tour. Roi et tour se
-  retrouvent alors comme aux échecs classiques : en g1 et f1 ou en c1 et
+  retrouvent alors comme aux échecs classiques : en g1 et f1 ou en c1 et
   d1. Si aucun coup ordinaire du roi ne mène en g1 ou c1, vous pouvez
   aussi y placer le roi directement.
   Quand vous sélectionnez le roi, la tour porte elle
-  aussi un point vert : il indique le roque, pas la prise de votre
+  aussi un point vert : il indique le roque, pas la prise de votre
   propre pièce.
-- Sur un échiquier électronique, installez les pièces comme à l'écran ;
-  tant qu'elles ne correspondent pas, les cases différentes s'allument.
-  Roquez comme le recommandent les règles de la FIDE : soulevez le roi,
-  déplacez la tour, posez le roi. Si roi et tour ne font qu'échanger
-  leurs cases, le Pegasus ne voit pas la différence ; jouez ce roque à
-  l'écran.
+- Sur un échiquier électronique, installez les pièces comme à l’écran ;
+  tant qu’elles ne correspondent pas, les cases différentes s’allument.
+  Roquez comme le recommandent les règles de la FIDE : soulevez le roi,
+  déplacez la tour, posez le roi. Si roi et tour ne font qu’échanger
+  leurs cases, le Pegasus ne voit pas la différence ; jouez ce roque à
+  l’écran.
 
 ## Enregistrer et charger des parties
 
 - **Exporter en PGN** dans le menu transmet la partie en cours au format
-  PGN, que lisent les autres programmes d'échecs : sous Android à
-  l'application de votre choix, sur ordinateur sous forme de fichier.
-- **Importer un PGN** ouvre un fichier PGN. S'il contient plusieurs
-  parties, choisissez-en une. La partie est chargée à son dernier coup ;
+  PGN, que lisent les autres programmes d’échecs : sous Android à
+  l’application de votre choix, sur ordinateur sous forme de fichier.
+- **Importer un PGN** ouvre un fichier PGN. S’il contient plusieurs
+  parties, choisissez-en une. La partie est chargée à son dernier coup ;
   Annuler le coup la parcourt à rebours, et vous pouvez reprendre le jeu
   à tout moment.
 
@@ -184,37 +184,37 @@ souvient pour la prochaine fois.
 MoveAPiece fonctionne avec le DGT Pegasus et les Chessnut Air, Air+, Pro
 et Go via Bluetooth.
 
-- Allumez l'échiquier et appuyez sur le bouton de l'échiquier (à côté
-  d'Indice). Choisissez votre échiquier dans la liste ; l'application en
-  reconnaît le type toute seule. Sous Android, autorisez l'accès
-  Bluetooth lorsqu'il est demandé.
-- Les coups joués sur l'échiquier apparaissent à l'écran, et la réponse
-  de l'adversaire s'allume sur l'échiquier : jouez-la là. Vous pouvez
-  toujours jouer à l'écran en même temps.
+- Allumez l’échiquier et appuyez sur le bouton de l’échiquier (à côté
+  d’Indice). Choisissez votre échiquier dans la liste ; l’application en
+  reconnaît le type toute seule. Sous Android, autorisez l’accès
+  Bluetooth lorsqu’il est demandé.
+- Les coups joués sur l’échiquier apparaissent à l’écran, et la réponse
+  de l’adversaire s’allume sur l’échiquier : jouez-la là. Vous pouvez
+  toujours jouer à l’écran en même temps.
 - Si les pièces ne correspondent pas à la partie, une note indique les
-  cases et les LED les montrent. Le coup de l'application attend que
-  l'échiquier soit correct.
-- **Pegasus** : l'échiquier détecte seulement qu'une case est occupée,
-  pas par quelle pièce. Les promotions se choisissent à l'écran. Si une
-  prise n'est pas claire, soulevez brièvement la pièce sur la case
-  d'arrivée.
-  Une position mise en place sur l'échiquier peut être reprise dans
-  l'application Android par une photo : choisissez « Reprendre la
-  position de l'échiquier » dans le menu ou touchez la note qui apparaît,
-  et photographiez l'échiquier de biais, en entier dans l'image. Comparez
-  chaque pièce de la position lue avec l'échiquier, touchez une case pour
+  cases et les LED les montrent. Le coup de l’application attend que
+  l’échiquier soit correct.
+- **Pegasus** : l’échiquier détecte seulement qu’une case est occupée,
+  pas par quelle pièce. Les promotions se choisissent à l’écran. Si une
+  prise n’est pas claire, soulevez brièvement la pièce sur la case
+  d’arrivée.
+  Une position mise en place sur l’échiquier peut être reprise dans
+  l’application Android par une photo : choisissez « Reprendre la
+  position de l’échiquier » dans le menu ou touchez la note qui apparaît,
+  et photographiez l’échiquier de biais, en entier dans l’image. Comparez
+  chaque pièce de la position lue avec l’échiquier, touchez une case pour
   la changer, puis confirmez. La
-  photo est lue sur votre appareil et n'est pas conservée.
-- **Chessnut** : l'échiquier reconnaît chaque pièce. Une position mise en
-  place sur l'échiquier peut être reprise : touchez ou cliquez la note
-  qui apparaît. Le bouton NEW GAME de l'échiquier lance une nouvelle
-  partie ; pendant une partie, appuyez deux fois.
-- Appuyez à nouveau sur le bouton de l'échiquier pour le déconnecter.
+  photo est lue sur votre appareil et n’est pas conservée.
+- **Chessnut** : l’échiquier reconnaît chaque pièce. Une position mise en
+  place sur l’échiquier peut être reprise : touchez ou cliquez la note
+  qui apparaît. Le bouton NEW GAME de l’échiquier lance une nouvelle
+  partie ; pendant une partie, appuyez deux fois.
+- Appuyez à nouveau sur le bouton de l’échiquier pour le déconnecter.
 
 ## Bon à savoir
 
 - MoveAPiece fonctionne entièrement hors ligne et ne collecte aucune
-  donnée ; la politique de confidentialité se trouve dans le menu.
-- L'application est un logiciel libre sous licence GPL. Le code source,
+  donnée ; la politique de confidentialité se trouve dans le menu.
+- L’application est un logiciel libre sous licence GPL. Le code source,
   les versions et le suivi des tickets pour les questions et les
   rapports de bogues se trouvent sur github.com/egdels/moveapiece.

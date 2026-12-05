@@ -4,7 +4,7 @@
     <string name="analysis_tap_to_cancel">Tap to cancel</string>
     <string name="status_engine_unavailable_retry">Stockfish is not available. New Game tries again.</string>
     <string name="status_maia_unavailable_retry">Maia is not available. New Game tries again.</string>
-    <string name="action_save_pgn">Save PGN as file</string>
+    <string name="action_save_pgn">Save PGN as File</string>
     <string name="pgn_saved">PGN saved</string>
     <string name="pgn_save_failed">Could not save the PGN</string>
     <string name="pgn_import_too_large">This file is too large to import</string>
@@ -14,7 +14,7 @@
     <string name="board_bluetooth_off">Bluetooth is switched off</string>
     <string name="board_no_board_found">No board found. Is it switched on and close by?</string>
     <string name="board_permission_settings_message">To connect a board, the app needs the permission for nearby devices. You can allow it in the app settings.</string>
-    <string name="action_open_settings">Open settings</string>
+    <string name="action_open_settings">Open Settings</string>
     <string name="board_error_connect">The board could not be connected</string>
     <string name="board_error_lost">The connection to the board was lost</string>
     <string name="board_error_unsupported">This device is not a supported board</string>

@@ -18,6 +18,6 @@
     <string name="board_a11y_state_capture">mögliches Schlagen</string>
     <string name="board_a11y_state_last_move">letzter Zug</string>
     <string name="board_a11y_state_check">Schach</string>
-    <string name="board_a11y_state_hint">Hinweis des Trainers</string>
+    <string name="board_a11y_state_hint">Zugvorschlag des Trainers</string>
     <string name="board_a11y_state_mismatch">weicht vom verbundenen Brett ab</string>
 </resources>
