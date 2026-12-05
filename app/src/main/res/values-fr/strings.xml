@@ -183,7 +183,7 @@
     <string name="opening_sicilian_najdorf_e5">Attaque anglaise, 6…e5</string>
     <string name="opening_sicilian_najdorf_e6">Attaque anglaise, 6…e6</string>
     <string name="opening_sicilian_najdorf_ng4">6.Be3 Ng4</string>
-    <string name="opening_sicilian_najdorf_english_attack">Attaque anglaise (6.Be3)</string>
+    <string name="opening_sicilian_najdorf_english_attack">Attaque anglaise, 6…e5</string>
     <string name="opening_sicilian_najdorf_bg5">Ligne principale (6.Bg5)</string>
     <string name="opening_sicilian_najdorf_be2">Variante Opočenský (6.Be2)</string>
     <string name="opening_queens_gambit_declined_tarrasch">Défense Tarrasch</string>

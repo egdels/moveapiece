@@ -11,11 +11,13 @@ import com.github.bhlangonijr.chesslib.move.MoveList;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.ToIntFunction;
 
 /**
@@ -502,6 +504,31 @@ public final class OpeningVariations {
             }
         }
         return all;
+    }
+
+    /**
+     * The colours whose trainee drills {@code line}, one of the lines {@link #library} gives for
+     * {@code opening}: the colours that have it among their lines, or a line it is the beginning
+     * of. The opening's main line counts only where it is a line of its own, so for an opening
+     * whose main line only leads up to the variations - the Najdorf's ends at 5...a6 - the set is
+     * empty. An opening without variations is drilled with both colours.
+     */
+    public static Set<Side> librarySides(OpeningLine opening, OpeningLine line) {
+        Set<Side> sides = EnumSet.noneOf(Side.class);
+        for (Side side : new Side[] {Side.WHITE, Side.BLACK}) {
+            for (OpeningLine drilled : of(opening, side)) {
+                boolean same = drilled == line;
+                boolean beginning =
+                        line != opening
+                                && drilled != opening
+                                && drilled.uciMoves().size() < line.uciMoves().size()
+                                && firstDifference(drilled, line) == drilled.uciMoves().size();
+                if (same || beginning) {
+                    sides.add(side);
+                }
+            }
+        }
+        return sides;
     }
 
     /**

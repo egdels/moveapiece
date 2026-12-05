@@ -25,14 +25,13 @@
         android:id="@+id/screenContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@id/toolbar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- In landscape the page would stretch across the whole screen and leave the two
-             status columns far from the names: no wider than a phone held upright. -->
+        <!-- In landscape and on a tablet the page would stretch across the whole screen and leave
+             the two status columns far from the names: a column of reading width, centred. -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
@@ -42,8 +41,8 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp"
-            app:layout_constraintWidth_max="480dp"
-            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintWidth_max="600dp"
+            app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -51,6 +50,8 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                tools:targetApi="28"
                 android:text="@string/progress_puzzles_heading"
                 android:textAppearance="?attr/textAppearanceTitleMedium" />
 
@@ -82,6 +83,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
+                android:accessibilityHeading="true"
+                tools:targetApi="28"
                 android:text="@string/progress_openings_heading"
                 android:textAppearance="?attr/textAppearanceTitleMedium" />
 
@@ -92,7 +95,8 @@
                 android:text="@string/progress_openings_explanation"
                 android:textAppearance="?attr/textAppearanceBodyMedium" />
 
-            <!-- One row per opening, added by ProgressActivity: name, White, Black. -->
+            <!-- One row per opening, added by ProgressActivity: name, White, Black. TalkBack reads
+                 each row as one item. -->
             <TableLayout
                 android:id="@+id/openingsTable"
                 android:layout_width="match_parent"

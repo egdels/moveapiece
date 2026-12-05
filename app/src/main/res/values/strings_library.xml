@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The opening library's preview names its lines with the colour that drills them;
+     the Progress page's table rows for TalkBack. -->
+<resources>
+    <string name="library_opening_moves_only">Opening moves only</string>
+    <string name="library_side_white">as White</string>
+    <string name="library_side_black">as Black</string>
+    <string name="library_side_both">as White and Black</string>
+    <!-- A line's name and the colour that drills it: "Evans Gambit – as Black". -->
+    <string name="library_line_side_format" translatable="false">%1$s – %2$s</string>
+    <!-- What TalkBack reads for a row of the Progress page's openings table:
+         "Italian Game. White: solid. Black: new." -->
+    <string name="progress_row_description_format" translatable="false">%1$s. %2$s: %3$s. %4$s: %5$s.</string>
+</resources>

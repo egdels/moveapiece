@@ -11,6 +11,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import androidx.appcompat.app.AppCompatActivity;
 import com.github.bhlangonijr.chesslib.Piece;
+import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.Square;
 import de.schliweb.moveapiece.R;
 import de.schliweb.moveapiece.databinding.ActivityOpeningPreviewBinding;
@@ -21,6 +22,7 @@ import de.schliweb.moveapiece.training.OpeningRepository;
 import de.schliweb.moveapiece.training.OpeningVariations;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Read-only step-through viewer for a single {@link OpeningLine}: a non-interactive board plus
@@ -40,16 +42,20 @@ public class OpeningPreviewActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // An opening's id, or a variation's: then the opening is shown on that variation.
         String openingId = getIntent().getStringExtra(EXTRA_OPENING_ID);
-        OpeningLine opening = openingId == null ? null : OpeningRepository.byId(openingId);
-        if (opening == null) {
+        OpeningLine requested = openingId == null ? null : OpeningRepository.byId(openingId);
+        if (requested == null) {
             finish();
             return;
         }
+        OpeningLine opening = OpeningVariations.openingOf(requested);
         // The opening's variations, the main line first; a rotation keeps the one being shown.
         List<OpeningLine> lines = OpeningVariations.library(opening);
         String savedLineId =
-                savedInstanceState == null ? null : savedInstanceState.getString(STATE_LINE);
+                savedInstanceState == null
+                        ? requested.id()
+                        : savedInstanceState.getString(STATE_LINE);
         OpeningLine line = opening;
         for (OpeningLine candidate : lines) {
             if (candidate.id().equals(savedLineId)) {
@@ -81,7 +87,7 @@ public class OpeningPreviewActivity extends AppCompatActivity {
 
         List<String> variationNames = new ArrayList<>();
         for (OpeningLine candidate : lines) {
-            variationNames.add(OpeningNames.variationName(this, candidate));
+            variationNames.add(libraryName(opening, candidate));
         }
         ArrayAdapter<String> variationAdapter =
                 new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, variationNames);
@@ -132,6 +138,35 @@ public class OpeningPreviewActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_PLY, player.ply());
         outState.putString(STATE_LINE, player.line().id());
+    }
+
+    /**
+     * A line's name in the variation list, with the colour whose trainee drills it: the library
+     * shows the lines met with White and those met with Black side by side. A main line no colour
+     * drills on its own (the Najdorf's, which stops at 5...a6) is called what it is: the opening's
+     * moves only.
+     */
+    private String libraryName(OpeningLine opening, OpeningLine line) {
+        Set<Side> sides = OpeningVariations.librarySides(opening, line);
+        if (sides.isEmpty()) {
+            return getString(
+                    line == opening
+                            ? R.string.library_opening_moves_only
+                            : R.string.opening_main_line);
+        }
+        int side;
+        if (sides.size() == 2) {
+            side = R.string.library_side_both;
+        } else {
+            side =
+                    sides.contains(Side.WHITE)
+                            ? R.string.library_side_white
+                            : R.string.library_side_black;
+        }
+        return getString(
+                R.string.library_line_side_format,
+                OpeningNames.variationName(this, line),
+                getString(side));
     }
 
     private static String fullSan(OpeningLine line) {
