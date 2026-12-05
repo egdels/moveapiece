@@ -5,6 +5,7 @@
 
 package de.schliweb.moveapiece.desktop;
 
+import de.schliweb.moveapiece.analysis.MoveNotes;
 import de.schliweb.moveapiece.analysis.MoveQuality;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
@@ -64,20 +65,11 @@ final class LocalNotation {
         return score.replace('.', separator);
     }
 
-    /** Engine scores at or above this are forced mates ({@link MoveQuality#mateToCp}). */
-    private static final int MATE_FROM_CP = 90000;
-
     /**
      * An engine score of the side to move ({@code cp}, mates as {@link MoveQuality#mateToCp}) as
      * the evaluation and the move history show it: from White's side, "#3" or "-#3" for a mate.
      */
     static String whiteScore(int cp, boolean whiteToMove) {
-        int white = whiteToMove ? cp : -cp;
-        int magnitude = Math.abs(white);
-        if (magnitude < MATE_FROM_CP) {
-            return signedPawns(white / 100.0);
-        }
-        int moves = (100000 - magnitude) / 100;
-        return (white < 0 ? "-#" : "#") + (moves == 0 ? "" : String.valueOf(moves));
+        return score(MoveNotes.whiteScore(cp, whiteToMove).text());
     }
 }

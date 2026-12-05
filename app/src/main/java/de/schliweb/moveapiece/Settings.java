@@ -14,6 +14,8 @@ import de.schliweb.moveapiece.logic.GameSetup;
 import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.puzzle.RecentPuzzles;
 import de.schliweb.moveapiece.training.TrainingProgress;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Persists user-adjustable settings (engine strength, Maia rating, evaluation display, physical
@@ -204,7 +206,8 @@ final class Settings {
                                 startFen,
                                 gamePrefs.getBoolean(KEY_GAME_CHESS960, false),
                                 uciMoves,
-                                gamePrefs.getInt(KEY_GAME_PLY, 0));
+                                gamePrefs.getInt(KEY_GAME_PLY, 0),
+                                getPgnTags());
         return new SavedGame(
                 mode,
                 gamePrefs.getString(KEY_GAME_SIDE, null),
@@ -239,6 +242,9 @@ final class Settings {
                     .putBoolean(KEY_GAME_CHESS960, snapshot.chess960())
                     .putString(KEY_GAME_UCI_MOVES, snapshot.uciMoves())
                     .putInt(KEY_GAME_PLY, snapshot.ply());
+            for (Map.Entry<String, String> tag : snapshot.pgnTags().entrySet()) {
+                editor.putString(KEY_GAME_PGN_TAG_PREFIX + tag.getKey(), tag.getValue());
+            }
         }
         if (game.trainingLine() != null) {
             editor.putString(KEY_GAME_TRAINING_LINE, game.trainingLine());
@@ -247,6 +253,23 @@ final class Settings {
             editor.putString(KEY_GAME_PUZZLE_ID, game.puzzleId());
         }
         editor.apply();
+    }
+
+    /**
+     * The tags of an imported game ({@link ChessGame#pgnTags}), one key each with this prefix, so
+     * its export after a restart still names the players, the event and the result.
+     */
+    private static final String KEY_GAME_PGN_TAG_PREFIX = "pgnTag.";
+
+    private Map<String, String> getPgnTags() {
+        Map<String, String> tags = new LinkedHashMap<>();
+        for (Map.Entry<String, ?> entry : gamePrefs.getAll().entrySet()) {
+            if (entry.getKey().startsWith(KEY_GAME_PGN_TAG_PREFIX)
+                    && entry.getValue() instanceof String value) {
+                tags.put(entry.getKey().substring(KEY_GAME_PGN_TAG_PREFIX.length()), value);
+            }
+        }
+        return tags;
     }
 
     /** Forgets the kept game: {@link #getSavedGame} returns null until the next save. */

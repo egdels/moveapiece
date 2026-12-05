@@ -30,6 +30,17 @@ public class MoveNotesTest {
     }
 
     @Test
+    public void anEngineScoreIsTurnedToWhitesSide_withMatesAsMoves() {
+        assertEquals("+1.2", MoveNotes.whiteScore(120, true).text());
+        assertEquals("-1.2", MoveNotes.whiteScore(120, false).text());
+        assertEquals("#3", MoveNotes.whiteScore(MoveQuality.mateToCp(3), true).text());
+        assertEquals("-#3", MoveNotes.whiteScore(MoveQuality.mateToCp(3), false).text());
+        assertEquals("#2", MoveNotes.whiteScore(MoveQuality.mateToCp(-2), false).text());
+        assertEquals("#", MoveNotes.whiteScore(MoveQuality.mateToCp(0), true).text());
+        assertEquals("-#", MoveNotes.whiteScore(MoveQuality.mateToCp(0), false).text());
+    }
+
+    @Test
     public void aRowShowsTheScoreOfItsLastPositionThatHasOne() {
         MoveNotes notes = new MoveNotes();
         notes.follow(START, "e2e4 e7e5 g1f3");

@@ -114,6 +114,15 @@ public final class MoveNotes {
         }
     }
 
+    /**
+     * An engine score of the side to move ({@code cp}, mates as {@link MoveQuality#mateToCp}) from
+     * White's side, as the evaluation and the move history show it: a mate as the number of moves
+     * to it, so {@link Score#text} writes "#3" or "-#3".
+     */
+    public static Score whiteScore(int cp, boolean whiteToMove) {
+        return fromCp(whiteToMove ? cp : -cp);
+    }
+
     private static Score fromCp(int whiteCp) {
         int magnitude = Math.abs(whiteCp);
         if (magnitude < MATE_FROM) {
