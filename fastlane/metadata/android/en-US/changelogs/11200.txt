@@ -1,5 +1,6 @@
 * Opening Trainer: variations for all 20 openings (103 lines), an opponent that may leave the line like a human player (Maia), and the app remembers which lines you know.
 * New Progress page: your puzzle rating and your openings.
-* Game analysis recognises the trainer's openings.
-* About 20,000 puzzles instead of 4,600.
+* Analysis recognises the trainer's openings.
+* 20,000 puzzles instead of 4,600.
 * Move history as a table.
+* Many fixes.

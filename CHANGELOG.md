@@ -22,9 +22,10 @@ candidates (`-rc`) and test tags are not listed.
 
 - Opening Trainer, in both apps: the app remembers which lines you know. A
   line is solid after three drills in a row without a mistake and without
-  move hints; a wrong move, a move taken back or one played for you with Redo
-  starts the count again, and the completion dialog says how the drill
-  counted. With "Play variations",
+  move hints; a wrong move or one played for you with Redo starts the count
+  again (taking a move back does not), and the completion dialog says how
+  the drill counted. A drill that Maia leaves counts what you played up to
+  there. With "Play variations",
   lines that are not solid yet come up three times as often as those that
   are. Drills with move hints are practice and do not count.
 
@@ -90,6 +91,38 @@ candidates (`-rc`) and test tags are not listed.
   game" every row has its score, and the moves the analysis graded carry
   their mark (?!, ?, ??) in the list.
 
+- Analyze Game, in both apps: it always covers the whole game, also when an
+  earlier position is on the board, and so does the PGN export. While it
+  runs, the board and the move buttons wait; a tap or click on its progress
+  line cancels it. A missed or slower mate no longer counts as a loss of
+  hundreds of pawns, and the report says "1 mistake" and "2 mistakes" in
+  every language, with the language's decimal separator.
+
+- Both apps: moves are written with the language's piece letters (for
+  example Sf3 in German), in the move list, the report, the hints and the
+  opening names. PGN files keep the English letters.
+
+- Both apps: a draw says why (stalemate, repetition, fifty-move rule, no
+  mate possible). A puzzle says which colour you play before the first move,
+  confirms a correct move, and the notice after a wrong move stays a little
+  longer.
+
+- PGN, in both apps: files in other encodings (UTF-16, Windows-1252) are
+  read, an imported game keeps its players, event, date and result, also
+  after a restart, and the app asks before an import replaces a game in
+  progress. Android can save the game as a PGN file.
+
+- Hints, in both apps: "Also good" lists only moves about as good as the
+  best one; their score, shown with the evaluation on, is from White's side.
+
+- Opening Trainer: move hints are off by default, and their checkbox says
+  that drills with hints do not count. The trainer's opening stays chosen
+  for the next start whatever is played in between. Its progress counts
+  moves, not half-moves.
+
+- Terms are the same in every language across the apps and the help (for
+  example "Neue Partie" in German).
+
 ### Fixed
 
 - Opening Trainer: Redo that plays the last move of a line now ends the
@@ -105,6 +138,24 @@ candidates (`-rc`) and test tags are not listed.
 
 - DGT Pegasus: the squares to put right went dark at once when the app did
   not take a move made on the board.
+
+- Android: the app no longer closes when it is left or its theme, font size
+  or language changes while an engine is thinking. A finished game, the
+  analysis marks and open dialogs survive these changes and a restart.
+
+- Both apps: a PGN file with an impossible position (no king, castling
+  rights without a rook) is refused with a message instead of closing the
+  app or playing an impossible game. A knight against a knight, or two
+  knights against a bare king, are no longer called a draw.
+
+- Android: TalkBack can read and play the board, and moves are spoken as
+  words. Without Bluetooth switched on, the app asks to switch it on.
+
+- Desktop app: Maia's mating move shows the game-over dialog, and the
+  dialog no longer comes back when you step through a finished game. Undo or
+  Redo while the engine is thinking no longer leaves it silent. An engine
+  that cannot start says so until New Game tries again. Board errors are
+  described in words, and the board search says when it found nothing.
 
 ## [1.11.0] - 2026-11-26
 
