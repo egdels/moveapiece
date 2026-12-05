@@ -76,7 +76,9 @@ public final class MoveNotes {
 
     /**
      * The engine's score of the position after {@code moveCount} moves, found during the game.
-     * Returns whether what the history shows for it changed.
+     * Returns whether what the history shows for it changed. A score from an analysis of the
+     * position stays what is shown: a later live search does not replace it (see {@link
+     * #scoreAfter}).
      */
     public boolean recordLive(int moveCount, Score score) {
         Score before = scoreAfter(moveCount);
@@ -171,5 +173,102 @@ public final class MoveNotes {
     /** Whether there is any score to show. */
     public boolean hasScores() {
         return !live.isEmpty() || !analysed.isEmpty();
+    }
+
+    /**
+     * An independent copy of these notes, to put back with {@link #restore} - e.g. kept while the
+     * board shows the positions of a mistake practice, whose {@link #follow} would drop them.
+     */
+    public MoveNotes copy() {
+        MoveNotes copy = new MoveNotes();
+        copy.restore(this);
+        return copy;
+    }
+
+    /** Replaces everything in these notes with what {@code saved} holds. */
+    public void restore(MoveNotes saved) {
+        if (saved == this) {
+            return;
+        }
+        startFen = saved.startFen;
+        line = saved.line;
+        live.clear();
+        live.putAll(saved.live);
+        analysed.clear();
+        analysed.putAll(saved.analysed);
+        grades.clear();
+        grades.putAll(saved.grades);
+    }
+
+    /**
+     * The notes as plain text, to keep across a restart of the app; {@link #decode} reads it back.
+     */
+    public String encode() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(startFen).append('\n').append(String.join(" ", line)).append('\n');
+        appendScores(sb, 'L', live);
+        appendScores(sb, 'A', analysed);
+        for (Map.Entry<Integer, MoveQuality> grade : grades.entrySet()) {
+            sb.append('G')
+                    .append(' ')
+                    .append(grade.getKey())
+                    .append(' ')
+                    .append(grade.getValue().name())
+                    .append('\n');
+        }
+        return sb.toString();
+    }
+
+    private static void appendScores(StringBuilder sb, char kind, Map<Integer, Score> scores) {
+        for (Map.Entry<Integer, Score> score : scores.entrySet()) {
+            sb.append(kind)
+                    .append(' ')
+                    .append(score.getKey())
+                    .append(' ')
+                    .append(score.getValue().mate() ? 'M' : 'C')
+                    .append(' ')
+                    .append(score.getValue().value())
+                    .append('\n');
+        }
+    }
+
+    /**
+     * Reads what {@link #encode} wrote; empty notes for text it cannot read (a damaged or older
+     * form), never an exception.
+     */
+    public static MoveNotes decode(String text) {
+        MoveNotes notes = new MoveNotes();
+        if (text == null) {
+            return notes;
+        }
+        try {
+            String[] rows = text.split("\n", -1);
+            if (rows.length < 2) {
+                return notes;
+            }
+            MoveNotes read = new MoveNotes();
+            read.startFen = rows[0];
+            String moves = rows[1].trim();
+            read.line = moves.isEmpty() ? List.of() : List.of(moves.split("\\s+"));
+            for (int i = 2; i < rows.length; i++) {
+                if (rows[i].isEmpty()) {
+                    continue;
+                }
+                String[] f = rows[i].split(" ");
+                int key = Integer.parseInt(f[1]);
+                switch (f[0]) {
+                    case "L" ->
+                            read.live.put(key, new Score("M".equals(f[2]), Integer.parseInt(f[3])));
+                    case "A" ->
+                            read.analysed.put(
+                                    key, new Score("M".equals(f[2]), Integer.parseInt(f[3])));
+                    case "G" -> read.grades.put(key, MoveQuality.valueOf(f[2]));
+                    default -> throw new IllegalArgumentException(rows[i]);
+                }
+            }
+            return read;
+        } catch (RuntimeException unreadable) {
+            return notes;
+        }
     }
 }

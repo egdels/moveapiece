@@ -885,7 +885,8 @@ final class GameController
         redoButton.setOnAction(e -> redo());
         importItem.setOnAction(e -> importPgn());
         exportItem.setOnAction(e -> exportPgn());
-        analyzeGameItem.setOnAction(e -> searchFlow.startPostGameAnalysis());
+        // Only the mistakes that can be practised afterwards are searched for several lines.
+        analyzeGameItem.setOnAction(e -> searchFlow.startPostGameAnalysis(practiceSides()));
         openingLibraryItem.setOnAction(e -> OpeningLibraryWindow.show(stage));
         progressItem.setOnAction(e -> showProgress());
         helpItem.setOnAction(e -> DocumentWindow.show(stage, Messages.get("help_file")));
@@ -1819,7 +1820,8 @@ final class GameController
      * is not for training drills and must not already be running.
      */
     private void updateOverflowMenuState() {
-        boolean hasMoves = game.moveCount() > 0;
+        // The whole known line counts, also while an earlier position of it is on the board.
+        boolean hasMoves = game.totalPlyCount() > 0;
         // In puzzle mode the game is the puzzle's position (or a practised mistake's), not one to
         // pass on.
         exportItem.setDisable(!hasMoves || mode == Mode.PUZZLE);
@@ -1846,7 +1848,7 @@ final class GameController
     }
 
     private void showPostGameReport(List<String> uciMoves, List<Integer> evals) {
-        List<String> sanMoves = PostGameReport.sanMoveList(game.toSan());
+        List<String> sanMoves = PostGameReport.sanMoveList(game.toFullSan());
         // A game that followed one of the trainer's lines: its book moves are not graded.
         OpeningMatch opening =
                 !game.isChess960() && game.startsFromStandardPosition()
@@ -2059,8 +2061,9 @@ final class GameController
     }
 
     private void rememberSetup(GameSetup setup) {
-        lastSetup = setup;
-        Settings.setLastGameSetup(setup);
+        // A game against another opponent keeps the opening drilled before, for the next drill.
+        lastSetup = setup.keepingOpeningOf(lastSetup);
+        Settings.setLastGameSetup(lastSetup);
     }
 
     private void startHumanVsHuman() {
@@ -3487,7 +3490,7 @@ final class GameController
         }
         try {
             Files.writeString(
-                    Path.of(file.toURI()), game.toPgn(white, black), StandardCharsets.UTF_8);
+                    Path.of(file.toURI()), game.toFullPgn(white, black), StandardCharsets.UTF_8);
         } catch (IOException e) {
             showError(Messages.get("error_write_file_format", file, e.getMessage()));
         }

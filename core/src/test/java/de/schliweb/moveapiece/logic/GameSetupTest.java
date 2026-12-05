@@ -66,7 +66,10 @@ public class GameSetupTest {
         assertSame(Opponent.PUZZLE, puzzles.opponent());
         assertNull(puzzles.opening());
         assertFalse(puzzles.chess960());
-        assertEquals(puzzles, GameSetup.fromKeys("puzzle", "BLACK", "ruy_lopez", true));
+        assertEquals(puzzles, GameSetup.fromKeys("puzzle", "BLACK", null, true));
+        // An opening drilled before is kept for the next trainer drill.
+        assertEquals(
+                "ruy_lopez", GameSetup.fromKeys("puzzle", "BLACK", "ruy_lopez", true).openingId());
     }
 
     @Test
@@ -94,7 +97,9 @@ public class GameSetupTest {
 
     @Test
     public void fromKeys_nothingPersistedYet_isTheDefault() {
-        assertEquals(GameSetup.DEFAULT, GameSetup.fromKeys(null, null, null, true));
+        assertEquals(GameSetup.DEFAULT, GameSetup.fromKeys(null, null, null, false));
+        // Move hints start off, so that drills count towards the progress.
+        assertFalse(GameSetup.DEFAULT.hintsEnabled());
     }
 
     @Test
@@ -122,11 +127,17 @@ public class GameSetupTest {
     }
 
     @Test
-    public void nonTrainerSetup_dropsAnyOpening() {
-        GameSetup setup =
-                new GameSetup(Opponent.MAIA, Side.WHITE, OpeningRepository.ALL.get(0), true);
-        assertNull(setup.opening());
-        assertNull(setup.openingId());
+    public void nonTrainerSetup_keepsTheOpeningForTheNextDrill() {
+        OpeningLine opening = OpeningRepository.ALL.get(1);
+        GameSetup setup = new GameSetup(Opponent.MAIA, Side.WHITE, opening, true);
+        assertSame(opening, setup.opening());
+
+        GameSetup trainer = GameSetup.training(opening, Side.BLACK, false);
+        GameSetup stockfish = GameSetup.of(Opponent.STOCKFISH, Side.WHITE);
+        assertNull(stockfish.opening());
+        assertSame(opening, stockfish.keepingOpeningOf(trainer).opening());
+        assertSame(opening, stockfish.keepingOpeningOf(trainer).keepingOpeningOf(null).opening());
+        assertSame(Opponent.STOCKFISH, stockfish.keepingOpeningOf(trainer).opponent());
     }
 
     @Test(expected = NullPointerException.class)

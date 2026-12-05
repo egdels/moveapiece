@@ -305,6 +305,71 @@ public class StockfishEngineTest {
         assertNull(listener.events.poll(300, TimeUnit.MILLISECONDS));
     }
 
+    /**
+     * A screen that is gone may still call in (a late callback answering with a command) and the
+     * engine may still print (the bestmove of the search "quit" ended): neither throws nor reaches
+     * the listener.
+     */
+    @Test
+    public void afterShutdown_callsAreIgnoredAndLinesNotDelivered() throws Exception {
+        startEngine();
+        engine.shutdown();
+        assertEquals("quit", nextCommand());
+
+        engine.start();
+        engine.setStrength(1500);
+        engine.setPosition("e2e4");
+        engine.go(100);
+        engine.stop();
+        engine.newGame();
+        process.print("bestmove e2e4");
+        process.print("readyok");
+
+        assertNull(listener.events.poll(300, TimeUnit.MILLISECONDS));
+        assertNull(process.commands.poll(100, TimeUnit.MILLISECONDS));
+    }
+
+    /** A callback posted just before shutdown but run after it is dropped too. */
+    @Test
+    public void aCallbackQueuedBeforeShutdown_isDroppedWhenItRunsAfter() throws Exception {
+        java.util.List<Runnable> queued = new java.util.ArrayList<>();
+        process = new ScriptedProcess();
+        engine =
+                new StockfishEngine(
+                        "unused",
+                        runnable -> {
+                            synchronized (queued) {
+                                queued.add(runnable);
+                            }
+                        }) {
+                    @Override
+                    Process launchProcess() {
+                        return process;
+                    }
+                };
+        engine.setListener(listener);
+        engine.start();
+        assertEquals("uci", nextCommand());
+        process.print("uciok");
+        long deadline = System.currentTimeMillis() + TIMEOUT_SECONDS * 1000;
+        while (System.currentTimeMillis() < deadline) {
+            synchronized (queued) {
+                if (!queued.isEmpty()) {
+                    break;
+                }
+            }
+            Thread.sleep(10);
+        }
+
+        engine.shutdown();
+        synchronized (queued) {
+            assertEquals(1, queued.size());
+            queued.get(0).run();
+        }
+
+        assertNull(listener.events.poll(100, TimeUnit.MILLISECONDS));
+    }
+
     @Test
     public void aBinaryThatCannotBeLaunched_isReportedAsAnError() throws Exception {
         engine = new StockfishEngine("/nonexistent/stockfish-binary", Runnable::run);

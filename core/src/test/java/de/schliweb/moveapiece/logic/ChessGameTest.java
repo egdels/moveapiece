@@ -511,10 +511,11 @@ public class ChessGameTest {
      * Regression test: a stray byte before the very first "[Event" tag (seen in the wild in real
      * PGN database exports) used to make chesslib's PgnIterator throw a PgnException straight out
      * of its constructor, before loadPgn's own try/catch even started - crashing the caller instead
-     * of returning false like every other malformed-input case.
+     * of returning false like every other malformed-input case. Text before the first tag is now
+     * left out, so the game behind the broken line loads.
      */
     @Test
-    public void loadPgn_withStrayCharacterBeforeFirstEventTagFailsGracefully() {
+    public void loadPgn_withStrayCharacterBeforeFirstEventTag_loadsTheGameBehindIt() {
         ChessGame game = new ChessGame();
         game.applyMove(Square.E2, Square.E4, null);
 
@@ -522,11 +523,8 @@ public class ChessGameTest {
                 "I[Event \"Test\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n"
                         + "[Round \"?\"]\n[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n\n1.e4 e5 *\n";
 
-        assertFalse(game.loadPgn(corrupted));
-
-        assertEquals(0, game.moveCount());
-        assertEquals(Side.WHITE, game.sideToMove());
-        assertEquals(Piece.WHITE_PAWN, game.pieceAt(Square.E2));
+        assertTrue(game.loadPgn(corrupted));
+        assertEquals("e2e4 e7e5", game.toUciMoveList());
     }
 
     private static ChessGame gameAfter(String... uciMoves) {

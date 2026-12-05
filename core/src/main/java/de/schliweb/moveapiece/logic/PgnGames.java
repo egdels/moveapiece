@@ -22,22 +22,40 @@ public final class PgnGames {
 
     private PgnGames() {}
 
-    /** Splits {@code pgnText} into one block per game, each starting at its "[Event ...]" tag. */
+    /**
+     * Splits {@code pgnText} into one block per game. A game starts at its first tag: a tag that
+     * follows movetext, or a second "[Event ...]" tag, begins the next game - so games without an
+     * Event tag are told apart too. Text before the first tag stays with the first game, whose
+     * import leaves it out ({@link ChessGame#loadPgn}). Windows and classic Mac line ends are read
+     * as well.
+     */
     public static List<String> splitGames(String pgnText) {
         List<String> blocks = new ArrayList<>();
         StringBuilder current = new StringBuilder();
-        boolean started = false;
-        for (String line : pgnText.split("\n", -1)) {
-            if (line.trim().startsWith("[Event ") && started && current.length() > 0) {
+        boolean tagSeen = false;
+        boolean eventSeen = false;
+        boolean movetextSeen = false;
+        for (String line : PgnText.normalizeLineEnds(pgnText).split("\n", -1)) {
+            boolean tag = PgnText.isTagLine(line);
+            boolean event = tag && line.trim().startsWith("[Event ");
+            if (tag && tagSeen && (movetextSeen || (event && eventSeen))) {
                 blocks.add(current.toString());
                 current.setLength(0);
+                eventSeen = false;
+                movetextSeen = false;
+            }
+            if (tag) {
+                tagSeen = true;
+                eventSeen |= event;
+            } else if (tagSeen && !line.isBlank() && !line.startsWith("%")) {
+                movetextSeen = true;
             }
             current.append(line).append('\n');
-            started = true;
         }
-        if (current.length() > 0) {
-            blocks.add(current.toString());
+        if (current.toString().isBlank()) {
+            return blocks.isEmpty() ? List.of(current.toString()) : blocks;
         }
+        blocks.add(current.toString());
         return blocks;
     }
 

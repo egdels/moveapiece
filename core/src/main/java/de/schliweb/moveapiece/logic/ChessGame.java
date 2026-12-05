@@ -8,6 +8,7 @@ package de.schliweb.moveapiece.logic;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.PieceType;
+import com.github.bhlangonijr.chesslib.Rank;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.game.Game;
@@ -23,6 +24,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,7 +39,9 @@ import java.util.regex.Pattern;
  * <p>Undo/redo is a plain two-stack model: {@link #undoLastMove()} moves the last played move onto
  * a redo stack, {@link #redoMove()} moves it back. Playing any new move (by either {@link
  * #applyMove} or {@link #applyUciMove}) discards the redo stack, same as in any editor - once a
- * different move branches off from an earlier point, the old "future" is no longer reachable.
+ * different move branches off from an earlier point, the old "future" is no longer reachable. The
+ * move that already follows in the known line is no such branch: playing it is a redo, and the rest
+ * of the line stays.
  */
 public class ChessGame {
 
@@ -48,6 +52,27 @@ public class ChessGame {
     private final List<Move> moveHistory = new ArrayList<>();
     private final List<Move> redoHistory = new ArrayList<>();
     private String startFen = START_FEN;
+
+    /**
+     * Tag pairs of an imported PGN game, kept for its export (see {@link #pgnTags()}); empty for a
+     * game that was not imported.
+     */
+    private Map<String, String> pgnTags = Map.of();
+
+    /** The tags {@link #pgnTags()} keeps of an imported game. */
+    private static final List<String> KEPT_TAGS =
+            List.of("Event", "Site", "Date", "Round", "White", "Black", "Result");
+
+    /** The Event tag of an exported game without one of its own: the same in every language. */
+    public static final String DEFAULT_EVENT = "MoveAPiece";
+
+    /** Why a game is drawn, see {@link #drawReason()}. */
+    public enum DrawReason {
+        STALEMATE,
+        REPETITION,
+        FIFTY_MOVES,
+        INSUFFICIENT_MATERIAL
+    }
 
     public Piece pieceAt(Square square) {
         return board.getPiece(square);
@@ -114,7 +139,14 @@ public class ChessGame {
         return false;
     }
 
+    /**
+     * Plays a legal move. The move that already follows in the known line is played as a redo, so
+     * that the rest of the line stays; any other move discards it.
+     */
     private boolean play(Move move) {
+        if (!redoHistory.isEmpty() && move.equals(redoHistory.get(redoHistory.size() - 1))) {
+            return redoMove();
+        }
         if (!board.doMove(move)) {
             return false;
         }
@@ -186,24 +218,27 @@ public class ChessGame {
     /**
      * Applies a move given in UCI notation (e.g. "e2e4", "e7e8q"), as returned by the engine. In
      * Chess960, castling is the king moving onto its own rook ("b1a1"), as with Stockfish's
-     * UCI_Chess960.
+     * UCI_Chess960. Only a legal move of the position is played: chesslib's own validation of a
+     * move does not check how the piece moves (a pawn from e2 to e5 would pass), so the move is
+     * looked up among the legal moves - which also covers an origin square without a piece, e.g. a
+     * physical-board move confirmed against a position the board has since drifted from.
+     *
+     * @return false, with nothing changed, for anything that is not a legal move here
      */
     public boolean applyUciMove(String uciMove) {
-        if (uciMove == null || uciMove.length() < 4) {
+        if (uciMove == null || uciMove.length() < 4 || uciMove.length() > 5) {
             return false;
         }
-        Move move = new Move(uciMove, board.getSideToMove());
-        // Full validation, not the default doMove(move): the origin square may
-        // not hold a piece at all (e.g. a physical-board move confirmed against
-        // a position the board has since drifted from) - chesslib's own
-        // isMoveLegal() only null-checks that under full validation, otherwise
-        // NPEs instead of returning false.
-        if (board.doMove(move, true)) {
-            moveHistory.add(move);
-            redoHistory.clear();
-            return true;
+        Move move;
+        try {
+            move = new Move(uciMove, board.getSideToMove());
+        } catch (RuntimeException notAMove) {
+            return false;
         }
-        return false;
+        if (!board.legalMoves().contains(move)) {
+            return false;
+        }
+        return play(move);
     }
 
     /**
@@ -327,8 +362,73 @@ public class ChessGame {
         return board.isStaleMate();
     }
 
+    /**
+     * Whether the game is drawn by the rules: stalemate, threefold repetition, the fifty-move rule
+     * or a dead position (see {@link #drawReason()}).
+     */
     public boolean isDraw() {
-        return board.isDraw();
+        return drawReason() != null;
+    }
+
+    /** Why the game is drawn, or null if it is not; stalemate first, then the material. */
+    public DrawReason drawReason() {
+        return drawReason(board);
+    }
+
+    private static DrawReason drawReason(Board board) {
+        if (board.isStaleMate()) {
+            return DrawReason.STALEMATE;
+        }
+        if (isInsufficientMaterial(board)) {
+            return DrawReason.INSUFFICIENT_MATERIAL;
+        }
+        if (board.isRepetition()) {
+            return DrawReason.REPETITION;
+        }
+        if (board.getHalfMoveCounter() >= 100) {
+            return DrawReason.FIFTY_MOVES;
+        }
+        return null;
+    }
+
+    /**
+     * Whether neither side can mate any more, by any series of legal moves: kings alone, a single
+     * knight or bishop, or only bishops that all stand on squares of one colour. Not chesslib's own
+     * test, which also ends K+N against K+N or K+B against K+N, where a mate is still possible.
+     */
+    static boolean isInsufficientMaterial(Board board) {
+        long heavyOrPawns =
+                board.getBitboard(Piece.WHITE_QUEEN)
+                        | board.getBitboard(Piece.BLACK_QUEEN)
+                        | board.getBitboard(Piece.WHITE_ROOK)
+                        | board.getBitboard(Piece.BLACK_ROOK)
+                        | board.getBitboard(Piece.WHITE_PAWN)
+                        | board.getBitboard(Piece.BLACK_PAWN);
+        if (heavyOrPawns != 0L) {
+            return false;
+        }
+        long knights =
+                board.getBitboard(Piece.WHITE_KNIGHT) | board.getBitboard(Piece.BLACK_KNIGHT);
+        long bishops =
+                board.getBitboard(Piece.WHITE_BISHOP) | board.getBitboard(Piece.BLACK_BISHOP);
+        if (Long.bitCount(knights | bishops) <= 1) {
+            return true;
+        }
+        if (knights != 0L) {
+            return false;
+        }
+        boolean light = false;
+        boolean dark = false;
+        for (Square square : Square.values()) {
+            if (square != Square.NONE && (bishops & square.getBitboard()) != 0L) {
+                if (square.isLightSquare()) {
+                    light = true;
+                } else {
+                    dark = true;
+                }
+            }
+        }
+        return !(light && dark);
     }
 
     public boolean isCheck() {
@@ -431,7 +531,12 @@ public class ChessGame {
         return (fullMove - 1) * 2 + (blackFirst ? 1 : 0);
     }
 
-    /** Sets up an arbitrary position, clearing move history. */
+    /**
+     * Sets up an arbitrary position, clearing move history.
+     *
+     * @throws IllegalArgumentException if the FEN cannot be read or the position cannot be played
+     *     from (see {@link #isPlayable}); the game is then left as it was
+     */
     public void loadFen(String fen) {
         loadFen(fen, false);
     }
@@ -441,12 +546,185 @@ public class ChessGame {
      * chesslib otherwise only infers from the FEN (Shredder castling rights or a king off the
      * e-file). The start FEN is then kept in chesslib's Shredder form, so that it names the
      * castling rooks unambiguously and is read back as Chess960 wherever it is used.
+     *
+     * <p>Castling rights for which the king or the rook is not on its square are dropped (the FEN
+     * kept as {@link #startFen()} then has them dropped too): no castle is offered with a piece
+     * that is not there.
+     *
+     * @throws IllegalArgumentException if the FEN cannot be read or the position cannot be played
+     *     from (see {@link #isPlayable}); the game is then left as it was
      */
     public void loadFen(String fen, boolean chess960) {
-        board.loadFromFen(fen, chess960);
-        startFen = chess960 ? board.getFen() : fen;
+        Board probe = new Board();
+        String usable;
+        try {
+            usable = withPossibleCastlingRights(fen, chess960);
+            probe.loadFromFen(usable, chess960);
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Unreadable FEN: " + fen, e);
+        }
+        String problem = unplayableReason(probe);
+        if (problem != null) {
+            throw new IllegalArgumentException(
+                    "Not a position to play from (" + problem + "): " + fen);
+        }
+        board.loadFromFen(usable, chess960);
+        startFen = chess960 ? board.getFen() : usable;
         moveHistory.clear();
         redoHistory.clear();
+        pgnTags = Map.of();
+    }
+
+    /**
+     * Whether a game can be played on from {@code fen}: it can be read, each side has exactly one
+     * king, no pawn stands on the first or last rank, and the side that is not to move is not in
+     * check (its king could be taken).
+     */
+    public static boolean isPlayable(String fen) {
+        return isPlayable(fen, false);
+    }
+
+    /** {@link #isPlayable(String)} under Chess960 castling rules if {@code chess960}. */
+    public static boolean isPlayable(String fen, boolean chess960) {
+        try {
+            Board probe = new Board();
+            probe.loadFromFen(withPossibleCastlingRights(fen, chess960), chess960);
+            return unplayableReason(probe) == null;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static String unplayableReason(Board board) {
+        if (Long.bitCount(board.getBitboard(Piece.WHITE_KING)) != 1
+                || Long.bitCount(board.getBitboard(Piece.BLACK_KING)) != 1) {
+            return "kings";
+        }
+        long pawns = board.getBitboard(Piece.WHITE_PAWN) | board.getBitboard(Piece.BLACK_PAWN);
+        for (Square square : Square.values()) {
+            if (square != Square.NONE
+                    && (pawns & square.getBitboard()) != 0L
+                    && (square.getRank() == Rank.RANK_1 || square.getRank() == Rank.RANK_8)) {
+                return "pawn on the first or last rank";
+            }
+        }
+        Side toMove = board.getSideToMove();
+        if (board.squareAttackedBy(board.getKingSquare(toMove.flip()), toMove) != 0L) {
+            return "the side not to move is in check";
+        }
+        return null;
+    }
+
+    /**
+     * Whether chesslib reads {@code fen} as Chess960 by itself: castling rights given as rook files
+     * (Shredder-FEN), or rights for a king off the e-file.
+     */
+    private static boolean impliesChess960(String[] fields, Piece[][] squares) {
+        String rights = fields[2];
+        for (int i = 0; i < rights.length(); i++) {
+            char c = rights.charAt(i);
+            if ((c >= 'A' && c <= 'H') || (c >= 'a' && c <= 'h')) {
+                return true;
+            }
+        }
+        boolean white = rights.indexOf('K') >= 0 || rights.indexOf('Q') >= 0;
+        boolean black = rights.indexOf('k') >= 0 || rights.indexOf('q') >= 0;
+        return (white && kingFile(squares, Side.WHITE) >= 0 && kingFile(squares, Side.WHITE) != 4)
+                || (black
+                        && kingFile(squares, Side.BLACK) >= 0
+                        && kingFile(squares, Side.BLACK) != 4);
+    }
+
+    /**
+     * {@code fen} without the castling rights that the pieces do not allow: a right needs the king
+     * on its first rank and a rook of its colour on the side it castles to - in standard chess on
+     * the corner square with the king on the e-file, in Chess960 anywhere beyond the king (a
+     * Shredder letter names the rook's file). Returned unchanged when every right holds.
+     */
+    static String withPossibleCastlingRights(String fen, boolean chess960) {
+        String[] fields = fen.trim().split("\\s+");
+        if (fields.length < 3 || fields[2].equals("-")) {
+            return fen;
+        }
+        Piece[][] squares = placement(fields[0]);
+        boolean as960 = chess960 || impliesChess960(fields, squares);
+        StringBuilder kept = new StringBuilder();
+        for (int i = 0; i < fields[2].length(); i++) {
+            char c = fields[2].charAt(i);
+            if (castlingRightHolds(squares, c, as960)) {
+                kept.append(c);
+            }
+        }
+        String rights = kept.length() == 0 ? "-" : kept.toString();
+        if (rights.equals(fields[2])) {
+            return fen;
+        }
+        fields[2] = rights;
+        return String.join(" ", fields);
+    }
+
+    private static int kingFile(Piece[][] squares, Side side) {
+        int rank = side == Side.WHITE ? 0 : 7;
+        Piece king = side == Side.WHITE ? Piece.WHITE_KING : Piece.BLACK_KING;
+        for (int file = 0; file < 8; file++) {
+            if (squares[rank][file] == king) {
+                return file;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean castlingRightHolds(Piece[][] squares, char right, boolean chess960) {
+        Side side = Character.isUpperCase(right) ? Side.WHITE : Side.BLACK;
+        int rank = side == Side.WHITE ? 0 : 7;
+        Piece rook = side == Side.WHITE ? Piece.WHITE_ROOK : Piece.BLACK_ROOK;
+        int kingFile = kingFile(squares, side);
+        if (kingFile < 0) {
+            return false;
+        }
+        char lower = Character.toLowerCase(right);
+        if (lower >= 'a' && lower <= 'h') {
+            int rookFile = lower - 'a';
+            return rookFile != kingFile && squares[rank][rookFile] == rook;
+        }
+        if (lower != 'k' && lower != 'q') {
+            return false;
+        }
+        boolean kingSide = lower == 'k';
+        if (!chess960) {
+            return kingFile == 4 && squares[rank][kingSide ? 7 : 0] == rook;
+        }
+        int step = kingSide ? 1 : -1;
+        for (int file = kingFile + step; file >= 0 && file < 8; file += step) {
+            if (squares[rank][file] == rook) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The pieces of a FEN's placement field, [rank][file] from a1; unreadable parts stay empty. */
+    private static Piece[][] placement(String field) {
+        Piece[][] squares = new Piece[8][8];
+        for (Piece[] rank : squares) {
+            Arrays.fill(rank, Piece.NONE);
+        }
+        String[] ranks = field.split("/");
+        for (int r = 0; r < ranks.length && r < 8; r++) {
+            int file = 0;
+            for (int k = 0; k < ranks[r].length(); k++) {
+                char c = ranks[r].charAt(k);
+                if (Character.isDigit(c)) {
+                    file += c - '0';
+                } else {
+                    if (file >= 0 && file < 8) {
+                        squares[7 - r][file] = Piece.fromFenSymbol(String.valueOf(c));
+                    }
+                    file++;
+                }
+            }
+        }
+        return squares;
     }
 
     /**
@@ -455,10 +733,26 @@ public class ChessGame {
      * back stay redoable) and how many of them are played. Plain values, so an app can keep it
      * across a restart of its screen, see {@link #restore}.
      */
-    public record Snapshot(String startFen, boolean chess960, String uciMoves, int ply) {}
+    public record Snapshot(
+            String startFen,
+            boolean chess960,
+            String uciMoves,
+            int ply,
+            Map<String, String> pgnTags) {
 
+        public Snapshot {
+            pgnTags = pgnTags == null ? Map.of() : Map.copyOf(pgnTags);
+        }
+
+        /** A snapshot of a game without PGN tags of its own. */
+        public Snapshot(String startFen, boolean chess960, String uciMoves, int ply) {
+            this(startFen, chess960, uciMoves, ply, Map.of());
+        }
+    }
+
+    /** The game as {@link Snapshot}, an imported game's PGN tags included. */
     public Snapshot snapshot() {
-        return new Snapshot(startFen, isChess960(), toFullUciMoveList(), moveCount());
+        return new Snapshot(startFen, isChess960(), toFullUciMoveList(), moveCount(), pgnTags);
     }
 
     /**
@@ -482,6 +776,7 @@ public class ChessGame {
 
     private boolean replay(Snapshot snapshot) {
         loadFen(snapshot.startFen(), snapshot.chess960());
+        setPgnTags(snapshot.pgnTags());
         String moves = snapshot.uciMoves().trim();
         if (!moves.isEmpty()) {
             for (String uci : moves.split("\\s+")) {
@@ -579,55 +874,139 @@ public class ChessGame {
     public static final String MOVE_NUMBER_TOKEN = "\\d+\\.(\\.\\.)?";
 
     /**
-     * Full PGN text (Seven Tag Roster header + movetext) for the game so far, with {@code SetUp}
-     * and {@code FEN} tags when the game did not start from the initial position (a position taken
-     * over from the board) - {@link #loadPgn} reads them back. {@code whiteName}/{@code blackName}
-     * are supplied by the caller, since this class has no notion of game mode or opponent strength.
+     * Full PGN text (Seven Tag Roster header + movetext) for the game up to the position on the
+     * board, with {@code SetUp} and {@code FEN} tags when the game did not start from the initial
+     * position (a position taken over from the board) - {@link #loadPgn} reads them back. {@code
+     * whiteName}/{@code blackName} are supplied by the caller, since this class has no notion of
+     * game mode or opponent strength; an imported game's own tags take precedence (see {@link
+     * #pgnTags()}). For the whole known line, wherever the board stands, see {@link #toFullPgn}.
      */
     public String toPgn(String whiteName, String blackName) {
-        String date =
-                LocalDate.now(ZoneId.systemDefault())
+        return pgnOf(moveHistory, null, whiteName, blackName, null);
+    }
+
+    /**
+     * The whole known game as PGN: every move of the line, those still to be redone after Undo or a
+     * click on an earlier move included, and the result of its last position - what an export
+     * should contain wherever the board stands. Event {@link #DEFAULT_EVENT}, today's date, unless
+     * the game was imported with its own tags.
+     */
+    public String toFullPgn(String whiteName, String blackName) {
+        return toFullPgn(null, whiteName, blackName, null);
+    }
+
+    /**
+     * {@link #toFullPgn(String, String)} with the Event and Date tags given: {@code event} null for
+     * {@link #DEFAULT_EVENT}, {@code date} null for today. An imported game's own tags take
+     * precedence over all four values (see {@link #pgnTags()}).
+     */
+    public String toFullPgn(String event, String whiteName, String blackName, LocalDate date) {
+        return pgnOf(fullMoveList(), event, whiteName, blackName, date);
+    }
+
+    /**
+     * The Seven Tag Roster values of the PGN game this one was imported from (Event, Site, Date,
+     * Round, White, Black, Result, where given and known), which {@link #toPgn} and {@link
+     * #toFullPgn} write instead of their defaults. The Result is written only while the line is
+     * still the imported one, and only where the final position does not decide it itself. Empty
+     * for a game that was not imported; {@link #loadFen} and {@link #reset} clear it, a {@link
+     * Snapshot} carries it.
+     */
+    public Map<String, String> pgnTags() {
+        return pgnTags;
+    }
+
+    /** Replaces {@link #pgnTags()}, e.g. with those of a game imported into another instance. */
+    public void setPgnTags(Map<String, String> tags) {
+        Map<String, String> kept = new LinkedHashMap<>();
+        if (tags != null) {
+            for (String name : KEPT_TAGS) {
+                String value = tags.get(name);
+                if (value != null && !value.isBlank() && !value.trim().equals("?")) {
+                    kept.put(name, value.trim());
+                }
+            }
+            String line = tags.get(IMPORTED_LINE);
+            if (line != null) {
+                kept.put(IMPORTED_LINE, line);
+            }
+        }
+        pgnTags = kept.isEmpty() ? Map.of() : java.util.Collections.unmodifiableMap(kept);
+    }
+
+    /** Key in {@link #pgnTags()}: the UCI line the game was imported with, for the Result. */
+    private static final String IMPORTED_LINE = "MoveAPieceImportedLine";
+
+    private String pgnOf(
+            List<Move> moves, String event, String whiteName, String blackName, LocalDate date) {
+        String day =
+                (date != null ? date : LocalDate.now(ZoneId.systemDefault()))
                         .format(DateTimeFormatter.ofPattern("yyyy.MM.dd", Locale.ROOT));
-        String result = pgnResult();
+        String result = resultAfter(moves);
+        if ("*".equals(result)
+                && pgnTags.containsKey("Result")
+                && uciOf(moves).equals(pgnTags.get(IMPORTED_LINE))) {
+            result = pgnTags.get("Result");
+        }
         StringBuilder sb = new StringBuilder();
-        sb.append("[Event \"MoveAPiece-Partie\"]\n");
-        sb.append("[Site \"?\"]\n");
-        sb.append("[Date \"").append(date).append("\"]\n");
-        sb.append("[Round \"?\"]\n");
-        sb.append("[White \"").append(whiteName).append("\"]\n");
-        sb.append("[Black \"").append(blackName).append("\"]\n");
-        sb.append("[Result \"").append(result).append("\"]\n");
+        appendTag(
+                sb, "Event", pgnTags.getOrDefault("Event", event != null ? event : DEFAULT_EVENT));
+        appendTag(sb, "Site", pgnTags.getOrDefault("Site", "?"));
+        appendTag(sb, "Date", pgnTags.getOrDefault("Date", day));
+        appendTag(sb, "Round", pgnTags.getOrDefault("Round", "?"));
+        appendTag(sb, "White", pgnTags.getOrDefault("White", whiteName));
+        appendTag(sb, "Black", pgnTags.getOrDefault("Black", blackName));
+        appendTag(sb, "Result", result);
         if (isChess960()) {
             sb.append("[Variant \"Chess960\"]\n");
         }
         if (!START_FEN.equals(startFen)) {
             sb.append("[SetUp \"1\"]\n");
-            sb.append("[FEN \"").append(startFen).append("\"]\n");
+            appendTag(sb, "FEN", startFen);
         }
         sb.append('\n');
-        String movetext = toSan();
+        String movetext = sanOf(moves);
         sb.append(movetext.isEmpty() ? result : movetext + " " + result);
         sb.append('\n');
         return sb.toString();
     }
 
-    private String pgnResult() {
-        if (isCheckmate()) {
-            return sideToMove() == Side.BLACK ? "1-0" : "0-1";
+    private static void appendTag(StringBuilder sb, String name, String value) {
+        String escaped = value == null ? "?" : value.replace("\\", "\\\\").replace("\"", "\\\"");
+        sb.append('[').append(name).append(" \"").append(escaped).append("\"]\n");
+    }
+
+    /** The PGN result of the position {@code moves} lead to from the start position. */
+    private String resultAfter(List<Move> moves) {
+        Board end;
+        if (moves.size() == moveHistory.size()) {
+            end = board;
+        } else {
+            end = new Board();
+            end.loadFromFen(startFen, isChess960());
+            for (Move move : moves) {
+                end.doMove(move);
+            }
         }
-        if (isStalemate() || isDraw()) {
-            return "1/2-1/2";
+        if (end.isMated()) {
+            return end.getSideToMove() == Side.BLACK ? "1-0" : "0-1";
         }
-        return "*";
+        return drawReason(end) != null ? "1/2-1/2" : "*";
     }
 
     /**
-     * Replaces the current game with the first game found in {@code pgnText}. On any failure
-     * (unparsable PGN, no games found, no half-moves parsed - chesslib's PGN parser is lenient
-     * enough to "succeed" with zero moves on arbitrary non-PGN text, which would otherwise silently
-     * reset the game with no error - or a half-move that doesn't apply) this is left at the start
-     * position, as if {@link #reset()} had been called, and {@code false} is returned - never a
-     * half-imported game.
+     * Replaces the current game with the first game found in {@code pgnText}. Read leniently, as
+     * valid PGN may be written: text and '%' escape lines before the first tag, no result token at
+     * the end, castling written with zeros, Windows or classic Mac line ends; a game without moves
+     * (only a position, or only tags) loads too. Only the first game's own text is parsed - where
+     * it ends, see {@link PgnGames#splitGames} - so a broken game after it does not matter. The
+     * game's tags are kept for its export ({@link #pgnTags()}).
+     *
+     * <p>On any failure (unparsable PGN, no games found, text without any tag that yields no move -
+     * chesslib's PGN parser is lenient enough to "succeed" with zero moves on arbitrary non-PGN
+     * text - a start position that cannot be played from (see {@link #isPlayable}), or a half-move
+     * that doesn't apply) this is left at the start position, as if {@link #reset()} had been
+     * called, and {@code false} is returned - never a half-imported game.
      *
      * <p>Uses {@link PgnIterator} directly rather than {@link PgnHolder}: {@code PgnHolder.loadPgn}
      * eagerly parses every game in the text into memory even though only the first is ever used
@@ -636,16 +1015,18 @@ public class ChessGame {
      * leaves the rest of the file untouched.
      */
     public boolean loadPgn(String pgnText) {
+        String gameText = PgnText.prepareGame(PgnGames.splitGames(pgnText).get(0));
         Game pgnGame;
         try {
             // PgnIterator's constructor itself eagerly parses ahead to the
             // first game (see PgnIterator#loadNextGame), so malformed leading
-            // content (e.g. a stray byte before the first "[Event") throws
-            // from here, not from hasNext()/next() below - must be inside
-            // this try too, or it escapes uncaught as a PgnException.
+            // content throws from here, not from hasNext()/next() below - must
+            // be inside this try too, or it escapes uncaught as a PgnException.
+            // Only the first game's own text is handed over, so a broken game
+            // after it cannot fail it.
             Iterator<Game> games =
                     new PgnIterator(
-                                    Arrays.asList(normalizeChess960Fen(pgnText).split("\n"))
+                                    Arrays.asList(normalizeChess960Fen(gameText).split("\n"))
                                             .iterator())
                             .iterator();
             if (!games.hasNext()) {
@@ -664,7 +1045,10 @@ public class ChessGame {
             reset();
             return false;
         }
-        if (halfMoves.isEmpty()) {
+        Map<String, String> tags = tagsOf(gameText);
+        // A game without moves is fine as a position (or an empty game) with its tags; text
+        // without any tag that yields no move is no PGN at all.
+        if (halfMoves == null || (halfMoves.isEmpty() && tags.isEmpty())) {
             reset();
             return false;
         }
@@ -685,7 +1069,21 @@ public class ChessGame {
                 return false;
             }
         }
+        tags.put(IMPORTED_LINE, toFullUciMoveList());
+        setPgnTags(tags);
         return true;
+    }
+
+    /** Every tag pair of a game's text, by name. */
+    private static Map<String, String> tagsOf(String gameText) {
+        Map<String, String> tags = new LinkedHashMap<>();
+        for (String line : gameText.split("\n")) {
+            Matcher tag = TAG.matcher(line);
+            if (tag.matches()) {
+                tags.put(tag.group(1), tag.group(2).replace("\\\"", "\"").replace("\\\\", "\\"));
+            }
+        }
+        return tags;
     }
 
     private static final Pattern TAG = Pattern.compile("^\\s*\\[(\\w+)\\s+\"(.*)\"\\s*]\\s*$");

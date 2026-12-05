@@ -134,4 +134,53 @@ public class MoveNotesTest {
         assertEquals("+0.2", notes.rowText(1, 2));
         assertTrue(notes.hasScores());
     }
+
+    private static MoveNotes analysedNotes() {
+        MoveNotes notes = new MoveNotes();
+        notes.follow(START, "e2e4 e7e5 f2f3");
+        notes.recordLive(3, cp(-90));
+        List<Integer> evals = List.of(20, -20, 30, 150);
+        PostGameReport report =
+                PostGameReport.of(List.of("e2e4", "e7e5", "f2f3"), evals, List.of(), 0);
+        notes.setAnalysis(0, evals, report.flaggedMoves());
+        return notes;
+    }
+
+    @Test
+    public void aCopyBringsTheAnalysisBackAfterAPracticeDroppedIt() {
+        MoveNotes notes = analysedNotes();
+        MoveNotes saved = notes.copy();
+
+        notes.follow("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", "e2e3"); // a practised position
+        assertNull(notes.grade(3));
+        assertFalse(notes.hasScores());
+
+        notes.restore(saved);
+        notes.follow(START, "e2e4 e7e5 f2f3");
+        assertEquals(MoveQuality.MISTAKE, notes.grade(3));
+        assertEquals("-1.5", notes.rowText(3, 0));
+    }
+
+    @Test
+    public void encodeAndDecode_keepEverything() {
+        MoveNotes notes = analysedNotes();
+        notes.recordLive(5, new MoveNotes.Score(true, -2));
+
+        MoveNotes read = MoveNotes.decode(notes.encode());
+
+        assertEquals(notes.encode(), read.encode());
+        assertEquals(MoveQuality.MISTAKE, read.grade(3));
+        assertEquals("-#2", read.scoreAfter(5).text());
+        assertFalse(MoveNotes.decode("garbage\n\nX 1 2").hasScores());
+        assertFalse(MoveNotes.decode(null).hasScores());
+    }
+
+    @Test
+    public void aLaterLiveEvaluation_doesNotReplaceTheAnalysisScore() {
+        MoveNotes notes = analysedNotes();
+
+        notes.recordLive(3, cp(-300));
+
+        assertEquals("-1.5", notes.scoreAfter(3).text());
+    }
 }

@@ -105,6 +105,13 @@ public final class PuzzleFlow {
     /** How long a wrong move stays on the board. */
     public static final long WRONG_MOVE_MS = 800;
 
+    /**
+     * How long the trainee is told that a move was wrong ({@link #isWrongMoveNoticeShown()}),
+     * counted from the move: longer than the move stays on the board, so that the reason is still
+     * there to read once it has gone back. The trainee can move again meanwhile.
+     */
+    public static final long WRONG_MOVE_NOTICE_MS = 2000;
+
     /** Between the moves when the solution is shown. */
     public static final long SOLUTION_STEP_MS = 900;
 
@@ -119,6 +126,9 @@ public final class PuzzleFlow {
 
     private boolean failed;
     private boolean rated;
+
+    /** The wrong move has been taken back, and the notice about it still stands. */
+    private boolean wrongMoveNotice;
 
     /** Bumped by every schedule and cancel, so a callback that slipped through stays inert. */
     private int generation;
@@ -137,6 +147,7 @@ public final class PuzzleFlow {
         ply = 0;
         failed = false;
         rated = false;
+        wrongMoveNotice = false;
         game.loadFen(puzzle.fen(), puzzle.chess960());
         state = State.OPPONENT_TO_MOVE;
         host.historyRewritten();
@@ -168,6 +179,7 @@ public final class PuzzleFlow {
         this.ply = ply;
         this.failed = failed;
         this.rated = failed;
+        wrongMoveNotice = false;
         host.historyRewritten();
         if (ply % 2 == 1) {
             state = State.HUMAN_TO_MOVE;
@@ -201,6 +213,7 @@ public final class PuzzleFlow {
         ply = 0;
         failed = false;
         rated = false;
+        wrongMoveNotice = false;
     }
 
     // ------------------------------------------------------------------ queries
@@ -225,6 +238,23 @@ public final class PuzzleFlow {
     /** Whether the puzzle was already rated as lost. */
     public boolean isFailed() {
         return failed;
+    }
+
+    /**
+     * Whether the trainee is to be told that the last move was wrong: while it is on the board, and
+     * after it went back until {@link #WRONG_MOVE_NOTICE_MS} after the move or the trainee's next
+     * move, whichever comes first.
+     */
+    public boolean isWrongMoveNoticeShown() {
+        return state == State.WRONG_MOVE_SHOWN || (wrongMoveNotice && state == State.HUMAN_TO_MOVE);
+    }
+
+    /**
+     * Whether the pause before the app's move follows a correct move of the trainee - what the
+     * screen can confirm then - rather than the pause before the puzzle's opening move.
+     */
+    public boolean isConfirmingCorrectMove() {
+        return state == State.OPPONENT_TO_MOVE && ply >= 1;
     }
 
     /**
@@ -253,6 +283,7 @@ public final class PuzzleFlow {
         if (!move.matches("[a-h][1-8][a-h][1-8][qrbn]?")) {
             return MoveResult.IGNORED;
         }
+        wrongMoveNotice = false;
         Square from = UciMoves.from(move);
         Square to = UciMoves.to(move);
         // The board's legal destinations, not applyUciMove's check alone: chesslib only checks
@@ -343,6 +374,7 @@ public final class PuzzleFlow {
             game.undoLastMove();
             host.historyRewritten();
         }
+        wrongMoveNotice = false;
         markFailed();
         state = State.SHOWING_SOLUTION;
         playSolutionStep();
@@ -367,8 +399,17 @@ public final class PuzzleFlow {
         }
         game.undoLastMove();
         state = State.HUMAN_TO_MOVE;
+        wrongMoveNotice = true;
         host.historyRewritten();
         host.refresh();
+        schedule(this::endWrongMoveNotice, WRONG_MOVE_NOTICE_MS - WRONG_MOVE_MS);
+    }
+
+    private void endWrongMoveNotice() {
+        if (wrongMoveNotice) {
+            wrongMoveNotice = false;
+            host.refresh();
+        }
     }
 
     private void playSolutionStep() {

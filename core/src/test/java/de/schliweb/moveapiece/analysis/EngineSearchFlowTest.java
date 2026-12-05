@@ -15,6 +15,7 @@ import de.schliweb.moveapiece.engine.StockfishEngine;
 import de.schliweb.moveapiece.logic.ChessGame;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -780,5 +781,118 @@ public class EngineSearchFlowTest {
         withoutEngine.abandonPendingSearches();
 
         assertEquals(Arrays.asList("abandoned"), host.events);
+    }
+
+    @Test
+    public void moveQuality_aSlowerMateIsNoLoss() {
+        // White mates in 3, then Black is mated in 5: still mating.
+        flow.maybeStartAnalysis();
+        flow.onInfo("info depth 10 score mate 3 pv e2e4");
+        flow.onBestMove("e2e4");
+        flow.recordMoveQualityBaseline();
+        game.applyUciMove("e2e4");
+        flow.maybeStartAnalysis();
+        flow.onInfo("info depth 10 score mate -5 pv e7e5");
+        flow.onBestMove("e7e5");
+
+        assertEquals("quality:null:0", host.events.get(host.events.size() - 1));
+    }
+
+    @Test
+    public void moveQuality_allowingAMateCostsTheCappedLoss() {
+        flow.maybeStartAnalysis();
+        flow.onInfo("info depth 10 score cp 30 pv e2e4");
+        flow.onBestMove("e2e4");
+        flow.recordMoveQualityBaseline();
+        game.applyUciMove("f2f3");
+        flow.maybeStartAnalysis();
+        flow.onInfo("info depth 10 score mate 1 pv e7e5");
+        flow.onBestMove("e7e5");
+
+        assertEquals("quality:BLUNDER:1030", host.events.get(host.events.size() - 1));
+    }
+
+    @Test
+    public void liveAnalysis_doesNotStartWhileThePostGameAnalysisRuns() {
+        game.applyUciMove("e2e4");
+        flow.startPostGameAnalysis();
+        int commands = engine.commands.size();
+
+        flow.maybeStartAnalysis();
+
+        assertEquals(commands, engine.commands.size());
+    }
+
+    @Test
+    public void aHintSearchedBeforeAMove_isNotShownOnTheNewPosition() {
+        host.evaluationEnabled = false;
+        flow.requestHint();
+        game.applyUciMove("e2e4"); // no search follows, e.g. against Maia or a human
+
+        flow.onBestMove("e2e4");
+
+        assertFalse(flow.isWaitingForHint());
+        assertTrue(host.events.isEmpty());
+        assertEquals("multipv 1", engine.commands.get(engine.commands.size() - 1));
+    }
+
+    @Test
+    public void postGameAnalysis_fromAnEarlierPosition_analysesTheWholeLine() {
+        for (String uci : new String[] {"f2f3", "e7e5", "g2g4", "d8h4"}) {
+            game.applyUciMove(uci);
+        }
+        game.jumpToPly(1);
+
+        flow.startPostGameAnalysis();
+        assertEquals(5, flow.postGamePositionsTotal());
+        for (int i = 0; i < 4; i++) {
+            flow.onInfo("info depth 8 score cp 0 pv a2a3");
+            flow.onBestMove("a2a3");
+        }
+
+        assertEquals(Arrays.asList("f2f3", "e7e5", "g2g4", "d8h4"), host.reportMoves);
+        assertEquals(4, engine.count("go"));
+        // The line ends in mate, although the board shows the position after 1. f3.
+        assertEquals(Integer.valueOf(-MoveQuality.mateToCp(0)), host.reportEvals.get(4));
+        assertEquals(1, game.moveCount());
+    }
+
+    @Test
+    public void postGameAnalysis_atTheStartOfAKnownLine_stillAnalysesIt() {
+        game.applyUciMove("e2e4");
+        game.jumpToPly(0);
+
+        flow.startPostGameAnalysis();
+
+        assertTrue(flow.isPostGameAnalysisRunning());
+        assertEquals(2, flow.postGamePositionsTotal());
+    }
+
+    @Test
+    public void postGameAnalysis_searchesAgainOnlyTheMistakesOfTheSidesGiven() {
+        game.applyUciMove("e2e4");
+        game.applyUciMove("e7e5");
+        game.applyUciMove("g1f3");
+
+        flow.startPostGameAnalysis(EnumSet.of(Side.WHITE));
+        int[] scores = {20, -20, 280, -30};
+        for (int score : scores) {
+            flow.onInfo("info depth 8 score cp " + score + " pv a2a3");
+            flow.onBestMove("a2a3");
+        }
+        // 1...e5 (Black) and 2.Nf3 (White) are mistakes; only White's is searched again.
+        assertEquals(5, flow.postGamePositionsTotal());
+        assertEquals("position e2e4 e7e5", engine.commands.get(engine.commands.size() - 2));
+        flow.onBestMove("d2d4");
+        assertFalse(flow.isPostGameAnalysisRunning());
+    }
+
+    @Test
+    public void mistakePositions_capsMateScores() {
+        // Mate in 2 for the mover, then mated in 5 for the opponent: still mating, no mistake.
+        assertEquals(
+                List.of(),
+                EngineSearchFlow.mistakePositions(
+                        Arrays.asList(0, MoveQuality.mateToCp(2), -MoveQuality.mateToCp(5))));
     }
 }

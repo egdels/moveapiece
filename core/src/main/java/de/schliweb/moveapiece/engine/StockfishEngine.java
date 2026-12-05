@@ -11,6 +11,7 @@ import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
 /**
@@ -19,6 +20,10 @@ import java.util.function.Consumer;
  * always posted via the supplied {@code mainThreadDispatcher} (e.g. an Android {@code
  * Handler::post}, or JavaFX's {@code Platform::runLater} on desktop) so listeners can safely touch
  * UI state.
+ *
+ * <p>Once {@link #shutdown()} was called, every other method does nothing, and nothing the engine
+ * still prints is delivered any more: a screen that is gone may still hold a reference and call in,
+ * or have callbacks queued, without anything throwing.
  */
 public class StockfishEngine {
 
@@ -46,9 +51,12 @@ public class StockfishEngine {
         this.listener = listener;
     }
 
-    /** Starts the engine process and requests UCI mode. Call once. */
+    /** Starts the engine process and requests UCI mode. Call once; nothing after shutdown. */
     public synchronized void start() {
-        ioExecutor.execute(
+        if (shuttingDown) {
+            return;
+        }
+        submit(
                 () -> {
                     try {
                         process = launchProcess();
@@ -182,8 +190,8 @@ public class StockfishEngine {
             return;
         }
         shuttingDown = true;
-        writeLineAsync("quit");
-        ioExecutor.execute(
+        submit(() -> writeLine("quit"));
+        submit(
                 () -> {
                     if (process == null) {
                         return;
@@ -215,8 +223,20 @@ public class StockfishEngine {
         }
     }
 
+    /** Sends {@code command} on the I/O thread; nothing once shutting down. */
     private void writeLineAsync(String command) {
-        ioExecutor.execute(() -> writeLine(command));
+        if (shuttingDown) {
+            return;
+        }
+        submit(() -> writeLine(command));
+    }
+
+    private void submit(Runnable task) {
+        try {
+            ioExecutor.execute(task);
+        } catch (RejectedExecutionException afterShutdown) {
+            // shutdown() has run on another thread meanwhile: nothing is sent any more.
+        }
     }
 
     private void writeLine(String command) {
@@ -235,7 +255,9 @@ public class StockfishEngine {
     }
 
     private void handleLine(String line) {
-        if (line == null || line.isEmpty()) {
+        if (line == null || line.isEmpty() || shuttingDown) {
+            // What the engine prints after shutdown (e.g. the bestmove of the search "quit" ended)
+            // belongs to nobody any more.
             return;
         }
         if (line.equals("uciok")) {
@@ -277,9 +299,15 @@ public class StockfishEngine {
 
     private void post(ListenerAction action) {
         EngineListener l = listener;
-        if (l == null) {
+        if (l == null || shuttingDown) {
             return;
         }
-        mainThreadDispatcher.accept(() -> action.run(l));
+        mainThreadDispatcher.accept(
+                () -> {
+                    // Posted before shutdown() but run after it: dropped as well.
+                    if (!shuttingDown) {
+                        action.run(l);
+                    }
+                });
     }
 }
