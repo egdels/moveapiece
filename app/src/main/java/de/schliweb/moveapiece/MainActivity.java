@@ -54,6 +54,7 @@ import de.schliweb.chessnut.core.protocol.ChessnutUuids;
 import de.schliweb.moveapiece.analysis.EngineSearchFlow;
 import de.schliweb.moveapiece.analysis.MoveNotes;
 import de.schliweb.moveapiece.analysis.MoveQuality;
+import de.schliweb.moveapiece.analysis.MultiPvCandidates;
 import de.schliweb.moveapiece.analysis.OpeningDebrief;
 import de.schliweb.moveapiece.analysis.PostGameReport;
 import de.schliweb.moveapiece.board.AndroidBoardScheduler;
@@ -3770,18 +3771,31 @@ public class MainActivity extends AppCompatActivity
      */
     private void showHintAlternatives() {
         List<String> alternatives = new ArrayList<>();
-        for (int rank = 1; rank < searchFlow.hintCandidates().lines(); rank++) {
-            if (searchFlow.hintCandidates().move(rank) == null) {
+        MultiPvCandidates candidates = searchFlow.hintCandidates();
+        for (int rank = 1; rank < candidates.lines(); rank++) {
+            if (candidates.move(rank) == null || candidates.move(0) == null) {
                 continue;
             }
-            String san = sanOf(searchFlow.hintCandidates().move(rank));
-            // The scores belong to the evaluation, which the player may have switched off.
+            // "Also good" only for a move that is not even an inaccuracy next to the best one.
+            if (MoveQuality.of(
+                            MoveQuality.clampEval(candidates.cp(0))
+                                    - MoveQuality.clampEval(candidates.cp(rank)))
+                    != null) {
+                continue;
+            }
+            String san = sanOf(candidates.move(rank));
+            // The scores belong to the evaluation, which the player may have switched off. They
+            // are from White's side, as the evaluation shows them, with a mate as "#3".
             alternatives.add(
                     evaluationEnabled
                             ? getString(
                                     R.string.hint_alternative_format,
                                     san,
-                                    signedPawns(searchFlow.hintCandidates().cp(rank) / 100.0))
+                                    localScore(
+                                            MoveNotes.whiteScore(
+                                                            candidates.cp(rank),
+                                                            game.sideToMove() == Side.WHITE)
+                                                    .text()))
                             : san);
         }
         hintAlternativesNote =
