@@ -8,11 +8,12 @@ la próxima vez.
 
 - **Partida nueva** (el primer botón) elige el rival: Stockfish, Maia,
   una segunda persona en la misma pantalla, el Entrenamiento de
-  aperturas o los Ejercicios. Ahí eliges también el color y la fuerza.
+  aperturas o los Ejercicios. Ahí eliges también el color, y en la
+  aplicación de Android también la fuerza.
 - **Stockfish** juega con una fuerza Elo de 1320 a 3190. **Maia** juega
   como un jugador humano de la puntuación elegida, de 800 a 2400, errores
-  incluidos. En el escritorio la fuerza también se puede cambiar durante
-  la partida con el control deslizante junto al tablero.
+  incluidos. En la aplicación de escritorio la fuerza se ajusta con el
+  control deslizante junto al tablero, también durante la partida.
 - Para mover, toca o haz clic en una pieza y luego en su casilla de
   destino. Un peón que llega a la última fila pregunta en qué pieza se
   convierte.
@@ -27,7 +28,8 @@ la próxima vez.
 - Mientras hay una posición anterior en el tablero, la línea de estado lo
   indica; una jugada que hagas allí descarta las jugadas siguientes. En
   la aplicación de escritorio, las teclas de flecha izquierda y derecha
-  recorren las jugadas.
+  recorren las jugadas, y Cmd+Z, Cmd+Mayús+Z y Cmd+N (Ctrl en Windows y
+  Linux) son Deshacer, Rehacer y Partida nueva.
 - Con la evaluación activada, esta aparece junto a cada fila del
   historial. Tras un análisis cada fila tiene su evaluación, y las jugadas
   señaladas llevan su marca (?!, ?, ??).
@@ -36,9 +38,9 @@ la próxima vez.
 
 - **Pista** marca la mejor jugada en el tablero y muestra otras buenas
   jugadas debajo de los botones.
-- Después de cada una de tus jugadas contra un motor, una jugada débil se
-  señala como imprecisión, error o error garrafal, con la pérdida en
-  peones.
+- Con la evaluación activada, después de cada una de tus jugadas contra
+  un motor, una jugada débil se señala como imprecisión, error o error
+  garrafal, con la pérdida en peones.
 - **Mostrar evaluación** muestra la valoración de la posición por el
   motor, en peones, desde el punto de vista de las blancas: un más es
   bueno para las blancas. Está desactivada por defecto.
@@ -48,7 +50,9 @@ la próxima vez.
   entrenamiento o no –, el informe nombra la línea y su última jugada, no
   valora esas jugadas y dice dónde llegó tu primer error después de la
   línea, o que no hubo ninguno: si solo conoces las jugadas o también
-  sabes cómo seguir.
+  sabes cómo seguir. Mientras se ejecuta, el tablero, Deshacer, Rehacer y
+  el historial esperan; toca o haz clic en su progreso debajo de los
+  botones para cancelarlo.
 - **Practicar errores** en ese informe plantea cada uno de tus errores y
   errores garrafales como un ejercicio: la posición antes de la última
   jugada del rival, esa jugada, y luego encuentras una jugada mejor que

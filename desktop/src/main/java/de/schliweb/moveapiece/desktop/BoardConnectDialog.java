@@ -11,6 +11,8 @@ import de.schliweb.pegasus.core.transport.DiscoveredDevice;
 import de.schliweb.pegasus.core.transport.ScanListener;
 import de.schliweb.pegasus.core.transport.TransportError;
 import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -39,6 +41,8 @@ import javafx.stage.Stage;
  */
 final class BoardConnectDialog {
 
+    private static final Logger LOG = Logger.getLogger(BoardConnectDialog.class.getName());
+
     private static final long SCAN_TIMEOUT_MS = 15000;
 
     private BoardConnectDialog() {}
@@ -48,7 +52,9 @@ final class BoardConnectDialog {
         // How many entries at the top of the list are recognised boards (by name).
         int[] boardCount = {0};
         ListView<DiscoveredDevice> listView = new ListView<>(items);
-        listView.setPlaceholder(new Label(Messages.get("pegasus_scan_empty")));
+        Label placeholder = new Label(Messages.get("pegasus_scan_empty"));
+        placeholder.setWrapText(true);
+        listView.setPlaceholder(placeholder);
         listView.setCellFactory(
                 lv ->
                         new ListCell<>() {
@@ -119,7 +125,9 @@ final class BoardConnectDialog {
 
                     @Override
                     public void onScanFinished() {
-                        // List just stops growing; no action needed.
+                        // The list stops growing; an empty one says so instead of searching on.
+                        Platform.runLater(
+                                () -> placeholder.setText(Messages.get("board_no_board_found")));
                     }
 
                     @Override
@@ -152,21 +160,28 @@ final class BoardConnectDialog {
     }
 
     private static void showScanError(Stage owner, TransportError error, String detail) {
-        String messageKey =
-                error == TransportError.PERMISSION_DENIED
-                        ? "pegasus_permission_required"
-                        : "pegasus_scan_failed";
+        LOG.log(Level.WARNING, "Bluetooth scan failed: {0} {1}", new Object[] {error, detail});
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.initOwner(owner);
         alert.setTitle(Messages.get("dialog_error_title"));
         alert.setHeaderText(null);
-        alert.setContentText(
-                Messages.get(messageKey)
-                        + " ("
-                        + error
-                        + (detail == null || detail.isBlank() ? "" : ": " + detail)
-                        + ")");
+        alert.setContentText(errorText(error));
         Styles.apply(alert.getDialogPane());
         alert.showAndWait();
+    }
+
+    /** What went wrong with the board connection, in words rather than the error's name. */
+    static String errorText(TransportError error) {
+        return Messages.get(
+                switch (error) {
+                    case BLUETOOTH_DISABLED -> "board_bluetooth_off";
+                    case PERMISSION_DENIED -> "pegasus_permission_required";
+                    case LOCATION_DISABLED, SCAN_FAILED -> "pegasus_scan_failed";
+                    case CONNECT_FAILED, CONNECT_TIMEOUT -> "board_error_connect";
+                    case DISCONNECTED_UNEXPECTEDLY, RECONNECT_GIVEN_UP -> "board_error_lost";
+                    case SERVICE_NOT_FOUND, CHARACTERISTIC_NOT_FOUND -> "board_error_unsupported";
+                    case NOTIFICATION_SETUP_FAILED, WRITE_FAILED, DEVKEY_REJECTED ->
+                            "board_error_communication";
+                });
     }
 }

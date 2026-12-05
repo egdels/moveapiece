@@ -12,6 +12,9 @@ import de.schliweb.moveapiece.logic.GameSetup;
 import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.puzzle.RecentPuzzles;
 import de.schliweb.moveapiece.training.TrainingProgress;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 
 /**
@@ -202,7 +205,8 @@ final class Settings {
                                 startFen,
                                 node.getBoolean(KEY_GAME_CHESS960, false),
                                 uciMoves,
-                                node.getInt(KEY_GAME_PLY, 0));
+                                node.getInt(KEY_GAME_PLY, 0),
+                                getPgnTags(node));
         return new SavedGame(
                 mode,
                 node.get(KEY_GAME_HUMAN_SIDE, null),
@@ -239,11 +243,13 @@ final class Settings {
             node.remove(KEY_GAME_CHESS960);
             node.remove(KEY_GAME_UCI_MOVES);
             node.remove(KEY_GAME_PLY);
+            setPgnTags(node, Map.of());
         } else {
             node.put(KEY_GAME_START_FEN, snapshot.startFen());
             node.putBoolean(KEY_GAME_CHESS960, snapshot.chess960());
             node.put(KEY_GAME_UCI_MOVES, snapshot.uciMoves());
             node.putInt(KEY_GAME_PLY, snapshot.ply());
+            setPgnTags(node, snapshot.pgnTags());
         }
         if (game.trainingLine() == null) {
             node.remove(KEY_GAME_TRAINING_LINE);
@@ -259,6 +265,44 @@ final class Settings {
         }
         node.putInt(KEY_GAME_PUZZLE_PLY, game.puzzlePly());
         node.putBoolean(KEY_GAME_PUZZLE_FAILED, game.puzzleFailed());
+    }
+
+    /**
+     * The tags of an imported game ({@link ChessGame#pgnTags}), one key each in a node of their
+     * own, so its export after a restart still names the players, the event and the result.
+     */
+    private static final String NODE_PGN_TAGS = "pgnTags";
+
+    private static Map<String, String> getPgnTags(Preferences savedGame) {
+        Preferences node = savedGame.node(NODE_PGN_TAGS);
+        Map<String, String> tags = new LinkedHashMap<>();
+        try {
+            for (String key : node.keys()) {
+                String value = node.get(key, null);
+                if (value != null) {
+                    tags.put(key, value);
+                }
+            }
+        } catch (BackingStoreException e) {
+            return Map.of();
+        }
+        return tags;
+    }
+
+    private static void setPgnTags(Preferences savedGame, Map<String, String> tags) {
+        Preferences node = savedGame.node(NODE_PGN_TAGS);
+        try {
+            node.clear();
+        } catch (BackingStoreException e) {
+            return;
+        }
+        for (Map.Entry<String, String> tag : tags.entrySet()) {
+            // A value too long for a preference (a very long imported line) is left out.
+            if (tag.getKey().length() <= Preferences.MAX_KEY_LENGTH
+                    && tag.getValue().length() <= Preferences.MAX_VALUE_LENGTH) {
+                node.put(tag.getKey(), tag.getValue());
+            }
+        }
     }
 
     /** Forgets the kept game: {@link #getSavedGame} returns null until the next save. */

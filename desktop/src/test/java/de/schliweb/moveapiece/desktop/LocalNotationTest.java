@@ -7,6 +7,7 @@ package de.schliweb.moveapiece.desktop;
 
 import static org.junit.Assert.assertEquals;
 
+import de.schliweb.moveapiece.analysis.MoveQuality;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -34,6 +35,21 @@ public class LocalNotationTest {
     @Test
     public void san_keepsTheEnglishLetters_whenTheLanguagesAreNotFive() {
         assertEquals("Nf3", LocalNotation.san("Nf3", ""));
+    }
+
+    @Test
+    public void whiteScore_isFromWhitesSide_andWritesMatesAsMoves() {
+        Locale before = Locale.getDefault();
+        Locale.setDefault(Locale.ROOT);
+        try {
+            assertEquals("+1.2", LocalNotation.whiteScore(120, true));
+            assertEquals("-1.2", LocalNotation.whiteScore(120, false));
+            assertEquals("#3", LocalNotation.whiteScore(MoveQuality.mateToCp(3), true));
+            assertEquals("-#3", LocalNotation.whiteScore(MoveQuality.mateToCp(3), false));
+            assertEquals("#2", LocalNotation.whiteScore(MoveQuality.mateToCp(-2), false));
+        } finally {
+            Locale.setDefault(before);
+        }
     }
 
     @Test

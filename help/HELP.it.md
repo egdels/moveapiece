@@ -8,11 +8,12 @@ successiva.
 
 - **Nuova partita** (il primo pulsante) sceglie l’avversario: Stockfish,
   Maia, una seconda persona allo stesso schermo, l’Allenamento aperture o
-  i Problemi. Lì scegli anche il colore e la forza.
+  i Problemi. Lì scegli anche il colore, e nell’app Android anche la
+  forza.
 - **Stockfish** gioca con una forza Elo da 1320 a 3190. **Maia** gioca
   come un giocatore umano con il punteggio scelto, da 800 a 2400, errori
-  compresi. Sul desktop la forza si può cambiare anche durante la partita
-  con il cursore accanto alla scacchiera.
+  compresi. Nell’applicazione desktop la forza si imposta con il cursore
+  accanto alla scacchiera, anche durante la partita.
 - Per muovere, tocca o fai clic su un pezzo e poi sulla casa di arrivo.
   Un pedone che raggiunge l’ultima traversa chiede in quale pezzo
   promuovere.
@@ -28,7 +29,8 @@ successiva.
 - Finché sulla scacchiera c’è una posizione precedente, la riga di stato
   lo indica; una mossa fatta lì elimina le mosse successive.
   Nell’applicazione desktop le frecce sinistra e destra scorrono le
-  mosse.
+  mosse, e Cmd+Z, Cmd+Maiusc+Z e Cmd+N (Ctrl su Windows e Linux) sono
+  Annulla, Ripristina e Nuova partita.
 - Con la valutazione attiva, questa compare accanto a ogni riga della
   cronologia. Dopo un’analisi ogni riga ha la sua valutazione e le mosse
   segnalate portano il loro segno (?!, ?, ??).
@@ -37,8 +39,9 @@ successiva.
 
 - **Suggerimento** evidenzia la mossa migliore sulla scacchiera e
   elenca altre buone mosse sotto i pulsanti.
-- Dopo ogni tua mossa contro un motore, una mossa debole viene indicata
-  come imprecisione, errore o errore grave, con la perdita in pedoni.
+- Con la valutazione attiva, dopo ogni tua mossa contro un motore, una
+  mossa debole viene indicata come imprecisione, errore o errore grave,
+  con la perdita in pedoni.
 - **Mostra valutazione** mostra il giudizio del motore sulla posizione,
   in pedoni, dal punto di vista del Bianco: un più è buono per il Bianco.
   È disattivata per impostazione predefinita.
@@ -48,7 +51,9 @@ successiva.
   allenamento o no –, il rapporto nomina la linea e la sua ultima mossa,
   non valuta quelle mosse e dice dove è arrivato il tuo primo errore dopo
   la linea, o che non ce n’è stato nessuno: se conosci solo le mosse o
-  sai anche come proseguire.
+  sai anche come proseguire. Mentre è in corso, la scacchiera, Annulla,
+  Ripristina e la cronologia aspettano; tocca o fai clic sul suo
+  avanzamento sotto i pulsanti per interromperla.
 - **Esercitarsi sugli errori** in quel rapporto propone ognuno dei tuoi errori
   ed errori gravi come un problema: la posizione prima dell’ultima mossa
   dell’avversario, quella mossa, poi trovi una mossa migliore della tua.

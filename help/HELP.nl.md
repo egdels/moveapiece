@@ -7,11 +7,12 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 
 - **Nieuwe partij** (de eerste knop) kiest de tegenstander: Stockfish, Maia,
   een tweede persoon aan hetzelfde scherm, de Openingstraining of
-  Puzzels. Daar kies je ook de kleur en de speelsterkte.
+  Puzzels. Daar kies je ook de kleur, in de Android-app ook de
+  speelsterkte.
 - **Stockfish** speelt met een Elo-sterkte van 1320 tot 3190. **Maia**
   speelt als een menselijke speler met de gekozen rating, van 800 tot
-  2400, fouten inbegrepen. Op de desktop kun je de sterkte tijdens de
-  partij ook met de schuifregelaar naast het bord aanpassen.
+  2400, fouten inbegrepen. In de desktop-app stel je de sterkte in met de
+  schuifregelaar naast het bord, ook tijdens de partij.
 - Om te zetten tik of klik je op een stuk en daarna op het doelveld. Een
   pion die de laatste rij bereikt, vraagt in welk stuk hij promoveert.
 - **Zet terugnemen** en **Zet opnieuw uitvoeren** lopen door de zetten;
@@ -24,7 +25,9 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   opnieuw uitvoeren of een andere zet uit de geschiedenis.
 - Zolang er een eerdere stelling op het bord staat, meldt de statusregel
   dat; een zet die je daar doet, laat de zetten erna vervallen. In de
-  desktop-app lopen de pijltoetsen naar links en rechts door de zetten.
+  desktop-app lopen de pijltoetsen naar links en rechts door de zetten,
+  en Cmd+Z, Cmd+Shift+Z en Cmd+N (Ctrl op Windows en Linux) zijn
+  Terugnemen, Opnieuw uitvoeren en Nieuwe partij.
 - Staat de evaluatie aan, dan staat die naast elke regel van de
   zetgeschiedenis. Na een analyse heeft elke regel zijn evaluatie en
   dragen de opvallende zetten hun teken (?!, ?, ??).
@@ -33,8 +36,9 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 
 - **Hint** markeert de beste zet op het bord en noemt onder de knoppen
   andere goede zetten.
-- Na elke zet van jou tegen een engine wordt een zwakke zet aangeduid als
-  onnauwkeurigheid, fout of blunder, met het verlies in pionnen.
+- Staat de evaluatie aan, dan wordt na elke zet van jou tegen een engine
+  een zwakke zet aangeduid als onnauwkeurigheid, fout of blunder, met het
+  verlies in pionnen.
 - **Evaluatie tonen** toont het oordeel van de engine over de stelling,
   in pionnen, vanuit wit gezien: plus is goed voor wit. Standaard staat
   het uit.
@@ -44,7 +48,9 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   training of niet –, dan noemt het overzicht de lijn en haar laatste
   zet, beoordeelt die zetten niet en zegt waar je eerste fout na de lijn
   kwam, of dat er geen was: of je alleen de zetten kent of ook weet hoe
-  het daarna verdergaat.
+  het daarna verdergaat. Zolang die loopt, wachten het bord, Terugnemen,
+  Opnieuw uitvoeren en de zetgeschiedenis; tik of klik op de voortgang
+  onder de knoppen om haar te annuleren.
 - **Fouten oefenen** in dat overzicht zet elk van je fouten en blunders
   als puzzel neer: de stelling vóór de laatste zet van de tegenstander,
   die zet, en dan zoek je een betere zet dan de jouwe. Een van de drie

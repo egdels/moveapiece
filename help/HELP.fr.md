@@ -9,11 +9,11 @@ souvient pour la prochaine fois.
 - **Nouvelle partie** (le premier bouton) choisit l’adversaire :
   Stockfish, Maia, une deuxième personne devant le même écran,
   l’Entraînement d’ouvertures ou les Problèmes. Vous y choisissez aussi
-  la couleur et la force.
+  la couleur, et dans l’application Android aussi la force.
 - **Stockfish** joue avec une force Elo de 1320 à 3190. **Maia** joue
   comme un joueur humain du classement choisi, de 800 à 2400, erreurs
-  comprises. Sur ordinateur, la force peut aussi être modifiée en cours
-  de partie avec le curseur à côté de l’échiquier.
+  comprises. Dans l’application de bureau, la force se règle avec le
+  curseur à côté de l’échiquier, aussi en cours de partie.
 - Pour jouer, touchez ou cliquez une pièce, puis sa case d’arrivée. Un
   pion qui atteint la dernière rangée demande en quelle pièce il se
   transforme.
@@ -29,7 +29,8 @@ souvient pour la prochaine fois.
 - Tant qu’une position antérieure est sur l’échiquier, la ligne d’état
   l’indique ; un coup joué là supprime les coups suivants. Dans
   l’application de bureau, les flèches gauche et droite parcourent les
-  coups.
+  coups, et Cmd+Z, Cmd+Maj+Z et Cmd+N (Ctrl sous Windows et Linux)
+  correspondent à Annuler, Rétablir et Nouvelle partie.
 - Quand l’évaluation est activée, elle figure à côté de chaque ligne de
   l’historique. Après une analyse, chaque ligne a son évaluation et les
   coups relevés portent leur signe (?!, ?, ??).
@@ -38,8 +39,9 @@ souvient pour la prochaine fois.
 
 - **Indice** marque le meilleur coup sur l’échiquier et cite d’autres
   bons coups sous les boutons.
-- Après chacun de vos coups contre un moteur, un coup faible est signalé
-  comme imprécision, erreur ou gaffe, avec la perte en pions.
+- Quand l’évaluation est activée, après chacun de vos coups contre un
+  moteur, un coup faible est signalé comme imprécision, erreur ou gaffe,
+  avec la perte en pions.
 - **Afficher l’évaluation** montre l’appréciation de la position par le
   moteur, en pions, du point de vue des Blancs : un plus est bon pour les
   Blancs. Elle est désactivée par défaut.
@@ -50,6 +52,9 @@ souvient pour la prochaine fois.
   ne note pas ces coups et dit où est venue votre première erreur après la
   ligne, ou qu’il n’y en a pas eu : connaissez-vous seulement les coups,
   ou aussi la suite ?
+  Pendant l’analyse, l’échiquier, Annuler, Rétablir et l’historique
+  attendent. Touchez ou cliquez sa progression sous les boutons pour
+  l’arrêter.
 - **S’entraîner sur les erreurs** dans ce rapport présente chacune de vos
   erreurs et gaffes comme un problème : la position avant le dernier coup
   de l’adversaire, ce coup, puis vous trouvez un meilleur coup que le
