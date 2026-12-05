@@ -8,11 +8,12 @@ nächste Mal.
 
 - **Neue Partie** (der erste Knopf) wählt den Gegner: Stockfish, Maia,
   eine zweite Person am selben Bildschirm, das Eröffnungstraining oder
-  Puzzles. Dort wählst du auch Farbe und Spielstärke.
+  Puzzles. Dort wählst du auch die Farbe, in der Android-App auch die
+  Spielstärke.
 - **Stockfish** spielt mit einer Elo-Stärke von 1320 bis 3190. **Maia**
   spielt wie ein menschlicher Spieler mit der gewählten Wertung, von 800
-  bis 2400, Fehler inklusive. Auf dem Desktop lässt sich die Stärke
-  während der Partie auch mit dem Schieberegler neben dem Brett ändern.
+  bis 2400, Fehler inklusive. In der Desktop-App stellst du die Stärke
+  mit dem Schieberegler neben dem Brett ein, auch während der Partie.
 - Zum Ziehen tippst oder klickst du eine Figur an und dann ihr Zielfeld.
   Erreicht ein Bauer die letzte Reihe, fragt die App, welche Figur er
   wird.
@@ -26,7 +27,9 @@ nächste Mal.
   wiederherstellen oder einem anderen Zug im Verlauf.
 - Solange eine frühere Stellung auf dem Brett steht, sagt die Statuszeile
   das; ein Zug, den du dort machst, verwirft die Züge danach. In der
-  Desktop-App gehen die Pfeiltasten links und rechts durch die Züge.
+  Desktop-App gehen die Pfeiltasten links und rechts durch die Züge, und
+  Cmd+Z, Cmd+Umschalt+Z und Cmd+N (unter Windows und Linux Strg) sind
+  Zurücknehmen, Wiederherstellen und Neue Partie.
 - Ist die Bewertung eingeschaltet, steht sie neben jeder Zeile des
   Zugverlaufs. Nach einer Analyse hat jede Zeile ihre Bewertung, und die
   auffälligen Züge tragen ihr Zeichen (?!, ?, ??).
@@ -35,8 +38,9 @@ nächste Mal.
 
 - **Tipp** markiert den besten Zug auf dem Brett und nennt unter den
   Knöpfen weitere gute Züge.
-- Nach jedem deiner Züge gegen eine Engine wird ein schwacher Zug als
-  Ungenauigkeit, Fehler oder Patzer benannt, mit dem Verlust in Bauern.
+- Ist die Bewertung eingeschaltet, wird nach jedem deiner Züge gegen eine
+  Engine ein schwacher Zug als Ungenauigkeit, Fehler oder Patzer benannt,
+  mit dem Verlust in Bauern.
 - **Bewertung anzeigen** zeigt die Einschätzung der Stellung durch die
   Engine in Bauern, aus Sicht von Weiß: Plus ist gut für Weiß.
   Standardmäßig ist sie aus.
@@ -46,7 +50,9 @@ nächste Mal.
   oder nicht –, nennt der Bericht die Linie und ihren letzten Zug, lässt
   diese Züge unbewertet und sagt, wo dein erster Fehler nach der Linie
   kam oder dass es keinen gab: ob du nur die Züge kennst oder auch weißt,
-  wie es danach weitergeht.
+  wie es danach weitergeht. Solange sie läuft, warten das Brett,
+  Zurücknehmen, Wiederherstellen und der Zugverlauf; ein Tippen oder
+  Klicken auf ihren Fortschritt unter den Knöpfen bricht sie ab.
 - **Fehler üben** in diesem Bericht stellt jeden deiner Fehler und Patzer
   als Puzzle: die Stellung vor dem letzten Zug des Gegners, dieser Zug,
   dann findest du einen besseren als deinen. Einer der drei besten Züge

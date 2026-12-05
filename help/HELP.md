@@ -7,11 +7,11 @@ the New Game dialog, and the app remembers it for next time.
 
 - **New Game** (the first button) picks the opponent: Stockfish, Maia, a
   second person at the same screen, the Opening Trainer, or Puzzles.
-  Choose your color and the strength there.
+  Choose your color there; in the Android app the strength too.
 - **Stockfish** plays at an Elo strength from 1320 to 3190. **Maia**
   plays like a human player of the chosen rating, from 800 to 2400,
-  mistakes included. On the desktop the strength can also be changed with
-  the slider next to the board during a game.
+  mistakes included. In the desktop app the strength is set with the
+  slider next to the board, also during a game.
 - To move, tap or click a piece and then its target square. A pawn that
   reaches the last rank asks which piece it becomes.
 - **Undo** and **Redo** step through the moves; against an engine, Undo
@@ -23,7 +23,9 @@ the New Game dialog, and the app remembers it for next time.
   move is only shown: go on with Redo or another move of the history.
 - While an earlier position is on the board, the status line says so; a
   move you make there drops the moves that followed. In the desktop app
-  the left and right arrow keys go through the moves.
+  the left and right arrow keys go through the moves, and Cmd+Z,
+  Cmd+Shift+Z and Cmd+N (Ctrl on Windows and Linux) are Undo, Redo and
+  New Game.
 - With the evaluation switched on, the score stands beside each row of the
   move history. After an analysis every row has its score, and the graded
   moves carry their mark (?!, ?, ??).
@@ -32,8 +34,9 @@ the New Game dialog, and the app remembers it for next time.
 
 - **Hint** marks the best move on the board and lists other good moves
   under the buttons.
-- After each of your moves against an engine, a weak move is named as
-  inaccuracy, mistake or blunder, with the loss in pawns.
+- With the evaluation switched on, after each of your moves against an
+  engine a weak move is named as inaccuracy, mistake or blunder, with the
+  loss in pawns.
 - **Show evaluation** shows the engine's assessment of the position in
   pawns, from White's point of view: plus is good for White. It is off by
   default.
@@ -43,7 +46,8 @@ the New Game dialog, and the app remembers it for next time.
   report names the line and its last move, leaves those moves ungraded,
   and says where your first mistake after the line came, or that there
   was none: whether you know only the moves or also what to do after
-  them.
+  them. While it runs, the board, Undo, Redo and the move history wait;
+  tap or click its progress under the buttons to cancel it.
 - **Practice Mistakes** in that report sets each of your mistakes and
   blunders as a puzzle: the position before the opponent's last move,
   that move, then you find a better move than the one you played. One of
