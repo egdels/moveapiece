@@ -5,6 +5,7 @@
 
 package de.schliweb.moveapiece.ui;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -52,9 +53,7 @@ public class OpeningLibraryActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        Configuration english = new Configuration(getResources().getConfiguration());
-        english.setLocale(Locale.ENGLISH);
-        Context englishContext = createConfigurationContext(english);
+        Context englishContext = englishContext();
         for (OpeningLine opening : OpeningRepository.ALL) {
             for (OpeningLine line : OpeningVariations.library(opening)) {
                 List<String> names = new ArrayList<>();
@@ -97,6 +96,18 @@ public class OpeningLibraryActivity extends AppCompatActivity {
     public boolean onSupportNavigateUp() {
         finish();
         return true;
+    }
+
+    /**
+     * A context with the app's English names. English is the default resource set ({@code
+     * values/}), which every APK and every split of an app bundle carries, so no language has to be
+     * downloaded for it.
+     */
+    @SuppressLint("AppBundleLocaleChanges")
+    private Context englishContext() {
+        Configuration english = new Configuration(getResources().getConfiguration());
+        english.setLocale(Locale.ENGLISH);
+        return createConfigurationContext(english);
     }
 
     private void applyFilter(String query) {
