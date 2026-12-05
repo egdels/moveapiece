@@ -33,11 +33,16 @@ la próxima vez.
 - Con la evaluación activada, esta aparece junto a cada fila del
   historial. Tras un análisis cada fila tiene su evaluación, y las jugadas
   señaladas llevan su marca (?!, ?, ??).
+- El historial, el informe, las pistas y los nombres de las aperturas
+  escriben las jugadas con las letras de pieza R, D, T, A, C; los
+  archivos PGN conservan las letras inglesas.
 
 ## Ayuda durante la partida
 
-- **Pista** marca la mejor jugada en el tablero y muestra otras buenas
-  jugadas debajo de los botones.
+- **Pista** marca la mejor jugada en el tablero. Debajo de los botones
+  muestra otras jugadas casi igual de buenas, si las hay. Con la
+  evaluación activada, cada una lleva su evaluación desde el punto de
+  vista de las blancas, un mate como #N.
 - Con la evaluación activada, después de cada una de tus jugadas contra
   un motor, una jugada débil se señala como imprecisión, error o error
   garrafal, con la pérdida en peones.
@@ -167,12 +172,18 @@ la próxima vez.
 
 ## Guardar y cargar partidas
 
-- **Exportar PGN** en el menú entrega la partida actual en formato PGN,
-  el que leen otros programas de ajedrez: en Android a la aplicación que
-  elijas, en el escritorio como archivo.
-- **Importar PGN** abre un archivo PGN. Si contiene varias partidas,
-  elige una. La partida se carga en su última jugada; Deshacer jugada la
-  recorre hacia atrás, y puedes seguir jugando desde cualquier punto.
+- **Exportar PGN** en el menú entrega la partida entera en formato PGN,
+  el que leen otros programas de ajedrez, también mientras hay una
+  posición anterior en el tablero: en Android a la aplicación que elijas,
+  en el escritorio como archivo. En Android, **Guardar PGN como archivo**
+  la guarda en el lugar que elijas. Una partida importada conserva sus
+  jugadores, evento, fecha y resultado.
+- **Importar PGN** abre un archivo PGN; si hay una partida en curso,
+  pregunta antes, porque la partida importada la sustituye. Si el archivo
+  contiene varias partidas, elige una. La partida se carga en su última
+  jugada; Deshacer jugada la recorre hacia atrás, y puedes seguir jugando
+  desde cualquier punto. Un archivo cuya posición no se puede jugar, por
+  ejemplo sin rey, se rechaza con una nota.
 
 ## Tableros electrónicos
 
@@ -181,7 +192,8 @@ por Bluetooth.
 
 - Enciende el tablero y pulsa el botón del tablero (junto a Pista). Elige
   tu tablero de la lista; la aplicación reconoce el tipo por sí sola. En
-  Android, permite el acceso Bluetooth cuando se pida.
+  Android, permite el acceso Bluetooth cuando se pida; si el Bluetooth
+  está desactivado, la aplicación pide activarlo.
 - Las jugadas hechas en el tablero aparecen en la pantalla, y la
   respuesta del rival se ilumina en el tablero: hazla allí. Puedes seguir
   moviendo en la pantalla al mismo tiempo.

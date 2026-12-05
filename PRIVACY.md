@@ -1,7 +1,7 @@
 # Privacy Policy
 
 *MoveAPiece for Android and desktop (Windows, macOS, Linux). Effective
-2026-11-29. Both apps show this text in their menu.*
+2026-12-05. Both apps show this text in their menu.*
 
 ## Who is responsible
 
@@ -37,20 +37,23 @@ app never opens a network connection either.
   reset the puzzle rating.
 - **The game in progress**: its moves, opponent and colour, the opening
   line you are training and how far you got, or the puzzle you are
-  solving, so it picks up where it was when you open the app again. It is
-  stored next to the settings and deleted when the game or the opening
-  line ends; after a puzzle only puzzle mode itself is kept, so the next
-  start goes on with a new puzzle.
+  solving, so it picks up where it was when you open the app again. For a
+  game imported from a PGN file this includes the names, event, site,
+  date and result the file gave it. It is stored next to the settings and
+  deleted when the opening line ends or a new game replaces it; the
+  desktop app also deletes a finished game, the Android app keeps it until
+  the next one so that it can still be analysed. After a puzzle only
+  puzzle mode itself is kept, so the next start goes on with a new puzzle.
 - **The chess engine's network file**: on Android, Stockfish's evaluation
   network is unpacked from the app into its private storage on first
   start.
-- **Games you export** in PGN, only when you ask for it: on the desktop
-  as a file where you choose to save it, on Android handed to the app you
-  pick in the system's share dialog.
+- **Games you export** in PGN, only when you ask for it: as a file where
+  you choose to save it, or on Android handed to the app you pick in the
+  system's share dialog.
 
 Nothing else is written. Uninstalling the Android app removes its settings
 and files; exported games stay where you put them. The Android system
-may include the app's settings in a device backup you have set up with
+may include the app's settings, progress and saved game in a device backup you have set up with
 Google, under the terms of that backup service, not of MoveAPiece.
 
 ## What the app reads

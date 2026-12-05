@@ -31,11 +31,16 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 - Staat de evaluatie aan, dan staat die naast elke regel van de
   zetgeschiedenis. Na een analyse heeft elke regel zijn evaluatie en
   dragen de opvallende zetten hun teken (?!, ?, ??).
+- De zetgeschiedenis, het overzicht, de hints en de openingsnamen
+  schrijven zetten met de stukletters K, D, T, L, P; PGN-bestanden houden
+  de Engelse letters.
 
 ## Hulp tijdens de partij
 
-- **Hint** markeert de beste zet op het bord en noemt onder de knoppen
-  andere goede zetten.
+- **Hint** markeert de beste zet op het bord. Onder de knoppen noemt hij
+  andere zetten die ongeveer even goed zijn, als die er zijn. Staat de
+  evaluatie aan, dan staat bij elke zet de evaluatie vanuit wit gezien,
+  een mat als #N.
 - Staat de evaluatie aan, dan wordt na elke zet van jou tegen een engine
   een zwakke zet aangeduid als onnauwkeurigheid, fout of blunder, met het
   verlies in pionnen.
@@ -160,12 +165,18 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 
 ## Partijen opslaan en laden
 
-- **PGN exporteren** in het menu geeft de huidige partij door in PGN, het
-  formaat dat andere schaakprogramma's lezen: op Android aan een app naar
-  keuze, op de desktop als bestand.
-- **PGN importeren** opent een PGN-bestand. Staan er meerdere partijen
-  in, kies er dan een. De partij wordt bij de laatste zet geladen; Zet
-  terugnemen loopt erdoor terug, en je kunt op elk punt verder spelen.
+- **PGN exporteren** in het menu geeft de hele partij door in PGN, het
+  formaat dat andere schaakprogramma's lezen, ook als er een eerdere
+  stelling op het bord staat: op Android aan een app naar keuze, op de
+  desktop als bestand. Op Android slaat **PGN als bestand opslaan** haar
+  op een plek naar keuze op. Een geïmporteerde partij houdt haar spelers,
+  evenement, datum en uitslag.
+- **PGN importeren** opent een PGN-bestand; loopt er een partij, dan
+  vraagt de app eerst, want de geïmporteerde partij vervangt haar. Staan
+  er meerdere partijen in het bestand, kies er dan een. De partij wordt
+  bij de laatste zet geladen; Zet terugnemen loopt erdoor terug, en je
+  kunt op elk punt verder spelen. Een bestand waarvan de stelling niet te
+  spelen is, bijvoorbeeld zonder koning, wordt met een melding geweigerd.
 
 ## Elektronische borden
 
@@ -174,7 +185,8 @@ via Bluetooth.
 
 - Zet het bord aan en druk op de bordknop (naast Hint). Kies je bord uit
   de lijst; de app herkent het type zelf. Sta op Android
-  Bluetooth-toegang toe als daarom gevraagd wordt.
+  Bluetooth-toegang toe als daarom gevraagd wordt; staat Bluetooth uit,
+  dan vraagt de app om het aan te zetten.
 - Zetten op het bord verschijnen op het scherm, en het antwoord van de
   tegenstander licht op het bord op: voer het daar uit. Op het scherm kun
   je tegelijk gewoon zetten.

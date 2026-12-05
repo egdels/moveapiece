@@ -34,11 +34,16 @@ successiva.
 - Con la valutazione attiva, questa compare accanto a ogni riga della
   cronologia. Dopo un’analisi ogni riga ha la sua valutazione e le mosse
   segnalate portano il loro segno (?!, ?, ??).
+- La cronologia, il rapporto, i suggerimenti e i nomi delle aperture
+  scrivono le mosse con le lettere dei pezzi R, D, T, A, C; i file PGN
+  mantengono le lettere inglesi.
 
 ## Aiuto durante la partita
 
-- **Suggerimento** evidenzia la mossa migliore sulla scacchiera e
-  elenca altre buone mosse sotto i pulsanti.
+- **Suggerimento** evidenzia la mossa migliore sulla scacchiera. Sotto i
+  pulsanti elenca altre mosse quasi altrettanto buone, se ce ne sono. Con
+  la valutazione attiva, ognuna mostra la sua valutazione dal punto di
+  vista del Bianco, un matto come #N.
 - Con la valutazione attiva, dopo ogni tua mossa contro un motore, una
   mossa debole viene indicata come imprecisione, errore o errore grave,
   con la perdita in pedoni.
@@ -166,13 +171,18 @@ successiva.
 
 ## Salvare e caricare partite
 
-- **Esporta PGN** nel menu passa la partita in corso in formato PGN,
-  quello letto dagli altri programmi di scacchi: su Android a un’app a tua
-  scelta, sul desktop come file.
-- **Importa PGN** apre un file PGN. Se contiene più partite, scegline
-  una. La partita viene caricata all’ultima mossa; Annulla mossa la
-  ripercorre all’indietro, e puoi continuare a giocare da qualsiasi
-  punto.
+- **Esporta PGN** nel menu passa l’intera partita in formato PGN, quello
+  letto dagli altri programmi di scacchi, anche mentre sulla scacchiera
+  c’è una posizione precedente: su Android a un’app a tua scelta, sul
+  desktop come file. Su Android, **Salva PGN come file** la salva nel
+  posto che scegli. Una partita importata conserva giocatori, evento, data
+  e risultato.
+- **Importa PGN** apre un file PGN; se c’è una partita in corso, prima
+  chiede conferma, perché la partita importata la sostituisce. Se il file
+  contiene più partite, scegline una. La partita viene caricata
+  all’ultima mossa; Annulla mossa la ripercorre all’indietro, e puoi
+  continuare a giocare da qualsiasi punto. Un file la cui posizione non si
+  può giocare, per esempio senza re, viene rifiutato con una nota.
 
 ## Scacchiere elettroniche
 
@@ -182,7 +192,7 @@ tramite Bluetooth.
 - Accendi la scacchiera e premi il pulsante della scacchiera (accanto a
   Suggerimento). Scegli la tua scacchiera dall’elenco; l’app ne riconosce
   il tipo da sola. Su Android, consenti l’accesso Bluetooth quando
-  richiesto.
+  richiesto; se il Bluetooth è spento, l’app chiede di accenderlo.
 - Le mosse fatte sulla scacchiera compaiono sullo schermo, e la risposta
   dell’avversario si illumina sulla scacchiera: eseguila lì. Puoi
   continuare a muovere anche sullo schermo.

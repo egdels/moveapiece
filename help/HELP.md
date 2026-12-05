@@ -29,11 +29,15 @@ the New Game dialog, and the app remembers it for next time.
 - With the evaluation switched on, the score stands beside each row of the
   move history. After an analysis every row has its score, and the graded
   moves carry their mark (?!, ?, ??).
+- The move history, the report, hints and opening names write moves with
+  the piece letters K, Q, R, B, N.
 
 ## Help during a game
 
-- **Hint** marks the best move on the board and lists other good moves
-  under the buttons.
+- **Hint** marks the best move on the board. Under the buttons it lists
+  other moves that are about as good, if there are any. With the
+  evaluation on, each shows its score from White's point of view, a mate
+  as #N.
 - With the evaluation switched on, after each of your moves against an
   engine a weak move is named as inaccuracy, mistake or blunder, with the
   loss in pawns.
@@ -150,12 +154,16 @@ the New Game dialog, and the app remembers it for next time.
 
 ## Saving and loading games
 
-- **Export PGN** in the menu passes the current game on in PGN, the
-  standard format other chess programs read: on Android to an app of your
-  choice, on the desktop as a file.
-- **Import PGN** opens a PGN file. If it holds several games, choose one.
-  The game is loaded at its last move; Undo steps back through it, and
-  you can play on from any point.
+- **Export PGN** in the menu passes the whole game on in PGN, the
+  standard format other chess programs read, even while an earlier
+  position is on the board: on Android to an app of your choice, on the
+  desktop as a file. On Android, **Save PGN as File** saves it to a place
+  you choose. An imported game keeps its players, event, date and result.
+- **Import PGN** opens a PGN file; if a game is in progress, it asks
+  first, since the imported game replaces it. If the file holds several
+  games, choose one. The game is loaded at its last move; Undo steps back
+  through it, and you can play on from any point. A file whose position
+  cannot be played, such as one without a king, is refused with a note.
 
 ## Electronic boards
 
@@ -164,7 +172,8 @@ Go over Bluetooth.
 
 - Switch the board on and press the board button (next to Hint). Pick
   your board from the list; the app recognizes the type by itself. On
-  Android, allow Bluetooth access when asked.
+  Android, allow Bluetooth access when asked; if Bluetooth is off, the app
+  asks to switch it on.
 - Moves made on the board appear on the screen, and the opponent's reply
   lights up on the board: make it there. You can still move on the screen
   at the same time.

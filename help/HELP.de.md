@@ -33,11 +33,16 @@ nächste Mal.
 - Ist die Bewertung eingeschaltet, steht sie neben jeder Zeile des
   Zugverlaufs. Nach einer Analyse hat jede Zeile ihre Bewertung, und die
   auffälligen Züge tragen ihr Zeichen (?!, ?, ??).
+- Zugverlauf, Bericht, Tipps und Eröffnungsnamen schreiben die Züge mit
+  den Figurenbuchstaben K, D, T, L, S; PGN-Dateien behalten die
+  englischen Buchstaben.
 
 ## Hilfe während der Partie
 
-- **Tipp** markiert den besten Zug auf dem Brett und nennt unter den
-  Knöpfen weitere gute Züge.
+- **Tipp** markiert den besten Zug auf dem Brett. Unter den Knöpfen
+  nennt er andere Züge, die etwa gleich gut sind, falls es welche gibt.
+  Ist die Bewertung eingeschaltet, steht bei jedem seine Bewertung aus
+  Sicht von Weiß, ein Matt als #N.
 - Ist die Bewertung eingeschaltet, wird nach jedem deiner Züge gegen eine
   Engine ein schwacher Zug als Ungenauigkeit, Fehler oder Patzer benannt,
   mit dem Verlust in Bauern.
@@ -166,13 +171,18 @@ nächste Mal.
 
 ## Partien speichern und laden
 
-- **PGN exportieren** im Menü gibt die aktuelle Partie im PGN-Format
-  weiter, das andere Schachprogramme lesen: unter Android an eine App
-  deiner Wahl, auf dem Desktop als Datei.
-- **PGN importieren** öffnet eine PGN-Datei. Enthält sie mehrere
-  Partien, wählst du eine aus. Die Partie wird mit ihrem letzten Zug
-  geladen; Zug zurücknehmen geht durch sie zurück, und du kannst an jeder
-  Stelle weiterspielen.
+- **PGN exportieren** im Menü gibt die ganze Partie im PGN-Format
+  weiter, das andere Schachprogramme lesen, auch wenn gerade eine frühere
+  Stellung auf dem Brett steht: unter Android an eine App deiner Wahl, auf
+  dem Desktop als Datei. Unter Android speichert **PGN als Datei
+  speichern** sie an einem Ort deiner Wahl. Eine importierte Partie
+  behält ihre Spieler, Veranstaltung, Datum und Ergebnis.
+- **PGN importieren** öffnet eine PGN-Datei; läuft eine Partie, fragt die
+  App vorher, denn die importierte Partie ersetzt sie. Enthält die Datei
+  mehrere Partien, wählst du eine aus. Die Partie wird mit ihrem letzten
+  Zug geladen; Zug zurücknehmen geht durch sie zurück, und du kannst an
+  jeder Stelle weiterspielen. Eine Datei, deren Stellung sich nicht
+  spielen lässt, etwa ohne König, wird mit einem Hinweis abgelehnt.
 
 ## Elektronische Bretter
 
@@ -181,7 +191,8 @@ Pro und Go über Bluetooth.
 
 - Schalte das Brett ein und drücke den Brett-Knopf (neben Tipp). Wähle
   dein Brett aus der Liste; den Typ erkennt die App selbst. Unter Android
-  erlaube den Bluetooth-Zugriff, wenn danach gefragt wird.
+  erlaube den Bluetooth-Zugriff, wenn danach gefragt wird; ist Bluetooth
+  aus, fragt die App, ob sie es einschalten soll.
 - Züge auf dem Brett erscheinen auf dem Bildschirm, und die Antwort des
   Gegners leuchtet auf dem Brett auf: Führe sie dort aus. Auf dem
   Bildschirm kannst du gleichzeitig weiter ziehen.

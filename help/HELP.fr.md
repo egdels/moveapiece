@@ -34,11 +34,16 @@ souvient pour la prochaine fois.
 - Quand l’évaluation est activée, elle figure à côté de chaque ligne de
   l’historique. Après une analyse, chaque ligne a son évaluation et les
   coups relevés portent leur signe (?!, ?, ??).
+- L’historique, le rapport, les indices et les noms d’ouvertures notent
+  les coups avec les lettres de pièces R, D, T, F, C ; les fichiers PGN
+  gardent les lettres anglaises.
 
 ## Aide pendant la partie
 
-- **Indice** marque le meilleur coup sur l’échiquier et cite d’autres
-  bons coups sous les boutons.
+- **Indice** marque le meilleur coup sur l’échiquier. Sous les boutons,
+  il cite d’autres coups presque aussi bons, s’il y en a. Quand
+  l’évaluation est activée, chacun porte son évaluation du point de vue
+  des Blancs, un mat sous la forme #N.
 - Quand l’évaluation est activée, après chacun de vos coups contre un
   moteur, un coup faible est signalé comme imprécision, erreur ou gaffe,
   avec la perte en pions.
@@ -174,13 +179,19 @@ souvient pour la prochaine fois.
 
 ## Enregistrer et charger des parties
 
-- **Exporter en PGN** dans le menu transmet la partie en cours au format
-  PGN, que lisent les autres programmes d’échecs : sous Android à
-  l’application de votre choix, sur ordinateur sous forme de fichier.
-- **Importer un PGN** ouvre un fichier PGN. S’il contient plusieurs
-  parties, choisissez-en une. La partie est chargée à son dernier coup ;
-  Annuler le coup la parcourt à rebours, et vous pouvez reprendre le jeu
-  à tout moment.
+- **Exporter en PGN** dans le menu transmet la partie entière au format
+  PGN, que lisent les autres programmes d’échecs, même quand une position
+  antérieure est sur l’échiquier : sous Android à l’application de votre
+  choix, sur ordinateur sous forme de fichier. Sous Android,
+  **Enregistrer le PGN dans un fichier** l’enregistre à l’endroit de votre
+  choix. Une partie importée garde ses joueurs, son événement, sa date et
+  son résultat.
+- **Importer un PGN** ouvre un fichier PGN ; si une partie est en cours,
+  l’application demande d’abord, car la partie importée la remplace. Si
+  le fichier contient plusieurs parties, choisissez-en une. La partie est
+  chargée à son dernier coup ; Annuler le coup la parcourt à rebours, et
+  vous pouvez reprendre le jeu à tout moment. Un fichier dont la position
+  ne peut pas être jouée, par exemple sans roi, est refusé avec une note.
 
 ## Échiquiers électroniques
 
@@ -190,7 +201,8 @@ et Go via Bluetooth.
 - Allumez l’échiquier et appuyez sur le bouton de l’échiquier (à côté
   d’Indice). Choisissez votre échiquier dans la liste ; l’application en
   reconnaît le type toute seule. Sous Android, autorisez l’accès
-  Bluetooth lorsqu’il est demandé.
+  Bluetooth lorsqu’il est demandé ; si le Bluetooth est désactivé,
+  l’application propose de l’activer.
 - Les coups joués sur l’échiquier apparaissent à l’écran, et la réponse
   de l’adversaire s’allume sur l’échiquier : jouez-la là. Vous pouvez
   toujours jouer à l’écran en même temps.
