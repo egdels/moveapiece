@@ -11,4 +11,25 @@
     <string name="dialog_replace_game_title">¿Reemplazar la partida actual?</string>
     <string name="dialog_replace_game_message">La partida en curso no se conserva.</string>
     <string name="action_replace">Reemplazar</string>
+    <string name="board_bluetooth_off">El Bluetooth está desactivado</string>
+    <string name="board_no_board_found">No se encontró ningún tablero. ¿Está encendido y cerca?</string>
+    <string name="board_permission_settings_message">Para conectar un tablero, la aplicación necesita el permiso de dispositivos cercanos. Puedes concederlo en los ajustes de la aplicación.</string>
+    <string name="action_open_settings">Abrir ajustes</string>
+    <string name="board_error_connect">No se pudo conectar el tablero</string>
+    <string name="board_error_lost">Se perdió la conexión con el tablero</string>
+    <string name="board_error_unsupported">Este dispositivo no es un tablero compatible</string>
+    <string name="board_error_communication">El tablero no respondió como se esperaba</string>
+    <string name="piece_letters" translatable="true">RDTAC</string>
+    <string name="spoken_king">rey</string>
+    <string name="spoken_queen">dama</string>
+    <string name="spoken_rook">torre</string>
+    <string name="spoken_bishop">alfil</string>
+    <string name="spoken_knight">caballo</string>
+    <string name="spoken_takes">captura</string>
+    <string name="spoken_check">jaque</string>
+    <string name="spoken_mate">jaque mate</string>
+    <string name="spoken_castles_short">enroque corto</string>
+    <string name="spoken_castles_long">enroque largo</string>
+    <string name="spoken_promotes">corona</string>
+    <string name="spoken_score_format">evaluación %1$s</string>
 </resources>

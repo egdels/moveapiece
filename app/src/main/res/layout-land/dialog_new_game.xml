@@ -13,6 +13,7 @@
      and MainActivity#updateDialogVisibility work unchanged. The ScrollView
      stays as a last resort for extreme cases (multi-window, huge fonts). -->
 <ScrollView
+    android:scrollIndicators="top|bottom"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -136,14 +137,15 @@
 
     <TextView
         android:id="@+id/strengthLabel"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
         android:textAppearance="?attr/textAppearanceLabelLarge"
         tools:text="Elo: 1500"
         app:layout_constraintTop_toBottomOf="@id/colorGroup"
-        app:layout_constraintStart_toEndOf="@id/columnGuideline" />
+        app:layout_constraintStart_toEndOf="@id/columnGuideline"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <SeekBar
         android:id="@+id/strengthSeekBar"
@@ -158,7 +160,7 @@
 
     <TextView
         android:id="@+id/maiaRatingLabel"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
@@ -166,7 +168,8 @@
         android:visibility="gone"
         tools:text="Maia rating: 1500"
         app:layout_constraintTop_toBottomOf="@id/colorGroup"
-        app:layout_constraintStart_toEndOf="@id/columnGuideline" />
+        app:layout_constraintStart_toEndOf="@id/columnGuideline"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- 17 discrete steps, index into MaiaRatings.ALL - see the portrait
          layout's note. -->

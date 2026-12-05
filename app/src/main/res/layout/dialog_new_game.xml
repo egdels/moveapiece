@@ -5,6 +5,7 @@
      own) - without it, the bottom fields get silently clipped instead of
      reachable. -->
 <ScrollView
+    android:scrollIndicators="top|bottom"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -114,13 +115,14 @@
 
     <TextView
         android:id="@+id/strengthLabel"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:textAppearance="?attr/textAppearanceLabelLarge"
         tools:text="Elo: 1500"
         app:layout_constraintTop_toBottomOf="@id/colorGroup"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <SeekBar
         android:id="@+id/strengthSeekBar"
@@ -134,14 +136,15 @@
 
     <TextView
         android:id="@+id/maiaRatingLabel"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:textAppearance="?attr/textAppearanceLabelLarge"
         android:visibility="gone"
         tools:text="Maia rating: 1500"
         app:layout_constraintTop_toBottomOf="@id/colorGroup"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- 17 discrete steps (800-2400 in 100s, see MaiaRatings.ALL) - max is a count-1 index into
          that list, not a rating value itself, so onProgressChanged must map it back via

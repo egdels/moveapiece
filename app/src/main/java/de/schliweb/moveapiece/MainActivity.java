@@ -259,6 +259,7 @@ public class MainActivity extends AppCompatActivity
     private String boardDeviceName;
 
     private ActivityResultLauncher<String[]> blePermissionLauncher;
+    private ActivityResultLauncher<Intent> bluetoothEnableLauncher;
     private ActivityResultLauncher<String> pgnImportLauncher;
     private ActivityResultLauncher<String> pgnSaveLauncher;
 
@@ -429,13 +430,23 @@ public class MainActivity extends AppCompatActivity
                         new ActivityResultContracts.RequestMultiplePermissions(),
                         grantResults -> {
                             if (BlePermissions.allGranted(this)) {
-                                showPegasusScanDialog();
+                                onPegasusButtonClicked();
+                            } else if (blePermissionDeniedForGood()) {
+                                showBlePermissionSettingsDialog();
                             } else {
                                 Toast.makeText(
                                                 this,
                                                 R.string.pegasus_permission_required,
                                                 Toast.LENGTH_SHORT)
                                         .show();
+                            }
+                        });
+        bluetoothEnableLauncher =
+                registerForActivityResult(
+                        new ActivityResultContracts.StartActivityForResult(),
+                        result -> {
+                            if (bluetoothOn()) {
+                                showPegasusScanDialog();
                             }
                         });
         pgnImportLauncher =
@@ -472,6 +483,8 @@ public class MainActivity extends AppCompatActivity
                         });
         // Back while practising a game's mistakes returns to that game rather than leaving the app.
         getOnBackPressedDispatcher().addCallback(this, practiceBack);
+        android.content.res.AssetManager assets = getAssets();
+        new Thread(() -> loadPuzzles(assets), "puzzle-load").start();
         boolean restored = restoreSavedGame();
         bindViews();
         startEngine();
@@ -825,6 +838,10 @@ public class MainActivity extends AppCompatActivity
         binding.boardView.setFlipped(boardFlipped);
         binding.boardView.setLastMove(lastMoveFrom, lastMoveTo);
         takeTapsOnMoveTable();
+        binding.getRoot()
+                .addOnLayoutChangeListener(
+                        (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                                limitBoardToFit());
 
         binding.newGameButton.setOnClickListener(v -> showNewGameDialog());
         binding.undoButton.setOnClickListener(v -> undo());
@@ -910,6 +927,31 @@ public class MainActivity extends AppCompatActivity
     private void reopenOnRotation(Dialog dialog, Runnable reopen) {
         reopenableDialog = dialog;
         reopenDialog = reopen;
+    }
+
+    /**
+     * Portrait: the board leaves the buttons below it and a few rows of the move list on the
+     * screen, also in a window that is nearly square, where its width alone would push them off.
+     */
+    private void limitBoardToFit() {
+        View root = binding.getRoot();
+        View board = binding.boardView;
+        View list = binding.moveListScroll;
+        if (list.getTop() < board.getBottom() || root.getHeight() == 0) {
+            return; // landscape: the moves stand beside the board
+        }
+        float density = getResources().getDisplayMetrics().density;
+        int below = list.getTop() - board.getBottom();
+        int minList = Math.round(72 * density);
+        int max = root.getHeight() - root.getPaddingBottom() - board.getTop() - below - minList;
+        // No limit while there is room to spare: the board takes its full width as before.
+        int wanted = max >= board.getWidth() + Math.round(24 * density) ? 0 : Math.max(max, 0);
+        root.post(
+                () -> {
+                    if (binding != null && binding.boardView == board) {
+                        binding.boardView.setMaxSize(wanted);
+                    }
+                });
     }
 
     /** Safe before {@link #bindViews} (a restored puzzle): bindViews applies it then. */
@@ -998,7 +1040,56 @@ public class MainActivity extends AppCompatActivity
             blePermissionLauncher.launch(BlePermissions.required());
             return;
         }
+        if (!bluetoothOn()) {
+            // The system's own request to switch it on, instead of a scan that cannot work.
+            try {
+                bluetoothEnableLauncher.launch(
+                        new Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE));
+            } catch (RuntimeException e) {
+                Toast.makeText(this, R.string.board_bluetooth_off, Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         showPegasusScanDialog();
+    }
+
+    private boolean bluetoothOn() {
+        android.bluetooth.BluetoothManager manager =
+                getSystemService(android.bluetooth.BluetoothManager.class);
+        android.bluetooth.BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
+        return adapter != null && adapter.isEnabled();
+    }
+
+    /** The system no longer asks: the permission was refused for good ("Don't allow" twice). */
+    private boolean blePermissionDeniedForGood() {
+        for (String permission : BlePermissions.required()) {
+            if (ContextCompat.checkSelfPermission(this, permission)
+                            != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    && !shouldShowRequestPermissionRationale(permission)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void showBlePermissionSettingsDialog() {
+        currentDialog =
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.pegasus_permission_required)
+                        .setMessage(R.string.board_permission_settings_message)
+                        .setPositiveButton(
+                                R.string.action_open_settings,
+                                (d, w) ->
+                                        startActivity(
+                                                new Intent(
+                                                        android.provider.Settings
+                                                                .ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                        Uri.fromParts(
+                                                                "package",
+                                                                getPackageName(),
+                                                                null))))
+                        .setNegativeButton(R.string.action_cancel, null)
+                        .show();
     }
 
     private void showPegasusScanDialog() {
@@ -1023,6 +1114,7 @@ public class MainActivity extends AppCompatActivity
                                 R.string.action_cancel, (dialog, which) -> board.stopScan())
                         .setOnDismissListener(dialog -> board.stopScan())
                         .show();
+        AlertDialog scanDialog = (AlertDialog) currentDialog;
 
         Toast.makeText(this, R.string.pegasus_scan_empty, Toast.LENGTH_SHORT).show();
         board.startScan(
@@ -1056,7 +1148,16 @@ public class MainActivity extends AppCompatActivity
 
                     @Override
                     public void onScanFinished() {
-                        // Dialog just stops growing; no action needed.
+                        runOnUiThread(
+                                () -> {
+                                    if (boardCount[0] == 0
+                                            && scanDialog.isShowing()
+                                            && !destroyed) {
+                                        // Said in the dialog itself, which stays for a device
+                                        // that is listed under another name.
+                                        scanDialog.setTitle(R.string.board_no_board_found);
+                                    }
+                                });
                     }
 
                     @Override
@@ -1069,17 +1170,23 @@ public class MainActivity extends AppCompatActivity
                             case PERMISSION_DENIED:
                                 messageRes = R.string.pegasus_permission_required;
                                 break;
+                            case BLUETOOTH_DISABLED:
+                                messageRes = R.string.board_bluetooth_off;
+                                break;
                             default:
                                 messageRes = R.string.pegasus_scan_failed;
                                 break;
                         }
                         runOnUiThread(
-                                () ->
-                                        Toast.makeText(
-                                                        MainActivity.this,
-                                                        messageRes,
-                                                        Toast.LENGTH_LONG)
-                                                .show());
+                                () -> {
+                                    if (destroyed) {
+                                        return;
+                                    }
+                                    // Nothing will be listed: the empty dialog goes.
+                                    scanDialog.dismiss();
+                                    Toast.makeText(MainActivity.this, messageRes, Toast.LENGTH_LONG)
+                                            .show();
+                                });
                     }
                 },
                 PEGASUS_SCAN_TIMEOUT_MS);
@@ -1664,11 +1771,22 @@ public class MainActivity extends AppCompatActivity
             Log.w(TAG, "No board type matched (" + error + "); keeping " + configured);
             applyBoardType(configured);
         }
-        Toast.makeText(
-                        this,
-                        getString(R.string.board_error_format, boardLabel(), error),
-                        Toast.LENGTH_SHORT)
-                .show();
+        Toast.makeText(this, transportErrorText(error), Toast.LENGTH_SHORT).show();
+    }
+
+    /** What went wrong with the board connection, in words rather than the error's name. */
+    private int transportErrorText(TransportError error) {
+        return switch (error) {
+            case BLUETOOTH_DISABLED -> R.string.board_bluetooth_off;
+            case LOCATION_DISABLED -> R.string.pegasus_location_required;
+            case PERMISSION_DENIED -> R.string.pegasus_permission_required;
+            case SCAN_FAILED -> R.string.pegasus_scan_failed;
+            case CONNECT_FAILED, CONNECT_TIMEOUT -> R.string.board_error_connect;
+            case DISCONNECTED_UNEXPECTEDLY, RECONNECT_GIVEN_UP -> R.string.board_error_lost;
+            case SERVICE_NOT_FOUND, CHARACTERISTIC_NOT_FOUND -> R.string.board_error_unsupported;
+            case NOTIFICATION_SETUP_FAILED, WRITE_FAILED, DEVKEY_REJECTED ->
+                    R.string.board_error_communication;
+        };
     }
 
     /**
@@ -1840,12 +1958,20 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.strengthLabel.setText(getString(R.string.dialog_strength_format, prefillElo));
         dialogBinding.strengthSeekBar.setMax(ELO_MAX - ELO_MIN);
         dialogBinding.strengthSeekBar.setProgress(prefillElo - ELO_MIN);
+        dialogBinding.strengthLabel.setLabelFor(dialogBinding.strengthSeekBar.getId());
+        sliderSays(dialogBinding.strengthSeekBar, prefillElo);
+        dialogBinding.openingLabel.setLabelFor(dialogBinding.openingSpinner.getId());
+        if (getResources().getConfiguration().fontScale >= 1.3f) {
+            // Three choices side by side do not fit a large font.
+            dialogBinding.difficultyGroup.setOrientation(android.widget.LinearLayout.VERTICAL);
+        }
         dialogBinding.strengthSeekBar.setOnSeekBarChangeListener(
                 new SeekBar.OnSeekBarChangeListener() {
                     @Override
                     public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                         dialogBinding.strengthLabel.setText(
                                 getString(R.string.dialog_strength_format, ELO_MIN + progress));
+                        sliderSays(seekBar, ELO_MIN + progress);
                     }
 
                     @Override
@@ -1862,7 +1988,7 @@ public class MainActivity extends AppCompatActivity
             openingNames.add(OpeningNames.displayName(this, line));
         }
         ArrayAdapter<String> openingAdapter =
-                new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, openingNames);
+                new ArrayAdapter<>(this, R.layout.spinner_item_wrapping, openingNames);
         openingAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         dialogBinding.openingSpinner.setAdapter(openingAdapter);
 
@@ -1993,6 +2119,7 @@ public class MainActivity extends AppCompatActivity
                                 })
                         .setNegativeButton(R.string.action_cancel, null)
                         .show();
+        keepNewGameDialogHeight(dialogBinding);
         if (onCancel != null) {
             currentDialog.setOnCancelListener(d -> onCancel.run());
             ((AlertDialog) currentDialog)
@@ -2011,6 +2138,37 @@ public class MainActivity extends AppCompatActivity
                                 ELO_MIN + dialogBinding.strengthSeekBar.getProgress(),
                                 MaiaRatings.ALL.get(dialogBinding.maiaRatingSeekBar.getProgress()),
                                 onCancel));
+    }
+
+    /**
+     * The New Game dialog keeps the height of its tallest choice of opponent, so that choosing
+     * another one does not move the dialog - and the next tap does not land on another option.
+     */
+    private void keepNewGameDialogHeight(DialogNewGameBinding dialogBinding) {
+        View content = (View) dialogBinding.opponentLabel.getParent();
+        content.post(
+                () -> {
+                    int width = content.getWidth();
+                    if (width == 0) {
+                        return;
+                    }
+                    int checked = dialogBinding.opponentGroup.getCheckedRadioButtonId();
+                    int tallest = 0;
+                    for (GameMode candidate : GameMode.values()) {
+                        updateDialogVisibility(dialogBinding, candidate);
+                        content.measure(
+                                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+                        tallest = Math.max(tallest, content.getMeasuredHeight());
+                    }
+                    updateDialogVisibility(dialogBinding, modeForCheckedId(dialogBinding, checked));
+                    if (content
+                            instanceof androidx.constraintlayout.widget.ConstraintLayout layout) {
+                        layout.setMinHeight(tallest);
+                    } else {
+                        content.setMinimumHeight(tallest);
+                    }
+                });
     }
 
     /** What the New Game dialog shows at the moment, to show it again so after a rotation. */
@@ -2117,7 +2275,17 @@ public class MainActivity extends AppCompatActivity
         setUpMaiaRatingSeekBar(label, seekBar, settings.getMaiaRating());
     }
 
+    /**
+     * A screen reader reads a slider's rating, not its position in percent, and names it by the
+     * label above it.
+     */
+    private static void sliderSays(SeekBar seekBar, int rating) {
+        androidx.core.view.ViewCompat.setStateDescription(seekBar, String.valueOf(rating));
+    }
+
     private void setUpMaiaRatingSeekBar(TextView label, SeekBar seekBar, int initialRating) {
+        label.setLabelFor(seekBar.getId());
+        sliderSays(seekBar, initialRating);
         label.setText(getString(R.string.dialog_maia_rating_format, initialRating));
         seekBar.setMax(MaiaRatings.ALL.size() - 1);
         seekBar.setProgress(MaiaRatings.ALL.indexOf(initialRating));
@@ -2129,6 +2297,7 @@ public class MainActivity extends AppCompatActivity
                                 getString(
                                         R.string.dialog_maia_rating_format,
                                         MaiaRatings.ALL.get(progress)));
+                        sliderSays(seekBar, MaiaRatings.ALL.get(progress));
                     }
 
                     @Override
@@ -2591,8 +2760,8 @@ public class MainActivity extends AppCompatActivity
         List<MoveTable.Row> shown = new ArrayList<>();
         List<String> scores = new ArrayList<>();
         for (MoveTable.Row row : rows) {
-            String white = row.white();
-            String black = row.black();
+            String white = row.white() == null ? null : localSan(row.white());
+            String black = row.black() == null ? null : localSan(row.black());
             if (clickable) {
                 white = white == null ? null : white + moveNotes.symbol(row.whitePly());
                 black = black == null ? null : black + moveNotes.symbol(row.blackPly());
@@ -2631,6 +2800,12 @@ public class MainActivity extends AppCompatActivity
                 text.append('\t');
                 int start = text.length();
                 text.append(sans[side]);
+                // Read out as words ("knight takes e5, check"), not letter by letter.
+                text.setSpan(
+                        new android.text.style.TtsSpan.TextBuilder(spokenSan(sans[side])).build(),
+                        start,
+                        text.length(),
+                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                 int ply = plies[side];
                 if (ply == 0) {
                     continue;
@@ -2677,7 +2852,16 @@ public class MainActivity extends AppCompatActivity
             if (columns[2] > 0 && !scores.get(index).isEmpty()) {
                 // A row without Black's move passes Black's column on the way.
                 int scoreStart = text.length();
-                text.append(row.black() == null ? "\t\t" : "\t").append(scores.get(index));
+                text.append(row.black() == null ? "\t\t" : "\t");
+                int scoreTextStart = text.length();
+                text.append(scores.get(index));
+                text.setSpan(
+                        new android.text.style.TtsSpan.TextBuilder(
+                                        getString(R.string.spoken_score_format, scores.get(index)))
+                                .build(),
+                        scoreTextStart,
+                        text.length(),
+                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
                 text.setSpan(
                         new ForegroundColorSpan(getColor(R.color.move_number)),
                         scoreStart,
@@ -2701,6 +2885,69 @@ public class MainActivity extends AppCompatActivity
         tappableMoveRows = clickable ? rows : List.of();
         blackCellOffsets = blackCells;
         return currentOffset;
+    }
+
+    /**
+     * {@code san} with the piece letters of the language ("Sf3" in German); the PGN keeps the
+     * English ones every program reads.
+     */
+    private String localSan(String san) {
+        String local = getString(R.string.piece_letters);
+        if (san.isEmpty() || local.length() != 5) {
+            return san;
+        }
+        char[] chars = san.toCharArray();
+        for (int i = 0; i < chars.length; i++) {
+            if (i == 0 || chars[i - 1] == '=') {
+                int piece = "KQRBN".indexOf(chars[i]);
+                if (piece >= 0) {
+                    chars[i] = local.charAt(piece);
+                }
+            }
+        }
+        return new String(chars);
+    }
+
+    /** How a screen reader says a move of the list (in the language's piece letters). */
+    private String spokenSan(String shown) {
+        String san = shown.replaceAll("[?!]+$", "");
+        StringBuilder spoken = new StringBuilder();
+        String suffix = "";
+        if (san.endsWith("#")) {
+            suffix = ", " + getString(R.string.spoken_mate);
+            san = san.substring(0, san.length() - 1);
+        } else if (san.endsWith("+")) {
+            suffix = ", " + getString(R.string.spoken_check);
+            san = san.substring(0, san.length() - 1);
+        }
+        if (san.startsWith("O-O-O")) {
+            spoken.append(getString(R.string.spoken_castles_long));
+        } else if (san.startsWith("O-O")) {
+            spoken.append(getString(R.string.spoken_castles_short));
+        } else {
+            String letters = getString(R.string.piece_letters);
+            int[] names = {
+                R.string.spoken_king,
+                R.string.spoken_queen,
+                R.string.spoken_rook,
+                R.string.spoken_bishop,
+                R.string.spoken_knight
+            };
+            for (int i = 0; i < san.length(); i++) {
+                char c = san.charAt(i);
+                int piece = letters.indexOf(c);
+                if (piece >= 0 && (i == 0 || san.charAt(i - 1) == '=')) {
+                    spoken.append(getString(names[piece])).append(' ');
+                } else if (c == 'x') {
+                    spoken.append(' ').append(getString(R.string.spoken_takes)).append(' ');
+                } else if (c == '=') {
+                    spoken.append(' ').append(getString(R.string.spoken_promotes)).append(' ');
+                } else {
+                    spoken.append(c);
+                }
+            }
+        }
+        return spoken.toString().replaceAll("\\s+", " ").trim() + suffix;
     }
 
     /** The rows of the table as shown, for {@link #moveAt}; empty where a tap does nothing. */
@@ -3476,7 +3723,7 @@ public class MainActivity extends AppCompatActivity
             return UciMoves.squares(game.playerUci(uci));
         }
         String san = scratch.toSan().trim();
-        return san.substring(san.lastIndexOf(' ') + 1);
+        return localSan(san.substring(san.lastIndexOf(' ') + 1));
     }
 
     private void updateHintButtonState() {
@@ -3556,7 +3803,7 @@ public class MainActivity extends AppCompatActivity
                     getString(
                             R.string.analysis_flagged_move_format,
                             move.plyLabel(),
-                            move.san(),
+                            localSan(move.san()),
                             getString(moveQualityLabelRes(move.quality())),
                             // As the note after a move says it: what the move gave away.
                             signedPawns(-move.lossPawns())));
@@ -3612,7 +3859,7 @@ public class MainActivity extends AppCompatActivity
                                 R.string.analysis_opening_format,
                                 name,
                                 debrief.lastBookLabel(),
-                                debrief.lastBookSan());
+                                localSan(debrief.lastBookSan()));
         PostGameReport.FlaggedMove mistake = debrief.firstMistake();
         if (mistake != null) {
             return text
@@ -3620,7 +3867,7 @@ public class MainActivity extends AppCompatActivity
                     + getString(
                             R.string.analysis_first_mistake_format,
                             mistake.plyLabel(),
-                            mistake.san(),
+                            localSan(mistake.san()),
                             // In the reader's number format, like the list of flagged moves below.
                             String.format(Locale.getDefault(), "%.1f", mistake.lossPawns()),
                             String.valueOf(debrief.mistakeMove()));
@@ -3678,7 +3925,14 @@ public class MainActivity extends AppCompatActivity
      * position first, so a second, redundant search is skipped.
      */
     private void maybeTriggerAnalysis() {
-        int evalVisibility = isDrillMode() ? android.view.View.GONE : android.view.View.VISIBLE;
+        // A drill whose opponent may leave the line keeps the row's room: once Maia leaves, the
+        // row appears without moving the buttons and the moves below.
+        int evalVisibility =
+                !isDrillMode()
+                        ? android.view.View.VISIBLE
+                        : mode == GameMode.TRAINING && trainingSessionDeviates()
+                                ? android.view.View.INVISIBLE
+                                : android.view.View.GONE;
         binding.evaluationSwitch.setVisibility(evalVisibility);
         binding.evaluationText.setVisibility(evalVisibility);
         if (!evaluationEnabled || isDrillMode() || game.isGameOver()) {
@@ -3700,15 +3954,30 @@ public class MainActivity extends AppCompatActivity
      */
     private PuzzleRepository puzzleRepository() {
         if (puzzles == null) {
-            try (InputStream in = getAssets().open("puzzles.csv")) {
-                puzzles = PuzzleRepository.load(in);
+            puzzles = loadPuzzles(getAssets());
+        }
+        return puzzles;
+    }
+
+    /**
+     * The set, read once per process and kept for every Activity after (a rebuilt one, a later
+     * start); a second caller waits for a reading in progress. Called early off the UI thread (see
+     * onCreate), so the first puzzle rarely has to wait for it.
+     */
+    private static synchronized PuzzleRepository loadPuzzles(
+            android.content.res.AssetManager assets) {
+        if (sharedPuzzles == null) {
+            try (InputStream in = assets.open("puzzles.csv")) {
+                sharedPuzzles = PuzzleRepository.load(in);
             } catch (IOException | IllegalArgumentException e) {
                 Log.w(TAG, "Could not load the puzzles", e);
                 return null;
             }
         }
-        return puzzles;
+        return sharedPuzzles;
     }
+
+    private static PuzzleRepository sharedPuzzles;
 
     private void startPuzzles() {
         if (puzzleRepository() == null) {
@@ -3944,7 +4213,7 @@ public class MainActivity extends AppCompatActivity
                     practice.number(),
                     practice.count(),
                     mistake.moveLabel(),
-                    mistake.playedSan());
+                    localSan(mistake.playedSan()));
         }
         int rating = puzzleSession.rating().rating();
         Integer delta = puzzleSession.ratingDelta();
@@ -4103,12 +4372,15 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.strengthLabel.setText(getString(R.string.dialog_strength_format, engineElo));
         dialogBinding.strengthSeekBar.setMax(ELO_MAX - ELO_MIN);
         dialogBinding.strengthSeekBar.setProgress(engineElo - ELO_MIN);
+        dialogBinding.strengthLabel.setLabelFor(dialogBinding.strengthSeekBar.getId());
+        sliderSays(dialogBinding.strengthSeekBar, engineElo);
         dialogBinding.strengthSeekBar.setOnSeekBarChangeListener(
                 new SeekBar.OnSeekBarChangeListener() {
                     @Override
                     public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                         dialogBinding.strengthLabel.setText(
                                 getString(R.string.dialog_strength_format, ELO_MIN + progress));
+                        sliderSays(seekBar, ELO_MIN + progress);
                     }
 
                     @Override

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Seven 48dp buttons in one row: on phones narrower than 400dp the gap between them shrinks
+         so they still fit one row instead of putting the last one on a row of its own. -->
+    <dimen name="action_button_gap">2dp</dimen>
+</resources>

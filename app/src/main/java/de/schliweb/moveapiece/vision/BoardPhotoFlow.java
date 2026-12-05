@@ -216,6 +216,18 @@ public final class BoardPhotoFlow {
 
     public void shutdown() {
         dismiss();
+        // The recognizer's native session is closed on the worker, after a reading in progress.
+        worker.execute(
+                () -> {
+                    if (recognizer != null) {
+                        try {
+                            recognizer.close();
+                        } catch (Exception e) {
+                            // Nothing more to do at the end of the Activity.
+                        }
+                        recognizer = null;
+                    }
+                });
         worker.shutdown();
     }
 

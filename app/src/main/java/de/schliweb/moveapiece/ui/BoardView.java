@@ -263,7 +263,24 @@ public class BoardView extends View {
         } else {
             size = Math.min(width, MeasureSpec.getSize(heightMeasureSpec));
         }
+        if (maxSize > 0) {
+            size = Math.min(size, maxSize);
+        }
         setMeasuredDimension(size, size);
+    }
+
+    /** At most this many pixels wide and high; 0 for no limit beyond the space given. */
+    private int maxSize;
+
+    /**
+     * Limits the board's size, so that what the screen shows below it (buttons, the move list)
+     * still fits where the window is nearly square (a foldable, split screen).
+     */
+    public void setMaxSize(int pixels) {
+        if (pixels != maxSize) {
+            maxSize = pixels;
+            requestLayout();
+        }
     }
 
     @Override

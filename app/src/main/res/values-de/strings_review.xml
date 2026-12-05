@@ -11,4 +11,25 @@
     <string name="dialog_replace_game_title">Laufende Partie ersetzen?</string>
     <string name="dialog_replace_game_message">Die laufende Partie wird nicht aufbewahrt.</string>
     <string name="action_replace">Ersetzen</string>
+    <string name="board_bluetooth_off">Bluetooth ist ausgeschaltet</string>
+    <string name="board_no_board_found">Kein Brett gefunden. Ist es eingeschaltet und in der Nähe?</string>
+    <string name="board_permission_settings_message">Zum Verbinden eines Bretts braucht die App die Berechtigung für Geräte in der Nähe. Du kannst sie in den App-Einstellungen erlauben.</string>
+    <string name="action_open_settings">Einstellungen öffnen</string>
+    <string name="board_error_connect">Das Brett konnte nicht verbunden werden</string>
+    <string name="board_error_lost">Die Verbindung zum Brett wurde unterbrochen</string>
+    <string name="board_error_unsupported">Dieses Gerät ist kein unterstütztes Brett</string>
+    <string name="board_error_communication">Das Brett hat nicht wie erwartet geantwortet</string>
+    <string name="piece_letters" translatable="true">KDTLS</string>
+    <string name="spoken_king">König</string>
+    <string name="spoken_queen">Dame</string>
+    <string name="spoken_rook">Turm</string>
+    <string name="spoken_bishop">Läufer</string>
+    <string name="spoken_knight">Springer</string>
+    <string name="spoken_takes">schlägt</string>
+    <string name="spoken_check">Schach</string>
+    <string name="spoken_mate">Schachmatt</string>
+    <string name="spoken_castles_short">kurze Rochade</string>
+    <string name="spoken_castles_long">lange Rochade</string>
+    <string name="spoken_promotes">wandelt um in</string>
+    <string name="spoken_score_format">Bewertung %1$s</string>
 </resources>

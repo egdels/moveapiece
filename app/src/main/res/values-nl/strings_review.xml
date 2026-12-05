@@ -11,4 +11,25 @@
     <string name="dialog_replace_game_title">Huidige partij vervangen?</string>
     <string name="dialog_replace_game_message">De lopende partij wordt niet bewaard.</string>
     <string name="action_replace">Vervangen</string>
+    <string name="board_bluetooth_off">Bluetooth staat uit</string>
+    <string name="board_no_board_found">Geen bord gevonden. Staat het aan en is het dichtbij?</string>
+    <string name="board_permission_settings_message">Om een bord te verbinden heeft de app de toestemming voor apparaten in de buurt nodig. Je kunt die in de app-instellingen geven.</string>
+    <string name="action_open_settings">Instellingen openen</string>
+    <string name="board_error_connect">Het bord kon niet worden verbonden</string>
+    <string name="board_error_lost">De verbinding met het bord is verbroken</string>
+    <string name="board_error_unsupported">Dit apparaat is geen ondersteund bord</string>
+    <string name="board_error_communication">Het bord antwoordde niet zoals verwacht</string>
+    <string name="piece_letters" translatable="true">KDTLP</string>
+    <string name="spoken_king">koning</string>
+    <string name="spoken_queen">dame</string>
+    <string name="spoken_rook">toren</string>
+    <string name="spoken_bishop">loper</string>
+    <string name="spoken_knight">paard</string>
+    <string name="spoken_takes">slaat</string>
+    <string name="spoken_check">schaak</string>
+    <string name="spoken_mate">schaakmat</string>
+    <string name="spoken_castles_short">korte rokade</string>
+    <string name="spoken_castles_long">lange rokade</string>
+    <string name="spoken_promotes">promoveert tot</string>
+    <string name="spoken_score_format">evaluatie %1$s</string>
 </resources>

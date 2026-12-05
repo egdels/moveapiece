@@ -11,4 +11,25 @@
     <string name="dialog_replace_game_title">Replace the current game?</string>
     <string name="dialog_replace_game_message">The game in progress is not kept.</string>
     <string name="action_replace">Replace</string>
+    <string name="board_bluetooth_off">Bluetooth is switched off</string>
+    <string name="board_no_board_found">No board found. Is it switched on and close by?</string>
+    <string name="board_permission_settings_message">To connect a board, the app needs the permission for nearby devices. You can allow it in the app settings.</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="board_error_connect">The board could not be connected</string>
+    <string name="board_error_lost">The connection to the board was lost</string>
+    <string name="board_error_unsupported">This device is not a supported board</string>
+    <string name="board_error_communication">The board did not answer as expected</string>
+    <string name="piece_letters" translatable="true">KQRBN</string>
+    <string name="spoken_king">king</string>
+    <string name="spoken_queen">queen</string>
+    <string name="spoken_rook">rook</string>
+    <string name="spoken_bishop">bishop</string>
+    <string name="spoken_knight">knight</string>
+    <string name="spoken_takes">takes</string>
+    <string name="spoken_check">check</string>
+    <string name="spoken_mate">checkmate</string>
+    <string name="spoken_castles_short">castles short</string>
+    <string name="spoken_castles_long">castles long</string>
+    <string name="spoken_promotes">promotes to</string>
+    <string name="spoken_score_format">evaluation %1$s</string>
 </resources>
