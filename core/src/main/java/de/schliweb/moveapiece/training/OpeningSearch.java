@@ -124,9 +124,7 @@ public final class OpeningSearch {
         if (normalized.isEmpty()) {
             return Collections.emptyList();
         }
-        List<String> words = new ArrayList<>();
-        Collections.addAll(words, normalized.split(" "));
-        return words;
+        return List.of(normalized.split(" "));
     }
 
     private static boolean anyMatches(List<String> names, List<String> words) {
