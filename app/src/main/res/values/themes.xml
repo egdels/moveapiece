@@ -12,5 +12,14 @@
         <!-- Links are text on the screen background, not on the green, so they take a shade that
              stays readable in dark mode too (see text_brand). -->
         <item name="android:textColorLink">@color/text_brand</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MoveAPiece.Dialog</item>
+    </style>
+
+    <!-- Dialogs: their buttons, radio buttons, check boxes and sliders stand on the dialog's
+         surface, so in dark mode they take the lighter green that stays readable there (the
+         brand green reaches only about 2.8:1 on it). -->
+    <style name="ThemeOverlay.MoveAPiece.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/text_brand</item>
+        <item name="colorOnPrimary">@color/on_text_brand</item>
     </style>
 </resources>

@@ -17,6 +17,8 @@
          licenses. The dark theme has a lighter shade in values-night, since the brand greens
          above are too dark to read on its background. -->
     <color name="text_brand">@color/brand_primary</color>
+    <!-- What stands on text_brand where it fills a control (the tick of a check box). -->
+    <color name="on_text_brand">@android:color/white</color>
 
     <!-- The move history: the muted move numbers, and the move of the position on the board,
          which stands on a filled background (brand green in light mode, a light green

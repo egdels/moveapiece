@@ -4,6 +4,7 @@
          values/colors.xml). It reaches well over the 4.5:1 contrast WCAG asks for normal text on
          Material 3's dark surface (#141218). -->
     <color name="text_brand">#81C784</color>
+    <color name="on_text_brand">#0B2E0F</color>
 
     <!-- The move history (see values/colors.xml). -->
     <color name="move_number">#A0A0A0</color>

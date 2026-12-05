@@ -2,4 +2,13 @@
 <!-- Strings added for the fixes of the Android review. -->
 <resources>
     <string name="analysis_tap_to_cancel">Toca para cancelar</string>
+    <string name="status_engine_unavailable_retry">Stockfish no está disponible. «Partida nueva» lo intenta de nuevo.</string>
+    <string name="status_maia_unavailable_retry">Maia no está disponible. «Partida nueva» lo intenta de nuevo.</string>
+    <string name="action_save_pgn">Guardar PGN como archivo</string>
+    <string name="pgn_saved">PGN guardado</string>
+    <string name="pgn_save_failed">No se pudo guardar el PGN</string>
+    <string name="pgn_import_too_large">Este archivo es demasiado grande para importarlo</string>
+    <string name="dialog_replace_game_title">¿Reemplazar la partida actual?</string>
+    <string name="dialog_replace_game_message">La partida en curso no se conserva.</string>
+    <string name="action_replace">Reemplazar</string>
 </resources>

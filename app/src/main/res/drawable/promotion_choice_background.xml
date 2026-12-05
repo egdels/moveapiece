@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The promotion pieces on a light square, as on the board: the black pieces stay visible on a
+     dark dialog. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/board_light" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+</ripple>

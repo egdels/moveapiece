@@ -14,6 +14,9 @@
         android:id="@+id/menuExportPgn"
         android:title="@string/action_export_pgn" />
     <item
+        android:id="@+id/menuSavePgn"
+        android:title="@string/action_save_pgn" />
+    <item
         android:id="@+id/menuAnalyzeGame"
         android:title="@string/action_analyze_game" />
     <!-- Only where a position can be read from a photo of the board (a connected Pegasus, a

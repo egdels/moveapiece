@@ -35,6 +35,12 @@ android {
     buildToolsVersion "36.1.0"
     ndkVersion "28.0.13004108"
 
+    androidResources {
+        // The app's own languages only: the libraries' other translations would show some
+        // texts (system dialogs of the libraries) in a language the rest of the app lacks.
+        localeFilters += ['en', 'de', 'es', 'fr', 'it', 'nl']
+    }
+
     defaultConfig {
         applicationId "de.schliweb.moveapiece"
         // Kept at 26 (not lowered to 24) in anticipation of re-adding physical

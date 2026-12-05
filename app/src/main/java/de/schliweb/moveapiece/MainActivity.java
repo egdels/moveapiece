@@ -211,6 +211,14 @@ public class MainActivity extends AppCompatActivity
      */
     private boolean destroyed;
 
+    /**
+     * Stockfish or Maia could not be started or stopped answering. Said in the status line for as
+     * long as the game needs it (not only until the next refresh); New Game tries again.
+     */
+    private boolean engineFailed;
+
+    private boolean maiaFailed;
+
     private Runnable pendingMaiaMove;
     private long maiaRequestStartElapsedMs;
     private int maiaSearchGeneration = -1;
@@ -252,6 +260,15 @@ public class MainActivity extends AppCompatActivity
 
     private ActivityResultLauncher<String[]> blePermissionLauncher;
     private ActivityResultLauncher<String> pgnImportLauncher;
+    private ActivityResultLauncher<String> pgnSaveLauncher;
+
+    /** The file a PGN import reads, until it is done; kept for an Activity rebuilt meanwhile. */
+    private Uri pgnImportUri;
+
+    private static final String STATE_PGN_IMPORT_URI = "pgnImportUri";
+
+    /** Larger files are not read: a database of thousands of games is not a game to import. */
+    private static final int PGN_IMPORT_MAX_BYTES = 16 * 1024 * 1024;
 
     /** Reads a position from a photo of a board that senses occupancy only. */
     private BoardPhotoFlow boardPhotoFlow;
@@ -424,6 +441,10 @@ public class MainActivity extends AppCompatActivity
         pgnImportLauncher =
                 registerForActivityResult(
                         new ActivityResultContracts.GetContent(), this::onPgnFileSelected);
+        pgnSaveLauncher =
+                registerForActivityResult(
+                        new ActivityResultContracts.CreateDocument("application/x-chess-pgn"),
+                        this::onPgnSaveTargetChosen);
         boardPhotoFlow =
                 new BoardPhotoFlow(
                         this,
@@ -449,11 +470,29 @@ public class MainActivity extends AppCompatActivity
                                 return board.physicalOccupancy();
                             }
                         });
+        // Back while practising a game's mistakes returns to that game rather than leaving the app.
+        getOnBackPressedDispatcher().addCallback(this, practiceBack);
         boolean restored = restoreSavedGame();
         bindViews();
         startEngine();
         if (restored) {
             resumeRestoredGame();
+        }
+        Uri pendingImport =
+                savedInstanceState == null
+                        ? null
+                        : savedInstanceState.getParcelable(STATE_PGN_IMPORT_URI);
+        if (pendingImport != null) {
+            // The Activity was rebuilt while a PGN was being read: read it once more.
+            onPgnFileSelected(pendingImport);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (pgnImportUri != null) {
+            outState.putParcelable(STATE_PGN_IMPORT_URI, pgnImportUri);
         }
     }
 
@@ -622,7 +661,10 @@ public class MainActivity extends AppCompatActivity
                             // A drill in progress was started from the remembered setup.
                             lastSetup.opponent() == Opponent.TRAINER
                                     && lastSetup.opponentDeviates(),
-                            lastSetup.opponent() == Opponent.TRAINER && lastSetup.variations(),
+                            // Hidden only as it was before: a repeated line is shown openly.
+                            lastSetup.opponent() == Opponent.TRAINER
+                                    && lastSetup.variations()
+                                    && !settings.isTrainingLineOpen(),
                             saved.trainingPly())) {
                 return false;
             }
@@ -1090,6 +1132,7 @@ public class MainActivity extends AppCompatActivity
                 .findItem(R.id.menuExportPgn)
                 .setVisible(!isDrillMode())
                 .setEnabled(hasMoves);
+        popup.getMenu().findItem(R.id.menuSavePgn).setVisible(!isDrillMode()).setEnabled(hasMoves);
         popup.getMenu()
                 .findItem(R.id.menuAnalyzeGame)
                 .setVisible(!isDrillMode())
@@ -1107,9 +1150,11 @@ public class MainActivity extends AppCompatActivity
                     } else if (id == R.id.menuOpeningLibrary) {
                         startActivity(new Intent(this, OpeningLibraryActivity.class));
                     } else if (id == R.id.menuImportPgn) {
-                        pgnImportLauncher.launch("*/*");
+                        confirmReplacingGame(() -> pgnImportLauncher.launch("*/*"));
                     } else if (id == R.id.menuExportPgn) {
                         exportGamePgn();
+                    } else if (id == R.id.menuSavePgn) {
+                        pgnSaveLauncher.launch(getString(R.string.app_name) + ".pgn");
                     } else if (id == R.id.menuAnalyzeGame) {
                         startGameAnalysis();
                     } else if (id == R.id.menuProgress) {
@@ -2105,6 +2150,7 @@ public class MainActivity extends AppCompatActivity
             boolean opponentDeviates,
             boolean variations) {
         searchFlow.abandonPendingSearches();
+        restartEngineIfFailed();
         trainingFlow.stop();
         stopPuzzles();
 
@@ -2133,7 +2179,9 @@ public class MainActivity extends AppCompatActivity
         settings.setEngineElo(engineElo);
         if (mode == GameMode.TRAINING) {
             // The line as it is: a repeated one, or the main line if no variations are wanted.
-            if (repeatSameLine || !variations) {
+            boolean open = repeatSameLine || !variations;
+            settings.setTrainingLineOpen(open);
+            if (open) {
                 trainingFlow.startLine(chosenOpening, chosenSide, hintsEnabled, opponentDeviates);
             } else {
                 trainingFlow.start(chosenOpening, chosenSide, hintsEnabled, opponentDeviates);
@@ -2210,7 +2258,18 @@ public class MainActivity extends AppCompatActivity
 
     // ---- Board <-> game glue -------------------------------------------------
 
+    private final androidx.activity.OnBackPressedCallback practiceBack =
+            new androidx.activity.OnBackPressedCallback(false) {
+                @Override
+                public void handleOnBackPressed() {
+                    if (puzzleSession.isPractising()) {
+                        returnToGame();
+                    }
+                }
+            };
+
     private void refreshBoard() {
+        practiceBack.setEnabled(puzzleSession.isPractising());
         Piece[] pieces = new Piece[64];
         for (int i = 0; i < 64; i++) {
             pieces[i] = game.pieceAt(Square.squareAt(i));
@@ -2921,6 +2980,10 @@ public class MainActivity extends AppCompatActivity
         TextView status = binding.statusText;
         if (mode == GameMode.PUZZLE && puzzleFlow.isActive()) {
             status.setText(puzzleStatusText());
+        } else if (engineFailed && mode == GameMode.ENGINE && !game.isGameOver()) {
+            status.setText(R.string.status_engine_unavailable_retry);
+        } else if (maiaFailed && mode == GameMode.MAIA && !game.isGameOver()) {
+            status.setText(R.string.status_maia_unavailable_retry);
         } else if (game.isCheckmate()) {
             boolean whiteWon = game.sideToMove() == Side.BLACK;
             status.setText(
@@ -3055,6 +3118,72 @@ public class MainActivity extends AppCompatActivity
     // ---- PGN import/export ---------------------------------------------------
 
     private void exportGamePgn() {
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_TEXT, gamePgn());
+        intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name) + " – PGN");
+        startActivity(Intent.createChooser(intent, getString(R.string.action_export_pgn)));
+    }
+
+    /** Writes the game's PGN into the file the player just created, off the UI thread. */
+    private void onPgnSaveTargetChosen(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        String pgn = gamePgn();
+        new Thread(
+                        () -> {
+                            boolean saved;
+                            try (java.io.OutputStream out =
+                                    getContentResolver().openOutputStream(uri, "wt")) {
+                                if (out == null) {
+                                    throw new IOException("openOutputStream returned null");
+                                }
+                                out.write(pgn.getBytes(StandardCharsets.UTF_8));
+                                saved = true;
+                            } catch (IOException | RuntimeException e) {
+                                Log.w(TAG, "Could not save the PGN", e);
+                                saved = false;
+                            }
+                            boolean done = saved;
+                            runOnUiThread(
+                                    () -> {
+                                        if (!destroyed) {
+                                            Toast.makeText(
+                                                            this,
+                                                            done
+                                                                    ? R.string.pgn_saved
+                                                                    : R.string.pgn_save_failed,
+                                                            Toast.LENGTH_SHORT)
+                                                    .show();
+                                        }
+                                    });
+                        },
+                        "pgn-save")
+                .start();
+    }
+
+    /**
+     * Runs {@code replace} at once, or - while a game is going on that would be lost - once the
+     * player confirmed it.
+     */
+    private void confirmReplacingGame(Runnable replace) {
+        boolean inProgress = !isDrillMode() && game.moveCount() > 0 && !game.isGameOver();
+        if (!inProgress) {
+            replace.run();
+            return;
+        }
+        currentDialog =
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.dialog_replace_game_title)
+                        .setMessage(R.string.dialog_replace_game_message)
+                        .setPositiveButton(R.string.action_replace, (d, w) -> replace.run())
+                        .setNegativeButton(R.string.action_cancel, null)
+                        .show();
+    }
+
+    /** The game as PGN, with the players named as far as known. */
+    private String gamePgn() {
         String white;
         String black;
         if (isPairedEngineMode()) {
@@ -3076,12 +3205,7 @@ public class MainActivity extends AppCompatActivity
             white = getString(R.string.color_white);
             black = getString(R.string.color_black);
         }
-        String pgn = game.toPgn(white, black);
-        Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.setType("text/plain");
-        intent.putExtra(Intent.EXTRA_TEXT, pgn);
-        intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name) + " – PGN");
-        startActivity(Intent.createChooser(intent, getString(R.string.action_export_pgn)));
+        return game.toPgn(white, black);
     }
 
     /**
@@ -3109,9 +3233,11 @@ public class MainActivity extends AppCompatActivity
                         .show();
         currentDialog = progress;
         pgnImportRunning = true;
+        pgnImportUri = uri;
         new Thread(
                         () -> {
                             String text;
+                            int failure = 0;
                             try (InputStream in = getContentResolver().openInputStream(uri)) {
                                 if (in == null) {
                                     throw new IOException("openInputStream returned null");
@@ -3121,24 +3247,41 @@ public class MainActivity extends AppCompatActivity
                                 int n;
                                 while ((n = in.read(chunk)) != -1) {
                                     buffer.write(chunk, 0, n);
+                                    if (buffer.size() > PGN_IMPORT_MAX_BYTES) {
+                                        failure = R.string.pgn_import_too_large;
+                                        break;
+                                    }
                                 }
-                                text = new String(buffer.toByteArray(), StandardCharsets.UTF_8);
-                            } catch (IOException e) {
+                                text = failure != 0 ? null : decodePgn(buffer.toByteArray());
+                            } catch (IOException | RuntimeException | OutOfMemoryError e) {
+                                // Also a provider that refuses (SecurityException) or a file
+                                // too large for memory.
+                                Log.w(TAG, "Could not read the PGN", e);
+                                text = null;
+                            }
+                            if (text == null) {
+                                int message = failure;
                                 runOnUiThread(
                                         () -> {
                                             pgnImportRunning = false;
                                             if (isDestroyed()) {
                                                 return; // rebuilt meanwhile; see below
                                             }
+                                            pgnImportUri = null;
                                             progress.dismiss();
-                                            onPgnImportFailed();
+                                            if (message != 0) {
+                                                Toast.makeText(this, message, Toast.LENGTH_LONG)
+                                                        .show();
+                                            } else {
+                                                onPgnImportFailed();
+                                            }
                                         });
                                 return;
                             }
                             List<String> games = PgnGames.splitGames(text);
                             if (games.size() <= 1) {
                                 ChessGame imported = new ChessGame();
-                                boolean loaded = imported.loadPgn(text);
+                                boolean loaded = loadPgnSafely(imported, text);
                                 runOnUiThread(
                                         () -> {
                                             pgnImportRunning = false;
@@ -3148,6 +3291,7 @@ public class MainActivity extends AppCompatActivity
                                             if (isDestroyed()) {
                                                 return;
                                             }
+                                            pgnImportUri = null;
                                             progress.dismiss();
                                             if (!loaded) {
                                                 onPgnImportFailed();
@@ -3156,14 +3300,20 @@ public class MainActivity extends AppCompatActivity
                                             finishPgnImport(imported);
                                         });
                             } else {
+                                // The labels of a long list take a while as well.
+                                String[] labels = new String[games.size()];
+                                for (int i = 0; i < games.size(); i++) {
+                                    labels[i] = PgnGames.summarize(games.get(i));
+                                }
                                 runOnUiThread(
                                         () -> {
                                             pgnImportRunning = false;
                                             if (isDestroyed()) {
                                                 return;
                                             }
+                                            pgnImportUri = null;
                                             progress.dismiss();
-                                            showPgnGameSelectionDialog(games);
+                                            showPgnGameSelectionDialog(games, labels);
                                         });
                             }
                         },
@@ -3171,26 +3321,50 @@ public class MainActivity extends AppCompatActivity
                 .start();
     }
 
-    private void showPgnGameSelectionDialog(List<String> games) {
-        String[] labels = new String[games.size()];
-        for (int i = 0; i < games.size(); i++) {
-            labels[i] = PgnGames.summarize(games.get(i));
-        }
+    private void showPgnGameSelectionDialog(List<String> games, String[] labels) {
         currentDialog =
                 new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.pgn_select_game_title)
-                        .setItems(
-                                labels,
-                                (dialog, which) -> {
-                                    ChessGame imported = new ChessGame();
-                                    if (!imported.loadPgn(games.get(which))) {
-                                        onPgnImportFailed();
-                                        return;
-                                    }
-                                    finishPgnImport(imported);
-                                })
+                        .setItems(labels, (dialog, which) -> loadPickedPgnGame(games.get(which)))
                         .show();
-        reopenOnRotation(currentDialog, () -> showPgnGameSelectionDialog(games));
+        reopenOnRotation(currentDialog, () -> showPgnGameSelectionDialog(games, labels));
+    }
+
+    /** The game picked from a file of several, loaded off the UI thread like the file itself. */
+    private void loadPickedPgnGame(String pgn) {
+        new Thread(
+                        () -> {
+                            ChessGame imported = new ChessGame();
+                            boolean loaded = loadPgnSafely(imported, pgn);
+                            runOnUiThread(
+                                    () -> {
+                                        if (isDestroyed()) {
+                                            return;
+                                        }
+                                        if (loaded) {
+                                            finishPgnImport(imported);
+                                        } else {
+                                            onPgnImportFailed();
+                                        }
+                                    });
+                        },
+                        "pgn-load")
+                .start();
+    }
+
+    /** {@link ChessGame#loadPgn}, with whatever a broken file throws counted as not loaded. */
+    private static boolean loadPgnSafely(ChessGame target, String pgn) {
+        try {
+            return target.loadPgn(pgn);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Could not load the PGN", e);
+            return false;
+        }
+    }
+
+    /** The text of a PGN file; see {@link de.schliweb.moveapiece.logic.PgnGames}. */
+    private static String decodePgn(byte[] bytes) {
+        return new String(bytes, StandardCharsets.UTF_8);
     }
 
     /** A PGN import failed: say so. Nothing else changed (see onPgnFileSelected). */
@@ -3229,7 +3403,9 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void maybeTriggerEngineMove() {
-        if (!isEngineDueToMove()) {
+        if (!isEngineDueToMove() || waitingForEngineMove || pendingMaiaMove != null) {
+            // Not its turn, or its move is already on the way (Stockfish getting ready must not
+            // ask Maia a second time).
             return;
         }
         if (mode == GameMode.MAIA) {
@@ -3368,6 +3544,11 @@ public class MainActivity extends AppCompatActivity
         updateMoveHistory();
         StringBuilder flaggedMoves = new StringBuilder();
         for (PostGameReport.FlaggedMove move : analysis.flaggedMoves()) {
+            if (!sides.contains(move.ply() % 2 == 0 ? Side.WHITE : Side.BLACK)) {
+                // Against Stockfish or Maia the list is the player's; the opponent's slips are
+                // marked in the move history.
+                continue;
+            }
             if (flaggedMoves.length() > 0) {
                 flaggedMoves.append('\n');
             }
@@ -3537,6 +3718,14 @@ public class MainActivity extends AppCompatActivity
         if (puzzleSession.isPractising()) {
             puzzleFlow.stop(); // a practised mistake is never rated
             puzzleSession.leave();
+        }
+        if (mode == GameMode.PUZZLE && puzzleFlow.isActive()) {
+            PuzzleFlow.Progress progress = puzzleFlow.progress();
+            if (progress != null && !progress.failed() && progress.ply() <= 1) {
+                // Only the opening move was played: the puzzle was not tried and is not lost
+                // (New Game for another difficulty).
+                puzzleFlow.stop();
+            }
         }
         searchFlow.abandonPendingSearches();
         trainingFlow.stop();
@@ -4399,11 +4588,25 @@ public class MainActivity extends AppCompatActivity
         if (destroyed) {
             return;
         }
+        Log.w(TAG, "Stockfish failed", error);
         searchFlow.onEngineError();
         waitingForEngineMove = false;
+        engineReady = false;
+        engineFailed = true;
         updateHintButtonState();
         updateNoteText();
-        binding.statusText.setText(R.string.status_engine_unavailable);
+        refreshBoard();
+    }
+
+    /** New Game after Stockfish failed: a fresh engine process. */
+    private void restartEngineIfFailed() {
+        if (!engineFailed) {
+            return;
+        }
+        engineFailed = false;
+        engineReady = false;
+        engine.shutdown();
+        startEngine();
     }
 
     // ---- MaiaEngineListener --------------------------------------------------------
@@ -4428,6 +4631,7 @@ public class MainActivity extends AppCompatActivity
             maiaEngine.shutdown();
         }
         maiaReady = false;
+        maiaFailed = false;
         loadedMaiaRating = rating;
         pendingTrainerRequests.clear();
         MaiaEngine loadedEngine = new MaiaEngine(new Handler(Looper.getMainLooper())::post);
@@ -4489,20 +4693,24 @@ public class MainActivity extends AppCompatActivity
                             trainingFlow.onOpponentMove(requestId, null);
                             return;
                         }
+                        Log.w(TAG, "Maia failed", error);
                         waitingForEngineMove = false;
-                        binding.statusText.setText(
-                                getString(
-                                        R.string.status_maia_unavailable_format,
-                                        error.getMessage()));
+                        if (maiaEngine == loadedEngine) {
+                            maiaFailed = true;
+                        }
+                        refreshBoard();
                     }
                 });
         loadedEngine.setElo(rating);
         try (InputStream model = getAssets().open(MaiaRatings.MODEL_RESOURCE)) {
             loadedEngine.start(model);
         } catch (IOException e) {
+            Log.w(TAG, "Maia's model could not be read", e);
             loadedMaiaRating = -1;
-            binding.statusText.setText(
-                    getString(R.string.status_maia_unavailable_format, e.getMessage()));
+            maiaFailed = true;
+            if (binding != null) {
+                refreshBoard();
+            }
         }
     }
 

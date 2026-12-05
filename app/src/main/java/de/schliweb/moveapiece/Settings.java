@@ -253,4 +253,18 @@ final class Settings {
     void clearSavedGame() {
         gamePrefs.edit().clear().apply();
     }
+
+    private static final String KEY_TRAINING_LINE_OPEN = "trainingLineOpen";
+
+    /**
+     * Whether the drill last started shows its line openly from the first move (a repeated line, or
+     * no variations), so that it does so again when it is taken up after a restart.
+     */
+    boolean isTrainingLineOpen() {
+        return prefs.getBoolean(KEY_TRAINING_LINE_OPEN, false);
+    }
+
+    void setTrainingLineOpen(boolean open) {
+        prefs.edit().putBoolean(KEY_TRAINING_LINE_OPEN, open).apply();
+    }
 }

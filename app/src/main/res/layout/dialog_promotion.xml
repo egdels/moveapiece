@@ -14,7 +14,7 @@
         android:layout_height="64dp"
         android:layout_margin="4dp"
         android:padding="6dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@drawable/promotion_choice_background"
         android:scaleType="fitCenter"
         android:contentDescription="@string/promotion_queen" />
 
@@ -24,7 +24,7 @@
         android:layout_height="64dp"
         android:layout_margin="4dp"
         android:padding="6dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@drawable/promotion_choice_background"
         android:scaleType="fitCenter"
         android:contentDescription="@string/promotion_rook" />
 
@@ -34,7 +34,7 @@
         android:layout_height="64dp"
         android:layout_margin="4dp"
         android:padding="6dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@drawable/promotion_choice_background"
         android:scaleType="fitCenter"
         android:contentDescription="@string/promotion_bishop" />
 
@@ -44,7 +44,7 @@
         android:layout_height="64dp"
         android:layout_margin="4dp"
         android:padding="6dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@drawable/promotion_choice_background"
         android:scaleType="fitCenter"
         android:contentDescription="@string/promotion_knight" />
 

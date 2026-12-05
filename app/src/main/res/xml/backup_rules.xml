@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. The only files of the app are the Stockfish net, which the APK brings
+     along (about 99 MB, far over the backup quota): left out, so the settings, the progress and
+     the game are backed up. -->
+<full-backup-content>
+    <exclude domain="file" path="." />
+</full-backup-content>

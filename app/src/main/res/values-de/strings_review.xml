@@ -2,4 +2,13 @@
 <!-- Strings added for the fixes of the Android review. -->
 <resources>
     <string name="analysis_tap_to_cancel">Tippen zum Abbrechen</string>
+    <string name="status_engine_unavailable_retry">Stockfish ist nicht verfügbar. „Neues Spiel“ versucht es erneut.</string>
+    <string name="status_maia_unavailable_retry">Maia ist nicht verfügbar. „Neues Spiel“ versucht es erneut.</string>
+    <string name="action_save_pgn">PGN als Datei speichern</string>
+    <string name="pgn_saved">PGN gespeichert</string>
+    <string name="pgn_save_failed">PGN konnte nicht gespeichert werden</string>
+    <string name="pgn_import_too_large">Diese Datei ist zu groß zum Importieren</string>
+    <string name="dialog_replace_game_title">Laufende Partie ersetzen?</string>
+    <string name="dialog_replace_game_message">Die laufende Partie wird nicht aufbewahrt.</string>
+    <string name="action_replace">Ersetzen</string>
 </resources>
