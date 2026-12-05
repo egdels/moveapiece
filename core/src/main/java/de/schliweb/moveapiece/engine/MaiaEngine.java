@@ -26,6 +26,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
 /**
@@ -40,6 +41,9 @@ import java.util.function.Consumer;
  *
  * <p>{@code MaiaEngineGoldenTest} runs this class end to end through ONNX Runtime against moves the
  * reference PyTorch implementation picks for the same games and ratings.
+ *
+ * <p>Once {@link #shutdown()} was called, every other method does nothing and no callback is
+ * delivered any more, not even one already on its way to the main thread.
  */
 public class MaiaEngine {
 
@@ -90,8 +94,36 @@ public class MaiaEngine {
         this.listener = listener;
     }
 
+    /** Opens the model's bytes, on the engine's own thread; see {@link #start(ModelSource)}. */
+    public interface ModelSource {
+        InputStream open() throws IOException;
+    }
+
     /**
-     * Loads the ONNX model and starts the inference session. Call once, off the main thread.
+     * Loads the model and starts the inference session without blocking the caller: the model is
+     * opened, read and turned into a session on the engine's own thread, so this can be called on
+     * the main thread. Ready or not is reported as for {@link #start(InputStream)}: {@link
+     * MaiaEngineListener#onReady} or {@link MaiaEngineListener#onEngineError} (also when the model
+     * cannot be read). Call once.
+     */
+    public void start(ModelSource source) {
+        execute(
+                () -> {
+                    byte[] modelBytes;
+                    try (InputStream in = source.open()) {
+                        modelBytes = readAll(in);
+                    } catch (IOException | RuntimeException e) {
+                        notifyError(e);
+                        return;
+                    }
+                    createSession(modelBytes);
+                });
+    }
+
+    /**
+     * Loads the ONNX model and starts the inference session. Call once, off the main thread: the
+     * stream is read on the calling thread. {@link #start(ModelSource)} does that part on the
+     * engine's thread too, for a caller on the main thread.
      *
      * <p>Reads {@code modelStream} fully before returning - unlike the rest of this class, this
      * part is synchronous, so callers can safely close the stream (e.g. via try-with-resources)
@@ -101,41 +133,40 @@ public class MaiaEngine {
      */
     public void start(InputStream modelStream) throws IOException {
         byte[] modelBytes = readAll(modelStream);
-        ioExecutor.execute(
-                () -> {
-                    try {
-                        environment = OrtEnvironment.getEnvironment();
-                        // ONNX Runtime's native core bundles Microsoft's cross-platform "1DS"
-                        // telemetry system (see THIRD-PARTY-NOTICES.md) - on by default, so it's
-                        // turned off explicitly rather than relying on the app never opting in.
-                        // Confirmed via OrtEnvironment#setTelemetry's OrtException signature
-                        // that this call can itself fail; letting Maia continue to work even
-                        // then is more important than telemetry actually being off, so a failure
-                        // here is swallowed rather than treated like a fatal engine-start error.
-                        try {
-                            environment.setTelemetry(false);
-                        } catch (OrtException ignored) {
-                            // Best-effort; native telemetry staying on is not worth failing
-                            // Maia's startup over.
-                        }
-                        session =
-                                environment.createSession(
-                                        modelBytes, new OrtSession.SessionOptions());
-                        resetReplayState();
-                        post(MaiaEngineListener::onReady);
-                    } catch (Exception e) {
-                        notifyError(e);
-                    } catch (LinkageError e) {
-                        // OrtEnvironment.getEnvironment() is where ONNX Runtime extracts and
-                        // loads its native library, and that fails with an
-                        // UnsatisfiedLinkError / ExceptionInInitializerError - an Error, not an
-                        // Exception. Left uncaught it silently kills this executor thread: the
-                        // listener never sees onReady *or* onEngineError, so the UI (and any
-                        // test) just waits forever. Surface it as a reported startup failure
-                        // instead.
-                        notifyError(nativeLoadFailure(e));
-                    }
-                });
+        execute(() -> createSession(modelBytes));
+    }
+
+    private void createSession(byte[] modelBytes) {
+        try {
+            environment = OrtEnvironment.getEnvironment();
+            // ONNX Runtime's native core bundles Microsoft's cross-platform "1DS"
+            // telemetry system (see THIRD-PARTY-NOTICES.md) - on by default, so it's
+            // turned off explicitly rather than relying on the app never opting in.
+            // Confirmed via OrtEnvironment#setTelemetry's OrtException signature
+            // that this call can itself fail; letting Maia continue to work even
+            // then is more important than telemetry actually being off, so a failure
+            // here is swallowed rather than treated like a fatal engine-start error.
+            try {
+                environment.setTelemetry(false);
+            } catch (OrtException ignored) {
+                // Best-effort; native telemetry staying on is not worth failing
+                // Maia's startup over.
+            }
+            session = environment.createSession(modelBytes, new OrtSession.SessionOptions());
+            resetReplayState();
+            post(MaiaEngineListener::onReady);
+        } catch (Exception e) {
+            notifyError(e);
+        } catch (LinkageError e) {
+            // OrtEnvironment.getEnvironment() is where ONNX Runtime extracts and
+            // loads its native library, and that fails with an
+            // UnsatisfiedLinkError / ExceptionInInitializerError - an Error, not an
+            // Exception. Left uncaught it silently kills this executor thread: the
+            // listener never sees onReady *or* onEngineError, so the UI (and any
+            // test) just waits forever. Surface it as a reported startup failure
+            // instead.
+            notifyError(nativeLoadFailure(e));
+        }
     }
 
     /**
@@ -159,7 +190,7 @@ public class MaiaEngine {
      * @param movesUci space-separated UCI moves from {@code startFen}, may be empty or null
      */
     public void setPosition(String startFen, String movesUci) {
-        ioExecutor.execute(
+        execute(
                 () -> {
                     resetReplayState(startFen == null || startFen.isEmpty() ? START_FEN : startFen);
                     if (movesUci == null || movesUci.trim().isEmpty()) {
@@ -189,7 +220,7 @@ public class MaiaEngine {
      *     reference implementation's presets do); 1.0 samples from the network's own distribution.
      */
     public void go(double temperature) {
-        ioExecutor.execute(() -> runInference(temperature, null));
+        execute(() -> runInference(temperature, null));
     }
 
     /**
@@ -198,7 +229,7 @@ public class MaiaEngine {
      * see {@link MaiaLineDeviation}.
      */
     public void goFromBook(String bookUci) {
-        ioExecutor.execute(() -> runInference(0.0, bookUci));
+        execute(() -> runInference(0.0, bookUci));
     }
 
     public synchronized void shutdown() {
@@ -206,7 +237,7 @@ public class MaiaEngine {
             return;
         }
         shuttingDown = true;
-        ioExecutor.execute(
+        submit(
                 () -> {
                     if (session != null) {
                         try {
@@ -217,6 +248,22 @@ public class MaiaEngine {
                     }
                 });
         ioExecutor.shutdown();
+    }
+
+    /** Runs {@code task} on the engine's thread; nothing once shutting down. */
+    private void execute(Runnable task) {
+        if (shuttingDown) {
+            return;
+        }
+        submit(task);
+    }
+
+    private void submit(Runnable task) {
+        try {
+            ioExecutor.execute(task);
+        } catch (RejectedExecutionException afterShutdown) {
+            // shutdown() has run on another thread meanwhile.
+        }
     }
 
     private void resetReplayState() {
@@ -351,9 +398,14 @@ public class MaiaEngine {
 
     private void post(ListenerAction action) {
         MaiaEngineListener l = listener;
-        if (l == null) {
+        if (l == null || shuttingDown) {
             return;
         }
-        mainThreadDispatcher.accept(() -> action.run(l));
+        mainThreadDispatcher.accept(
+                () -> {
+                    if (!shuttingDown) {
+                        action.run(l);
+                    }
+                });
     }
 }
