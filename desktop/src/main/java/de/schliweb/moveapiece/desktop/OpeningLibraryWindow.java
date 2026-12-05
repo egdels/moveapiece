@@ -30,9 +30,16 @@ import javafx.stage.Stage;
  */
 final class OpeningLibraryWindow {
 
+    /** The open library, if any: opening it again brings that one back rather than a second. */
+    private static Stage open;
+
     private OpeningLibraryWindow() {}
 
     static void show(Stage owner) {
+        if (open != null) {
+            DocumentWindow.bringBack(open);
+            return;
+        }
         List<OpeningLine> allLines = OpeningRepository.ALL;
         List<String> allDisplayNames = new ArrayList<>();
         for (OpeningLine line : allLines) {
@@ -95,7 +102,10 @@ final class OpeningLibraryWindow {
 
         Scene scene = new Scene(root, 380, 520);
         Styles.apply(scene);
+        DocumentWindow.closeOnEscapeOrShortcutW(scene, stage);
         stage.setScene(scene);
+        stage.setOnHidden(e -> open = null);
+        open = stage;
         stage.show();
         searchField.requestFocus();
     }

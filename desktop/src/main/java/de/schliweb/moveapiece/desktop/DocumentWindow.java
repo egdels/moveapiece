@@ -17,6 +17,10 @@ import java.util.Map;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -44,7 +48,7 @@ final class DocumentWindow {
     static void show(Stage owner, String file) {
         Stage open = OPEN.get(file);
         if (open != null) {
-            open.toFront();
+            bringBack(open);
             return;
         }
         MarkdownDocument document = MarkdownDocument.parse(read(file), "MoveAPiece");
@@ -63,10 +67,31 @@ final class DocumentWindow {
         stage.setTitle(document.title());
         Scene scene = new Scene(scroll, 560, 640);
         Styles.apply(scene);
+        closeOnEscapeOrShortcutW(scene, stage);
         stage.setScene(scene);
         stage.setOnHidden(e -> OPEN.remove(file));
         OPEN.put(file, stage);
         stage.show();
+    }
+
+    /** An open window back in front, also out of the Dock or taskbar. */
+    static void bringBack(Stage open) {
+        open.setIconified(false);
+        open.toFront();
+        open.requestFocus();
+    }
+
+    /** Esc and Cmd+W (Ctrl+W) close a window that is only there to be read. */
+    static void closeOnEscapeOrShortcutW(Scene scene, Stage stage) {
+        KeyCombination closeKey = new KeyCodeCombination(KeyCode.W, KeyCombination.SHORTCUT_DOWN);
+        scene.addEventHandler(
+                KeyEvent.KEY_PRESSED,
+                event -> {
+                    if (event.getCode() == KeyCode.ESCAPE || closeKey.match(event)) {
+                        event.consume();
+                        stage.close();
+                    }
+                });
     }
 
     private static String read(String file) {
