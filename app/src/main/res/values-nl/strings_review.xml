@@ -39,4 +39,5 @@
     <string name="status_puzzle_you_play_white">Puzzel: je speelt met wit</string>
     <string name="status_puzzle_you_play_black">Puzzel: je speelt met zwart</string>
     <string name="puzzle_counts_as_lost">telt als verloren</string>
+    <string name="pgn_position_invalid">De beginstelling van de partij is niet speelbaar (koningen, pionnen of schaak)</string>
 </resources>

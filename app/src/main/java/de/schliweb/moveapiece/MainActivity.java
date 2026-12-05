@@ -447,6 +447,13 @@ public class MainActivity extends AppCompatActivity
                         result -> {
                             if (bluetoothOn()) {
                                 showPegasusScanDialog();
+                            } else {
+                                // Declined, or no Bluetooth at all: say why nothing happens.
+                                Toast.makeText(
+                                                this,
+                                                R.string.board_bluetooth_off,
+                                                Toast.LENGTH_LONG)
+                                        .show();
                             }
                         });
         pgnImportLauncher =
@@ -2534,7 +2541,10 @@ public class MainActivity extends AppCompatActivity
             info.setText(puzzleInfoText(puzzleFlow.puzzle()));
         } else if (mode == GameMode.TRAINING && trainingSession != null) {
             String name = OpeningNames.drillName(this, trainingSession.shownLine());
-            int move = Math.min(trainingSession.plyIndex() + 1, trainingSession.totalPlies());
+            // Moves as chess counts them, not half-moves.
+            int ply = Math.min(trainingSession.plyIndex(), trainingSession.totalPlies() - 1);
+            int move = ply / 2 + 1;
+            int totalMoves = (trainingSession.totalPlies() + 1) / 2;
             // The line's length would tell its variation before the board does.
             info.setText(
                     trainingSession.isLineRevealed()
@@ -2542,7 +2552,7 @@ public class MainActivity extends AppCompatActivity
                                     R.string.status_training_progress_format,
                                     name,
                                     move,
-                                    trainingSession.totalPlies())
+                                    totalMoves)
                             : getString(R.string.status_training_progress_open_format, name, move));
         } else if (mode == GameMode.ENGINE) {
             info.setText(
@@ -3572,6 +3582,7 @@ public class MainActivity extends AppCompatActivity
                             if (games.size() <= 1) {
                                 ChessGame imported = new ChessGame();
                                 boolean loaded = loadPgnSafely(imported, text);
+                                int loadFailure = loaded ? 0 : pgnFailureMessage(text);
                                 runOnUiThread(
                                         () -> {
                                             pgnImportRunning = false;
@@ -3584,7 +3595,8 @@ public class MainActivity extends AppCompatActivity
                                             pgnImportUri = null;
                                             progress.dismiss();
                                             if (!loaded) {
-                                                onPgnImportFailed();
+                                                Toast.makeText(this, loadFailure, Toast.LENGTH_LONG)
+                                                        .show();
                                                 return;
                                             }
                                             finishPgnImport(imported);
@@ -3626,6 +3638,7 @@ public class MainActivity extends AppCompatActivity
                         () -> {
                             ChessGame imported = new ChessGame();
                             boolean loaded = loadPgnSafely(imported, pgn);
+                            int failure = loaded ? 0 : pgnFailureMessage(pgn);
                             runOnUiThread(
                                     () -> {
                                         if (isDestroyed()) {
@@ -3634,7 +3647,7 @@ public class MainActivity extends AppCompatActivity
                                         if (loaded) {
                                             finishPgnImport(imported);
                                         } else {
-                                            onPgnImportFailed();
+                                            Toast.makeText(this, failure, Toast.LENGTH_LONG).show();
                                         }
                                     });
                         },
@@ -3650,6 +3663,27 @@ public class MainActivity extends AppCompatActivity
             Log.w(TAG, "Could not load the PGN", e);
             return false;
         }
+    }
+
+    private static final java.util.regex.Pattern FEN_TAG =
+            java.util.regex.Pattern.compile("\\[FEN\\s+\"([^\"]*)\"\\]");
+
+    /**
+     * Why a game would not load: a starting position nobody can play from says so, anything else is
+     * an unreadable file.
+     */
+    private static int pgnFailureMessage(String pgn) {
+        java.util.regex.Matcher fen = FEN_TAG.matcher(pgn);
+        if (fen.find()) {
+            try {
+                if (!ChessGame.isPlayable(fen.group(1).trim())) {
+                    return R.string.pgn_position_invalid;
+                }
+            } catch (RuntimeException e) {
+                return R.string.pgn_position_invalid;
+            }
+        }
+        return R.string.pgn_import_failed;
     }
 
     /** The text of a PGN file; see {@link de.schliweb.moveapiece.logic.PgnGames}. */

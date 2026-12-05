@@ -39,4 +39,5 @@
     <string name="status_puzzle_you_play_white">Problema: giochi con il Bianco</string>
     <string name="status_puzzle_you_play_black">Problema: giochi con il Nero</string>
     <string name="puzzle_counts_as_lost">conta come perso</string>
+    <string name="pgn_position_invalid">La posizione iniziale della partita non è giocabile (re, pedoni o scacco)</string>
 </resources>

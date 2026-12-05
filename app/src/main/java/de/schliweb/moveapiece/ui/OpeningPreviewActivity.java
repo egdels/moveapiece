@@ -192,8 +192,9 @@ public class OpeningPreviewActivity extends AppCompatActivity {
         binding.progressText.setText(
                 getString(
                         R.string.opening_preview_progress_format,
-                        player.ply(),
-                        player.totalPlies()));
+                        // Moves as chess counts them: a white and a black half-move each.
+                        (player.ply() + 1) / 2,
+                        (player.totalPlies() + 1) / 2));
 
         binding.previousButton.setEnabled(player.hasPrevious());
         binding.nextButton.setEnabled(player.hasNext());

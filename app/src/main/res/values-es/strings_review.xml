@@ -39,4 +39,5 @@
     <string name="status_puzzle_you_play_white">Ejercicio: juegas con blancas</string>
     <string name="status_puzzle_you_play_black">Ejercicio: juegas con negras</string>
     <string name="puzzle_counts_as_lost">cuenta como perdido</string>
+    <string name="pgn_position_invalid">La posición inicial de la partida no se puede jugar (reyes, peones o jaque)</string>
 </resources>
