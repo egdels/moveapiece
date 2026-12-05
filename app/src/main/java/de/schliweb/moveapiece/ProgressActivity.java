@@ -8,9 +8,11 @@ package de.schliweb.moveapiece;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
+import android.view.View;
 import android.widget.TableRow;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
 import com.github.bhlangonijr.chesslib.Side;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import de.schliweb.moveapiece.databinding.ActivityProgressBinding;
@@ -124,15 +126,31 @@ public class ProgressActivity extends AppCompatActivity {
         boolean variations = settings.getLastGameSetup().variations();
         binding.resetOpeningsButton.setEnabled(!progress.isEmpty());
         binding.openingsTable.removeAllViews();
-        binding.openingsTable.addView(
-                row("", getString(R.string.color_white), getString(R.string.color_black), true));
+        String white = getString(R.string.color_white);
+        String black = getString(R.string.color_black);
+        TableRow heading = row("", white, black, true);
+        // Each row below names its colours for TalkBack; the heading would only be read alone.
+        heading.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        binding.openingsTable.addView(heading);
         for (OpeningLine opening : OpeningRepository.ALL) {
-            binding.openingsTable.addView(
-                    row(
-                            OpeningNames.displayName(this, opening),
-                            statusText(progress.summary(opening, Side.WHITE, variations)),
-                            statusText(progress.summary(opening, Side.BLACK, variations)),
-                            false));
+            String name = OpeningNames.displayName(this, opening);
+            String whiteStatus = statusText(progress.summary(opening, Side.WHITE, variations));
+            String blackStatus = statusText(progress.summary(opening, Side.BLACK, variations));
+            TableRow row = row(name, whiteStatus, blackStatus, false);
+            // One item for TalkBack: "Italian Game. White: solid. Black: new."
+            row.setContentDescription(
+                    getString(
+                            R.string.progress_row_description_format,
+                            name,
+                            white,
+                            whiteStatus,
+                            black,
+                            blackStatus));
+            ViewCompat.setScreenReaderFocusable(row, true);
+            for (int i = 0; i < row.getChildCount(); i++) {
+                row.getChildAt(i).setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            }
+            binding.openingsTable.addView(row);
         }
     }
 
