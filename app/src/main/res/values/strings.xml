@@ -186,7 +186,7 @@
     <string name="opening_sicilian_najdorf_e5">English Attack, 6…e5</string>
     <string name="opening_sicilian_najdorf_e6">English Attack, 6…e6</string>
     <string name="opening_sicilian_najdorf_ng4">6.Be3 Ng4</string>
-    <string name="opening_sicilian_najdorf_english_attack">English Attack (6.Be3)</string>
+    <string name="opening_sicilian_najdorf_english_attack">English Attack, 6…e5</string>
     <string name="opening_sicilian_najdorf_bg5">Main Line (6.Bg5)</string>
     <string name="opening_sicilian_najdorf_be2">Opočenský Variation (6.Be2)</string>
     <string name="opening_queens_gambit_declined_tarrasch">Tarrasch Defense</string>

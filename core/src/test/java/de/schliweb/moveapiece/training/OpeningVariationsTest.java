@@ -15,6 +15,7 @@ import static org.junit.Assert.fail;
 
 import com.github.bhlangonijr.chesslib.Side;
 import de.schliweb.moveapiece.logic.ChessGame;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -187,6 +188,44 @@ public class OpeningVariationsTest {
                 OpeningVariations.library(OpeningRepository.byId("kings_indian"));
         assertTrue(library.contains(OpeningRepository.byId("kings_indian:mar_del_plata")));
         assertFalse(library.contains(OpeningRepository.byId("kings_indian:classical")));
+    }
+
+    @Test
+    public void librarySides_namesTheColoursThatDrillALine() {
+        OpeningLine italian = OpeningRepository.byId("italian");
+        assertEquals(
+                EnumSet.of(Side.WHITE, Side.BLACK),
+                OpeningVariations.librarySides(italian, italian));
+        assertEquals(
+                EnumSet.of(Side.WHITE),
+                OpeningVariations.librarySides(
+                        italian, OpeningRepository.byId("italian:two_knights")));
+        assertEquals(
+                EnumSet.of(Side.BLACK),
+                OpeningVariations.librarySides(italian, OpeningRepository.byId("italian:evans")));
+
+        // The Najdorf's main line only leads up to the variations; the English Attack with 6...e5
+        // is drilled by White to 7...Be6 and by Black on to 8...Be7.
+        OpeningLine najdorf = OpeningRepository.byId("sicilian_najdorf");
+        assertTrue(OpeningVariations.librarySides(najdorf, najdorf).isEmpty());
+        assertEquals(
+                EnumSet.of(Side.WHITE, Side.BLACK),
+                OpeningVariations.librarySides(
+                        najdorf, OpeningRepository.byId("sicilian_najdorf:english_attack")));
+        assertEquals(
+                EnumSet.of(Side.BLACK),
+                OpeningVariations.librarySides(
+                        najdorf, OpeningRepository.byId("sicilian_najdorf:bg5")));
+
+        // Every line of the library but such a main line is drilled by some colour.
+        for (OpeningLine opening : OpeningRepository.ALL) {
+            for (OpeningLine line : OpeningVariations.library(opening)) {
+                assertTrue(
+                        line.id(),
+                        line == opening
+                                || !OpeningVariations.librarySides(opening, line).isEmpty());
+            }
+        }
     }
 
     @Test

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_opening_moves_only">Coups d’ouverture seulement</string>
+    <string name="library_side_white">avec les Blancs</string>
+    <string name="library_side_black">avec les Noirs</string>
+    <string name="library_side_both">avec les Blancs et les Noirs</string>
+</resources>

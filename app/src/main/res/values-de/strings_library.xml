@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_opening_moves_only">Nur die Eröffnungszüge</string>
+    <string name="library_side_white">als Weiß</string>
+    <string name="library_side_black">als Schwarz</string>
+    <string name="library_side_both">als Weiß und Schwarz</string>
+</resources>

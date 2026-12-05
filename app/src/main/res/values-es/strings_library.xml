@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_opening_moves_only">Solo las jugadas de apertura</string>
+    <string name="library_side_white">con blancas</string>
+    <string name="library_side_black">con negras</string>
+    <string name="library_side_both">con blancas y negras</string>
+</resources>

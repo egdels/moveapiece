@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_opening_moves_only">Solo le mosse d’apertura</string>
+    <string name="library_side_white">con il Bianco</string>
+    <string name="library_side_black">con il Nero</string>
+    <string name="library_side_both">con il Bianco e il Nero</string>
+</resources>
