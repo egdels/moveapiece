@@ -51,6 +51,26 @@ public class PuzzleSessionTest {
     private final List<String> savedRecent = new ArrayList<>();
     private PuzzleSession<String> session;
 
+    @Test
+    public void aResumedLostPuzzle_saysSoWithoutARatingChange() {
+        PuzzleFlow flow = new PuzzleFlow(new ChessGame(), new RecordingHost());
+        Puzzle puzzle = puzzle("p", 1500);
+        assertTrue(flow.resume(puzzle, 1, true));
+
+        assertTrue(session.isResumedAsLost(flow));
+        assertEquals(PuzzleSession.Feedback.NONE, session.feedback(flow));
+
+        assertTrue(flow.resume(puzzle, 1, false));
+        assertFalse(session.isResumedAsLost(flow));
+    }
+
+    @Test
+    public void theOpeningPause_isTheStartOfThePuzzle() {
+        PuzzleFlow flow = new PuzzleFlow(new ChessGame(), new RecordingHost());
+        flow.start(puzzle("p", 1500));
+        assertEquals(PuzzleSession.Feedback.PUZZLE_STARTING, session.feedback(flow));
+    }
+
     @Before
     public void setUp() {
         session =

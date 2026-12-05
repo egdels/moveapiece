@@ -528,4 +528,50 @@ public class PuzzleFlowTest {
         assertFalse(flow.resume(SCANDINAVIAN, -1, false));
         assertFalse(flow.isActive());
     }
+
+    @Test
+    public void theWrongMoveNotice_outlastsTheMoveOnTheBoard() {
+        PuzzleSession<String> session =
+                new PuzzleSession<>(
+                        new PuzzleRating(1500, 50),
+                        new RecentPuzzles(),
+                        new PuzzleSession.Store() {
+                            @Override
+                            public void savePuzzleRating(PuzzleRating rating) {}
+
+                            @Override
+                            public void saveRecentPuzzles(RecentPuzzles recent) {}
+                        });
+        startAndPlayOpening(SCANDINAVIAN);
+        assertEquals(PuzzleSession.Feedback.NONE, session.feedback(flow));
+
+        flow.onUserMove("g1f3");
+        assertTrue(flow.isWrongMoveNoticeShown());
+        host.runScheduled(); // the wrong move goes back
+
+        assertEquals(State.HUMAN_TO_MOVE, flow.state());
+        assertTrue(flow.isWrongMoveNoticeShown());
+        assertEquals(PuzzleSession.Status.WRONG_MOVE, session.status(flow, Side.WHITE));
+        assertEquals(
+                PuzzleFlow.WRONG_MOVE_NOTICE_MS - PuzzleFlow.WRONG_MOVE_MS, host.scheduledDelayMs);
+        host.runScheduled();
+        assertFalse(flow.isWrongMoveNoticeShown());
+        assertEquals(PuzzleSession.Status.FIND_MOVE_WHITE, session.status(flow, Side.WHITE));
+
+        // The next move ends the notice at once, and a correct one is confirmed in the pause.
+        flow.onUserMove("g1f3");
+        host.runScheduled();
+        assertEquals(MoveResult.CORRECT, flow.onUserMove("e4d5"));
+        assertFalse(flow.isWrongMoveNoticeShown());
+        assertEquals(PuzzleSession.Feedback.CORRECT_MOVE, session.feedback(flow));
+    }
+
+    @Test
+    public void theOpeningPause_isNoConfirmation() {
+        flow.start(SCANDINAVIAN);
+        assertFalse(flow.isConfirmingCorrectMove());
+        host.runScheduled();
+        flow.onUserMove("e4d5");
+        assertTrue(flow.isConfirmingCorrectMove());
+    }
 }

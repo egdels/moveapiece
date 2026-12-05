@@ -104,6 +104,13 @@ public final class TrainingFlow {
     /** How long a wrong move tapped on the screen stays on it before it is taken back. */
     public static final long WRONG_MOVE_MS = 800;
 
+    /**
+     * How long {@link #isWrongMoveShown()} tells of a wrong move, counted from the move: longer
+     * than the move stays on the screen, so the reason is still there to read once it has gone
+     * back. The trainee can move again meanwhile.
+     */
+    public static final long WRONG_MOVE_NOTICE_MS = 2000;
+
     /** How often a line that is not solid yet is picked compared with one that is. */
     static final int UNLEARNT_WEIGHT = 3;
 
@@ -111,7 +118,7 @@ public final class TrainingFlow {
     public enum Result {
         /** Played to the end without a mistake and without move hints. */
         CLEAN,
-        /** A wrong move, or a move taken back or replayed. */
+        /** A wrong move, or a move the trainer played for the trainee (Redo). */
         MISTAKES,
         /** Drilled with move hints: practice, which does not count. */
         HINTS,
@@ -145,6 +152,12 @@ public final class TrainingFlow {
 
     /** A wrong move is on the screen, to be taken back by the timer of the book move. */
     private boolean wrongMoveShown;
+
+    /** The wrong move has gone back; the notice about it still stands (WRONG_MOVE_NOTICE_MS). */
+    private boolean wrongMoveNotice;
+
+    /** Identifies the latest notice, so that an older notice's timer ends nothing. */
+    private int wrongMoveNoticeId;
 
     /**
      * The book side's move has been applied to the game (so the screen updates at once) but the
@@ -242,6 +255,7 @@ public final class TrainingFlow {
         spoiled = false;
         result = null;
         wrongMoveShown = false;
+        wrongMoveNotice = false;
         lastLineId = line.id();
         session = new TrainingSession(line, humanSide, hintsEnabled, opponentDeviates, concealed);
         bookMovePending = false;
@@ -311,6 +325,7 @@ public final class TrainingFlow {
     /** Leaves training (new game, free play, PGN import): drops the session and any timer. */
     public void stop() {
         cancelScheduledBookMove();
+        wrongMoveNotice = false;
         if (wrongMoveShown) {
             wrongMoveShown = false;
             game.undoLastMove();
@@ -355,9 +370,13 @@ public final class TrainingFlow {
         return bookMoveScheduled;
     }
 
-    /** A wrong move the trainee tapped is on the screen, about to be taken back. */
+    /**
+     * Whether the trainee is to be told that the move tapped was not the line's: while it is on the
+     * screen, and after it went back until {@link #WRONG_MOVE_NOTICE_MS} after the move or the
+     * trainee's next action, whichever comes first.
+     */
     public boolean isWrongMoveShown() {
-        return wrongMoveShown;
+        return wrongMoveShown || wrongMoveNotice;
     }
 
     /** The opponent has been asked whether it plays the line's move and has not answered yet. */
@@ -474,6 +493,11 @@ public final class TrainingFlow {
                         + uci
                         + " instead of "
                         + session.currentExpectedUci());
+        // The trainee played the line correctly up to where the opponent left it: that counts,
+        // as a drill played to its end would (see result()).
+        if (traineeHasMoved()) {
+            recordCompletion();
+        }
         stop();
         host.lineLeft(uci);
     }
@@ -556,6 +580,7 @@ public final class TrainingFlow {
                 || wrongMoveShown) {
             return false;
         }
+        wrongMoveNotice = false;
         if (uci.equals(session.currentExpectedUci())) {
             applyTrainingMove(uci);
             return true;
@@ -584,7 +609,19 @@ public final class TrainingFlow {
         wrongMoveShown = false;
         game.undoLastMove();
         host.historyRewritten();
+        wrongMoveNotice = true;
+        int noticeId = ++wrongMoveNoticeId;
         host.refresh();
+        // Through the book move's timer, which has nothing else to do while it is the trainee's
+        // turn; not counted as a scheduled book move, so the board stays playable.
+        host.scheduleBookMove(
+                () -> {
+                    if (wrongMoveNotice && noticeId == wrongMoveNoticeId) {
+                        wrongMoveNotice = false;
+                        host.refresh();
+                    }
+                },
+                WRONG_MOVE_NOTICE_MS - WRONG_MOVE_MS);
     }
 
     /**
@@ -593,14 +630,15 @@ public final class TrainingFlow {
      * back instead. Returns {@code false} if there is nothing to undo - before the trainee's first
      * move there is nothing of theirs to take back.
      *
-     * <p>Taking an own move back in a drill that is still under way is a mistake for {@link
-     * TrainingProgress}. Looking back over a finished drill is not, nor is taking back a book move
-     * the board has not confirmed.
+     * <p>Taking a move back is no mistake for {@link TrainingProgress}: it shows the trainee
+     * nothing of the line, and a wrong move was already counted when it was played. Only letting
+     * the trainer play the trainee's move ({@link #redo()}) is.
      */
     public boolean undo() {
         if (session == null) {
             return false;
         }
+        wrongMoveNotice = false;
         if (wrongMoveShown) {
             cancelScheduledBookMove();
             wrongMoveShown = false;
@@ -616,7 +654,6 @@ public final class TrainingFlow {
         guidingHumanMove = false;
         awaitingOpponent = false;
         opponentStaysAtPly = -1;
-        boolean ownMoveTakenBack = false;
         if (bookMovePending) {
             game.undoLastMove();
             bookMovePending = false;
@@ -624,21 +661,15 @@ public final class TrainingFlow {
         if (traineeHasMoved()) {
             game.undoLastMove();
             session.retreat();
-            if (session.isHumanTurnNow()) {
-                ownMoveTakenBack = true;
-            } else if (session.plyIndex() > 0) {
+            if (!session.isHumanTurnNow() && session.plyIndex() > 0) {
                 game.undoLastMove();
                 session.retreat();
-                ownMoveTakenBack = true;
             }
         }
         if (result != null) {
             // The drill is finished and counted. Whatever is played from here is a look back over
             // it: it changes nothing, and reaching the end again makes no claim about this pass.
             result = Result.UNRATED;
-        }
-        if (ownMoveTakenBack) {
-            markMistake();
         }
         host.historyRewritten();
         host.refresh();
@@ -668,6 +699,7 @@ public final class TrainingFlow {
             return false;
         }
         cancelScheduledBookMove();
+        wrongMoveNotice = false;
         guidingHumanMove = false;
         boolean ownMove = session.isHumanTurnNow();
         String nextUci = session.currentExpectedUci();
@@ -699,6 +731,7 @@ public final class TrainingFlow {
 
     /** Applies a move the trainee played (tap, detection, auto-play) and moves the line on. */
     private void applyTrainingMove(String uci) {
+        wrongMoveNotice = false;
         if (!applyToGame(uci, true)) {
             host.refresh();
             return;

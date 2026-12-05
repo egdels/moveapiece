@@ -786,6 +786,12 @@ public class TrainingFlowTest {
         assertEquals("", game.toUciMoveList());
         assertEquals(rewrites + 1, host.rewrites);
         assertFalse(flow.isBookMoveScheduled());
+        // The notice stays a while longer, with the board playable again.
+        assertTrue(flow.isWrongMoveShown());
+        assertEquals(
+                TrainingFlow.WRONG_MOVE_NOTICE_MS - TrainingFlow.WRONG_MOVE_MS,
+                host.scheduledDelayMs);
+        host.scheduled.run();
         assertFalse(flow.isWrongMoveShown());
 
         // The line can be finished, but the drill no longer counts as clean.
@@ -852,7 +858,7 @@ public class TrainingFlowTest {
     }
 
     @Test
-    public void takingAMoveBackOrReplayingIt_isAMistake() {
+    public void takingAMoveBackIsNoMistake_replayingItIs() {
         board.connected = false;
         flow.start(RUY_LOPEZ, Side.WHITE, false);
         flow.advance();
@@ -860,8 +866,11 @@ public class TrainingFlowTest {
         host.scheduled.run(); // 1... e5
         assertTrue(host.progressReports.isEmpty());
 
+        // Undo shows nothing of the line: the move played again by the trainee still counts.
         assertTrue(flow.undo());
-        assertEquals(TrainingProgress.Status.SHAKY, flow.progress().status(RUY_LOPEZ, Side.WHITE));
+        assertTrue(host.progressReports.isEmpty());
+        assertTrue(flow.onUserMove("e2e4"));
+        assertTrue(host.progressReports.isEmpty());
 
         // Redo alone spoils a drill as well: it plays the trainee's move for them.
         flow.setProgress(TrainingProgress.EMPTY);
@@ -884,7 +893,6 @@ public class TrainingFlowTest {
         assertTrue(flow.isWrongMoveShown());
         assertNotNull(host.scheduled);
         host.scheduled.run();
-        assertFalse(flow.isWrongMoveShown());
         assertEquals("", game.toUciMoveList());
         assertTrue(flow.onUserMove("e2e4"));
     }
@@ -1032,13 +1040,26 @@ public class TrainingFlowTest {
     }
 
     @Test
-    public void lineLeftByTheOpponent_doesNotCount() {
+    public void lineLeftByTheOpponent_countsWhatTheTraineePlayedUpToThere() {
         startDeviatingWithoutBoard();
         flow.onUserMove("e7e6");
         flow.onOpponentMove(host.lastRequestId, "g1f3");
 
-        assertNull(flow.result());
-        assertTrue(flow.progress().isEmpty());
+        // Drilled with move hints here: it counts as practice, as a drill played to its end would.
+        assertEquals(TrainingFlow.Result.HINTS, flow.result());
+        assertFalse(flow.progress().isEmpty());
+
+        flow.setProgress(TrainingProgress.EMPTY);
+        board.connected = false;
+        flow.start(QGD, Side.BLACK, false, true);
+        flow.advance();
+        host.scheduled.run(); // 1. d4
+        flow.onUserMove("d7d5");
+        host.scheduled.run(); // 2. c4
+        flow.onUserMove("e7e6");
+        flow.onOpponentMove(host.lastRequestId, "g1f3");
+        assertEquals(TrainingFlow.Result.CLEAN, flow.result());
+        assertEquals(1, flow.progress().cleanRuns(QGD, Side.BLACK));
     }
 
     @Test

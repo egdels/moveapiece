@@ -15,8 +15,9 @@ import java.util.Objects;
 /**
  * Everything the "New Game" dialog asks for: the opponent, which colour the human plays (for the
  * trainer: the side being drilled), and - for the opening trainer only - the line and whether the
- * trainee's next move is highlighted. {@code opening} is non-null exactly when the opponent is
- * {@link Opponent#TRAINER}.
+ * trainee's next move is highlighted. {@code opening} is never null for {@link Opponent#TRAINER};
+ * for any other opponent it is the opening last drilled, kept like the other trainer choices so
+ * that the dialog offers it again (null if there is none).
  *
  * <p>Both front ends remember the last setup across restarts so the dialog opens pre-filled with
  * it, and so a physical board's NEW GAME button can repeat it even right after an app start. It is
@@ -26,7 +27,8 @@ import java.util.Objects;
  *
  * @param opponent who the human plays against
  * @param side the human's colour; for the trainer, the side being trained
- * @param opening the line to drill; null unless {@code opponent} is {@link Opponent#TRAINER}
+ * @param opening the line to drill; for another opponent than {@link Opponent#TRAINER} the opening
+ *     last drilled, or null - kept for every opponent, like {@code hintsEnabled}
  * @param hintsEnabled trainer only: whether the expected next move is highlighted
  * @param chess960 whether each game starts from a random Chess960 starting position; always false
  *     for the trainer, whose lines start from the standard position, and for puzzles, which start
@@ -50,19 +52,22 @@ public record GameSetup(
         boolean opponentDeviates,
         boolean variations) {
 
-    /** What both front ends start in: Human vs Stockfish, human as White. */
+    /**
+     * What both front ends start in: Human vs Stockfish, human as White. The trainer's move hints
+     * start off, so that drills count towards the progress.
+     */
     public static final GameSetup DEFAULT =
-            new GameSetup(Opponent.STOCKFISH, Side.WHITE, null, true);
+            new GameSetup(Opponent.STOCKFISH, Side.WHITE, null, false);
 
     public GameSetup {
         Objects.requireNonNull(opponent, "opponent");
         Objects.requireNonNull(side, "side");
         if (opponent == Opponent.TRAINER) {
             Objects.requireNonNull(opening, "opening is required for the trainer");
+        }
+        if (opening != null) {
             // A setup names the opening; which of its variations is drilled is decided per drill.
             opening = OpeningVariations.openingOf(opening);
-        } else {
-            opening = null;
         }
         if (!supportsChess960(opponent)) {
             chess960 = false;
@@ -166,6 +171,25 @@ public record GameSetup(
                 drillVariations);
     }
 
+    /**
+     * This setup, with {@code previous}'s opening if it names none itself: for remembering a game
+     * against another opponent without forgetting the opening drilled before.
+     */
+    public GameSetup keepingOpeningOf(GameSetup previous) {
+        if (opening != null || previous == null || previous.opening() == null) {
+            return this;
+        }
+        return new GameSetup(
+                opponent,
+                side,
+                previous.opening(),
+                hintsEnabled,
+                chess960,
+                puzzleDifficulty,
+                opponentDeviates,
+                variations);
+    }
+
     /** A trainer setup drilling {@code opening} as {@code side}. */
     public static GameSetup training(OpeningLine opening, Side side, boolean hintsEnabled) {
         return new GameSetup(Opponent.TRAINER, side, opening, hintsEnabled);
@@ -175,8 +199,8 @@ public record GameSetup(
      * Rebuilds a setup from persisted keys, forgiving anything that no longer parses: an unknown
      * opponent key falls back to Stockfish, an unknown side to White, and a trainer setup whose
      * opening id has since been removed or renamed from {@link OpeningRepository} drills the first
-     * line in the repository instead of failing forever - the same self-healing idea as {@code
-     * MaiaRatings.nearest} for a persisted rating.
+     * line in the repository instead of failing forever (another opponent's setup then keeps no
+     * opening) - the same self-healing idea as {@code MaiaRatings.nearest} for a persisted rating.
      */
     public static GameSetup fromKeys(
             String opponentKey, String sideKey, String openingId, boolean hintsEnabled) {
@@ -229,11 +253,11 @@ public record GameSetup(
         Opponent opponent = Opponent.fromKey(opponentKey);
         Side side = Side.BLACK.name().equals(sideKey) ? Side.BLACK : Side.WHITE;
         PuzzleDifficulty difficulty = PuzzleDifficulty.fromKey(puzzleDifficultyKey);
+        OpeningLine opening = openingId == null ? null : OpeningRepository.byId(openingId);
         if (opponent != Opponent.TRAINER) {
             return new GameSetup(
-                    opponent, side, null, hintsEnabled, chess960, difficulty, opponentDeviates);
+                    opponent, side, opening, hintsEnabled, chess960, difficulty, opponentDeviates);
         }
-        OpeningLine opening = openingId == null ? null : OpeningRepository.byId(openingId);
         if (opening == null) {
             opening = OpeningRepository.ALL.get(0);
         }

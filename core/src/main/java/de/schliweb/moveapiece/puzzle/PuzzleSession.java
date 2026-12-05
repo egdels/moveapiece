@@ -43,6 +43,21 @@ public final class PuzzleSession<M> {
         BLACK_TO_MOVE
     }
 
+    /**
+     * What the screen can say about the trainee's last step, beside {@link Status}: in the pauses
+     * {@link #status} names the side to move, which is the app's then.
+     */
+    public enum Feedback {
+        /** Nothing to add. */
+        NONE,
+        /** The pause before the puzzle's opening move: the trainee has not seen the position. */
+        PUZZLE_STARTING,
+        /** The pause before the app's reply to a correct move: "Correct - keep going". */
+        CORRECT_MOVE,
+        /** The last move was wrong; {@link Status#WRONG_MOVE} says so as well. */
+        WRONG_MOVE
+    }
+
     /** What the "next" button does, and so what it is labelled. */
     public enum NextAction {
         NEXT_PUZZLE,
@@ -260,13 +275,20 @@ public final class PuzzleSession<M> {
 
     // ------------------------------------------------------------------ what the screen shows
 
-    /** The status line for {@code flow}'s state; {@code sideToMove} for the states between. */
+    /**
+     * The status line for {@code flow}'s state; {@code sideToMove} for the states between. A wrong
+     * move is reported for {@link PuzzleFlow#WRONG_MOVE_NOTICE_MS}, also once it went back.
+     */
     public Status status(PuzzleFlow flow, Side sideToMove) {
         return switch (flow.state()) {
-            case HUMAN_TO_MOVE ->
-                    flow.puzzle().humanSide() == Side.WHITE
-                            ? Status.FIND_MOVE_WHITE
-                            : Status.FIND_MOVE_BLACK;
+            case HUMAN_TO_MOVE -> {
+                if (flow.isWrongMoveNoticeShown()) {
+                    yield Status.WRONG_MOVE;
+                }
+                yield flow.puzzle().humanSide() == Side.WHITE
+                        ? Status.FIND_MOVE_WHITE
+                        : Status.FIND_MOVE_BLACK;
+            }
             case WRONG_MOVE_SHOWN -> Status.WRONG_MOVE;
             case SHOWING_SOLUTION -> Status.SHOWING_SOLUTION;
             case COMPLETE -> {
@@ -282,6 +304,29 @@ public final class PuzzleSession<M> {
             }
             default -> sideToMove == Side.WHITE ? Status.WHITE_TO_MOVE : Status.BLACK_TO_MOVE;
         };
+    }
+
+    /** {@link Feedback} for {@code flow}'s state; see there. */
+    public Feedback feedback(PuzzleFlow flow) {
+        if (flow.isWrongMoveNoticeShown()) {
+            return Feedback.WRONG_MOVE;
+        }
+        if (flow.state() == PuzzleFlow.State.OPPONENT_TO_MOVE) {
+            return flow.isConfirmingCorrectMove()
+                    ? Feedback.CORRECT_MOVE
+                    : Feedback.PUZZLE_STARTING;
+        }
+        return Feedback.NONE;
+    }
+
+    /**
+     * Whether the puzzle on the board already counts as lost although this session has no {@link
+     * #ratingDelta()} to show for it: a puzzle resumed after a restart that had been lost before.
+     * The screen says so instead of the change, so that the trainee knows a clean solve no longer
+     * counts.
+     */
+    public boolean isResumedAsLost(PuzzleFlow flow) {
+        return practice == null && flow.isActive() && flow.isFailed() && ratingDelta == null;
     }
 
     /**

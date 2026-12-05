@@ -91,7 +91,7 @@ final class Settings {
                         PREFS.get(KEY_LAST_OPPONENT, null),
                         PREFS.get(KEY_LAST_SIDE, null),
                         PREFS.get(KEY_LAST_OPENING, null),
-                        PREFS.getBoolean(KEY_LAST_TRAINING_HINTS, true),
+                        PREFS.getBoolean(KEY_LAST_TRAINING_HINTS, GameSetup.DEFAULT.hintsEnabled()),
                         PREFS.getBoolean(KEY_LAST_CHESS960, false),
                         PREFS.get(KEY_LAST_PUZZLE_DIFFICULTY, null),
                         PREFS.getBoolean(KEY_LAST_OPPONENT_DEVIATES, false))

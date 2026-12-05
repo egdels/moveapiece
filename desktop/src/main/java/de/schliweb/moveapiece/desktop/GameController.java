@@ -2061,8 +2061,9 @@ final class GameController
     }
 
     private void rememberSetup(GameSetup setup) {
-        lastSetup = setup;
-        Settings.setLastGameSetup(setup);
+        // A game against another opponent keeps the opening drilled before, for the next drill.
+        lastSetup = setup.keepingOpeningOf(lastSetup);
+        Settings.setLastGameSetup(lastSetup);
     }
 
     private void startHumanVsHuman() {
