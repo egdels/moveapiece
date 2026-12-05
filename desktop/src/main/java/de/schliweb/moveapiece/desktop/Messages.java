@@ -47,4 +47,15 @@ final class Messages {
         }
         return MessageFormat.format(BUNDLE.getString(key), stringArgs);
     }
+
+    /**
+     * A count with its word in the right number ("1 mistake", "2 mistakes"): the text under {@code
+     * key} gets {@code count} as a number, so it can choose its words with a choice format such as
+     * {@code {0,choice,0#{0} mistakes|1#{0} mistake|1<{0} mistakes}} - each language with its own
+     * rule (French writes 0 in the singular, German "Fehler" either way).
+     */
+    static String count(String key, int count) {
+        return new MessageFormat(BUNDLE.getString(key), Locale.getDefault())
+                .format(new Object[] {count});
+    }
 }

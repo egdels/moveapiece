@@ -1,0 +1,78 @@
+/*
+ * Copyright (C) 2026 Christian Kierdorf
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package de.schliweb.moveapiece.desktop;
+
+import static org.junit.Assert.assertEquals;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.text.MessageFormat;
+import java.util.Locale;
+import java.util.Properties;
+import org.junit.Test;
+
+/** The piece letters of a language in shown moves, and the counts of the analysis report. */
+public class LocalNotationTest {
+
+    @Test
+    public void san_replacesEveryPieceLetter_andLeavesTheRest() {
+        assertEquals("Sf3", LocalNotation.san("Nf3", "KDTLS"));
+        assertEquals("exd8=D+", LocalNotation.san("exd8=Q+", "KDTLS"));
+        assertEquals("O-O-O", LocalNotation.san("O-O-O", "KDTLS"));
+        assertEquals(
+                "1. e4 e5 2. Sf3 Sc6 3. Lb5",
+                LocalNotation.san("1. e4 e5 2. Nf3 Nc6 3. Bb5", "KDTLS"));
+        assertEquals("Txe8#", LocalNotation.san("Rxe8#", "KDTLS"));
+        assertEquals("Fb5", LocalNotation.san("Bb5", "RDTFC"));
+    }
+
+    @Test
+    public void san_keepsTheEnglishLetters_whenTheLanguagesAreNotFive() {
+        assertEquals("Nf3", LocalNotation.san("Nf3", ""));
+    }
+
+    @Test
+    public void counts_readInTheNumberOfEveryLanguage() throws IOException {
+        assertEquals("0 mistakes", count("", "analysis_mistakes", 0));
+        assertEquals("1 mistake", count("", "analysis_mistakes", 1));
+        assertEquals("2 mistakes", count("", "analysis_mistakes", 2));
+        assertEquals("1 Ungenauigkeit", count("_de", "analysis_inaccuracies", 1));
+        assertEquals("3 Ungenauigkeiten", count("_de", "analysis_inaccuracies", 3));
+        assertEquals("2 Fehler", count("_de", "analysis_mistakes", 2));
+        assertEquals("0 gaffe", count("_fr", "analysis_blunders", 0));
+        assertEquals("1 gaffe", count("_fr", "analysis_blunders", 1));
+        assertEquals("2 gaffes", count("_fr", "analysis_blunders", 2));
+        assertEquals("1 error garrafal", count("_es", "analysis_blunders", 1));
+        assertEquals("2 errori gravi", count("_it", "analysis_blunders", 2));
+        assertEquals("1 fout", count("_nl", "analysis_mistakes", 1));
+        for (String bundle : new String[] {"", "_de", "_fr", "_es", "_it", "_nl"}) {
+            for (String key :
+                    new String[] {
+                        "analysis_inaccuracies", "analysis_mistakes", "analysis_blunders"
+                    }) {
+                for (int n = 0; n <= 12; n++) {
+                    String text = count(bundle, key, n);
+                    assertEquals(key + bundle + " " + n, true, text.startsWith(n + " "));
+                }
+            }
+        }
+    }
+
+    private static String count(String bundle, String key, int n) throws IOException {
+        Properties properties = new Properties();
+        try (InputStream in =
+                LocalNotationTest.class.getResourceAsStream(
+                        "i18n/Messages" + bundle + ".properties")) {
+            if (in == null) {
+                throw new IOException("Missing Messages" + bundle + ".properties");
+            }
+            properties.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+        }
+        return new MessageFormat(properties.getProperty(key), Locale.ROOT).format(new Object[] {n});
+    }
+}

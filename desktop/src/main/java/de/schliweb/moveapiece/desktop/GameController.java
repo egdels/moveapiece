@@ -41,6 +41,7 @@ import de.schliweb.moveapiece.logic.GameSetup;
 import de.schliweb.moveapiece.logic.MoveTable;
 import de.schliweb.moveapiece.logic.Opponent;
 import de.schliweb.moveapiece.logic.PgnGames;
+import de.schliweb.moveapiece.logic.PgnText;
 import de.schliweb.moveapiece.logic.UciMoves;
 import de.schliweb.moveapiece.puzzle.MistakePractice;
 import de.schliweb.moveapiece.puzzle.Puzzle;
@@ -64,10 +65,6 @@ import de.schliweb.pegasus.core.transport.TransportError;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.Charset;
-import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -78,6 +75,8 @@ import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -1746,9 +1745,9 @@ final class GameController
 
     /**
      * Shows the 2nd/3rd-best candidates collected in {@link EngineSearchFlow#hintCandidates} during
-     * the hint search that just finished, as plain from-to text next to the board-highlighted best
-     * move (rank 1) - hidden if the engine didn't report that many distinct lines (e.g. very few
-     * legal moves).
+     * the hint search that just finished, in the move list's notation next to the board-highlighted
+     * best move (rank 1) - hidden if the engine didn't report that many distinct lines (e.g. very
+     * few legal moves).
      */
     private void showHintAlternatives() {
         List<String> alternatives = new ArrayList<>();
@@ -1757,13 +1756,11 @@ final class GameController
                 continue;
             }
             String cpLossText =
-                    String.format(
-                            Locale.ROOT, "%+.1f", searchFlow.hintCandidates().cp(rank) / 100.0);
+                    LocalNotation.signedPawns(searchFlow.hintCandidates().cp(rank) / 100.0);
             alternatives.add(
                     Messages.get(
                             "hint_alternative_format",
-                            UciMoves.squares(
-                                    game.playerUci(searchFlow.hintCandidates().move(rank))),
+                            sanOf(searchFlow.hintCandidates().move(rank)),
                             cpLossText));
         }
         hintAlternativesNote =
@@ -1771,6 +1768,24 @@ final class GameController
                         ? null
                         : Messages.get("hint_alternatives_label", String.join(", ", alternatives));
         updateNoteLabel();
+    }
+
+    /**
+     * The move {@code uci} of the position on the board in the notation of the move list, with the
+     * language's piece letters; from-to squares if it cannot be written so.
+     */
+    private String sanOf(String uci) {
+        ChessGame scratch = new ChessGame();
+        try {
+            scratch.loadFen(game.toFen(), game.isChess960());
+        } catch (IllegalArgumentException e) {
+            return UciMoves.squares(game.playerUci(uci));
+        }
+        if (!scratch.applyUciMove(uci)) {
+            return UciMoves.squares(game.playerUci(uci));
+        }
+        String san = scratch.toSan().trim();
+        return LocalNotation.san(san.substring(san.lastIndexOf(' ') + 1));
     }
 
     private void updateHintButtonState() {
@@ -1805,7 +1820,7 @@ final class GameController
             clearMoveQualityNote();
             return;
         }
-        String cpLossText = String.format(Locale.ROOT, "%.1f", -cpLoss / 100.0);
+        String cpLossText = LocalNotation.signedPawns(-cpLoss / 100.0);
         moveQualityNote =
                 Messages.get(
                         "move_quality_format",
@@ -1870,9 +1885,9 @@ final class GameController
                     Messages.get(
                             "analysis_flagged_move_format",
                             move.plyLabel(),
-                            move.san(),
+                            LocalNotation.san(move.san()),
                             Messages.get(moveQualityLabelKey(move.quality())),
-                            String.format(Locale.ROOT, "%.1f", move.lossPawns())));
+                            LocalNotation.signedPawns(move.lossPawns())));
         }
         StringBuilder report = new StringBuilder();
         if (opening != null) {
@@ -1958,7 +1973,7 @@ final class GameController
                                 "analysis_opening_format",
                                 name,
                                 debrief.lastBookLabel(),
-                                debrief.lastBookSan());
+                                LocalNotation.san(debrief.lastBookSan()));
         PostGameReport.FlaggedMove mistake = debrief.firstMistake();
         if (mistake != null) {
             return text
@@ -1966,8 +1981,8 @@ final class GameController
                     + Messages.get(
                             "analysis_first_mistake_format",
                             mistake.plyLabel(),
-                            mistake.san(),
-                            String.format(Locale.ROOT, "%.1f", mistake.lossPawns()),
+                            LocalNotation.san(mistake.san()),
+                            LocalNotation.pawns(mistake.lossPawns()),
                             debrief.mistakeMove());
         }
         if (debrief.movesAfterLine() > 0) {
@@ -1989,10 +2004,10 @@ final class GameController
         return Messages.get(
                 "analysis_side_summary_format",
                 Messages.get(colorKey),
-                String.format(Locale.ROOT, "%.1f", side.averageLossPawns()),
-                side.count(MoveQuality.INACCURACY),
-                side.count(MoveQuality.MISTAKE),
-                side.count(MoveQuality.BLUNDER));
+                LocalNotation.pawns(side.averageLossPawns()),
+                Messages.count("analysis_inaccuracies", side.count(MoveQuality.INACCURACY)),
+                Messages.count("analysis_mistakes", side.count(MoveQuality.MISTAKE)),
+                Messages.count("analysis_blunders", side.count(MoveQuality.BLUNDER)));
     }
 
     /**
@@ -2204,8 +2219,9 @@ final class GameController
 
                     @Override
                     public void onEngineError(Exception error) {
-                        if (maiaEngine == loadedEngine && !maiaReady) {
-                            // The model did not load: the next drill tries again.
+                        boolean notLoaded = maiaEngine == loadedEngine && !maiaReady;
+                        if (notLoaded) {
+                            // The model did not load: the next game or drill tries again.
                             loadedMaiaRating = -1;
                         }
                         if (maiaEngine == loadedEngine && !pendingTrainerRequests.isEmpty()) {
@@ -2218,20 +2234,26 @@ final class GameController
                         waitingForEngineMove = false;
                         maiaRatingSlider.setDisable(false);
                         statusLabel.setText(
-                                Messages.get("error_engine_generic") + ": " + error.getMessage());
+                                Messages.get(
+                                                notLoaded
+                                                        ? "status_maia_unavailable"
+                                                        : "error_engine_generic")
+                                        + ": "
+                                        + error.getMessage());
                     }
                 });
         loadedEngine.setElo(rating);
-        try (java.io.InputStream model =
-                GameController.class.getResourceAsStream(MaiaRatings.MODEL_RESOURCE)) {
-            if (model == null) {
-                throw new FileNotFoundException(MaiaRatings.MODEL_RESOURCE);
-            }
-            loadedEngine.start(model);
-        } catch (IOException e) {
-            loadedMaiaRating = -1;
-            statusLabel.setText(Messages.get("status_maia_unavailable") + ": " + e.getMessage());
-        }
+        // Read on the engine's own thread: 21 MB would hold up the window. A model that cannot be
+        // read arrives as onEngineError.
+        loadedEngine.start(
+                () -> {
+                    InputStream in =
+                            GameController.class.getResourceAsStream(MaiaRatings.MODEL_RESOURCE);
+                    if (in == null) {
+                        throw new FileNotFoundException(MaiaRatings.MODEL_RESOURCE);
+                    }
+                    return in;
+                });
     }
 
     /**
@@ -2435,7 +2457,10 @@ final class GameController
             }
             moveListGrid.add(number, 0, rowIndex);
             // A game Black opens has no White move in its first row.
-            String[] sans = {row.white() == null ? "\u2026" : row.white(), row.black()};
+            String[] sans = {
+                row.white() == null ? "\u2026" : LocalNotation.san(row.white()),
+                row.black() == null ? null : LocalNotation.san(row.black())
+            };
             int[] plies = {row.whitePly(), row.blackPly()};
             for (int side = 0; side < 2; side++) {
                 if (sans[side] == null) {
@@ -2464,7 +2489,11 @@ final class GameController
                 moveListGrid.add(cell, side + 1, rowIndex);
             }
             // The engine's score of the row, where one is known.
-            String score = drill ? "" : moveNotes.rowText(row.whitePly(), row.blackPly());
+            String score =
+                    drill
+                            ? ""
+                            : LocalNotation.score(
+                                    moveNotes.rowText(row.whitePly(), row.blackPly()));
             if (!score.isEmpty()) {
                 Label note = new Label(score);
                 note.setMaxWidth(Double.MAX_VALUE);
@@ -2666,7 +2695,7 @@ final class GameController
             return Messages.get("status_stalemate");
         }
         if (game.isDraw()) {
-            return Messages.get("status_draw");
+            return Messages.get(drawTextKey(game.drawReason()));
         }
         String turn =
                 Messages.get(
@@ -2678,6 +2707,19 @@ final class GameController
         }
         // A move made here drops the moves that followed: say where the board is.
         return isEarlierPositionShown() ? Messages.get("status_earlier_position", turn) : turn;
+    }
+
+    /** The status of a drawn game: why it is drawn. */
+    private static String drawTextKey(ChessGame.DrawReason reason) {
+        if (reason == null) {
+            return "status_draw";
+        }
+        return switch (reason) {
+            case STALEMATE -> "status_stalemate";
+            case REPETITION -> "status_draw_repetition";
+            case FIFTY_MOVES -> "status_draw_fifty_moves";
+            case INSUFFICIENT_MATERIAL -> "status_draw_material";
+        };
     }
 
     private void showGameOverAlert() {
@@ -3170,11 +3212,15 @@ final class GameController
 
     // ---- practising the mistakes of a game ----------------------------------------------------
 
+    /** The analysis marks of the game whose mistakes are practised, for the way back. */
+    private MoveNotes notesBeforePractice;
+
     /**
      * Practises {@code mistakes} of the game just analysed, one after the other, as puzzles (see
      * {@link MistakePractice}); afterwards {@link #returnToGame} puts the game back as it was.
      */
     private void startMistakePractice(List<MistakePractice.Mistake> mistakes) {
+        notesBeforePractice = moveNotes.copy();
         puzzleSession.startPractice(
                 new PuzzleSession.Practice<>(
                         mistakes,
@@ -3213,6 +3259,11 @@ final class GameController
         PuzzleSession.Practice<Mode> session = puzzleSession.endPractice();
         puzzleHintSquare = null;
         game.restore(session.game());
+        if (notesBeforePractice != null) {
+            // Back on the game: its analysis marks with it.
+            moveNotes.restore(notesBeforePractice);
+            notesBeforePractice = null;
+        }
         mode = session.mode();
         humanSide = session.side();
         boardFlipped = session.flipped();
@@ -3289,6 +3340,22 @@ final class GameController
     }
 
     private String puzzleStatusText() {
+        switch (puzzleSession.feedback(puzzleFlow)) {
+            case CORRECT_MOVE:
+                return Messages.get("status_puzzle_correct");
+            case PUZZLE_STARTING:
+                // The opponent's move comes first: say whose side the trainee plays.
+                Puzzle starting = puzzleFlow.puzzle();
+                if (starting != null && puzzleSession.practice() == null) {
+                    return Messages.get(
+                            starting.humanSide() == Side.WHITE
+                                    ? "status_puzzle_you_play_white"
+                                    : "status_puzzle_you_play_black");
+                }
+                break;
+            default:
+                break;
+        }
         return Messages.get(
                 switch (puzzleSession.status(puzzleFlow, game.sideToMove())) {
                     case FIND_MOVE_WHITE -> "status_puzzle_find_move_white";
@@ -3314,12 +3381,15 @@ final class GameController
                     practice.number(),
                     practice.count(),
                     mistake.moveLabel(),
-                    mistake.playedSan());
+                    LocalNotation.san(mistake.playedSan()));
         }
         int rating = puzzleSession.rating().rating();
         Integer delta = puzzleSession.ratingDelta();
         if (delta == null) {
-            return Messages.get("puzzle_info_format", puzzle.rating(), rating);
+            String info = Messages.get("puzzle_info_format", puzzle.rating(), rating);
+            return puzzleSession.isResumedAsLost(puzzleFlow)
+                    ? info + " · " + Messages.get("puzzle_counts_as_lost")
+                    : info;
         }
         return Messages.get(
                 "puzzle_info_rated_format",
@@ -3381,24 +3451,33 @@ final class GameController
         }
     }
 
-    /**
-     * Real-world PGN database exports are frequently Windows-1252/Latin-1, not UTF-8 (e.g. accented
-     * player names), so a strict UTF-8 decode is tried first and only falls back to Windows-1252 if
-     * that fails - rather than either always assuming UTF-8 (breaks on those files) or always
-     * assuming Windows-1252 (silently mangles genuinely UTF-8 files).
-     */
+    /** The text of a PGN file, whatever its encoding; see {@link PgnText#decode}. */
     private static String readPgnText(Path path) throws IOException {
-        byte[] bytes = Files.readAllBytes(path);
-        try {
-            return StandardCharsets.UTF_8
-                    .newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(bytes))
-                    .toString();
-        } catch (CharacterCodingException e) {
-            return new String(bytes, Charset.forName("windows-1252"));
+        return PgnText.decode(Files.readAllBytes(path));
+    }
+
+    private static final Pattern FEN_TAG = Pattern.compile("\\[FEN\\s+\"([^\"]*)\"\\]");
+    private static final Pattern CHESS960_TAG =
+            Pattern.compile(
+                    "\\[Variant\\s+\"\\s*(?:chess\\s*960|fischer\\s*r?andom)\\s*\"\\]",
+                    Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Why a game would not load: a starting position nobody can play from says so, anything else is
+     * an unreadable file.
+     */
+    private static String pgnFailureMessage(String pgn) {
+        Matcher fen = FEN_TAG.matcher(pgn);
+        if (fen.find()) {
+            try {
+                if (!ChessGame.isPlayable(fen.group(1).trim(), CHESS960_TAG.matcher(pgn).find())) {
+                    return Messages.get("pgn_position_invalid");
+                }
+            } catch (RuntimeException e) {
+                return Messages.get("pgn_position_invalid");
+            }
         }
+        return Messages.get("pgn_import_failed");
     }
 
     private record PgnGameOption(int index, String label) {
@@ -3427,7 +3506,7 @@ final class GameController
         // a puzzle (not rated for it) or the practice of a game's mistakes.
         ChessGame imported = new ChessGame();
         if (!imported.loadPgn(pgnText)) {
-            showError(Messages.get("pgn_import_failed"));
+            showError(pgnFailureMessage(pgnText));
             return;
         }
         if (puzzleSession.isPractising()) {
@@ -3615,7 +3694,7 @@ final class GameController
 
     @Override
     public void onEvaluation(int whiteRelativeCp) {
-        evaluationLabel.setText(String.format(Locale.ROOT, "%+.1f", whiteRelativeCp / 100.0));
+        evaluationLabel.setText(LocalNotation.signedPawns(whiteRelativeCp / 100.0));
         noteScore(new MoveNotes.Score(false, whiteRelativeCp));
     }
 
