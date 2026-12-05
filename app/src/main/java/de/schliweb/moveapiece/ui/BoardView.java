@@ -10,10 +10,21 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.os.Bundle;
 import android.util.AttributeSet;
+import android.util.TypedValue;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityEvent;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.customview.widget.ExploreByTouchHelper;
 import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Square;
 import de.schliweb.moveapiece.R;
@@ -22,6 +33,7 @@ import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -58,11 +70,8 @@ public class BoardView extends View {
     private final Paint mismatchStrokePaint = new Paint();
     private final Paint piecePaint = new Paint();
 
-    /** File/rank labels drawn in a light square's corner - dark, for contrast. */
-    private final Paint coordOnLightPaint = new Paint();
-
-    /** File/rank labels drawn in a dark square's corner - light, for contrast. */
-    private final Paint coordOnDarkPaint = new Paint();
+    /** File/rank labels in the squares' corners, one dark shade readable on both square colors. */
+    private final Paint coordPaint = new Paint();
 
     private final RectF reusablePieceRect = new RectF();
 
@@ -86,9 +95,14 @@ public class BoardView extends View {
 
     private float squareSize;
 
+    /** Exposes the 64 squares to screen readers such as TalkBack, see {@link SquareHelper}. */
+    private final SquareHelper accessibilityHelper;
+
     public BoardView(Context context, AttributeSet attrs) {
         super(context, attrs);
         init();
+        accessibilityHelper = new SquareHelper(this);
+        ViewCompat.setAccessibilityDelegate(this, accessibilityHelper);
     }
 
     private void init() {
@@ -107,12 +121,11 @@ public class BoardView extends View {
         mismatchStrokePaint.setColor(getResources().getColor(R.color.board_mismatch, null));
         mismatchStrokePaint.setStyle(Paint.Style.STROKE);
         mismatchStrokePaint.setAntiAlias(true);
-        // Reuses the board's own two colors swapped, rather than a fixed gray, so the
-        // labels always read clearly against whichever square they sit on.
-        coordOnLightPaint.setColor(getResources().getColor(R.color.board_dark, null));
-        coordOnLightPaint.setAntiAlias(true);
-        coordOnDarkPaint.setColor(getResources().getColor(R.color.board_light, null));
-        coordOnDarkPaint.setAntiAlias(true);
+        // One dark shade on both square colors: the board's own colors swapped gave only
+        // about 2.3:1, and no light shade reaches 4.5:1 on the dark squares.
+        coordPaint.setColor(getResources().getColor(R.color.board_coordinate, null));
+        coordPaint.setAntiAlias(true);
+        coordPaint.setTypeface(Typeface.DEFAULT_BOLD);
         // Piece bitmaps are fixed 256x256 sources scaled to whatever the board's
         // current square size is; without filtering, that scale (almost never an
         // exact match) produces visibly jagged/pixelated edges on curves like the
@@ -168,23 +181,25 @@ public class BoardView extends View {
         this.interactive = interactive;
         if (!interactive) {
             clearSelection();
+        } else {
+            boardChanged();
         }
     }
 
     public void setFlipped(boolean flipped) {
         this.flipped = flipped;
-        invalidate();
+        boardChanged();
     }
 
     public void setLastMove(Square from, Square to) {
         this.lastMoveFrom = from;
         this.lastMoveTo = to;
-        invalidate();
+        boardChanged();
     }
 
     public void setCheckedKingSquare(Square square) {
         this.checkedKingSquare = square;
-        invalidate();
+        boardChanged();
     }
 
     /**
@@ -198,14 +213,14 @@ public class BoardView extends View {
             return;
         }
         this.mismatchSquares = next;
-        invalidate();
+        boardChanged();
     }
 
     /** The opening trainer's next expected move, or {@code null,null} to clear it. */
     public void setTrainingHint(Square from, Square to) {
         this.trainingHintFrom = from;
         this.trainingHintTo = to;
-        invalidate();
+        boardChanged();
     }
 
     /**
@@ -213,22 +228,27 @@ public class BoardView extends View {
      */
     public void setBoard(Piece[] pieces) {
         this.boardState = pieces;
-        invalidate();
+        boardChanged();
     }
 
     public void clearSelection() {
         selected = null;
         legalDestinations = new ArrayList<>();
-        invalidate();
+        boardChanged();
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         squareSize = Math.min(w, h) / 8f;
-        float coordTextSize = squareSize * 0.22f;
-        coordOnLightPaint.setTextSize(coordTextSize);
-        coordOnDarkPaint.setTextSize(coordTextSize);
+        // A share of the square, but never below 10sp so it grows with the system font size on
+        // small boards; capped so a label never reaches the middle of its square.
+        float minTextSize =
+                TypedValue.applyDimension(
+                        TypedValue.COMPLEX_UNIT_SP, 10f, getResources().getDisplayMetrics());
+        coordPaint.setTextSize(
+                Math.min(Math.max(squareSize * 0.26f, minTextSize), squareSize * 0.34f));
+        accessibilityHelper.invalidateRoot();
     }
 
     @Override
@@ -260,7 +280,6 @@ public class BoardView extends View {
                 float left = col * squareSize;
                 float top = row * squareSize;
                 canvas.drawRect(left, top, left + squareSize, top + squareSize, base);
-                drawCoordinateLabels(canvas, row, col, left, top, isLight);
 
                 if (square == lastMoveFrom || square == lastMoveTo) {
                     canvas.drawRect(left, top, left + squareSize, top + squareSize, lastMovePaint);
@@ -286,6 +305,8 @@ public class BoardView extends View {
                 if (square == selected) {
                     canvas.drawRect(left, top, left + squareSize, top + squareSize, selectedPaint);
                 }
+                // Above the highlights, so their tint does not wash the labels out.
+                drawCoordinateLabels(canvas, row, col, left, top);
 
                 Piece piece = boardState[square.ordinal()];
                 if (piece != null && piece != Piece.NONE) {
@@ -317,9 +338,8 @@ public class BoardView extends View {
      * top-left corner) for the square at {@code (row, col)}, honoring {@link #flipped} the same way
      * {@link #squareAt} does.
      */
-    private void drawCoordinateLabels(
-            Canvas canvas, int row, int col, float left, float top, boolean isLight) {
-        Paint paint = isLight ? coordOnLightPaint : coordOnDarkPaint;
+    private void drawCoordinateLabels(Canvas canvas, int row, int col, float left, float top) {
+        Paint paint = coordPaint;
         float padding = squareSize * 0.06f;
         if (row == 7) {
             char fileChar = (char) ('a' + (flipped ? 7 - col : col));
@@ -348,14 +368,44 @@ public class BoardView extends View {
         if (col < 0 || col > 7 || row < 0 || row > 7) {
             return true;
         }
-        Square tapped = squareAt(row, col);
-        if (onSquareTapListener != null) {
-            onSquareTapListener.onSquareTapped(tapped);
-        } else {
-            handleTap(tapped);
-        }
+        tapSquare(squareAt(row, col));
         performClick();
         return true;
+    }
+
+    /** What a tap on {@code square} does, for a finger and for a screen reader's click alike. */
+    private void tapSquare(Square square) {
+        if (onSquareTapListener != null) {
+            onSquareTapListener.onSquareTapped(square);
+        } else {
+            handleTap(square);
+        }
+    }
+
+    /** Redraws the board and tells screen readers that the squares' descriptions changed. */
+    private void boardChanged() {
+        invalidate();
+        // Null only while the constructor runs.
+        if (accessibilityHelper != null) {
+            accessibilityHelper.invalidateRoot();
+        }
+    }
+
+    @Override
+    protected boolean dispatchHoverEvent(MotionEvent event) {
+        return accessibilityHelper.dispatchHoverEvent(event) || super.dispatchHoverEvent(event);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        return accessibilityHelper.dispatchKeyEvent(event) || super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    protected void onFocusChanged(
+            boolean gainFocus, int direction, @Nullable Rect previouslyFocusedRect) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
+        accessibilityHelper.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
     }
 
     @Override
@@ -380,7 +430,7 @@ public class BoardView extends View {
         } else {
             clearSelection();
         }
-        invalidate();
+        boardChanged();
     }
 
     private Square squareAt(int row, int col) {
@@ -388,5 +438,144 @@ public class BoardView extends View {
         int rank = flipped ? row : 7 - row;
         int ordinal = rank * 8 + file;
         return Square.squareAt(ordinal);
+    }
+
+    /** The display row of {@code square}: the inverse of {@link #squareAt}, with {@link #colOf}. */
+    private int rowOf(Square square) {
+        int rank = square.ordinal() / 8;
+        return flipped ? rank : 7 - rank;
+    }
+
+    private int colOf(Square square) {
+        int file = square.ordinal() % 8;
+        return flipped ? 7 - file : file;
+    }
+
+    /** "white knight", or "empty" for {@code null} and {@link Piece#NONE}. */
+    private String describePiece(@Nullable Piece piece) {
+        int id = R.string.board_a11y_empty;
+        if (piece != null) {
+            switch (piece) {
+                case WHITE_KING -> id = R.string.board_a11y_white_king;
+                case WHITE_QUEEN -> id = R.string.board_a11y_white_queen;
+                case WHITE_ROOK -> id = R.string.board_a11y_white_rook;
+                case WHITE_BISHOP -> id = R.string.board_a11y_white_bishop;
+                case WHITE_KNIGHT -> id = R.string.board_a11y_white_knight;
+                case WHITE_PAWN -> id = R.string.board_a11y_white_pawn;
+                case BLACK_KING -> id = R.string.board_a11y_black_king;
+                case BLACK_QUEEN -> id = R.string.board_a11y_black_queen;
+                case BLACK_ROOK -> id = R.string.board_a11y_black_rook;
+                case BLACK_BISHOP -> id = R.string.board_a11y_black_bishop;
+                case BLACK_KNIGHT -> id = R.string.board_a11y_black_knight;
+                case BLACK_PAWN -> id = R.string.board_a11y_black_pawn;
+                default -> id = R.string.board_a11y_empty;
+            }
+        }
+        return getResources().getString(id);
+    }
+
+    /** The highlights on {@code square} in words, or {@code null} when it has none. */
+    @Nullable
+    private String describeState(Square square) {
+        List<String> states = new ArrayList<>();
+        if (square == selected) {
+            states.add(getResources().getString(R.string.board_a11y_state_selected));
+        }
+        if (selected != null && legalDestinations.contains(square)) {
+            boolean capture = moveSource != null && moveSource.isCapture(selected, square);
+            states.add(
+                    getResources()
+                            .getString(
+                                    capture
+                                            ? R.string.board_a11y_state_capture
+                                            : R.string.board_a11y_state_move));
+        }
+        if (square == checkedKingSquare) {
+            states.add(getResources().getString(R.string.board_a11y_state_check));
+        }
+        if (square == trainingHintFrom || square == trainingHintTo) {
+            states.add(getResources().getString(R.string.board_a11y_state_hint));
+        }
+        if (square == lastMoveFrom || square == lastMoveTo) {
+            states.add(getResources().getString(R.string.board_a11y_state_last_move));
+        }
+        if (mismatchSquares.contains(square)) {
+            states.add(getResources().getString(R.string.board_a11y_state_mismatch));
+        }
+        return states.isEmpty() ? null : String.join(", ", states);
+    }
+
+    /**
+     * One virtual view per square, its id the square's {@link Square#ordinal()}, so a screen reader
+     * can explore the board square by square ("e4, white knight") and its click does what a finger
+     * tap on that square does. Without {@link #interactive} the squares can still be read but offer
+     * no click.
+     */
+    private final class SquareHelper extends ExploreByTouchHelper {
+
+        private final Rect reusableBounds = new Rect();
+
+        SquareHelper(View host) {
+            super(host);
+        }
+
+        @Override
+        protected int getVirtualViewAt(float x, float y) {
+            if (squareSize <= 0 || x < 0 || y < 0) {
+                return INVALID_ID;
+            }
+            int col = (int) (x / squareSize);
+            int row = (int) (y / squareSize);
+            if (col > 7 || row > 7) {
+                return INVALID_ID;
+            }
+            return squareAt(row, col).ordinal();
+        }
+
+        @Override
+        protected void getVisibleVirtualViews(List<Integer> virtualViewIds) {
+            // In the reading order of the board as drawn: top row first, left to right.
+            for (int row = 0; row < 8; row++) {
+                for (int col = 0; col < 8; col++) {
+                    virtualViewIds.add(squareAt(row, col).ordinal());
+                }
+            }
+        }
+
+        @Override
+        protected void onPopulateNodeForVirtualView(
+                int virtualViewId, @NonNull AccessibilityNodeInfoCompat node) {
+            Square square = Square.squareAt(virtualViewId);
+            String name = square.value().toLowerCase(Locale.ROOT);
+            node.setContentDescription(
+                    getResources()
+                            .getString(
+                                    R.string.board_a11y_square_format,
+                                    name,
+                                    describePiece(boardState[virtualViewId])));
+            node.setStateDescription(describeState(square));
+            node.setSelected(square == selected);
+            int left = Math.round(colOf(square) * squareSize);
+            int top = Math.round(rowOf(square) * squareSize);
+            int size = Math.max(1, Math.round(squareSize));
+            reusableBounds.set(left, top, left + size, top + size);
+            setBoundsInScreenFromBoundsInParent(node, reusableBounds);
+            if (interactive) {
+                node.setClickable(true);
+                node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK);
+            }
+        }
+
+        @Override
+        protected boolean onPerformActionForVirtualView(
+                int virtualViewId, int action, @Nullable Bundle arguments) {
+            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK || !interactive) {
+                return false;
+            }
+            tapSquare(Square.squareAt(virtualViewId));
+            invalidateVirtualView(virtualViewId);
+            sendEventForVirtualView(virtualViewId, AccessibilityEvent.TYPE_VIEW_CLICKED);
+            return true;
+        }
     }
 }

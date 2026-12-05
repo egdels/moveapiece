@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The board's file and rank labels. The board keeps its colours in dark mode, so one
+         shade serves both themes: about 11.9:1 on board_light and 5.2:1 on board_dark (WCAG asks
+         for 4.5:1). No light shade reaches 4.5:1 on board_dark, hence dark labels on both. -->
+    <color name="board_coordinate">#2E1C0E</color>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_a11y_empty">leer</string>
+    <string name="board_a11y_white_king">weißer König</string>
+    <string name="board_a11y_white_queen">weiße Dame</string>
+    <string name="board_a11y_white_rook">weißer Turm</string>
+    <string name="board_a11y_white_bishop">weißer Läufer</string>
+    <string name="board_a11y_white_knight">weißer Springer</string>
+    <string name="board_a11y_white_pawn">weißer Bauer</string>
+    <string name="board_a11y_black_king">schwarzer König</string>
+    <string name="board_a11y_black_queen">schwarze Dame</string>
+    <string name="board_a11y_black_rook">schwarzer Turm</string>
+    <string name="board_a11y_black_bishop">schwarzer Läufer</string>
+    <string name="board_a11y_black_knight">schwarzer Springer</string>
+    <string name="board_a11y_black_pawn">schwarzer Bauer</string>
+    <string name="board_a11y_state_selected">ausgewählt</string>
+    <string name="board_a11y_state_move">möglicher Zug</string>
+    <string name="board_a11y_state_capture">mögliches Schlagen</string>
+    <string name="board_a11y_state_last_move">letzter Zug</string>
+    <string name="board_a11y_state_check">Schach</string>
+    <string name="board_a11y_state_hint">Hinweis des Trainers</string>
+    <string name="board_a11y_state_mismatch">weicht vom verbundenen Brett ab</string>
+</resources>

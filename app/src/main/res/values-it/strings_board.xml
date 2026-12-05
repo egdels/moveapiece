@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_a11y_empty">vuota</string>
+    <string name="board_a11y_white_king">re bianco</string>
+    <string name="board_a11y_white_queen">donna bianca</string>
+    <string name="board_a11y_white_rook">torre bianca</string>
+    <string name="board_a11y_white_bishop">alfiere bianco</string>
+    <string name="board_a11y_white_knight">cavallo bianco</string>
+    <string name="board_a11y_white_pawn">pedone bianco</string>
+    <string name="board_a11y_black_king">re nero</string>
+    <string name="board_a11y_black_queen">donna nera</string>
+    <string name="board_a11y_black_rook">torre nera</string>
+    <string name="board_a11y_black_bishop">alfiere nero</string>
+    <string name="board_a11y_black_knight">cavallo nero</string>
+    <string name="board_a11y_black_pawn">pedone nero</string>
+    <string name="board_a11y_state_selected">selezionata</string>
+    <string name="board_a11y_state_move">mossa possibile</string>
+    <string name="board_a11y_state_capture">cattura possibile</string>
+    <string name="board_a11y_state_last_move">ultima mossa</string>
+    <string name="board_a11y_state_check">scacco</string>
+    <string name="board_a11y_state_hint">suggerimento dell\'allenatore</string>
+    <string name="board_a11y_state_mismatch">non corrisponde alla scacchiera collegata</string>
+</resources>
