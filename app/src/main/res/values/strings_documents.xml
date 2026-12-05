@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DocumentActivity: the privacy policy and the licenses exist in English only; a line in
+     the user's language says so above them. Empty in English, where no line is shown. -->
+<resources>
+    <string name="document_english_only"></string>
+</resources>

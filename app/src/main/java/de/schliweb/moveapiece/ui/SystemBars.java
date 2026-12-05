@@ -6,6 +6,7 @@
 package de.schliweb.moveapiece.ui;
 
 import android.graphics.Color;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.activity.ComponentActivity;
@@ -34,15 +35,17 @@ public final class SystemBars {
      * For a screen with the green toolbar: the toolbar reaches under the status bar and, in
      * landscape, the display cutout, with white status bar icons on it; {@code content} (everything
      * below the toolbar) is padded clear of the cutout and the navigation bar. A scrolling {@code
-     * content} keeps drawing into its padding, so it scrolls under the navigation bar. Call after
-     * setContentView. The toolbar must be a direct child of the layout's root, and the layout must
-     * not set fitsSystemWindows.
+     * content} keeps drawing into its padding, so it scrolls under the navigation bar - from
+     * Android 10 on, whose navigation bar is drawn over the content. Before that, edge-to-edge
+     * gives the navigation bar a see-through scrim the text would show through under the buttons,
+     * so there the content stops above the bar. Call after setContentView. The toolbar must be a
+     * direct child of the layout's root, and the layout must not set fitsSystemWindows.
      */
     public static void applyToolbarScreen(ComponentActivity activity, View toolbar, View content) {
         EdgeToEdge.enable(activity, SystemBarStyle.dark(Color.TRANSPARENT));
         int toolbarHeight = toolbar.getLayoutParams().height;
         if (content instanceof ViewGroup) {
-            ((ViewGroup) content).setClipToPadding(false);
+            ((ViewGroup) content).setClipToPadding(Build.VERSION.SDK_INT < Build.VERSION_CODES.Q);
         }
         ViewCompat.setOnApplyWindowInsetsListener(
                 (View) toolbar.getParent(),
