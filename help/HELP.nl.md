@@ -40,7 +40,7 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 - **Hint** markeert de beste zet op het bord. Onder de knoppen noemt hij
   andere zetten die ongeveer even goed zijn, als die er zijn. Staat de
   evaluatie aan, dan staat bij elke zet de evaluatie vanuit wit gezien,
-  een mat als #N.
+  een mat als `#3`.
 - Staat de evaluatie aan, dan wordt na elke zet van jou tegen een engine
   een zwakke zet aangeduid als onnauwkeurigheid, fout of blunder, met het
   verlies in pionnen.

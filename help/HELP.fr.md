@@ -43,7 +43,7 @@ souvient pour la prochaine fois.
 - **Indice** marque le meilleur coup sur l’échiquier. Sous les boutons,
   il cite d’autres coups presque aussi bons, s’il y en a. Quand
   l’évaluation est activée, chacun porte son évaluation du point de vue
-  des Blancs, un mat sous la forme #N.
+  des Blancs, un mat sous la forme `#3`.
 - Quand l’évaluation est activée, après chacun de vos coups contre un
   moteur, un coup faible est signalé comme imprécision, erreur ou gaffe,
   avec la perte en pions.

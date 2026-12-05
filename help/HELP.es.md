@@ -42,7 +42,7 @@ la próxima vez.
 - **Pista** marca la mejor jugada en el tablero. Debajo de los botones
   muestra otras jugadas casi igual de buenas, si las hay. Con la
   evaluación activada, cada una lleva su evaluación desde el punto de
-  vista de las blancas, un mate como #N.
+  vista de las blancas, un mate como `#3`.
 - Con la evaluación activada, después de cada una de tus jugadas contra
   un motor, una jugada débil se señala como imprecisión, error o error
   garrafal, con la pérdida en peones.

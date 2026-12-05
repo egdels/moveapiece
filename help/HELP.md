@@ -37,7 +37,7 @@ the New Game dialog, and the app remembers it for next time.
 - **Hint** marks the best move on the board. Under the buttons it lists
   other moves that are about as good, if there are any. With the
   evaluation on, each shows its score from White's point of view, a mate
-  as #N.
+  as `#3`.
 - With the evaluation switched on, after each of your moves against an
   engine a weak move is named as inaccuracy, mistake or blunder, with the
   loss in pawns.

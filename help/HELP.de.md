@@ -42,7 +42,7 @@ nächste Mal.
 - **Tipp** markiert den besten Zug auf dem Brett. Unter den Knöpfen
   nennt er andere Züge, die etwa gleich gut sind, falls es welche gibt.
   Ist die Bewertung eingeschaltet, steht bei jedem seine Bewertung aus
-  Sicht von Weiß, ein Matt als #N.
+  Sicht von Weiß, ein Matt als `#3`.
 - Ist die Bewertung eingeschaltet, wird nach jedem deiner Züge gegen eine
   Engine ein schwacher Zug als Ungenauigkeit, Fehler oder Patzer benannt,
   mit dem Verlust in Bauern.

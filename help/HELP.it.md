@@ -43,7 +43,7 @@ successiva.
 - **Suggerimento** evidenzia la mossa migliore sulla scacchiera. Sotto i
   pulsanti elenca altre mosse quasi altrettanto buone, se ce ne sono. Con
   la valutazione attiva, ognuna mostra la sua valutazione dal punto di
-  vista del Bianco, un matto come #N.
+  vista del Bianco, un matto come `#3`.
 - Con la valutazione attiva, dopo ogni tua mossa contro un motore, una
   mossa debole viene indicata come imprecisione, errore o errore grave,
   con la perdita in pedoni.
