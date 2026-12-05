@@ -166,7 +166,11 @@ public final class OpeningNames {
                 : context.getString(R.string.opening_main_line);
     }
 
-    private static String name(Context context, String id) {
+    /**
+     * The name of the line with this id alone: an opening's name, or a variation's without its
+     * opening's.
+     */
+    public static String name(Context context, String id) {
         Integer resId = RES_BY_ID.get(id);
         if (resId == null) {
             throw new IllegalStateException("no display name mapped for opening id: " + id);

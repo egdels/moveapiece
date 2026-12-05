@@ -5,7 +5,9 @@
 
 package de.schliweb.moveapiece.ui;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -16,19 +18,27 @@ import de.schliweb.moveapiece.databinding.ActivityOpeningLibraryBinding;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
 import de.schliweb.moveapiece.training.OpeningSearch;
+import de.schliweb.moveapiece.training.OpeningVariations;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Searchable browser over {@link OpeningRepository#ALL}: tap a name to open {@link
  * OpeningPreviewActivity}. Purely a reference viewer, distinct from the opening trainer (which
- * quizzes a fixed line as part of a live game).
+ * quizzes a fixed line as part of a live game). The search ({@link OpeningSearch#library}) also
+ * finds the variations, by their names in the user's language and in English; a variation found
+ * opens its opening's preview on that variation.
  */
 public class OpeningLibraryActivity extends AppCompatActivity {
 
     private ActivityOpeningLibraryBinding binding;
-    private final List<OpeningLine> allLines = OpeningRepository.ALL;
-    private final List<String> allDisplayNames = new ArrayList<>();
+
+    /** The names the search looks at, by line id: the user's language first, then English. */
+    private final Map<String, List<String>> searchNames = new HashMap<>();
+
     private List<OpeningLine> filtered = new ArrayList<>();
 
     @Override
@@ -42,8 +52,19 @@ public class OpeningLibraryActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        for (OpeningLine line : allLines) {
-            allDisplayNames.add(OpeningNames.displayName(this, line));
+        Configuration english = new Configuration(getResources().getConfiguration());
+        english.setLocale(Locale.ENGLISH);
+        Context englishContext = createConfigurationContext(english);
+        for (OpeningLine opening : OpeningRepository.ALL) {
+            for (OpeningLine line : OpeningVariations.library(opening)) {
+                List<String> names = new ArrayList<>();
+                names.add(OpeningNames.name(this, line.id()));
+                String inEnglish = OpeningNames.name(englishContext, line.id());
+                if (!names.contains(inEnglish)) {
+                    names.add(inEnglish);
+                }
+                searchNames.put(line.id(), names);
+            }
         }
 
         binding.openingListView.setOnItemClickListener(
@@ -79,7 +100,7 @@ public class OpeningLibraryActivity extends AppCompatActivity {
     }
 
     private void applyFilter(String query) {
-        filtered = OpeningSearch.filter(allLines, allDisplayNames, query);
+        filtered = OpeningSearch.library(OpeningRepository.ALL, searchNames::get, query);
 
         List<String> names = new ArrayList<>();
         for (OpeningLine line : filtered) {
