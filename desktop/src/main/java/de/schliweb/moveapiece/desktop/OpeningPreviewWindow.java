@@ -167,6 +167,7 @@ final class OpeningPreviewWindow {
         for (String uci : line.uciMoves()) {
             game.applyUciMove(uci);
         }
-        return game.toSan();
+        // Shown only, never read back: in the language's piece letters.
+        return LocalNotation.san(game.toSan());
     }
 }
