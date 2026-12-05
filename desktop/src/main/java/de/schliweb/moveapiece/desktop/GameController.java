@@ -15,6 +15,7 @@ import de.schliweb.chessnut.core.protocol.ChessnutUuids;
 import de.schliweb.moveapiece.analysis.EngineSearchFlow;
 import de.schliweb.moveapiece.analysis.MoveNotes;
 import de.schliweb.moveapiece.analysis.MoveQuality;
+import de.schliweb.moveapiece.analysis.MultiPvCandidates;
 import de.schliweb.moveapiece.analysis.OpeningDebrief;
 import de.schliweb.moveapiece.analysis.PostGameReport;
 import de.schliweb.moveapiece.board.BatteryLevel;
@@ -251,6 +252,18 @@ final class GameController
     private StockfishEngine engine;
     private StockfishLocator.Location engineLocation;
     private boolean engineReady = false;
+
+    /**
+     * Stockfish or Maia could not be started or stopped answering. Said in the status line for as
+     * long as the game needs it (not only until the next refresh); New Game tries again.
+     */
+    private boolean engineFailed;
+
+    private boolean maiaFailed;
+
+    /** {@link #buildView} has run: the first {@link #refresh} is behind us. */
+    private boolean viewBuilt;
+
     // Loaded fresh per Maia game (see #startMaiaGame) and again on every mid-game rating change
     // (see #switchMaiaRating), unlike engine/engineLocation above which are started once in the
     // constructor and live for the app's whole lifetime - a different rating is a different
@@ -351,15 +364,15 @@ final class GameController
     private final Button nextPuzzleButton = new Button(Messages.get("action_next_puzzle"));
     private final HBox puzzleBox = new HBox(8, showSolutionButton, nextPuzzleButton);
 
-    /** Returning from practice to a finished game: its game-over dialog was already seen. */
-    private boolean suppressGameOverAlert;
-
     // ---- Physical board (DGT Pegasus or Chessnut) --------------------------------
     /** The selected board's bridge; null on hosts without a transport (see createBoardBridge). */
     private PhysicalBoardBridge pegasusBridge;
 
     /** The board said it is about to shut down; shown in the board line while connected. */
     private boolean batteryCritical;
+
+    /** A board connection came about, so its end is worth a word ({@link #showToast}). */
+    private boolean boardWasConnected;
 
     private int lastBatteryPercent;
 
@@ -405,6 +418,8 @@ final class GameController
         button.setGraphic(icon);
         button.getStyleClass().add("icon-button");
         button.setTooltip(new Tooltip(tooltipText));
+        // A screen reader reads the name, not the tooltip.
+        button.setAccessibleText(tooltipText);
         return button;
     }
 
@@ -525,6 +540,7 @@ final class GameController
         boardCanvas.setMoveSource(this);
         boardCanvas.setOnMoveListener(this::onMoveChosen);
         boolean restored = restoreSavedGame();
+        viewBuilt = true;
         refresh();
         if (restored) {
             resumeRestoredGame();
@@ -797,10 +813,10 @@ final class GameController
                         (obs, old, val) -> {
                             strengthLabel.setText(
                                     Messages.get("dialog_strength_format", val.intValue()));
+                            // Only kept: Stockfish's next move of its own takes it up (see
+                            // restoreEngineStrength). Sent now, it would weaken a search that
+                            // runs at full strength - the evaluation, a hint, the game analysis.
                             Settings.setEngineElo(val.intValue());
-                            if (engineReady) {
-                                engine.setStrength(val.intValue());
-                            }
                         });
         strengthLabel.setText(
                 Messages.get("dialog_strength_format", (int) strengthSlider.getValue()));
@@ -859,6 +875,7 @@ final class GameController
                         (observable, before, scene) -> {
                             if (scene != null) {
                                 stepThroughMovesWithArrowKeys(scene);
+                                addShortcuts(scene);
                                 // The board has the keyboard at the start and after a click on
                                 // it, not the strength slider, which would take the arrows.
                                 boardCanvas.setFocusTraversable(true);
@@ -873,6 +890,8 @@ final class GameController
         VBox.setVgrow(moveListScroll, Priority.ALWAYS);
 
         statusLabel.getStyleClass().add("status-label");
+        // The sidebar does not grow with the window: a long status takes a second line.
+        statusLabel.setWrapText(true);
         pegasusMismatchLabel.getStyleClass().add("mismatch-label");
         pegasusMismatchLabel.setWrapText(true);
         pegasusMismatchLabel.setVisible(false);
@@ -885,7 +904,7 @@ final class GameController
         importItem.setOnAction(e -> importPgn());
         exportItem.setOnAction(e -> exportPgn());
         // Only the mistakes that can be practised afterwards are searched for several lines.
-        analyzeGameItem.setOnAction(e -> searchFlow.startPostGameAnalysis(practiceSides()));
+        analyzeGameItem.setOnAction(e -> startGameAnalysis());
         openingLibraryItem.setOnAction(e -> OpeningLibraryWindow.show(stage));
         progressItem.setOnAction(e -> showProgress());
         helpItem.setOnAction(e -> DocumentWindow.show(stage, Messages.get("help_file")));
@@ -934,6 +953,7 @@ final class GameController
         noteLabel.setWrapText(true);
         noteLabel.setVisible(false);
         noteLabel.managedProperty().bind(noteLabel.visibleProperty());
+        noteLabel.setOnMouseClicked(e -> cancelGameAnalysis());
 
         // The six everyday actions plus the overflow menu; everything else is in that menu.
         HBox actionBox =
@@ -1000,6 +1020,11 @@ final class GameController
         }
         if (mode == Mode.PUZZLE) {
             onPuzzleMoveChosen(from, to);
+            return;
+        }
+        if (searchFlow.isPostGameAnalysisRunning()) {
+            // The board may not have heard yet that the analysis locks it.
+            refresh();
             return;
         }
         Piece promotion = null;
@@ -1099,6 +1124,15 @@ final class GameController
 
         Scene scene = new Scene(content);
         Styles.apply(scene);
+        // Esc closes the picker without a piece, as its close button does.
+        scene.addEventFilter(
+                javafx.scene.input.KeyEvent.KEY_PRESSED,
+                event -> {
+                    if (event.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
+                        event.consume();
+                        dialog.close();
+                    }
+                });
         dialog.setScene(scene);
         showTracked(dialog);
         return result[0];
@@ -1111,6 +1145,16 @@ final class GameController
         imageView.setFitHeight(64);
         Button button = new Button();
         button.setGraphic(imageView);
+        String name =
+                Messages.get(
+                        switch (typeSuffix) {
+                            case "r" -> "promotion_rook";
+                            case "b" -> "promotion_bishop";
+                            case "n" -> "promotion_knight";
+                            default -> "promotion_queen";
+                        });
+        button.setAccessibleText(name);
+        button.setTooltip(new Tooltip(name));
         button.setOnAction(
                 e -> {
                     result[0] = piece;
@@ -1136,6 +1180,7 @@ final class GameController
             waitingForEngineMove = true;
             boardCanvas.setInteractive(false);
             maiaRatingSlider.setDisable(true);
+            updateUndoRedoButtons();
             maiaSearchGeneration = searchFlow.generation();
             maiaRequestStartNanos = System.nanoTime();
             maiaEngine.setPosition(game.startFen(), game.toUciMoveList());
@@ -1147,6 +1192,7 @@ final class GameController
         }
         waitingForEngineMove = true;
         boardCanvas.setInteractive(false);
+        updateUndoRedoButtons();
         searchFlow.startEngineMoveSearch(MOVETIME_MS);
     }
 
@@ -1198,11 +1244,12 @@ final class GameController
         if (connected) {
             pegasusButton.getStyleClass().add("icon-button-active");
         }
-        pegasusButton.setTooltip(
-                new Tooltip(
-                        connected
-                                ? Messages.get("menu_board_disconnect_format", boardLabel())
-                                : Messages.get("menu_board_connect")));
+        String name =
+                connected
+                        ? Messages.get("menu_board_disconnect_format", boardLabel())
+                        : Messages.get("menu_board_connect");
+        pegasusButton.setTooltip(new Tooltip(name));
+        pegasusButton.setAccessibleText(name);
     }
 
     /**
@@ -1262,6 +1309,15 @@ final class GameController
         if (state != ConnectionState.CONNECTED) {
             batteryCritical = false; // the next connection reports afresh
         }
+        // A word when the board comes or goes, beyond the button's colour; a connection that never
+        // came about has its error message instead.
+        if (state == ConnectionState.CONNECTED) {
+            boardWasConnected = true;
+            showToast(Messages.get("board_connected_format", boardLabel()));
+        } else if (state == ConnectionState.DISCONNECTED && boardWasConnected) {
+            boardWasConnected = false;
+            showToast(Messages.get("board_disconnected_format", boardLabel()));
+        }
         updatePegasusButtonState(state);
         updatePegasusMismatchLabel();
         if (state == ConnectionState.CONNECTED) {
@@ -1274,7 +1330,8 @@ final class GameController
             if (mode != Mode.PUZZLE) {
                 pegasusBridge.syncBoardToPosition(game.toFen());
             }
-            if (mode == Mode.TRAINING) {
+            // A finished line stays as it is: advancing it would show its result again.
+            if (mode == Mode.TRAINING && trainingSession != null && !trainingSession.isComplete()) {
                 maybeAdvanceTraining();
             }
         }
@@ -1287,6 +1344,12 @@ final class GameController
         }
         if (mode == Mode.TRAINING) {
             onTrainingMoveConfirmedByDetection(uci);
+            return;
+        }
+        if (searchFlow.isPostGameAnalysisRunning()) {
+            // Not now: the analysis goes through the game as it is. The board shows the move as
+            // one to take back.
+            syncPegasusPosition();
             return;
         }
         if (isPairedEngineMode() && game.sideToMove() != humanSide && game.canRedo()) {
@@ -1515,6 +1578,7 @@ final class GameController
         searchFlow.abandonPendingSearches();
         game.loadFen(fen);
         newGameStarted = false;
+        gameOverAlertShownFor = null;
         boardCanvas.setLastMove(null, null);
         boardCanvas.setTrainingHint(null, null);
         boardCanvas.clearSelection();
@@ -1585,7 +1649,7 @@ final class GameController
             detection = null;
             switchBoardType(configured);
         }
-        showError(Messages.get("board_error_format", boardLabel(), error));
+        showError(BoardConnectDialog.errorText(error));
     }
 
     /**
@@ -1751,19 +1815,30 @@ final class GameController
      */
     private void showHintAlternatives() {
         List<String> alternatives = new ArrayList<>();
-        for (int rank = 1; rank < searchFlow.hintCandidates().lines(); rank++) {
-            if (searchFlow.hintCandidates().move(rank) == null) {
+        MultiPvCandidates candidates = searchFlow.hintCandidates();
+        for (int rank = 1; rank < candidates.lines(); rank++) {
+            if (candidates.move(rank) == null || candidates.move(0) == null) {
                 continue;
             }
-            String san = sanOf(searchFlow.hintCandidates().move(rank));
+            // "Also good" only for a move that is not even an inaccuracy next to the best one.
+            if (MoveQuality.of(
+                            MoveQuality.clampEval(candidates.cp(0))
+                                    - MoveQuality.clampEval(candidates.cp(rank)))
+                    != null) {
+                continue;
+            }
+            String san = sanOf(candidates.move(rank));
             if (!evaluationEnabled) {
                 // Scores only for a player who wants to see the evaluation.
                 alternatives.add(san);
                 continue;
             }
-            String cpLossText =
-                    LocalNotation.signedPawns(searchFlow.hintCandidates().cp(rank) / 100.0);
-            alternatives.add(Messages.get("hint_alternative_format", san, cpLossText));
+            alternatives.add(
+                    Messages.get(
+                            "hint_alternative_format",
+                            san,
+                            LocalNotation.whiteScore(
+                                    candidates.cp(rank), game.sideToMove() == Side.WHITE)));
         }
         hintAlternativesNote =
                 alternatives.isEmpty()
@@ -1851,17 +1926,81 @@ final class GameController
 
     private void updateNoteLabel() {
         String text;
-        if (searchFlow.isPostGameAnalysisRunning()) {
+        boolean analysing = searchFlow.isPostGameAnalysisRunning();
+        if (analysing) {
             text =
                     Messages.get(
-                            "action_analyzing_format",
-                            searchFlow.postGamePositionsDone(),
-                            searchFlow.postGamePositionsTotal());
+                                    "action_analyzing_format",
+                                    searchFlow.postGamePositionsDone(),
+                                    searchFlow.postGamePositionsTotal())
+                            + " · "
+                            + Messages.get("analysis_click_to_cancel");
         } else {
             text = hintAlternativesNote;
         }
         noteLabel.setText(text == null ? "" : text);
         noteLabel.setVisible(text != null);
+        noteLabel.setCursor(analysing ? javafx.scene.Cursor.HAND : null);
+        updateUndoRedoButtons();
+    }
+
+    /**
+     * Starts "Analyze game". While it runs the board takes no move and Undo, Redo, the move list
+     * and the arrow keys wait, since each of them would change the game under the analysis; the
+     * note under the buttons shows the progress and cancels it on a click.
+     */
+    private void startGameAnalysis() {
+        // Only the mistakes that can be practised afterwards are searched for several lines.
+        searchFlow.startPostGameAnalysis(practiceSides());
+        // The board learns here that the analysis locks it.
+        refresh();
+    }
+
+    /** A click on the analysis progress: stops it and lets the game go on where it stands. */
+    private void cancelGameAnalysis() {
+        if (!searchFlow.isPostGameAnalysisRunning()) {
+            return;
+        }
+        searchFlow.abandonPendingSearches();
+        refresh();
+        maybeStartEngineMove();
+    }
+
+    /** Undo and Redo look disabled whenever a press would do nothing. */
+    private void updateUndoRedoButtons() {
+        undoButton.setDisable(!canUndoNow());
+        redoButton.setDisable(!canRedoNow());
+    }
+
+    /**
+     * Whether Undo takes something back now. Not while the opponent thinks or the game analysis
+     * runs, and not when only the engine's opening move could be taken back: that would leave it to
+     * move with nobody to start it.
+     */
+    private boolean canUndoNow() {
+        if (mode == Mode.PUZZLE || waitingForEngineMove || searchFlow.isPostGameAnalysisRunning()) {
+            return false;
+        }
+        if (mode == Mode.TRAINING) {
+            return trainingSession != null && game.moveCount() > 0;
+        }
+        if (game.moveCount() == 0) {
+            return false;
+        }
+        return !(isPairedEngineMode() && game.moveCount() == 1 && game.sideToMove() == humanSide);
+    }
+
+    /** Whether Redo brings something back now; see {@link #canUndoNow}. */
+    private boolean canRedoNow() {
+        if (mode == Mode.PUZZLE || waitingForEngineMove || searchFlow.isPostGameAnalysisRunning()) {
+            return false;
+        }
+        if (mode == Mode.TRAINING) {
+            return trainingSession != null
+                    && !trainingSession.isComplete()
+                    && !trainingFlow.isBookMovePending();
+        }
+        return game.canRedo();
     }
 
     private void showPostGameReport(List<String> uciMoves, List<Integer> evals) {
@@ -2040,6 +2179,7 @@ final class GameController
             game.reset();
         }
         newGameStarted = true;
+        gameOverAlertShownFor = null; // the same moves may well end this game again
         boardCanvas.setLastMove(null, null);
         if (pegasusBridge != null) {
             pegasusBridge.resetForNewGame(game.startFen());
@@ -2062,6 +2202,7 @@ final class GameController
      */
     private void applyGameSetup(GameSetup setup) {
         rememberSetup(setup);
+        restartEngineIfFailed();
         switch (setup.opponent()) {
             case HUMAN -> startHumanVsHuman();
             case STOCKFISH -> startStockfishGame(setup.side());
@@ -2174,6 +2315,7 @@ final class GameController
             maiaEngine.shutdown();
         }
         maiaReady = false;
+        maiaFailed = false;
         loadedMaiaRating = rating;
         pendingTrainerRequests.clear();
         MaiaEngine loadedEngine = new MaiaEngine(Platform::runLater);
@@ -2221,9 +2363,9 @@ final class GameController
 
                     @Override
                     public void onEngineError(Exception error) {
-                        boolean notLoaded = maiaEngine == loadedEngine && !maiaReady;
-                        if (notLoaded) {
-                            // The model did not load: the next game or drill tries again.
+                        if (maiaEngine == loadedEngine) {
+                            // The model did not load, or Maia stopped answering: the next game
+                            // or drill loads it again.
                             loadedMaiaRating = -1;
                         }
                         if (maiaEngine == loadedEngine && !pendingTrainerRequests.isEmpty()) {
@@ -2233,15 +2375,13 @@ final class GameController
                             trainingFlow.onOpponentMove(requestId, null);
                             return;
                         }
+                        LOG.log(Level.WARNING, "Maia failed", error);
                         waitingForEngineMove = false;
-                        maiaRatingSlider.setDisable(false);
-                        statusLabel.setText(
-                                Messages.get(
-                                                notLoaded
-                                                        ? "status_maia_unavailable"
-                                                        : "error_engine_generic")
-                                        + ": "
-                                        + error.getMessage());
+                        if (maiaEngine == loadedEngine) {
+                            // Said in the status until New Game loads the model again.
+                            maiaFailed = true;
+                        }
+                        refresh();
                     }
                 });
         loadedEngine.setElo(rating);
@@ -2348,8 +2488,10 @@ final class GameController
     }
 
     private void undo() {
-        if (mode == Mode.PUZZLE) {
-            return; // no undo inside a puzzle
+        // Checked before anything is dropped: a press that does nothing must not cancel the
+        // opponent's search or the game analysis either.
+        if (!canUndoNow()) {
+            return;
         }
         if (mode == Mode.TRAINING) {
             undoTrainingMove();
@@ -2357,6 +2499,7 @@ final class GameController
         }
         searchFlow.abandonPendingSearches();
         if (!game.undoLastMove(autoMoveSide())) {
+            refresh();
             return;
         }
         boardCanvas.setLastMove(null, null);
@@ -2371,8 +2514,8 @@ final class GameController
      * No-op if there is nothing to redo.
      */
     private void redo() {
-        if (mode == Mode.PUZZLE) {
-            return;
+        if (!canRedoNow()) {
+            return; // see undo
         }
         if (mode == Mode.TRAINING) {
             redoTrainingMove();
@@ -2380,6 +2523,8 @@ final class GameController
         }
         searchFlow.abandonPendingSearches();
         if (!game.redoMove(autoMoveSide())) {
+            refresh();
+            maybeStartEngineMove();
             return;
         }
         boardCanvas.setLastMove(null, null);
@@ -2419,10 +2564,40 @@ final class GameController
         saveGame();
 
         // A puzzle that ends in mate ends with its own status line, not the game-over dialog.
-        if (game.isGameOver() && mode != Mode.PUZZLE && !suppressGameOverAlert) {
-            showGameOverAlert();
+        // Opened in a pulse of its own: this refresh may run from an animation (Maia's pause),
+        // where JavaFX allows no showAndWait.
+        if (game.isGameOver() && mode != Mode.PUZZLE && !isGameOverAlertSeen()) {
+            Platform.runLater(this::maybeShowGameOverAlert);
         }
-        suppressGameOverAlert = false;
+    }
+
+    /**
+     * The game end the game-over dialog was last shown (or not wanted) for, see {@link
+     * #gameOverKey}; null after a new game. The dialog comes once per game end, not again whenever
+     * the final position is shown again (arrow keys, the move list, Undo and Redo).
+     */
+    private String gameOverAlertShownFor;
+
+    /** The game up to the position on the board, as far as the game-over dialog is concerned. */
+    private String gameOverKey() {
+        return game.startFen() + '|' + game.toUciMoveList();
+    }
+
+    private boolean isGameOverAlertSeen() {
+        return gameOverKey().equals(gameOverAlertShownFor);
+    }
+
+    /** The finished game on the board needs no game-over dialog (any more). */
+    private void markGameOverAlertSeen() {
+        gameOverAlertShownFor = game.isGameOver() ? gameOverKey() : null;
+    }
+
+    private void maybeShowGameOverAlert() {
+        if (!game.isGameOver() || mode == Mode.PUZZLE || isGameOverAlertSeen()) {
+            return;
+        }
+        gameOverAlertShownFor = gameOverKey();
+        showGameOverAlert();
     }
 
     /**
@@ -2612,7 +2787,9 @@ final class GameController
                             || focus instanceof javafx.scene.control.MenuBar) {
                         return;
                     }
-                    if (isDrillMode() || waitingForEngineMove) {
+                    if (isDrillMode()
+                            || waitingForEngineMove
+                            || searchFlow.isPostGameAnalysisRunning()) {
                         return;
                     }
                     int target =
@@ -2625,9 +2802,38 @@ final class GameController
                 });
     }
 
+    /**
+     * The usual keys for the main actions, so they need no tabbing through the sidebar: New Game,
+     * Undo and Redo (Cmd on macOS, Ctrl elsewhere). They do what the buttons do, and nothing while
+     * a button is disabled.
+     */
+    private void addShortcuts(Scene scene) {
+        javafx.scene.input.KeyCombination.Modifier shortcut =
+                javafx.scene.input.KeyCombination.SHORTCUT_DOWN;
+        scene.getAccelerators()
+                .put(
+                        new javafx.scene.input.KeyCodeCombination(
+                                javafx.scene.input.KeyCode.N, shortcut),
+                        () -> newGameButton.fire());
+        scene.getAccelerators()
+                .put(
+                        new javafx.scene.input.KeyCodeCombination(
+                                javafx.scene.input.KeyCode.Z, shortcut),
+                        () -> undoButton.fire());
+        scene.getAccelerators()
+                .put(
+                        new javafx.scene.input.KeyCodeCombination(
+                                javafx.scene.input.KeyCode.Z,
+                                shortcut,
+                                javafx.scene.input.KeyCombination.SHIFT_DOWN),
+                        () -> redoButton.fire());
+    }
+
     private void jumpToPly(int targetPly) {
-        if (waitingForEngineMove) {
-            return; // as in the Android app: no leafing through the game while the engine thinks
+        if (waitingForEngineMove || searchFlow.isPostGameAnalysisRunning()) {
+            // As in the Android app: no leafing through the game while the engine thinks, and the
+            // game analysis is only stopped on purpose (a click on its progress note).
+            return;
         }
         searchFlow.abandonPendingSearches();
         game.jumpToPly(targetPly);
@@ -2685,6 +2891,13 @@ final class GameController
         if (mode == Mode.TRAINING && trainingFlow.isWrongMoveShown()) {
             // The wrong move is on the board for a moment; "Black to move" would mislead.
             return Messages.get("status_training_wrong_move");
+        }
+        // An opponent that cannot move says so, rather than leaving the player waiting.
+        if (engineFailed && mode == Mode.HUMAN_VS_STOCKFISH && !game.isGameOver()) {
+            return Messages.get("status_engine_unavailable_retry");
+        }
+        if (maiaFailed && mode == Mode.HUMAN_VS_MAIA && !game.isGameOver()) {
+            return Messages.get("status_maia_unavailable_retry");
         }
         if (game.isCheckmate()) {
             // Checkmate winner is whoever just moved, i.e. NOT sideToMove().
@@ -2756,6 +2969,7 @@ final class GameController
         }
         trainingSession = trainingFlow.session();
         mode = Mode.TRAINING;
+        gameOverAlertShownFor = null;
         loadTrainingOpponent();
         humanSide = side;
         boardFlipped = side == Side.BLACK;
@@ -3064,7 +3278,8 @@ final class GameController
                                 choice.get().opponent(),
                                 trainedSide,
                                 null,
-                                true,
+                                // The trainee's own choice for the next drill, not switched on.
+                                lastSetup.hintsEnabled(),
                                 false,
                                 lastSetup.puzzleDifficulty(),
                                 lastSetup.opponentDeviates())
@@ -3285,7 +3500,8 @@ final class GameController
             pegasusBridge.resetForNewGame(game.startFen());
         }
         scrollMoveHistoryToEnd = true;
-        suppressGameOverAlert = true;
+        // Its game-over dialog was already seen.
+        markGameOverAlertSeen();
         refresh();
         syncPegasusPosition();
         maybeStartEngineMove();
@@ -3403,8 +3619,7 @@ final class GameController
     private void updatePuzzleControls() {
         boolean puzzleMode = mode == Mode.PUZZLE;
         puzzleBox.setVisible(puzzleMode);
-        undoButton.setDisable(puzzleMode);
-        redoButton.setDisable(puzzleMode);
+        updateUndoRedoButtons(); // none inside a puzzle
         if (!puzzleMode) {
             return;
         }
@@ -3430,6 +3645,9 @@ final class GameController
      */
     private void importPgn() {
         cancelNextPuzzleTimer(); // the file chooser runs the event loop, and the timer with it
+        if (!confirmReplacingGame()) {
+            return;
+        }
         FileChooser chooser = new FileChooser();
         chooser.setTitle(Messages.get("action_import_pgn"));
         chooser.getExtensionFilters()
@@ -3438,19 +3656,87 @@ final class GameController
         if (file == null) {
             return;
         }
-        String text;
+        Path path = file.toPath();
+        // Read, decoded and split off the FX thread: a large file would hold up the window.
+        Thread reader =
+                new Thread(
+                        () -> {
+                            PgnFile read = readPgnFile(path);
+                            Platform.runLater(() -> onPgnFileRead(file, read));
+                        },
+                        "pgn-import");
+        reader.setDaemon(true);
+        reader.start();
+    }
+
+    /**
+     * The largest PGN file imported, as in the Android app: far more than any single game, and a
+     * game database of that size is no file to pick one game from.
+     */
+    private static final long PGN_IMPORT_MAX_BYTES = 16L * 1024 * 1024;
+
+    /**
+     * What the import thread made of a file: its games' texts, and for a file with a single game
+     * that game loaded (null if it does not load); or why it could not be read.
+     */
+    private record PgnFile(
+            List<String> games, ChessGame single, String failureKey, String failureDetail) {}
+
+    private static PgnFile readPgnFile(Path path) {
         try {
-            text = readPgnText(file.toPath());
-        } catch (IOException e) {
-            showError(Messages.get("error_read_file_format", file, e.getMessage()));
+            if (Files.size(path) > PGN_IMPORT_MAX_BYTES) {
+                return new PgnFile(null, null, "pgn_import_too_large", null);
+            }
+            String text = readPgnText(path);
+            List<String> games = PgnGames.splitGames(text);
+            if (games.size() > 1) {
+                return new PgnFile(games, null, null, null);
+            }
+            ChessGame imported = new ChessGame();
+            return new PgnFile(List.of(text), imported.loadPgn(text) ? imported : null, null, null);
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+            LOG.log(Level.WARNING, "Could not read the PGN", e);
+            return new PgnFile(
+                    null, null, "error_read_file_format", String.valueOf(e.getMessage()));
+        }
+    }
+
+    private void onPgnFileRead(java.io.File file, PgnFile read) {
+        if (read.failureKey() != null) {
+            showError(
+                    read.failureDetail() == null
+                            ? Messages.get(read.failureKey())
+                            : Messages.get(read.failureKey(), file, read.failureDetail()));
             return;
         }
-        List<String> games = PgnGames.splitGames(text);
-        if (games.size() <= 1) {
-            finishPgnImport(text);
+        if (read.games().size() > 1) {
+            showPgnGameSelectionDialog(read.games());
+        } else if (read.single() == null) {
+            showError(pgnFailureMessage(read.games().get(0)));
         } else {
-            showPgnGameSelectionDialog(games);
+            finishPgnImport(read.single());
         }
+    }
+
+    /**
+     * True to go on with replacing the game: at once, or - while a game is going on that would be
+     * lost - once the player confirmed it.
+     */
+    private boolean confirmReplacingGame() {
+        boolean inProgress = !isDrillMode() && game.moveCount() > 0 && !game.isGameOver();
+        if (!inProgress) {
+            return true;
+        }
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.initOwner(stage);
+        alert.setTitle(Messages.get("dialog_replace_game_title"));
+        alert.setHeaderText(null);
+        alert.setContentText(Messages.get("dialog_replace_game_message"));
+        ButtonType replace =
+                new ButtonType(Messages.get("action_replace"), ButtonBar.ButtonData.OK_DONE);
+        alert.getButtonTypes().setAll(replace, ButtonType.CANCEL);
+        Styles.apply(alert.getDialogPane());
+        return showTracked(alert).filter(choice -> choice == replace).isPresent();
     }
 
     /** The text of a PGN file, whatever its encoding; see {@link PgnText#decode}. */
@@ -3500,17 +3786,23 @@ final class GameController
         dialog.setHeaderText(null);
         dialog.setContentText(Messages.get("pgn_select_game_message"));
         Styles.apply(dialog.getDialogPane());
-        showTracked(dialog).ifPresent(option -> finishPgnImport(games.get(option.index())));
+        showTracked(dialog).ifPresent(option -> importPgnGame(games.get(option.index())));
     }
 
-    private void finishPgnImport(String pgnText) {
-        // Loaded aside first: a file that does not load leaves everything as it was - the game,
+    /** One game picked from a file with several. */
+    private void importPgnGame(String pgnText) {
+        // Loaded aside first: a game that does not load leaves everything as it was - the game,
         // a puzzle (not rated for it) or the practice of a game's mistakes.
         ChessGame imported = new ChessGame();
         if (!imported.loadPgn(pgnText)) {
             showError(pgnFailureMessage(pgnText));
             return;
         }
+        finishPgnImport(imported);
+    }
+
+    /** Replaces the game with {@code imported}, a game loaded from a PGN file. */
+    private void finishPgnImport(ChessGame imported) {
         if (puzzleSession.isPractising()) {
             // Practice ends for an import, back on the game it came from, which the import then
             // replaces.
@@ -3518,6 +3810,8 @@ final class GameController
         }
         searchFlow.abandonPendingSearches();
         game.restore(imported.snapshot());
+        // A game that was over in the file is shown as such, without the game-over dialog.
+        markGameOverAlertSeen();
         trainingFlow.stop();
         stopPuzzles();
         trainingSession = null;
@@ -3593,7 +3887,7 @@ final class GameController
         try {
             engineLocation = StockfishLocator.locate();
         } catch (IOException e) {
-            statusLabel.setText(Messages.get("status_engine_unavailable") + ": " + e.getMessage());
+            onStockfishFailed(e);
             return;
         }
         engine = new StockfishEngine(engineLocation.exe().getAbsolutePath(), Platform::runLater);
@@ -3762,7 +4056,7 @@ final class GameController
                             engineLocation.homeDir());
             engine.setEvalFile(netPath);
         } catch (IOException e) {
-            statusLabel.setText(Messages.get("error_nnue_load_failed") + ": " + e.getMessage());
+            onStockfishFailed(e);
             return;
         }
         engine.setStrength((int) strengthSlider.getValue());
@@ -3791,10 +4085,37 @@ final class GameController
     @Override
     public void onEngineError(Exception error) {
         searchFlow.onEngineError();
+        onStockfishFailed(error);
+    }
+
+    /**
+     * Stockfish could not be started or stopped answering: kept in {@link #engineFailed}, so the
+     * status says so for as long as the game needs it - not only until the next refresh - and New
+     * Game tries again ({@link #restartEngineIfFailed}).
+     */
+    private void onStockfishFailed(Exception error) {
+        LOG.log(Level.WARNING, "Stockfish failed", error);
         waitingForEngineMove = false;
-        updateHintButtonState();
-        updateNoteLabel();
-        statusLabel.setText(Messages.get("error_engine_generic") + ": " + error.getMessage());
+        engineReady = false;
+        engineFailed = true;
+        if (viewBuilt) {
+            refresh();
+        }
+        // Otherwise (Stockfish missing at start-up) buildView's first refresh says it.
+    }
+
+    /** New Game after Stockfish failed: a fresh engine process. */
+    private void restartEngineIfFailed() {
+        if (!engineFailed) {
+            return;
+        }
+        searchFlow.abandonPendingSearches();
+        engineFailed = false;
+        engineReady = false;
+        if (engine != null) {
+            engine.shutdown();
+        }
+        startEngine();
     }
 
     // ---- Opening trainer adapters ---------------------------------------------------------

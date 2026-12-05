@@ -129,6 +129,8 @@ final class GameSetupDialog {
 
         CheckBox hintsBox = new CheckBox(Messages.get("dialog_training_hint_checkbox"));
         hintsBox.setSelected(initial.hintsEnabled());
+        // The text says that such drills do not count; it takes two lines.
+        hintsBox.setWrapText(true);
 
         // Trainer only: each drill takes one of the opening's variations instead of its main line.
         CheckBox variationsBox = new CheckBox(Messages.get("dialog_training_variations_checkbox"));
