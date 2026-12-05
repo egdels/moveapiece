@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What a screen reader says for each square of the board (BoardView): the square name,
+         then its piece or "empty"; the states below follow as the state description. -->
+    <string name="board_a11y_square_format" translatable="false">%1$s, %2$s</string>
+    <string name="board_a11y_empty">empty</string>
+    <string name="board_a11y_white_king">white king</string>
+    <string name="board_a11y_white_queen">white queen</string>
+    <string name="board_a11y_white_rook">white rook</string>
+    <string name="board_a11y_white_bishop">white bishop</string>
+    <string name="board_a11y_white_knight">white knight</string>
+    <string name="board_a11y_white_pawn">white pawn</string>
+    <string name="board_a11y_black_king">black king</string>
+    <string name="board_a11y_black_queen">black queen</string>
+    <string name="board_a11y_black_rook">black rook</string>
+    <string name="board_a11y_black_bishop">black bishop</string>
+    <string name="board_a11y_black_knight">black knight</string>
+    <string name="board_a11y_black_pawn">black pawn</string>
+    <string name="board_a11y_state_selected">selected</string>
+    <string name="board_a11y_state_move">possible move</string>
+    <string name="board_a11y_state_capture">possible capture</string>
+    <string name="board_a11y_state_last_move">last move</string>
+    <string name="board_a11y_state_check">check</string>
+    <string name="board_a11y_state_hint">trainer hint</string>
+    <string name="board_a11y_state_mismatch">differs from the connected board</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_a11y_empty">leeg</string>
+    <string name="board_a11y_white_king">witte koning</string>
+    <string name="board_a11y_white_queen">witte dame</string>
+    <string name="board_a11y_white_rook">witte toren</string>
+    <string name="board_a11y_white_bishop">witte loper</string>
+    <string name="board_a11y_white_knight">wit paard</string>
+    <string name="board_a11y_white_pawn">witte pion</string>
+    <string name="board_a11y_black_king">zwarte koning</string>
+    <string name="board_a11y_black_queen">zwarte dame</string>
+    <string name="board_a11y_black_rook">zwarte toren</string>
+    <string name="board_a11y_black_bishop">zwarte loper</string>
+    <string name="board_a11y_black_knight">zwart paard</string>
+    <string name="board_a11y_black_pawn">zwarte pion</string>
+    <string name="board_a11y_state_selected">geselecteerd</string>
+    <string name="board_a11y_state_move">mogelijke zet</string>
+    <string name="board_a11y_state_capture">mogelijke slag</string>
+    <string name="board_a11y_state_last_move">laatste zet</string>
+    <string name="board_a11y_state_check">schaak</string>
+    <string name="board_a11y_state_hint">hint van de trainer</string>
+    <string name="board_a11y_state_mismatch">wijkt af van het verbonden bord</string>
+</resources>

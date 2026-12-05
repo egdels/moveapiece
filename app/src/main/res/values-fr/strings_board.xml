@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_a11y_empty">vide</string>
+    <string name="board_a11y_white_king">roi blanc</string>
+    <string name="board_a11y_white_queen">dame blanche</string>
+    <string name="board_a11y_white_rook">tour blanche</string>
+    <string name="board_a11y_white_bishop">fou blanc</string>
+    <string name="board_a11y_white_knight">cavalier blanc</string>
+    <string name="board_a11y_white_pawn">pion blanc</string>
+    <string name="board_a11y_black_king">roi noir</string>
+    <string name="board_a11y_black_queen">dame noire</string>
+    <string name="board_a11y_black_rook">tour noire</string>
+    <string name="board_a11y_black_bishop">fou noir</string>
+    <string name="board_a11y_black_knight">cavalier noir</string>
+    <string name="board_a11y_black_pawn">pion noir</string>
+    <string name="board_a11y_state_selected">sélectionnée</string>
+    <string name="board_a11y_state_move">coup possible</string>
+    <string name="board_a11y_state_capture">prise possible</string>
+    <string name="board_a11y_state_last_move">dernier coup</string>
+    <string name="board_a11y_state_check">échec</string>
+    <string name="board_a11y_state_hint">indice de l\'entraîneur</string>
+    <string name="board_a11y_state_mismatch">ne correspond pas à l\'échiquier connecté</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_a11y_empty">vacía</string>
+    <string name="board_a11y_white_king">rey blanco</string>
+    <string name="board_a11y_white_queen">dama blanca</string>
+    <string name="board_a11y_white_rook">torre blanca</string>
+    <string name="board_a11y_white_bishop">alfil blanco</string>
+    <string name="board_a11y_white_knight">caballo blanco</string>
+    <string name="board_a11y_white_pawn">peón blanco</string>
+    <string name="board_a11y_black_king">rey negro</string>
+    <string name="board_a11y_black_queen">dama negra</string>
+    <string name="board_a11y_black_rook">torre negra</string>
+    <string name="board_a11y_black_bishop">alfil negro</string>
+    <string name="board_a11y_black_knight">caballo negro</string>
+    <string name="board_a11y_black_pawn">peón negro</string>
+    <string name="board_a11y_state_selected">seleccionada</string>
+    <string name="board_a11y_state_move">movimiento posible</string>
+    <string name="board_a11y_state_capture">captura posible</string>
+    <string name="board_a11y_state_last_move">última jugada</string>
+    <string name="board_a11y_state_check">jaque</string>
+    <string name="board_a11y_state_hint">pista del entrenador</string>
+    <string name="board_a11y_state_mismatch">no coincide con el tablero conectado</string>
+</resources>
