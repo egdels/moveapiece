@@ -68,8 +68,9 @@ final class OpeningPreviewWindow {
                     progressLabel.setText(
                             Messages.get(
                                     "opening_preview_progress_format",
-                                    player.ply(),
-                                    player.totalPlies()));
+                                    // Moves as chess counts them: a white and a black half-move.
+                                    (player.ply() + 1) / 2,
+                                    (player.totalPlies() + 1) / 2));
                     previousButton.setDisable(!player.hasPrevious());
                     nextButton.setDisable(!player.hasNext());
                 };

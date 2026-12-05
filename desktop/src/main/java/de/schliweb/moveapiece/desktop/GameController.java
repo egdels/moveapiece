@@ -1755,13 +1755,15 @@ final class GameController
             if (searchFlow.hintCandidates().move(rank) == null) {
                 continue;
             }
+            String san = sanOf(searchFlow.hintCandidates().move(rank));
+            if (!evaluationEnabled) {
+                // Scores only for a player who wants to see the evaluation.
+                alternatives.add(san);
+                continue;
+            }
             String cpLossText =
                     LocalNotation.signedPawns(searchFlow.hintCandidates().cp(rank) / 100.0);
-            alternatives.add(
-                    Messages.get(
-                            "hint_alternative_format",
-                            sanOf(searchFlow.hintCandidates().move(rank)),
-                            cpLossText));
+            alternatives.add(Messages.get("hint_alternative_format", san, cpLossText));
         }
         hintAlternativesNote =
                 alternatives.isEmpty()
@@ -2924,16 +2926,16 @@ final class GameController
         } else if (mode == Mode.PUZZLE && puzzleFlow.puzzle() != null) {
             infoLabel.setText(puzzleInfoText(puzzleFlow.puzzle()));
         } else if (mode == Mode.TRAINING && trainingSession != null) {
-            int shownPly = Math.min(trainingSession.plyIndex() + 1, trainingSession.totalPlies());
+            // Moves as chess counts them, not half-moves.
+            int ply = Math.min(trainingSession.plyIndex(), trainingSession.totalPlies() - 1);
+            int shownPly = ply / 2 + 1;
+            int totalMoves = (trainingSession.totalPlies() + 1) / 2;
             String name = OpeningNames.drillName(trainingSession.shownLine());
             // The line's length would tell its variation before the board does.
             infoLabel.setText(
                     trainingSession.isLineRevealed()
                             ? Messages.get(
-                                    "status_training_progress_format",
-                                    name,
-                                    shownPly,
-                                    trainingSession.totalPlies())
+                                    "status_training_progress_format", name, shownPly, totalMoves)
                             : Messages.get("status_training_progress_open_format", name, shownPly));
         } else if (game.isChess960()) {
             // Which of the 960 starting positions this is, so the players can tell what to set up;
