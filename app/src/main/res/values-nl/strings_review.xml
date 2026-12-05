@@ -32,4 +32,11 @@
     <string name="spoken_castles_long">lange rokade</string>
     <string name="spoken_promotes">promoveert tot</string>
     <string name="spoken_score_format">evaluatie %1$s</string>
+    <string name="status_draw_repetition">Remise door herhaling</string>
+    <string name="status_draw_fifty_moves">Remise door de vijftigzettenregel</string>
+    <string name="status_draw_material">Remise – geen mat meer mogelijk</string>
+    <string name="status_puzzle_correct">Goed – ga door</string>
+    <string name="status_puzzle_you_play_white">Puzzel: je speelt met wit</string>
+    <string name="status_puzzle_you_play_black">Puzzel: je speelt met zwart</string>
+    <string name="puzzle_counts_as_lost">telt als verloren</string>
 </resources>

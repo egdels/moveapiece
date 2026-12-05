@@ -78,8 +78,7 @@ the New Game dialog, and the app remembers it for next time.
   opening and the rating.
 - The app remembers how well you know a line. A drill counts when it is
   played to the end without move hints: three of them in a row without a
-  mistake, and the line is solid. A wrong move, a move taken back with
-  Undo or one played for you with Redo starts the count again. Without an
+  mistake, and the line is solid. A wrong move, or one played for you with Redo, starts the count again; taking a move back with Undo does not. Without an
   electronic board a wrong move tapped on the screen is shown briefly and
   taken back. The dialog at the end says how the drill counted. With
   variations, lines that are not solid yet come up more often. On an

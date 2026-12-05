@@ -32,4 +32,11 @@
     <string name="spoken_castles_long">lange Rochade</string>
     <string name="spoken_promotes">wandelt um in</string>
     <string name="spoken_score_format">Bewertung %1$s</string>
+    <string name="status_draw_repetition">Remis durch Stellungswiederholung</string>
+    <string name="status_draw_fifty_moves">Remis durch die 50-Züge-Regel</string>
+    <string name="status_draw_material">Remis – kein Matt mehr möglich</string>
+    <string name="status_puzzle_correct">Richtig – weiter so</string>
+    <string name="status_puzzle_you_play_white">Puzzle: Du spielst Weiß</string>
+    <string name="status_puzzle_you_play_black">Puzzle: Du spielst Schwarz</string>
+    <string name="puzzle_counts_as_lost">zählt als verloren</string>
 </resources>

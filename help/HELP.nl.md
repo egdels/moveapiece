@@ -81,9 +81,7 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   de rating.
 - De app onthoudt hoe goed je een lijn kent. Een beurt telt als hij
   zonder zetsuggestie tot het eind wordt gespeeld: drie op rij zonder
-  fout, en de lijn zit. Een verkeerde zet, een zet die je terugneemt of
-  een zet die de app met Zet opnieuw uitvoeren voor je speelt, laat de
-  telling opnieuw beginnen. Zonder elektronisch bord wordt een verkeerde
+  fout, en de lijn zit. Een verkeerde zet of een zet die de app met Zet opnieuw uitvoeren voor je speelt, laat de telling opnieuw beginnen; een zet terugnemen niet. Zonder elektronisch bord wordt een verkeerde
   zet op het scherm even getoond en teruggenomen. Het venster aan het
   eind zegt hoe de beurt heeft geteld. Met varianten komen lijnen die nog
   niet zitten vaker. Op een elektronisch bord verschijnt een stuk op een

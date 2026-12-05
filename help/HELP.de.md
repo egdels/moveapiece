@@ -85,9 +85,7 @@ nächste Mal.
   Eröffnung und der Wertung ab.
 - Die App merkt sich, wie gut du eine Linie kannst. Ein Durchlauf zählt,
   wenn er ohne Zugvorschlag bis zum Ende gespielt wird: drei davon in
-  Folge ohne Fehler, und die Linie sitzt. Ein falscher Zug, ein
-  zurückgenommener Zug oder einer, den „Zug wiederherstellen“ für dich spielt,
-  lässt die Zählung neu beginnen. Ohne elektronisches Brett wird ein
+  Folge ohne Fehler, und die Linie sitzt. Ein falscher Zug oder einer, den „Zug wiederherstellen“ für dich spielt, lässt die Zählung neu beginnen; ein zurückgenommener Zug nicht. Ohne elektronisches Brett wird ein
   falscher Zug auf dem Bildschirm kurz gezeigt und zurückgenommen. Der Dialog am Ende sagt, wie der Durchlauf gezählt hat.
   Mit Varianten kommen Linien, die noch nicht sitzen, öfter. Auf einem
   elektronischen Brett erscheint eine falsch gestellte Figur als

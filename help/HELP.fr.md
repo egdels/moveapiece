@@ -88,9 +88,7 @@ souvient pour la prochaine fois.
   nouveau la ligne. La fréquence dépend de l’ouverture et du classement.
 - L’application retient à quel point vous connaissez une ligne. Un
   passage compte s’il est joué jusqu’au bout sans suggestion de coup :
-  trois de suite sans erreur, et la ligne est acquise. Un mauvais coup, un
-  coup repris avec Annuler le coup ou un coup joué pour vous avec Rétablir
-  le coup fait repartir le compte. Sans échiquier électronique, un mauvais coup joué à
+  trois de suite sans erreur, et la ligne est acquise. Un mauvais coup ou un coup joué pour vous avec Rétablir le coup fait repartir le compte ; reprendre un coup avec Annuler le coup, non. Sans échiquier électronique, un mauvais coup joué à
   l’écran est montré brièvement puis repris. Le dialogue de fin dit
   comment le passage a compté. Avec les variantes, les lignes pas encore
   acquises reviennent plus souvent. Sur un échiquier électronique, une

@@ -486,6 +486,16 @@ public class MainActivity extends AppCompatActivity
         android.content.res.AssetManager assets = getAssets();
         new Thread(() -> loadPuzzles(assets), "puzzle-load").start();
         boolean restored = restoreSavedGame();
+        if (savedInstanceState != null) {
+            // Practice is not taken up again, the game it came from is: with that game's marks.
+            String notes =
+                    savedInstanceState.getString(
+                            STATE_NOTES_BEFORE_PRACTICE,
+                            savedInstanceState.getString(STATE_MOVE_NOTES));
+            if (notes != null) {
+                moveNotes.restore(MoveNotes.decode(notes));
+            }
+        }
         bindViews();
         startEngine();
         if (restored) {
@@ -507,7 +517,15 @@ public class MainActivity extends AppCompatActivity
         if (pgnImportUri != null) {
             outState.putParcelable(STATE_PGN_IMPORT_URI, pgnImportUri);
         }
+        // The analysis marks and scores beside the moves outlive a rebuilt Activity.
+        outState.putString(STATE_MOVE_NOTES, moveNotes.encode());
+        if (notesBeforePractice != null) {
+            outState.putString(STATE_NOTES_BEFORE_PRACTICE, notesBeforePractice.encode());
+        }
     }
+
+    private static final String STATE_MOVE_NOTES = "moveNotes";
+    private static final String STATE_NOTES_BEFORE_PRACTICE = "notesBeforePractice";
 
     // ---- Keeping the game across a restart ----------------------------------------------------
 
@@ -1231,7 +1249,8 @@ public class MainActivity extends AppCompatActivity
         PopupMenu popup = new PopupMenu(this, anchor);
         popup.getMenuInflater().inflate(R.menu.main_overflow, popup.getMenu());
         boolean training = mode == GameMode.TRAINING;
-        boolean hasMoves = game.moveCount() > 0;
+        // The whole game counts, also while an earlier position of it is on the board.
+        boolean hasMoves = game.totalPlyCount() > 0;
         popup.getMenu().findItem(R.id.menuImportPgn).setVisible(!training);
         // In puzzle mode the game is the puzzle's position (or a practised mistake's), not one to
         // pass on.
@@ -1243,7 +1262,11 @@ public class MainActivity extends AppCompatActivity
         popup.getMenu()
                 .findItem(R.id.menuAnalyzeGame)
                 .setVisible(!isDrillMode())
-                .setEnabled(!searchFlow.isPostGameAnalysisRunning() && engineReady && hasMoves);
+                .setEnabled(
+                        !searchFlow.isPostGameAnalysisRunning()
+                                && engineReady
+                                && hasMoves
+                                && !engineFailed);
         // The banner offers this only while board and screen disagree; for trying the photo
         // recognition it is here as well, whatever stands on the board.
         popup.getMenu()
@@ -1713,6 +1736,10 @@ public class MainActivity extends AppCompatActivity
 
     /** Makes {@code fen} the game position, as {@link #loadPositionFromBoard} describes. */
     private void loadPosition(String fen) {
+        if (!ChessGame.isPlayable(fen)) {
+            Toast.makeText(this, R.string.board_position_invalid, Toast.LENGTH_LONG).show();
+            return;
+        }
         searchFlow.abandonPendingSearches();
         game.loadFen(fen);
         newGameStarted = false;
@@ -1936,6 +1963,8 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void rememberSetup(GameSetup setup) {
+        // The trainer's opening stays for its next start, whatever is played meanwhile.
+        setup = setup.keepingOpeningOf(lastSetup);
         lastSetup = setup;
         settings.setLastGameSetup(setup);
     }
@@ -2593,8 +2622,15 @@ public class MainActivity extends AppCompatActivity
      * shows the progress and cancels it on a tap.
      */
     private void startGameAnalysis() {
-        searchFlow.startPostGameAnalysis();
+        searchFlow.startPostGameAnalysis(gradedSides());
         refreshBoard();
+    }
+
+    /** Whose moves the analysis grades: the player's against an engine, both with two players. */
+    private java.util.Set<Side> gradedSides() {
+        return isPairedEngineMode()
+                ? java.util.Set.of(engineSide.flip())
+                : java.util.Set.of(Side.WHITE, Side.BLACK);
     }
 
     /** A tap on the analysis progress: stops it and lets the game go on where it stands. */
@@ -3238,7 +3274,7 @@ public class MainActivity extends AppCompatActivity
         } else if (game.isStalemate()) {
             status.setText(R.string.status_stalemate);
         } else if (game.isDraw()) {
-            status.setText(R.string.status_draw);
+            status.setText(drawText(game.drawReason()));
         } else if (waitingForEngineMove) {
             status.setText(
                     mode == GameMode.MAIA
@@ -3262,6 +3298,18 @@ public class MainActivity extends AppCompatActivity
                 status.setText(turn);
             }
         }
+    }
+
+    private int drawText(ChessGame.DrawReason reason) {
+        if (reason == null) {
+            return R.string.status_draw;
+        }
+        return switch (reason) {
+            case STALEMATE -> R.string.status_stalemate;
+            case REPETITION -> R.string.status_draw_repetition;
+            case FIFTY_MOVES -> R.string.status_draw_fifty_moves;
+            case INSUFFICIENT_MATERIAL -> R.string.status_draw_material;
+        };
     }
 
     /**
@@ -3431,28 +3479,23 @@ public class MainActivity extends AppCompatActivity
 
     /** The game as PGN, with the players named as far as known. */
     private String gamePgn() {
-        String white;
-        String black;
+        // Names every program reads: the engines by name, a player as unknown ("?"), as the PGN
+        // standard has it. An imported game keeps the names it came with.
+        String white = "?";
+        String black = "?";
         if (isPairedEngineMode()) {
             String opponentName =
                     mode == GameMode.ENGINE
-                            ? getString(R.string.opponent_engine) + " (Elo " + engineElo + ")"
-                            : getString(R.string.opponent_maia)
-                                    + " (Rating "
-                                    + currentMaiaRating
-                                    + ")";
+                            ? "Stockfish (Elo " + engineElo + ")"
+                            : "Maia " + currentMaiaRating;
             if (engineSide == Side.WHITE) {
                 white = opponentName;
-                black = getString(R.string.color_black);
             } else {
-                white = getString(R.string.color_white);
                 black = opponentName;
             }
-        } else {
-            white = getString(R.string.color_white);
-            black = getString(R.string.color_black);
         }
-        return game.toPgn(white, black);
+        // The whole game, also while an earlier position of it is on the board.
+        return game.toFullPgn(white, black);
     }
 
     /**
@@ -3611,7 +3654,7 @@ public class MainActivity extends AppCompatActivity
 
     /** The text of a PGN file; see {@link de.schliweb.moveapiece.logic.PgnGames}. */
     private static String decodePgn(byte[] bytes) {
-        return new String(bytes, StandardCharsets.UTF_8);
+        return de.schliweb.moveapiece.logic.PgnText.decode(bytes);
     }
 
     /** A PGN import failed: say so. Nothing else changed (see onPgnFileSelected). */
@@ -3718,7 +3761,11 @@ public class MainActivity extends AppCompatActivity
     /** The move {@code uci} of the position on the board in the notation of the move list. */
     private String sanOf(String uci) {
         ChessGame scratch = new ChessGame();
-        scratch.loadFen(game.toFen(), game.isChess960());
+        try {
+            scratch.loadFen(game.toFen(), game.isChess960());
+        } catch (IllegalArgumentException e) {
+            return UciMoves.squares(game.playerUci(uci));
+        }
         if (!scratch.applyUciMove(uci)) {
             return UciMoves.squares(game.playerUci(uci));
         }
@@ -3771,12 +3818,10 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void showPostGameReport(List<String> uciMoves, List<Integer> evals) {
-        List<String> sanMoves = PostGameReport.sanMoveList(game.toSan());
+        // The analysis covers the whole game, whatever position is on the board.
+        List<String> sanMoves = PostGameReport.sanMoveList(game.toFullSan());
         // Against Stockfish or Maia the player's own mistakes; with two players, both sides'.
-        java.util.Set<Side> sides =
-                isPairedEngineMode()
-                        ? java.util.Set.of(engineSide.flip())
-                        : java.util.Set.of(Side.WHITE, Side.BLACK);
+        java.util.Set<Side> sides = gradedSides();
         // A game that followed one of the trainer's lines: its book moves are not graded.
         OpeningMatch opening =
                 !game.isChess960() && game.startsFromStandardPosition()
@@ -4065,7 +4110,11 @@ public class MainActivity extends AppCompatActivity
      * Practises {@code mistakes} of the game just analysed, one after the other, as puzzles (see
      * {@link MistakePractice}); afterwards {@link #returnToGame} puts the game back as it was.
      */
+    /** The analysis marks of the game whose mistakes are practised, for the way back. */
+    private MoveNotes notesBeforePractice;
+
     private void startMistakePractice(List<MistakePractice.Mistake> mistakes) {
+        notesBeforePractice = moveNotes.copy();
         puzzleSession.startPractice(
                 new PuzzleSession.Practice<>(
                         mistakes,
@@ -4100,6 +4149,11 @@ public class MainActivity extends AppCompatActivity
         PuzzleSession.Practice<GameMode> session = puzzleSession.endPractice();
         puzzleHintSquare = null;
         game.restore(session.game());
+        if (notesBeforePractice != null) {
+            // Back on the game: its analysis marks with it.
+            moveNotes.restore(notesBeforePractice);
+            notesBeforePractice = null;
+        }
         mode = session.mode();
         engineSide = session.side();
         setBoardFlipped(session.flipped());
@@ -4179,6 +4233,21 @@ public class MainActivity extends AppCompatActivity
     }
 
     private int puzzleStatusText() {
+        switch (puzzleSession.feedback(puzzleFlow)) {
+            case CORRECT_MOVE:
+                return R.string.status_puzzle_correct;
+            case PUZZLE_STARTING:
+                // The opponent's move comes first: say whose side the trainee plays.
+                Puzzle starting = puzzleFlow.puzzle();
+                if (starting != null && puzzleSession.practice() == null) {
+                    return starting.humanSide() == Side.WHITE
+                            ? R.string.status_puzzle_you_play_white
+                            : R.string.status_puzzle_you_play_black;
+                }
+                break;
+            default:
+                break;
+        }
         switch (puzzleSession.status(puzzleFlow, game.sideToMove())) {
             case FIND_MOVE_WHITE:
                 return R.string.status_puzzle_find_move_white;
@@ -4218,7 +4287,10 @@ public class MainActivity extends AppCompatActivity
         int rating = puzzleSession.rating().rating();
         Integer delta = puzzleSession.ratingDelta();
         if (delta == null) {
-            return getString(R.string.puzzle_info_format, puzzle.rating(), rating);
+            String info = getString(R.string.puzzle_info_format, puzzle.rating(), rating);
+            return puzzleSession.isResumedAsLost(puzzleFlow)
+                    ? info + " · " + getString(R.string.puzzle_counts_as_lost)
+                    : info;
         }
         return getString(
                 R.string.puzzle_info_rated_format,
@@ -4974,16 +5046,10 @@ public class MainActivity extends AppCompatActivity
                     }
                 });
         loadedEngine.setElo(rating);
-        try (InputStream model = getAssets().open(MaiaRatings.MODEL_RESOURCE)) {
-            loadedEngine.start(model);
-        } catch (IOException e) {
-            Log.w(TAG, "Maia's model could not be read", e);
-            loadedMaiaRating = -1;
-            maiaFailed = true;
-            if (binding != null) {
-                refreshBoard();
-            }
-        }
+        // Read on the engine's own thread: 21 MB would hold up the screen. A model that cannot
+        // be read arrives as onEngineError.
+        android.content.res.AssetManager assets = getAssets();
+        loadedEngine.start(() -> assets.open(MaiaRatings.MODEL_RESOURCE));
     }
 
     /**

@@ -32,4 +32,11 @@
     <string name="spoken_castles_long">enroque largo</string>
     <string name="spoken_promotes">corona</string>
     <string name="spoken_score_format">evaluación %1$s</string>
+    <string name="status_draw_repetition">Tablas por repetición</string>
+    <string name="status_draw_fifty_moves">Tablas por la regla de los cincuenta movimientos</string>
+    <string name="status_draw_material">Tablas – ya no es posible dar mate</string>
+    <string name="status_puzzle_correct">Correcto – sigue</string>
+    <string name="status_puzzle_you_play_white">Ejercicio: juegas con blancas</string>
+    <string name="status_puzzle_you_play_black">Ejercicio: juegas con negras</string>
+    <string name="puzzle_counts_as_lost">cuenta como perdido</string>
 </resources>

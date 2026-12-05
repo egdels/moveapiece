@@ -32,4 +32,11 @@
     <string name="spoken_castles_long">castles long</string>
     <string name="spoken_promotes">promotes to</string>
     <string name="spoken_score_format">evaluation %1$s</string>
+    <string name="status_draw_repetition">Draw by repetition</string>
+    <string name="status_draw_fifty_moves">Draw by the fifty-move rule</string>
+    <string name="status_draw_material">Draw – no mate possible</string>
+    <string name="status_puzzle_correct">Correct – keep going</string>
+    <string name="status_puzzle_you_play_white">Puzzle: you play White</string>
+    <string name="status_puzzle_you_play_black">Puzzle: you play Black</string>
+    <string name="puzzle_counts_as_lost">counts as lost</string>
 </resources>

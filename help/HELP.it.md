@@ -86,9 +86,7 @@ successiva.
   ripropone la linea. La frequenza dipende dall’apertura e dal punteggio.
 - L’app ricorda quanto bene conosci una linea. Un passaggio conta se
   viene giocato fino alla fine senza suggerimento mossa: tre di fila
-  senza errori, e la linea è acquisita. Una mossa sbagliata, una mossa
-  annullata con Annulla mossa o una giocata per te con Ripristina mossa fa
-  ripartire il conteggio. Senza scacchiera elettronica, una mossa
+  senza errori, e la linea è acquisita. Una mossa sbagliata o una giocata per te con Ripristina mossa fa ripartire il conteggio; annullare una mossa con Annulla mossa no. Senza scacchiera elettronica, una mossa
   sbagliata sullo schermo viene mostrata per un attimo e ritirata. La
   finestra finale dice come ha contato il passaggio. Con le varianti, le
   linee non ancora acquisite escono più spesso. Su una scacchiera

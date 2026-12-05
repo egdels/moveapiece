@@ -86,9 +86,7 @@ la próxima vez.
   ofrecer la línea. La frecuencia depende de la apertura y de la puntuación.
 - La aplicación recuerda lo bien que conoces una línea. Una pasada
   cuenta si se juega hasta el final sin sugerencia de jugada: tres
-  seguidas sin errores, y la línea está dominada. Una jugada incorrecta,
-  una jugada deshecha con Deshacer jugada o una hecha por ti con Rehacer
-  jugada hace que la cuenta empiece de nuevo. Sin tablero electrónico, una
+  seguidas sin errores, y la línea está dominada. Una jugada incorrecta o una hecha por ti con Rehacer jugada hace que la cuenta empiece de nuevo; deshacer una jugada con Deshacer jugada, no. Sin tablero electrónico, una
   jugada incorrecta en la pantalla se muestra un momento y se deshace. El
   diálogo final dice cómo ha contado la pasada. Con variantes, las líneas
   que aún no están dominadas salen más a menudo. En un tablero

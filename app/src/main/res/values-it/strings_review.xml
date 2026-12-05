@@ -32,4 +32,11 @@
     <string name="spoken_castles_long">arrocco lungo</string>
     <string name="spoken_promotes">promuove a</string>
     <string name="spoken_score_format">valutazione %1$s</string>
+    <string name="status_draw_repetition">Patta per ripetizione</string>
+    <string name="status_draw_fifty_moves">Patta per la regola delle cinquanta mosse</string>
+    <string name="status_draw_material">Patta – il matto non è più possibile</string>
+    <string name="status_puzzle_correct">Giusto – continua</string>
+    <string name="status_puzzle_you_play_white">Problema: giochi con il Bianco</string>
+    <string name="status_puzzle_you_play_black">Problema: giochi con il Nero</string>
+    <string name="puzzle_counts_as_lost">conta come perso</string>
 </resources>

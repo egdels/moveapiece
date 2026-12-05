@@ -32,4 +32,11 @@
     <string name="spoken_castles_long">grand roque</string>
     <string name="spoken_promotes">promu en</string>
     <string name="spoken_score_format">évaluation %1$s</string>
+    <string name="status_draw_repetition">Nulle par répétition</string>
+    <string name="status_draw_fifty_moves">Nulle par la règle des cinquante coups</string>
+    <string name="status_draw_material">Nulle – plus de mat possible</string>
+    <string name="status_puzzle_correct">Correct – continuez</string>
+    <string name="status_puzzle_you_play_white">Problème : vous jouez les Blancs</string>
+    <string name="status_puzzle_you_play_black">Problème : vous jouez les Noirs</string>
+    <string name="puzzle_counts_as_lost">compte comme perdu</string>
 </resources>
