@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="analysis_inaccuracies">
+        <item quantity="one">%d inaccuracy</item>
+        <item quantity="other">%d inaccuracies</item>
+    </plurals>
+    <plurals name="analysis_mistakes">
+        <item quantity="one">%d mistake</item>
+        <item quantity="other">%d mistakes</item>
+    </plurals>
+    <plurals name="analysis_blunders">
+        <item quantity="one">%d blunder</item>
+        <item quantity="other">%d blunders</item>
+    </plurals>
+</resources>

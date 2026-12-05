@@ -169,6 +169,15 @@ public class MainActivity extends AppCompatActivity
     // re-opens it (in the correct orientation from the start) if still needed. isShowing() makes
     // this safe to call unconditionally even if the tracked dialog already closed itself normally.
     private Dialog currentDialog;
+
+    /**
+     * How to show {@link #reopenableDialog} again after a rotation closed it, for the dialogs that
+     * are the only way on (the analysis report, the end of a training line, a choice in progress);
+     * see {@link #reopenOnRotation}.
+     */
+    private Runnable reopenDialog;
+
+    private Dialog reopenableDialog;
     private final ChessGame game = new ChessGame();
     private final EngineSearchFlow searchFlow = new EngineSearchFlow(game, this);
     private StockfishEngine engine;
@@ -194,6 +203,14 @@ public class MainActivity extends AppCompatActivity
     // one
     // never has to reason about the other's unrelated callbacks.
     private final Handler maiaMoveHandler = new Handler(Looper.getMainLooper());
+
+    /**
+     * Set first thing in {@link #onDestroy}: engine replies, Maia's pause and the net extraction
+     * can still arrive afterwards (a configuration change rebuilds the Activity at any moment), and
+     * none of them may touch the engines that were just shut down or the views of this instance.
+     */
+    private boolean destroyed;
+
     private Runnable pendingMaiaMove;
     private long maiaRequestStartElapsedMs;
     private int maiaSearchGeneration = -1;
@@ -450,19 +467,16 @@ public class MainActivity extends AppCompatActivity
      * Settings#setSavedGame}): after the app was closed, swiped away or ended by Android in the
      * background, and after a configuration change other than rotation (dark mode, font size,
      * language) rebuilds the Activity. Called from every {@link #refreshBoard} and on {@link
-     * #onStop}. A finished game is not kept, nor is a training line played to its end: there is
-     * nothing left to play. Engines and the board connection are not part of it: Stockfish and Maia
-     * pick the game up by themselves, the board is reconnected by the player and synced on connect.
+     * #onStop}. A finished game is kept as well, so it can still be looked through, analysed or
+     * exported after the app comes back; only a training line played to its end is not: there is
+     * nothing left to look at. Engines and the board connection are not part of it: Stockfish and
+     * Maia pick the game up by themselves, the board is reconnected by the player and synced on
+     * connect.
      */
     private void saveGame() {
         PuzzleSession.Practice<GameMode> practice = puzzleSession.practice();
         if (practice != null) {
-            // Practising a game's mistakes is not kept; the game itself is, as it was - unless it
-            // was over, which, like any finished game, is not kept either.
-            if (practice.gameOver()) {
-                forgetSavedGame();
-                return;
-            }
+            // Practising a game's mistakes is not kept; the game itself is, as it was.
             storeSavedGame(
                     new Settings.SavedGame(
                             practice.mode().name(),
@@ -502,7 +516,7 @@ public class MainActivity extends AppCompatActivity
         }
         TrainingSession session = trainingFlow.session();
         boolean training = mode == GameMode.TRAINING && session != null;
-        if (game.isGameOver() || (training && session.isComplete())) {
+        if (training && (session.isComplete() || game.isGameOver())) {
             forgetSavedGame();
             return;
         }
@@ -618,7 +632,7 @@ public class MainActivity extends AppCompatActivity
         } else {
             engineSide = savedSide;
         }
-        if (game.isGameOver()) {
+        if (savedMode == GameMode.TRAINING && game.isGameOver()) {
             trainingFlow.stop();
             trainingSession = null;
             game.reset();
@@ -822,9 +836,18 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        Runnable reopen = null;
         if (currentDialog != null && currentDialog.isShowing()) {
+            if (currentDialog == reopenableDialog) {
+                reopen = reopenDialog;
+            }
+            // Closed without its cancel action: it is shown again right away.
+            currentDialog.setOnCancelListener(null);
+            currentDialog.setOnDismissListener(null);
             currentDialog.dismiss();
         }
+        reopenDialog = null;
+        reopenableDialog = null;
         if (currentPopup != null) {
             currentPopup.dismiss();
             currentPopup = null;
@@ -833,6 +856,18 @@ public class MainActivity extends AppCompatActivity
         if (boardPhotoFlow != null) {
             boardPhotoFlow.onRotated();
         }
+        if (reopen != null) {
+            reopen.run();
+        }
+    }
+
+    /**
+     * Marks {@code dialog}, just shown as {@link #currentDialog}, to be shown again by {@code
+     * reopen} after a rotation, which has to close it (see {@link #currentDialog}).
+     */
+    private void reopenOnRotation(Dialog dialog, Runnable reopen) {
+        reopenableDialog = dialog;
+        reopenDialog = reopen;
     }
 
     /** Safe before {@link #bindViews} (a restored puzzle): bindViews applies it then. */
@@ -840,6 +875,22 @@ public class MainActivity extends AppCompatActivity
         boardFlipped = flipped;
         if (binding != null) {
             binding.boardView.setFlipped(flipped);
+        }
+    }
+
+    /**
+     * After a step through the moves (undo, redo, a move in the history): the move that led to the
+     * position is marked, and a piece picked up before is put down again.
+     */
+    private void showLastMoveOfGame() {
+        String uci = game.lastMoveUci();
+        if (uci != null) {
+            setLastMove(UciMoves.from(uci), UciMoves.to(uci));
+        } else {
+            setLastMove(null, null);
+        }
+        if (binding != null) {
+            binding.boardView.clearSelection();
         }
     }
 
@@ -875,11 +926,19 @@ public class MainActivity extends AppCompatActivity
                                                 getApplicationContext().getFilesDir());
                                 runOnUiThread(
                                         () -> {
+                                            if (destroyed) {
+                                                return;
+                                            }
                                             nnuePath = path;
                                             engine.start();
                                         });
                             } catch (IOException e) {
-                                runOnUiThread(() -> onEngineError(e));
+                                runOnUiThread(
+                                        () -> {
+                                            if (!destroyed) {
+                                                onEngineError(e);
+                                            }
+                                        });
                             }
                         },
                         "nnue-extract")
@@ -1052,7 +1111,7 @@ public class MainActivity extends AppCompatActivity
                     } else if (id == R.id.menuExportPgn) {
                         exportGamePgn();
                     } else if (id == R.id.menuAnalyzeGame) {
-                        searchFlow.startPostGameAnalysis();
+                        startGameAnalysis();
                     } else if (id == R.id.menuProgress) {
                         startActivity(new Intent(this, ProgressActivity.class));
                     } else if (id == R.id.menuHelp) {
@@ -1721,11 +1780,21 @@ public class MainActivity extends AppCompatActivity
     // ---- New game setup ----------------------------------------------------
 
     private void showNewGameDialog() {
+        showNewGameDialog(lastSetup, engineElo, settings.getMaiaRating(), null);
+    }
+
+    /**
+     * The New Game dialog, filled with {@code prefill} and the two strengths; {@code onCancel} runs
+     * when it is cancelled (null: nothing). After a rotation it comes back with what was chosen in
+     * it so far.
+     */
+    private void showNewGameDialog(
+            GameSetup prefill, int prefillElo, int prefillMaiaRating, Runnable onCancel) {
         cancelNextPuzzle(); // no puzzle may replace the game behind the dialog
         DialogNewGameBinding dialogBinding = DialogNewGameBinding.inflate(getLayoutInflater());
-        dialogBinding.strengthLabel.setText(getString(R.string.dialog_strength_format, engineElo));
+        dialogBinding.strengthLabel.setText(getString(R.string.dialog_strength_format, prefillElo));
         dialogBinding.strengthSeekBar.setMax(ELO_MAX - ELO_MIN);
-        dialogBinding.strengthSeekBar.setProgress(engineElo - ELO_MIN);
+        dialogBinding.strengthSeekBar.setProgress(prefillElo - ELO_MIN);
         dialogBinding.strengthSeekBar.setOnSeekBarChangeListener(
                 new SeekBar.OnSeekBarChangeListener() {
                     @Override
@@ -1740,7 +1809,8 @@ public class MainActivity extends AppCompatActivity
                     @Override
                     public void onStopTrackingTouch(SeekBar seekBar) {}
                 });
-        setUpMaiaRatingSeekBar(dialogBinding.maiaRatingLabel, dialogBinding.maiaRatingSeekBar);
+        setUpMaiaRatingSeekBar(
+                dialogBinding.maiaRatingLabel, dialogBinding.maiaRatingSeekBar, prefillMaiaRating);
 
         List<String> openingNames = new ArrayList<>();
         for (OpeningLine line : OpeningRepository.ALL) {
@@ -1752,21 +1822,21 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.openingSpinner.setAdapter(openingAdapter);
 
         // Pre-fill with what was last started; nothing runs until the user confirms.
-        dialogBinding.opponentGroup.check(radioIdFor(dialogBinding, lastSetup.opponent()));
+        dialogBinding.opponentGroup.check(radioIdFor(dialogBinding, prefill.opponent()));
         dialogBinding.colorGroup.check(
-                lastSetup.side() == Side.BLACK
+                prefill.side() == Side.BLACK
                         ? dialogBinding.colorBlack.getId()
                         : dialogBinding.colorWhite.getId());
-        int openingIndex = OpeningRepository.ALL.indexOf(lastSetup.opening());
+        int openingIndex = OpeningRepository.ALL.indexOf(prefill.opening());
         dialogBinding.openingSpinner.setSelection(Math.max(0, openingIndex));
-        dialogBinding.hintCheckBox.setChecked(lastSetup.hintsEnabled());
-        dialogBinding.deviateCheckBox.setChecked(lastSetup.opponentDeviates());
-        dialogBinding.variationsCheckBox.setChecked(lastSetup.variations());
-        dialogBinding.chess960CheckBox.setChecked(lastSetup.chess960());
+        dialogBinding.hintCheckBox.setChecked(prefill.hintsEnabled());
+        dialogBinding.deviateCheckBox.setChecked(prefill.opponentDeviates());
+        dialogBinding.variationsCheckBox.setChecked(prefill.variations());
+        dialogBinding.chess960CheckBox.setChecked(prefill.chess960());
         dialogBinding.difficultyGroup.check(
-                lastSetup.puzzleDifficulty() == PuzzleDifficulty.EASIER
+                prefill.puzzleDifficulty() == PuzzleDifficulty.EASIER
                         ? dialogBinding.difficultyEasier.getId()
-                        : lastSetup.puzzleDifficulty() == PuzzleDifficulty.HARDER
+                        : prefill.puzzleDifficulty() == PuzzleDifficulty.HARDER
                                 ? dialogBinding.difficultyHarder.getId()
                                 : dialogBinding.difficultyNormal.getId());
 
@@ -1774,6 +1844,13 @@ public class MainActivity extends AppCompatActivity
                 (group, checkedId) ->
                         updateDialogVisibility(
                                 dialogBinding, modeForCheckedId(dialogBinding, checkedId)));
+        dialogBinding.deviateCheckBox.setOnCheckedChangeListener(
+                (box, checked) ->
+                        updateDialogVisibility(
+                                dialogBinding,
+                                modeForCheckedId(
+                                        dialogBinding,
+                                        dialogBinding.opponentGroup.getCheckedRadioButtonId())));
         updateDialogVisibility(
                 dialogBinding,
                 modeForCheckedId(
@@ -1871,6 +1948,47 @@ public class MainActivity extends AppCompatActivity
                                 })
                         .setNegativeButton(R.string.action_cancel, null)
                         .show();
+        if (onCancel != null) {
+            currentDialog.setOnCancelListener(d -> onCancel.run());
+            ((AlertDialog) currentDialog)
+                    .getButton(AlertDialog.BUTTON_NEGATIVE)
+                    .setOnClickListener(
+                            v -> {
+                                currentDialog.dismiss();
+                                onCancel.run();
+                            });
+        }
+        reopenOnRotation(
+                currentDialog,
+                () ->
+                        showNewGameDialog(
+                                newGameDraft(dialogBinding),
+                                ELO_MIN + dialogBinding.strengthSeekBar.getProgress(),
+                                MaiaRatings.ALL.get(dialogBinding.maiaRatingSeekBar.getProgress()),
+                                onCancel));
+    }
+
+    /** What the New Game dialog shows at the moment, to show it again so after a rotation. */
+    private GameSetup newGameDraft(DialogNewGameBinding dialogBinding) {
+        GameMode draftMode =
+                modeForCheckedId(
+                        dialogBinding, dialogBinding.opponentGroup.getCheckedRadioButtonId());
+        int openingIndex = dialogBinding.openingSpinner.getSelectedItemPosition();
+        return new GameSetup(
+                        opponentFor(draftMode),
+                        dialogBinding.colorBlack.isChecked() ? Side.BLACK : Side.WHITE,
+                        openingIndex >= 0 && openingIndex < OpeningRepository.ALL.size()
+                                ? OpeningRepository.ALL.get(openingIndex)
+                                : lastSetup.opening(),
+                        dialogBinding.hintCheckBox.isChecked(),
+                        dialogBinding.chess960CheckBox.isChecked(),
+                        dialogBinding.difficultyEasier.isChecked()
+                                ? PuzzleDifficulty.EASIER
+                                : dialogBinding.difficultyHarder.isChecked()
+                                        ? PuzzleDifficulty.HARDER
+                                        : PuzzleDifficulty.NORMAL,
+                        dialogBinding.deviateCheckBox.isChecked())
+                .withVariations(dialogBinding.variationsCheckBox.isChecked());
     }
 
     private static int radioIdFor(DialogNewGameBinding dialogBinding, Opponent opponent) {
@@ -1916,8 +2034,13 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.difficultyGroup.setVisibility(difficultyVisibility);
         int strengthVisibility =
                 dialogMode == GameMode.ENGINE ? android.view.View.VISIBLE : android.view.View.GONE;
+        // In the trainer, Maia's rating matters once it may leave the line.
         int maiaRatingVisibility =
-                dialogMode == GameMode.MAIA ? android.view.View.VISIBLE : android.view.View.GONE;
+                dialogMode == GameMode.MAIA
+                                || (dialogMode == GameMode.TRAINING
+                                        && dialogBinding.deviateCheckBox.isChecked())
+                        ? android.view.View.VISIBLE
+                        : android.view.View.GONE;
         int openingVisibility =
                 dialogMode == GameMode.TRAINING
                         ? android.view.View.VISIBLE
@@ -1946,7 +2069,10 @@ public class MainActivity extends AppCompatActivity
      * the app offers.
      */
     private void setUpMaiaRatingSeekBar(TextView label, SeekBar seekBar) {
-        int initialRating = settings.getMaiaRating();
+        setUpMaiaRatingSeekBar(label, seekBar, settings.getMaiaRating());
+    }
+
+    private void setUpMaiaRatingSeekBar(TextView label, SeekBar seekBar, int initialRating) {
         label.setText(getString(R.string.dialog_maia_rating_format, initialRating));
         seekBar.setMax(MaiaRatings.ALL.size() - 1);
         seekBar.setProgress(MaiaRatings.ALL.indexOf(initialRating));
@@ -1989,7 +2115,9 @@ public class MainActivity extends AppCompatActivity
                 new GameSetup(
                                 opponentFor(chosenMode),
                                 pairedEngine ? chosenSide.flip() : chosenSide,
-                                chosenOpening,
+                                // A game of another kind keeps the trainer's opening for its next
+                                // start.
+                                chosenOpening != null ? chosenOpening : lastSetup.opening(),
                                 hintsEnabled,
                                 chess960,
                                 lastSetup.puzzleDifficulty(),
@@ -2047,6 +2175,9 @@ public class MainActivity extends AppCompatActivity
             settings.setMaiaRating(chosenMaiaRating);
             loadMaiaEngine(chosenMaiaRating);
         } else if (mode == GameMode.TRAINING) {
+            if (opponentDeviates) {
+                settings.setMaiaRating(chosenMaiaRating); // chosen in the dialog for this
+            }
             loadTrainingOpponent();
         }
 
@@ -2200,17 +2331,74 @@ public class MainActivity extends AppCompatActivity
             return;
         }
         String text;
-        if (searchFlow.isPostGameAnalysisRunning()) {
+        boolean analysing = searchFlow.isPostGameAnalysisRunning();
+        if (analysing) {
             text =
                     getString(
-                            R.string.action_analyzing_format,
-                            searchFlow.postGamePositionsDone(),
-                            searchFlow.postGamePositionsTotal());
+                                    R.string.action_analyzing_format,
+                                    searchFlow.postGamePositionsDone(),
+                                    searchFlow.postGamePositionsTotal())
+                            + " · "
+                            + getString(R.string.analysis_tap_to_cancel);
         } else {
             text = hintAlternativesNote;
         }
         binding.noteText.setText(text == null ? "" : text);
-        binding.noteText.setVisibility(text == null ? View.GONE : View.VISIBLE);
+        int visibility = text == null ? View.GONE : View.VISIBLE;
+        if (binding.noteText.getVisibility() != visibility) {
+            binding.noteText.setVisibility(visibility);
+            // The note takes room from the move list: its current move stays in sight.
+            int offset = currentMoveOffset;
+            if (offset >= 0) {
+                binding.moveListScroll.post(() -> keepInMoveListView(offset));
+            }
+        }
+        // The only way to stop an analysis: the board, the buttons and the history wait for it.
+        binding.noteText.setOnClickListener(analysing ? v -> cancelGameAnalysis() : null);
+        binding.noteText.setClickable(analysing);
+        updateUndoRedoButtons();
+    }
+
+    /**
+     * Starts "Analyze game". While it runs the board takes no move and Undo, Redo and the history
+     * wait, since each of them would change the game under the analysis; the note under the buttons
+     * shows the progress and cancels it on a tap.
+     */
+    private void startGameAnalysis() {
+        searchFlow.startPostGameAnalysis();
+        refreshBoard();
+    }
+
+    /** A tap on the analysis progress: stops it and lets the game go on where it stands. */
+    private void cancelGameAnalysis() {
+        if (!searchFlow.isPostGameAnalysisRunning()) {
+            return;
+        }
+        searchFlow.abandonPendingSearches();
+        refreshBoard();
+        maybeTriggerEngineMove();
+    }
+
+    /** Undo and Redo look disabled whenever a press would do nothing. */
+    private void updateUndoRedoButtons() {
+        boolean blocked =
+                mode == GameMode.PUZZLE
+                        || waitingForEngineMove
+                        || searchFlow.isPostGameAnalysisRunning();
+        boolean canUndo;
+        boolean canRedo;
+        if (mode == GameMode.TRAINING) {
+            canUndo = trainingSession != null && game.moveCount() > 0;
+            canRedo =
+                    trainingSession != null
+                            && !trainingSession.isComplete()
+                            && !trainingFlow.isBookMovePending();
+        } else {
+            canUndo = game.moveCount() > 0;
+            canRedo = game.canRedo();
+        }
+        binding.undoButton.setEnabled(!blocked && canUndo);
+        binding.redoButton.setEnabled(!blocked && canRedo);
     }
 
     /**
@@ -2243,6 +2431,14 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void updateMoveHistory() {
+        updateMoveHistory(true);
+    }
+
+    /**
+     * Shows the moves again; with {@code follow} false (a new score beside a move) the list stays
+     * where the player scrolled it.
+     */
+    private void updateMoveHistory(boolean follow) {
         // The training line has its own guided navigation (retreat()/advance() paired with
         // undo/redo) - letting the trainee freely jump around the line would cut across the
         // "prove you know the move" hinting, so its moves are not clickable (and it only ever
@@ -2255,6 +2451,10 @@ public class MainActivity extends AppCompatActivity
         boolean drill = isDrillMode();
         moveNotes.follow(game.startFen(), game.toFullUciMoveList());
         int currentOffset = showMoveTable(drill ? game.toSan() : game.toFullSan(), !drill);
+        currentMoveOffset = currentOffset;
+        if (!follow) {
+            return;
+        }
         boolean toEnd = scrollMoveHistoryToEnd;
         scrollMoveHistoryToEnd = false;
         // Posted, not called directly: the TextView hasn't been laid out with its new (possibly
@@ -2307,6 +2507,9 @@ public class MainActivity extends AppCompatActivity
      */
     private boolean scrollMoveHistoryToEnd;
 
+    /** Where the current move stands in the move list's text, -1 if nowhere; see showMoveTable. */
+    private int currentMoveOffset = -1;
+
     /**
      * Shows numbered movetext ({@link ChessGame#toSan()} or {@link ChessGame#toFullSan()}, e.g. "1.
      * e4 e5 2. Nf3") as a table in the move list: one line per move number, White's and Black's
@@ -2337,9 +2540,11 @@ public class MainActivity extends AppCompatActivity
             }
             shown.add(
                     new MoveTable.Row(row.number(), white, black, row.whitePly(), row.blackPly()));
-            scores.add(clickable ? moveNotes.rowText(row.whitePly(), row.blackPly()) : "");
+            scores.add(
+                    clickable ? localScore(moveNotes.rowText(row.whitePly(), row.blackPly())) : "");
         }
         int[] columns = shown.isEmpty() ? new int[3] : moveColumns(shown, scores, density);
+        List<Integer> blackCells = new ArrayList<>();
         for (int index = 0; index < shown.size(); index++) {
             MoveTable.Row row = shown.get(index);
             if (text.length() > 0) {
@@ -2355,11 +2560,15 @@ public class MainActivity extends AppCompatActivity
             // A game Black opens has no White move in its first row.
             String[] sans = {row.white() == null ? "\u2026" : row.white(), row.black()};
             int[] plies = {row.whitePly(), row.blackPly()};
+            blackCells.add(-1);
             for (int side = 0; side < 2; side++) {
                 if (sans[side] == null) {
                     continue;
                 }
                 int cellStart = text.length();
+                if (side == 1) {
+                    blackCells.set(index, cellStart + 1);
+                }
                 text.append('\t');
                 int start = text.length();
                 text.append(sans[side]);
@@ -2431,11 +2640,15 @@ public class MainActivity extends AppCompatActivity
         }
         binding.moveListText.setText(text);
         tappableMoveRows = clickable ? rows : List.of();
+        blackCellOffsets = blackCells;
         return currentOffset;
     }
 
     /** The rows of the table as shown, for {@link #moveAt}; empty where a tap does nothing. */
     private List<MoveTable.Row> tappableMoveRows = List.of();
+
+    /** Per row of the table, where Black's move starts in the text; -1 for a row without one. */
+    private List<Integer> blackCellOffsets = List.of();
 
     /**
      * Where Black's half of the table as shown begins for a tap, in pixels from the text's left
@@ -2462,6 +2675,11 @@ public class MainActivity extends AppCompatActivity
 
                             @Override
                             public boolean onSingleTapUp(MotionEvent event) {
+                                if (isTouchExplorationOn()) {
+                                    // A screen reader's double tap arrives at the middle of the
+                                    // list; its way in are the moves' own links.
+                                    return false;
+                                }
                                 int ply = moveAt(event.getX(), event.getY());
                                 if (ply > 0) {
                                     jumpToPly(ply);
@@ -2469,7 +2687,8 @@ public class MainActivity extends AppCompatActivity
                                 return true;
                             }
                         });
-        binding.moveListText.setOnTouchListener((view, event) -> taps.onTouchEvent(event));
+        binding.moveListText.setOnTouchListener(
+                (view, event) -> !isTouchExplorationOn() && taps.onTouchEvent(event));
         // Rows a finger can tell apart: the text's own height and 12dp of air. (The line spacing
         // of the layout file has no say, the text appearance brings a line height of its own.)
         TextPaint paint = binding.moveListText.getPaint();
@@ -2487,9 +2706,11 @@ public class MainActivity extends AppCompatActivity
         if (layout == null || tappableMoveRows.isEmpty()) {
             return 0;
         }
-        int line =
-                layout.getLineForVertical(
-                        Math.round(y) - binding.moveListText.getTotalPaddingTop());
+        int textY = Math.round(y) - binding.moveListText.getTotalPaddingTop();
+        if (textY < 0 || textY > layout.getHeight()) {
+            return 0; // the empty space around the table
+        }
+        int line = layout.getLineForVertical(textY);
         // One paragraph per row; a row that wraps (a very large font) has more than one line.
         CharSequence text = layout.getText();
         int row = 0;
@@ -2502,10 +2723,32 @@ public class MainActivity extends AppCompatActivity
             return 0;
         }
         MoveTable.Row moves = tappableMoveRows.get(row);
-        boolean black = x - binding.moveListText.getTotalPaddingLeft() >= blackTapsFrom;
+        int blackCell = row < blackCellOffsets.size() ? blackCellOffsets.get(row) : -1;
+        int blackLine = blackCell >= 0 ? layout.getLineForOffset(blackCell) : -1;
+        boolean black;
+        if (blackCell >= 0 && blackLine != firstLineOfParagraph(layout, line)) {
+            // The row wraps (a very large font): Black's move stands on a line of its own.
+            black = line >= blackLine;
+        } else {
+            black = x - binding.moveListText.getTotalPaddingLeft() >= blackTapsFrom;
+        }
         int ply = black ? moves.blackPly() : moves.whitePly();
         // A row with one move only: the tap is for that one.
         return ply > 0 ? ply : black ? moves.whitePly() : moves.blackPly();
+    }
+
+    private static int firstLineOfParagraph(Layout layout, int line) {
+        CharSequence text = layout.getText();
+        while (line > 0 && text.charAt(layout.getLineStart(line) - 1) != '\n') {
+            line--;
+        }
+        return line;
+    }
+
+    private boolean isTouchExplorationOn() {
+        android.view.accessibility.AccessibilityManager manager =
+                getSystemService(android.view.accessibility.AccessibilityManager.class);
+        return manager != null && manager.isTouchExplorationEnabled();
     }
 
     /**
@@ -2650,17 +2893,12 @@ public class MainActivity extends AppCompatActivity
      * moves.
      */
     private void jumpToPly(int targetPly) {
-        if (waitingForEngineMove) {
+        if (waitingForEngineMove || searchFlow.isPostGameAnalysisRunning()) {
             return;
         }
         searchFlow.abandonPendingSearches();
         game.jumpToPly(targetPly);
-        String uci = game.lastMoveUci();
-        if (uci != null) {
-            setLastMove(UciMoves.from(uci), UciMoves.to(uci));
-        } else {
-            setLastMove(null, null);
-        }
+        showLastMoveOfGame();
         refreshBoard();
         syncPegasusPosition();
         maybeTriggerEngineMove();
@@ -2700,13 +2938,13 @@ public class MainActivity extends AppCompatActivity
             status.setText(R.string.status_training_wrong_move);
         } else if (trainingFlow.isBookMoveScheduled()) {
             status.setText(R.string.status_training_auto_move);
-        } else if (game.isCheck()) {
-            status.setText(R.string.status_check);
         } else {
             int turn =
-                    game.sideToMove() == Side.WHITE
-                            ? R.string.status_white_to_move
-                            : R.string.status_black_to_move;
+                    game.isCheck()
+                            ? R.string.status_check
+                            : game.sideToMove() == Side.WHITE
+                                    ? R.string.status_white_to_move
+                                    : R.string.status_black_to_move;
             if (isEarlierPositionShown()) {
                 // A move made here drops the moves that followed: say where the board is.
                 status.setText(getString(R.string.status_earlier_position, getString(turn)));
@@ -2726,7 +2964,9 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void undo() {
-        if (waitingForEngineMove || mode == GameMode.PUZZLE) {
+        if (waitingForEngineMove
+                || mode == GameMode.PUZZLE
+                || searchFlow.isPostGameAnalysisRunning()) {
             return;
         }
         if (mode == GameMode.TRAINING) {
@@ -2735,7 +2975,7 @@ public class MainActivity extends AppCompatActivity
         }
         searchFlow.abandonPendingSearches();
         game.undoLastMove(autoMoveSide());
-        setLastMove(null, null);
+        showLastMoveOfGame();
         refreshBoard();
         syncPegasusPosition();
     }
@@ -2747,18 +2987,25 @@ public class MainActivity extends AppCompatActivity
      * too, rather than leaving it to move on its own). No-op if there is nothing to redo.
      */
     private void redo() {
-        if (waitingForEngineMove || mode == GameMode.PUZZLE) {
+        if (waitingForEngineMove
+                || mode == GameMode.PUZZLE
+                || searchFlow.isPostGameAnalysisRunning()) {
             return;
         }
         if (mode == GameMode.TRAINING) {
             redoTrainingMove();
             return;
         }
-        searchFlow.abandonPendingSearches();
-        if (!game.redoMove(autoMoveSide())) {
+        if (!game.canRedo()) {
+            // Nothing to redo: the searches in flight (a hint, the evaluation) go on.
             return;
         }
-        setLastMove(null, null);
+        searchFlow.abandonPendingSearches();
+        if (!game.redoMove(autoMoveSide())) {
+            refreshBoard();
+            return;
+        }
+        showLastMoveOfGame();
         refreshBoard();
         syncPegasusPosition();
         // The end of the line with the opponent to move - its search was dropped when the player
@@ -2943,6 +3190,7 @@ public class MainActivity extends AppCompatActivity
                                     finishPgnImport(imported);
                                 })
                         .show();
+        reopenOnRotation(currentDialog, () -> showPgnGameSelectionDialog(games));
     }
 
     /** A PGN import failed: say so. Nothing else changed (see onPgnFileSelected). */
@@ -3026,12 +3274,15 @@ public class MainActivity extends AppCompatActivity
             if (searchFlow.hintCandidates().move(rank) == null) {
                 continue;
             }
+            String san = sanOf(searchFlow.hintCandidates().move(rank));
+            // The scores belong to the evaluation, which the player may have switched off.
             alternatives.add(
-                    getString(
-                            R.string.hint_alternative_format,
-                            UciMoves.squares(
-                                    game.playerUci(searchFlow.hintCandidates().move(rank))),
-                            searchFlow.hintCandidates().cp(rank) / 100.0));
+                    evaluationEnabled
+                            ? getString(
+                                    R.string.hint_alternative_format,
+                                    san,
+                                    signedPawns(searchFlow.hintCandidates().cp(rank) / 100.0))
+                            : san);
         }
         hintAlternativesNote =
                 alternatives.isEmpty()
@@ -3039,6 +3290,17 @@ public class MainActivity extends AppCompatActivity
                         : getString(
                                 R.string.hint_alternatives_label, String.join(", ", alternatives));
         updateNoteText();
+    }
+
+    /** The move {@code uci} of the position on the board in the notation of the move list. */
+    private String sanOf(String uci) {
+        ChessGame scratch = new ChessGame();
+        scratch.loadFen(game.toFen(), game.isChess960());
+        if (!scratch.applyUciMove(uci)) {
+            return UciMoves.squares(game.playerUci(uci));
+        }
+        String san = scratch.toSan().trim();
+        return san.substring(san.lastIndexOf(' ') + 1);
     }
 
     private void updateHintButtonState() {
@@ -3081,7 +3343,7 @@ public class MainActivity extends AppCompatActivity
                 getString(
                         R.string.move_quality_format,
                         getString(moveQualityLabelRes(quality)),
-                        -cpLoss / 100.0);
+                        signedPawns(-cpLoss / 100.0));
         updateInfoText();
     }
 
@@ -3115,7 +3377,8 @@ public class MainActivity extends AppCompatActivity
                             move.plyLabel(),
                             move.san(),
                             getString(moveQualityLabelRes(move.quality())),
-                            move.lossPawns()));
+                            // As the note after a move says it: what the move gave away.
+                            signedPawns(-move.lossPawns())));
         }
         StringBuilder report = new StringBuilder();
         if (opening != null) {
@@ -3152,6 +3415,7 @@ public class MainActivity extends AppCompatActivity
                     R.string.action_practice_mistakes, (d, w) -> startMistakePractice(mistakes));
         }
         currentDialog = builder.show();
+        reopenOnRotation(currentDialog, () -> showPostGameReport(uciMoves, evals));
     }
 
     /**
@@ -3191,13 +3455,39 @@ public class MainActivity extends AppCompatActivity
     }
 
     private String postGameSideSummary(int colorRes, PostGameReport.SideSummary side) {
+        int inaccuracies = side.count(MoveQuality.INACCURACY);
+        int mistakes = side.count(MoveQuality.MISTAKE);
+        int blunders = side.count(MoveQuality.BLUNDER);
         return getString(
                 R.string.analysis_side_summary_format,
                 getString(colorRes),
-                side.averageLossPawns(),
-                side.count(MoveQuality.INACCURACY),
-                side.count(MoveQuality.MISTAKE),
-                side.count(MoveQuality.BLUNDER));
+                pawns(side.averageLossPawns()),
+                getResources()
+                        .getQuantityString(
+                                R.plurals.analysis_inaccuracies, inaccuracies, inaccuracies),
+                getResources().getQuantityString(R.plurals.analysis_mistakes, mistakes, mistakes),
+                getResources().getQuantityString(R.plurals.analysis_blunders, blunders, blunders));
+    }
+
+    /**
+     * A number of pawns as the screen shows them all: one decimal, with the decimal separator of
+     * the language, so the evaluation, the history's scores and the report agree.
+     */
+    private static String pawns(double pawns) {
+        return String.format(Locale.getDefault(), "%.1f", pawns);
+    }
+
+    /** Like {@link #pawns}, with its sign always written: "+0,4". */
+    private static String signedPawns(double pawns) {
+        return String.format(Locale.getDefault(), "%+.1f", pawns);
+    }
+
+    /** A score of the move history ("+0.4", "#3") with the language's decimal separator. */
+    private static String localScore(String score) {
+        char separator =
+                java.text.DecimalFormatSymbols.getInstance(Locale.getDefault())
+                        .getDecimalSeparator();
+        return score.replace('.', separator);
     }
 
     /**
@@ -3212,6 +3502,10 @@ public class MainActivity extends AppCompatActivity
         binding.evaluationText.setVisibility(evalVisibility);
         if (!evaluationEnabled || isDrillMode() || game.isGameOver()) {
             binding.evaluationText.setText("");
+            return;
+        }
+        if (searchFlow.isPostGameAnalysisRunning()) {
+            // A live evaluation would cut the analysis' own search short on the shared engine.
             return;
         }
         searchFlow.maybeStartAnalysis();
@@ -3400,7 +3694,10 @@ public class MainActivity extends AppCompatActivity
         if (game.isPromotion(from, to)) {
             String[] suffixes = {"q", "r", "b", "n"};
             showPromotionPickerDialog(
-                    game.sideToMove(), which -> playPuzzleMove(uci + suffixes[which]));
+                    game.sideToMove(),
+                    which -> playPuzzleMove(uci + suffixes[which]),
+                    this::refreshBoard,
+                    () -> onPuzzleMoveChosen(from, to));
             return;
         }
         playPuzzleMove(uci);
@@ -3475,8 +3772,7 @@ public class MainActivity extends AppCompatActivity
     private void updatePuzzleControls() {
         boolean puzzleMode = mode == GameMode.PUZZLE;
         binding.puzzleRow.setVisibility(puzzleMode ? View.VISIBLE : View.GONE);
-        binding.undoButton.setEnabled(!puzzleMode);
-        binding.redoButton.setEnabled(!puzzleMode);
+        updateUndoRedoButtons();
         if (!puzzleMode) {
             return;
         }
@@ -3584,12 +3880,21 @@ public class MainActivity extends AppCompatActivity
                                             lastSetup.variations());
                                 })
                         .setNegativeButton(
-                                R.string.action_pick_opening, (d, w) -> showNewGameDialog())
+                                R.string.action_pick_opening,
+                                (d, w) ->
+                                        // Cancelled, it comes back here: the line is over and
+                                        // the board waits for one of these choices.
+                                        showNewGameDialog(
+                                                lastSetup,
+                                                engineElo,
+                                                settings.getMaiaRating(),
+                                                this::showTrainingCompleteDialog))
                         .setNeutralButton(
                                 R.string.action_continue_free_play,
                                 (d, w) -> showContinueFreePlayDialog(side))
                         .setCancelable(false)
                         .show();
+        reopenOnRotation(currentDialog, this::showTrainingCompleteDialog);
     }
 
     /**
@@ -3597,6 +3902,12 @@ public class MainActivity extends AppCompatActivity
      * Stockfish, or Maia, without resetting {@link #game} or the Pegasus bridge - the whole point
      * is picking up play from the position the opening line ended at, not starting over.
      */
+    private boolean trainingSessionDeviates() {
+        return trainingSession != null
+                ? trainingSession.opponentDeviates()
+                : lastSetup.opponentDeviates();
+    }
+
     private void showContinueFreePlayDialog(Side trainedSide) {
         DialogContinueFreePlayBinding dialogBinding =
                 DialogContinueFreePlayBinding.inflate(getLayoutInflater());
@@ -3633,6 +3944,12 @@ public class MainActivity extends AppCompatActivity
                     dialogBinding.maiaRatingLabel.setVisibility(maiaRatingVisibility);
                     dialogBinding.maiaRatingSeekBar.setVisibility(maiaRatingVisibility);
                 });
+        // Playing on from the line is playing against an engine, as a rule: Maia if it was
+        // already allowed to leave the line, Stockfish otherwise.
+        dialogBinding.opponentGroup.check(
+                trainingSessionDeviates()
+                        ? dialogBinding.opponentMaia.getId()
+                        : dialogBinding.opponentEngine.getId());
 
         currentDialog =
                 new MaterialAlertDialogBuilder(this)
@@ -3656,8 +3973,10 @@ public class MainActivity extends AppCompatActivity
                                             new GameSetup(
                                                             chosen,
                                                             trainedSide,
-                                                            null,
-                                                            true,
+                                                            // The trainer's choices stay for its
+                                                            // next start.
+                                                            lastSetup.opening(),
+                                                            lastSetup.hintsEnabled(),
                                                             false,
                                                             lastSetup.puzzleDifficulty(),
                                                             lastSetup.opponentDeviates())
@@ -3701,6 +4020,7 @@ public class MainActivity extends AppCompatActivity
                                 (dialog, which) -> showTrainingCompleteDialog())
                         .setCancelable(false)
                         .show();
+        reopenOnRotation(currentDialog, () -> showContinueFreePlayDialog(trainedSide));
     }
 
     // ---- BoardView.MoveSource -------------------------------------------------
@@ -3762,7 +4082,11 @@ public class MainActivity extends AppCompatActivity
         Side side = game.sideToMove();
         PieceType[] types = {PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT};
         showPromotionPickerDialog(
-                side, which -> applyHumanMove(from, to, Piece.make(side, types[which])));
+                side,
+                which -> applyHumanMove(from, to, Piece.make(side, types[which])),
+                // A tap onto the last rank by mistake: cancelled, the pawn stays where it was.
+                this::refreshBoard,
+                () -> showPromotionDialog(from, to));
     }
 
     /**
@@ -3778,7 +4102,12 @@ public class MainActivity extends AppCompatActivity
             de.schliweb.pegasus.core.chess.PieceType.BISHOP,
             de.schliweb.pegasus.core.chess.PieceType.KNIGHT,
         };
-        showPromotionPickerDialog(side, which -> board.selectPromotion(types[which]));
+        // The pawn is already on the last rank of the board: a piece has to be chosen.
+        showPromotionPickerDialog(
+                side,
+                which -> board.selectPromotion(types[which]),
+                null,
+                this::showPhysicalPromotionDialog);
     }
 
     /**
@@ -3786,7 +4115,11 @@ public class MainActivity extends AppCompatActivity
      * (queen/rook/bishop/knight, in that order) in the color of the promoting side, rather than a
      * plain text list - both promotion flows only differ in what happens once a piece is picked.
      */
-    private void showPromotionPickerDialog(Side side, java.util.function.IntConsumer onSelected) {
+    private void showPromotionPickerDialog(
+            Side side,
+            java.util.function.IntConsumer onSelected,
+            Runnable onCancel,
+            Runnable reopen) {
         int[] whiteDrawables = {
             R.drawable.piece_wq, R.drawable.piece_wr, R.drawable.piece_wb, R.drawable.piece_wn
         };
@@ -3805,9 +4138,13 @@ public class MainActivity extends AppCompatActivity
                 new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.promotion_title)
                         .setView(dialogBinding.getRoot())
-                        .setCancelable(false)
+                        .setCancelable(onCancel != null)
                         .show();
+        if (onCancel != null) {
+            dialog.setOnCancelListener(d -> onCancel.run());
+        }
         currentDialog = dialog;
+        reopenOnRotation(dialog, reopen);
 
         View.OnClickListener pick =
                 v -> {
@@ -3847,6 +4184,11 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void applyHumanMove(Square from, Square to, Piece promotion) {
+        if (searchFlow.isPostGameAnalysisRunning()) {
+            // The board view may not have heard yet that the analysis locks it.
+            refreshBoard();
+            return;
+        }
         boolean wasCapture = game.isCapture(from, to);
         searchFlow.recordMoveQualityBaseline();
         if (!game.applyMove(from, to, promotion)) {
@@ -3962,8 +4304,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onEvaluation(int whiteRelativeCp) {
-        binding.evaluationText.setText(
-                String.format(Locale.ROOT, "%+.1f", whiteRelativeCp / 100.0));
+        binding.evaluationText.setText(signedPawns(whiteRelativeCp / 100.0));
         noteScore(new MoveNotes.Score(false, whiteRelativeCp));
     }
 
@@ -3979,7 +4320,7 @@ public class MainActivity extends AppCompatActivity
     /** Keeps the score of the position on the board for the move history. */
     private void noteScore(MoveNotes.Score score) {
         if (!isDrillMode() && moveNotes.recordLive(game.moveCount(), score)) {
-            updateMoveHistory();
+            updateMoveHistory(false);
         }
     }
 
@@ -4013,6 +4354,9 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onUciOk() {
+        if (destroyed) {
+            return;
+        }
         if (nnuePath != null) {
             engine.setEvalFile(nnuePath);
         }
@@ -4021,6 +4365,9 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onReadyOk() {
+        if (destroyed) {
+            return;
+        }
         engineReady = true;
         if (mode == GameMode.ENGINE) {
             engine.setStrength(engineElo);
@@ -4033,16 +4380,25 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onBestMove(String bestMoveUci, String ponderUci) {
+        if (destroyed) {
+            return;
+        }
         searchFlow.onBestMove(bestMoveUci);
     }
 
     @Override
     public void onInfo(String infoLine) {
+        if (destroyed) {
+            return;
+        }
         searchFlow.onInfo(infoLine);
     }
 
     @Override
     public void onEngineError(Exception error) {
+        if (destroyed) {
+            return;
+        }
         searchFlow.onEngineError();
         waitingForEngineMove = false;
         updateHintButtonState();
@@ -4080,7 +4436,7 @@ public class MainActivity extends AppCompatActivity
                 new MaiaEngineListener() {
                     @Override
                     public void onReady() {
-                        if (maiaEngine != loadedEngine) {
+                        if (destroyed || maiaEngine != loadedEngine) {
                             return;
                         }
                         maiaReady = true;
@@ -4093,7 +4449,7 @@ public class MainActivity extends AppCompatActivity
                             float winProbability,
                             float drawProbability,
                             float lossProbability) {
-                        if (maiaEngine != loadedEngine) {
+                        if (destroyed || maiaEngine != loadedEngine) {
                             return;
                         }
                         if (!pendingTrainerRequests.isEmpty()) {
@@ -4119,6 +4475,9 @@ public class MainActivity extends AppCompatActivity
 
                     @Override
                     public void onEngineError(Exception error) {
+                        if (destroyed) {
+                            return;
+                        }
                         if (maiaEngine == loadedEngine && !maiaReady) {
                             // The model did not load: the next drill tries again.
                             loadedMaiaRating = -1;
@@ -4177,7 +4536,7 @@ public class MainActivity extends AppCompatActivity
 
     private void finishMaiaMove(String bestMoveUci) {
         pendingMaiaMove = null;
-        if (maiaSearchGeneration != searchFlow.generation()) {
+        if (destroyed || maiaSearchGeneration != searchFlow.generation()) {
             // Stale: a new game/PGN import/... reset the game while this pause was running.
             return;
         }
@@ -4197,8 +4556,19 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     protected void onDestroy() {
+        // Before the engines go: dropping the searches still runs the host callbacks, which may
+        // talk to them.
+        searchFlow.abandonPendingSearches();
+        destroyed = true;
         trainingHandler.removeCallbacksAndMessages(null);
         puzzleHandler.removeCallbacksAndMessages(null);
+        maiaMoveHandler.removeCallbacksAndMessages(null);
+        pendingMaiaMove = null;
+        if (currentDialog != null && currentDialog.isShowing()) {
+            currentDialog.setOnCancelListener(null);
+            currentDialog.setOnDismissListener(null);
+            currentDialog.dismiss();
+        }
         if (engine != null) {
             engine.shutdown();
         }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings added for the fixes of the Android review. -->
+<resources>
+    <string name="analysis_tap_to_cancel">Toucher pour annuler</string>
+</resources>

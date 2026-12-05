@@ -24,6 +24,7 @@
          that height, and a board too big for the screen is already unplayable regardless. -->
     <TextView
         android:id="@+id/statusText"
+        android:accessibilityLiveRegion="polite"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -69,6 +70,7 @@
 
     <TextView
         android:id="@+id/infoText"
+        android:accessibilityLiveRegion="polite"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center"

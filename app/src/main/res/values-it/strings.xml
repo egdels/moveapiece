@@ -24,7 +24,7 @@
     <string name="color_white">Bianco</string>
     <string name="color_black">Nero</string>
     <string name="dialog_opening_title">Apertura</string>
-    <string name="dialog_training_hint_checkbox">Mostra suggerimento mossa</string>
+    <string name="dialog_training_hint_checkbox">Mostra suggerimento mossa (con i suggerimenti l\'esercizio non conta per i progressi)</string>
     <string name="dialog_training_variations_checkbox">Gioca le varianti</string>
     <string name="dialog_training_deviate_checkbox">L\'avversario può uscire dalla linea (Maia)</string>
     <string name="status_line_left_format">Maia (%1$d) è uscita dalla linea: continua liberamente</string>
@@ -60,10 +60,10 @@
     <string name="move_quality_inaccuracy">Imprecisione</string>
     <string name="move_quality_mistake">Errore</string>
     <string name="move_quality_blunder">Svista</string>
-    <string name="move_quality_format">%1$s (%2$.1f)</string>
+    <string name="move_quality_format">%1$s (%2$s)</string>
 
     <string name="hint_alternatives_label">Anche buono: %1$s</string>
-    <string name="hint_alternative_format">%1$s (%2$+.1f)</string>
+    <string name="hint_alternative_format">%1$s (%2$s)</string>
 
     <string name="action_export_pgn">Esporta PGN</string>
     <string name="action_import_pgn">Importa PGN</string>
@@ -74,10 +74,10 @@
     <string name="action_analyze_game">Analizza partita</string>
     <string name="action_analyzing_format">Analisi in corso… (%1$d/%2$d)</string>
     <string name="analysis_dialog_title">Analisi della partita</string>
-    <string name="analysis_side_summary_format">%1$s: Ø %2$.1f — %3$d imprecisioni, %4$d errori, %5$d sviste</string>
+    <string name="analysis_side_summary_format">%1$s: perdita media di %2$s pedoni per mossa — %3$s, %4$s, %5$s</string>
     <string name="analysis_flagged_moves_header">Mosse segnalate:</string>
     <string name="analysis_no_flagged_moves">Nessun errore rilevante – ben giocato!</string>
-    <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$.1f)</string>
+    <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$s)</string>
     <string name="analysis_opening_format">Apertura: %1$s, fino a %2$s %3$s.</string>
     <string name="analysis_opening_only_format">Apertura: %1$s.</string>
     <string name="analysis_first_mistake_format">Primo errore dopo: %1$s %2$s (%3$s), mossa %4$s dopo la linea.</string>
@@ -282,8 +282,8 @@
     <string name="status_puzzle_solution">Soluzione</string>
     <string name="status_puzzle_solved">Risolto!</string>
     <string name="status_puzzle_finished">Problema concluso</string>
-    <string name="puzzle_info_format">Problema %1$d · Il tuo punteggio %2$d</string>
-    <string name="puzzle_info_rated_format">Problema %1$d · Il tuo punteggio %2$d (%3$s)</string>
+    <string name="puzzle_info_format">Punteggio del problema %1$d · Il tuo punteggio %2$d</string>
+    <string name="puzzle_info_rated_format">Punteggio del problema %1$d · Il tuo punteggio %2$d (%3$s)</string>
     <string name="error_puzzles_unavailable">Impossibile caricare i problemi.</string>
 
     <!-- Practising mistakes -->

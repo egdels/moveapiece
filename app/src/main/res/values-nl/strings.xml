@@ -24,7 +24,7 @@
     <string name="color_white">Wit</string>
     <string name="color_black">Zwart</string>
     <string name="dialog_opening_title">Opening</string>
-    <string name="dialog_training_hint_checkbox">Zetsuggestie tonen</string>
+    <string name="dialog_training_hint_checkbox">Zetsuggestie tonen (oefeningen met suggesties tellen niet mee voor de voortgang)</string>
     <string name="dialog_training_variations_checkbox">Varianten spelen</string>
     <string name="dialog_training_deviate_checkbox">Tegenstander mag van de lijn afwijken (Maia)</string>
     <string name="status_line_left_format">Maia (%1$d) heeft de lijn verlaten – speel vrij verder</string>
@@ -60,10 +60,10 @@
     <string name="move_quality_inaccuracy">Onnauwkeurigheid</string>
     <string name="move_quality_mistake">Fout</string>
     <string name="move_quality_blunder">Blunder</string>
-    <string name="move_quality_format">%1$s (%2$.1f)</string>
+    <string name="move_quality_format">%1$s (%2$s)</string>
 
     <string name="hint_alternatives_label">Ook goed: %1$s</string>
-    <string name="hint_alternative_format">%1$s (%2$+.1f)</string>
+    <string name="hint_alternative_format">%1$s (%2$s)</string>
 
     <string name="action_export_pgn">PGN exporteren</string>
     <string name="action_import_pgn">PGN importeren</string>
@@ -74,10 +74,10 @@
     <string name="action_analyze_game">Partij analyseren</string>
     <string name="action_analyzing_format">Analyseren… (%1$d/%2$d)</string>
     <string name="analysis_dialog_title">Partij-analyse</string>
-    <string name="analysis_side_summary_format">%1$s: Ø %2$.1f — %3$d onnauwkeurigheden, %4$d fouten, %5$d blunders</string>
+    <string name="analysis_side_summary_format">%1$s: gemiddeld verlies %2$s pionnen per zet — %3$s, %4$s, %5$s</string>
     <string name="analysis_flagged_moves_header">Opvallende zetten:</string>
     <string name="analysis_no_flagged_moves">Geen opvallende fouten – goed gespeeld!</string>
-    <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$.1f)</string>
+    <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$s)</string>
     <string name="analysis_opening_format">Opening: %1$s, tot %2$s %3$s.</string>
     <string name="analysis_opening_only_format">Opening: %1$s.</string>
     <string name="analysis_first_mistake_format">Eerste fout daarna: %1$s %2$s (%3$s), zet %4$s na de lijn.</string>
@@ -281,8 +281,8 @@
     <string name="status_puzzle_solution">Oplossing</string>
     <string name="status_puzzle_solved">Opgelost!</string>
     <string name="status_puzzle_finished">Puzzel afgelopen</string>
-    <string name="puzzle_info_format">Puzzel %1$d · Jouw rating %2$d</string>
-    <string name="puzzle_info_rated_format">Puzzel %1$d · Jouw rating %2$d (%3$s)</string>
+    <string name="puzzle_info_format">Puzzelrating %1$d · Jouw rating %2$d</string>
+    <string name="puzzle_info_rated_format">Puzzelrating %1$d · Jouw rating %2$d (%3$s)</string>
     <string name="error_puzzles_unavailable">De puzzels konden niet worden geladen.</string>
 
     <!-- Practising mistakes -->

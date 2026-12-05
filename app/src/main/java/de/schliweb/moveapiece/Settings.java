@@ -99,7 +99,7 @@ final class Settings {
                         prefs.getString(KEY_LAST_OPPONENT, null),
                         prefs.getString(KEY_LAST_SIDE, null),
                         prefs.getString(KEY_LAST_OPENING, null),
-                        prefs.getBoolean(KEY_LAST_TRAINING_HINTS, true),
+                        prefs.getBoolean(KEY_LAST_TRAINING_HINTS, false),
                         prefs.getBoolean(KEY_LAST_CHESS960, false),
                         prefs.getString(KEY_LAST_PUZZLE_DIFFICULTY, null),
                         prefs.getBoolean(KEY_LAST_OPPONENT_DEVIATES, false))

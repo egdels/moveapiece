@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="analysis_inaccuracies">
+        <item quantity="one">%d imprecisione</item>
+        <item quantity="other">%d imprecisioni</item>
+    </plurals>
+    <plurals name="analysis_mistakes">
+        <item quantity="one">%d errore</item>
+        <item quantity="other">%d errori</item>
+    </plurals>
+    <plurals name="analysis_blunders">
+        <item quantity="one">%d svista</item>
+        <item quantity="other">%d sviste</item>
+    </plurals>
+</resources>

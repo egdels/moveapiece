@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="analysis_inaccuracies">
+        <item quantity="one">%d Ungenauigkeit</item>
+        <item quantity="other">%d Ungenauigkeiten</item>
+    </plurals>
+    <plurals name="analysis_mistakes">
+        <item quantity="one">%d Fehler</item>
+        <item quantity="other">%d Fehler</item>
+    </plurals>
+    <plurals name="analysis_blunders">
+        <item quantity="one">%d Patzer</item>
+        <item quantity="other">%d Patzer</item>
+    </plurals>
+</resources>

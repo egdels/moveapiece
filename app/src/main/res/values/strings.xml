@@ -27,7 +27,7 @@
     <string name="color_white">White</string>
     <string name="color_black">Black</string>
     <string name="dialog_opening_title">Opening</string>
-    <string name="dialog_training_hint_checkbox">Show move hint</string>
+    <string name="dialog_training_hint_checkbox">Show move hint (drills with hints do not count towards progress)</string>
     <string name="dialog_training_variations_checkbox">Play variations</string>
     <string name="dialog_training_deviate_checkbox">Opponent may leave the line (Maia)</string>
     <string name="status_line_left_format">Maia (%1$d) has left the line – play on freely</string>
@@ -64,10 +64,10 @@
     <string name="move_quality_inaccuracy">Inaccuracy</string>
     <string name="move_quality_mistake">Mistake</string>
     <string name="move_quality_blunder">Blunder</string>
-    <string name="move_quality_format">%1$s (%2$.1f)</string>
+    <string name="move_quality_format">%1$s (%2$s)</string>
 
     <string name="hint_alternatives_label">Also good: %1$s</string>
-    <string name="hint_alternative_format">%1$s (%2$+.1f)</string>
+    <string name="hint_alternative_format">%1$s (%2$s)</string>
 
     <string name="action_export_pgn">Export PGN</string>
     <string name="action_import_pgn">Import PGN</string>
@@ -78,10 +78,10 @@
     <string name="action_analyze_game">Analyze Game</string>
     <string name="action_analyzing_format">Analyzing… (%1$d/%2$d)</string>
     <string name="analysis_dialog_title">Game Analysis</string>
-    <string name="analysis_side_summary_format">%1$s: avg %2$.1f — %3$d inaccuracies, %4$d mistakes, %5$d blunders</string>
+    <string name="analysis_side_summary_format">%1$s: average loss %2$s pawns per move — %3$s, %4$s, %5$s</string>
     <string name="analysis_flagged_moves_header">Flagged moves:</string>
     <string name="analysis_no_flagged_moves">No notable mistakes – well played!</string>
-    <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$.1f)</string>
+    <string name="analysis_flagged_move_format">%1$s %2$s — %3$s (%4$s)</string>
     <string name="analysis_opening_format">Opening: %1$s, up to %2$s %3$s.</string>
     <string name="analysis_opening_only_format">Opening: %1$s.</string>
     <string name="analysis_first_mistake_format">First mistake after it: %1$s %2$s (%3$s), move %4$s after the line.</string>
@@ -285,8 +285,8 @@
     <string name="status_puzzle_solution">Solution</string>
     <string name="status_puzzle_solved">Solved!</string>
     <string name="status_puzzle_finished">Puzzle finished</string>
-    <string name="puzzle_info_format">Puzzle %1$d · Your rating %2$d</string>
-    <string name="puzzle_info_rated_format">Puzzle %1$d · Your rating %2$d (%3$s)</string>
+    <string name="puzzle_info_format">Puzzle rating %1$d · Your rating %2$d</string>
+    <string name="puzzle_info_rated_format">Puzzle rating %1$d · Your rating %2$d (%3$s)</string>
     <string name="error_puzzles_unavailable">The puzzles could not be loaded.</string>
 
     <!-- Practising mistakes -->
