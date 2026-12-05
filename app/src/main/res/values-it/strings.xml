@@ -50,9 +50,7 @@
     <string name="status_stalemate">Stallo – patta</string>
     <string name="status_draw">Patta</string>
     <string name="status_check">Scacco!</string>
-    <string name="status_engine_unavailable">Motore Stockfish non disponibile</string>
     <string name="status_maia_unavailable">Motore Maia non disponibile</string>
-    <string name="status_maia_unavailable_format">Motore Maia non disponibile: %1$s</string>
 
     <string name="evaluation_toggle_label">Mostra valutazione</string>
     <string name="evaluation_mate_format">Matto in %1$d (%2$s)</string>
@@ -107,7 +105,6 @@
     <string name="board_disconnected_format">%1$s disconnessa</string>
     <string name="pegasus_permission_required">Autorizzazione Bluetooth necessaria</string>
     <string name="pegasus_location_required">Attiva la posizione per cercare dispositivi Bluetooth</string>
-    <string name="board_error_format">Errore %1$s: %2$s</string>
     <string name="board_battery_format">Batteria %1$s: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Batteria scacchiera Pegasus critica (%1$d %%): si spegnerà a breve</string>
     <string name="board_battery_low_format">Batteria %1$s scarica (%2$d %%)</string>

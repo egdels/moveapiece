@@ -50,9 +50,7 @@
     <string name="status_stalemate">Ahogado – tablas</string>
     <string name="status_draw">Tablas</string>
     <string name="status_check">¡Jaque!</string>
-    <string name="status_engine_unavailable">Motor Stockfish no disponible</string>
     <string name="status_maia_unavailable">Motor Maia no disponible</string>
-    <string name="status_maia_unavailable_format">Motor Maia no disponible: %1$s</string>
 
     <string name="evaluation_toggle_label">Mostrar evaluación</string>
     <string name="evaluation_mate_format">Mate en %1$d (%2$s)</string>
@@ -107,7 +105,6 @@
     <string name="board_disconnected_format">%1$s desconectado</string>
     <string name="pegasus_permission_required">Se requiere permiso de Bluetooth</string>
     <string name="pegasus_location_required">Activa la ubicación para buscar dispositivos Bluetooth</string>
-    <string name="board_error_format">Error de %1$s: %2$s</string>
     <string name="board_battery_format">Batería de %1$s: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Batería del tablero Pegasus muy baja (%1$d %%): se apagará pronto</string>
     <string name="board_battery_low_format">Batería de %1$s baja (%2$d %%)</string>

@@ -54,9 +54,7 @@
     <string name="status_stalemate">Stalemate – draw</string>
     <string name="status_draw">Draw</string>
     <string name="status_check">Check!</string>
-    <string name="status_engine_unavailable">Stockfish engine unavailable</string>
     <string name="status_maia_unavailable">Maia engine unavailable</string>
-    <string name="status_maia_unavailable_format">Maia engine unavailable: %1$s</string>
 
     <string name="evaluation_toggle_label">Show evaluation</string>
     <string name="evaluation_mate_format">Mate in %1$d (%2$s)</string>
@@ -111,7 +109,6 @@
     <string name="board_disconnected_format">%1$s disconnected</string>
     <string name="pegasus_permission_required">Bluetooth permission required</string>
     <string name="pegasus_location_required">Turn on device location to scan for Bluetooth devices</string>
-    <string name="board_error_format">%1$s error: %2$s</string>
     <string name="board_battery_format">%1$s battery: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Pegasus board battery critically low (%1$d %%) — it will shut down soon</string>
     <string name="board_battery_low_format">%1$s battery low (%2$d %%)</string>

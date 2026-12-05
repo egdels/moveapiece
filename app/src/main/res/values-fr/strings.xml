@@ -50,9 +50,7 @@
     <string name="status_stalemate">Pat – nulle</string>
     <string name="status_draw">Nulle</string>
     <string name="status_check">Échec !</string>
-    <string name="status_engine_unavailable">Moteur Stockfish indisponible</string>
     <string name="status_maia_unavailable">Moteur Maia indisponible</string>
-    <string name="status_maia_unavailable_format">Moteur Maia indisponible : %1$s</string>
 
     <string name="evaluation_toggle_label">Afficher l\'évaluation</string>
     <string name="evaluation_mate_format">Mat en %1$d (%2$s)</string>
@@ -107,7 +105,6 @@
     <string name="board_disconnected_format">%1$s déconnecté</string>
     <string name="pegasus_permission_required">Autorisation Bluetooth requise</string>
     <string name="pegasus_location_required">Activez la localisation pour rechercher des appareils Bluetooth</string>
-    <string name="board_error_format">Erreur %1$s : %2$s</string>
     <string name="board_battery_format">Batterie %1$s : %2$d %%</string>
     <string name="pegasus_battery_critical_format">Batterie de l\'échiquier Pegasus critique (%1$d %%) — extinction imminente</string>
     <string name="board_battery_low_format">Batterie %1$s faible (%2$d %%)</string>

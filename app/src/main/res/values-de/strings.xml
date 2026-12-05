@@ -50,9 +50,7 @@
     <string name="status_stalemate">Patt – Unentschieden</string>
     <string name="status_draw">Remis</string>
     <string name="status_check">Schach!</string>
-    <string name="status_engine_unavailable">Stockfish-Engine nicht verfügbar</string>
     <string name="status_maia_unavailable">Maia-Engine nicht verfügbar</string>
-    <string name="status_maia_unavailable_format">Maia-Engine nicht verfügbar: %1$s</string>
 
     <string name="evaluation_toggle_label">Bewertung anzeigen</string>
     <string name="evaluation_mate_format">Matt in %1$d (%2$s)</string>
@@ -107,7 +105,6 @@
     <string name="board_disconnected_format">%1$s getrennt</string>
     <string name="pegasus_permission_required">Bluetooth-Berechtigung erforderlich</string>
     <string name="pegasus_location_required">Bitte Standort aktivieren, um nach Bluetooth-Geräten zu suchen</string>
-    <string name="board_error_format">%1$s-Fehler: %2$s</string>
     <string name="board_battery_format">Akku %1$s: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Pegasus-Brett Akku kritisch niedrig (%1$d %%) – schaltet sich bald ab</string>
     <string name="board_battery_low_format">Akku %1$s niedrig (%2$d %%)</string>

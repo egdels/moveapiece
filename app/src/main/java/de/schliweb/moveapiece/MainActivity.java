@@ -3806,7 +3806,7 @@ public class MainActivity extends AppCompatActivity
                             localSan(move.san()),
                             getString(moveQualityLabelRes(move.quality())),
                             // As the note after a move says it: what the move gave away.
-                            signedPawns(-move.lossPawns())));
+                            signedPawns(move.lossPawns())));
         }
         StringBuilder report = new StringBuilder();
         if (opening != null) {
