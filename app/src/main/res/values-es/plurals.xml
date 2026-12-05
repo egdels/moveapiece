@@ -2,14 +2,17 @@
 <resources>
     <plurals name="analysis_inaccuracies">
         <item quantity="one">%d imprecisión</item>
+        <item quantity="many">%d imprecisiones</item>
         <item quantity="other">%d imprecisiones</item>
     </plurals>
     <plurals name="analysis_mistakes">
         <item quantity="one">%d error</item>
+        <item quantity="many">%d errores</item>
         <item quantity="other">%d errores</item>
     </plurals>
     <plurals name="analysis_blunders">
         <item quantity="one">%d error garrafal</item>
+        <item quantity="many">%d errores garrafales</item>
         <item quantity="other">%d errores garrafales</item>
     </plurals>
 </resources>

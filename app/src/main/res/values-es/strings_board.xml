@@ -14,10 +14,10 @@
     <string name="board_a11y_black_knight">caballo negro</string>
     <string name="board_a11y_black_pawn">peón negro</string>
     <string name="board_a11y_state_selected">seleccionada</string>
-    <string name="board_a11y_state_move">movimiento posible</string>
+    <string name="board_a11y_state_move">jugada posible</string>
     <string name="board_a11y_state_capture">captura posible</string>
     <string name="board_a11y_state_last_move">última jugada</string>
     <string name="board_a11y_state_check">jaque</string>
-    <string name="board_a11y_state_hint">pista del entrenador</string>
+    <string name="board_a11y_state_hint">sugerencia del entrenador</string>
     <string name="board_a11y_state_mismatch">no coincide con el tablero conectado</string>
 </resources>

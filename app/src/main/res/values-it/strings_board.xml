@@ -18,6 +18,6 @@
     <string name="board_a11y_state_capture">cattura possibile</string>
     <string name="board_a11y_state_last_move">ultima mossa</string>
     <string name="board_a11y_state_check">scacco</string>
-    <string name="board_a11y_state_hint">suggerimento dell\'allenatore</string>
-    <string name="board_a11y_state_mismatch">non corrisponde alla scacchiera collegata</string>
+    <string name="board_a11y_state_hint">suggerimento dell’allenatore</string>
+    <string name="board_a11y_state_mismatch">non corrisponde alla scacchiera connessa</string>
 </resources>

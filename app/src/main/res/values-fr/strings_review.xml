@@ -2,18 +2,18 @@
 <!-- Strings added for the fixes of the Android review. -->
 <resources>
     <string name="analysis_tap_to_cancel">Toucher pour annuler</string>
-    <string name="status_engine_unavailable_retry">Stockfish n’est pas disponible. « Nouvelle partie » réessaie.</string>
-    <string name="status_maia_unavailable_retry">Maia n’est pas disponible. « Nouvelle partie » réessaie.</string>
+    <string name="status_engine_unavailable_retry">Stockfish n’est pas disponible. « Nouvelle partie » réessaie.</string>
+    <string name="status_maia_unavailable_retry">Maia n’est pas disponible. « Nouvelle partie » réessaie.</string>
     <string name="action_save_pgn">Enregistrer le PGN dans un fichier</string>
     <string name="pgn_saved">PGN enregistré</string>
     <string name="pgn_save_failed">Impossible d’enregistrer le PGN</string>
     <string name="pgn_import_too_large">Ce fichier est trop volumineux pour être importé</string>
-    <string name="dialog_replace_game_title">Remplacer la partie en cours ?</string>
+    <string name="dialog_replace_game_title">Remplacer la partie en cours ?</string>
     <string name="dialog_replace_game_message">La partie en cours n’est pas conservée.</string>
     <string name="action_replace">Remplacer</string>
     <string name="board_bluetooth_off">Le Bluetooth est désactivé</string>
-    <string name="board_no_board_found">Aucun échiquier trouvé. Est-il allumé et à proximité ?</string>
-    <string name="board_permission_settings_message">Pour connecter un échiquier, l’application a besoin de l’autorisation « Appareils à proximité ». Vous pouvez l’accorder dans les paramètres de l’application.</string>
+    <string name="board_no_board_found">Aucun échiquier trouvé. Est-il allumé et à proximité ?</string>
+    <string name="board_permission_settings_message">Pour connecter un échiquier, l’application a besoin de l’autorisation « Appareils à proximité ». Vous pouvez l’accorder dans les paramètres de l’application.</string>
     <string name="action_open_settings">Ouvrir les paramètres</string>
     <string name="board_error_connect">Impossible de connecter l’échiquier</string>
     <string name="board_error_lost">La connexion à l’échiquier a été perdue</string>

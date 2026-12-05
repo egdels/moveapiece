@@ -7,7 +7,7 @@ the New Game dialog, and the app remembers it for next time.
 
 - **New Game** (the first button) picks the opponent: Stockfish, Maia, a
   second person at the same screen, the Opening Trainer, or Puzzles.
-  Choose your colour and the strength there.
+  Choose your color and the strength there.
 - **Stockfish** plays at an Elo strength from 1320 to 3190. **Maia**
   plays like a human player of the chosen rating, from 800 to 2400,
   mistakes included. On the desktop the strength can also be changed with
@@ -39,21 +39,21 @@ the New Game dialog, and the app remembers it for next time.
   default.
 - **Analyze Game** in the menu (the three dots) checks a game move by
   move and lists the mistakes of both sides. If the game followed one of
-  the Opening Trainer's lines - continued from a drill or not - the
+  the Opening Trainer's lines – continued from a drill or not – the
   report names the line and its last move, leaves those moves ungraded,
   and says where your first mistake after the line came, or that there
   was none: whether you know only the moves or also what to do after
   them.
-- **Practise mistakes** in that report sets each of your mistakes and
+- **Practice Mistakes** in that report sets each of your mistakes and
   blunders as a puzzle: the position before the opponent's last move,
   that move, then you find a better move than the one you played. One of
   the engine's three best moves counts too if it is within half a pawn of
   the best, and so does any move that mates. Against Stockfish or Maia
-  only your own mistakes are practised; in a game between two players or
-  an imported one, both sides'. **Hint** and **Show solution** work as in
+  only your own mistakes are practiced; in a game between two players or
+  an imported one, both sides'. **Hint** and **Show Solution** work as in
   puzzles, and nothing counts for the puzzle rating. After a clean solve
-  the next mistake follows by itself; **Next mistake** moves on at any
-  time, and on the last one **Back to the game** puts the game back as it
+  the next mistake follows by itself; **Next Mistake** moves on at any
+  time, and on the last one **Back to the Game** puts the game back as it
   was. New Game and Import PGN end the practice. Closing the app ends it
   too; a game still in progress is kept.
 
@@ -61,13 +61,13 @@ the New Game dialog, and the app remembers it for next time.
 
 - The **Opening Trainer** in New Game drills one of 20 well-known
   openings. The app plays the other side and accepts only the right
-  reply; with "Show move hint" it marks that reply. At the end you can
+  reply; with “Show move hint” it marks that reply. At the end you can
   repeat the line, pick another one or play on freely.
 - Every opening has several variations. With **Play variations** ticked
   there, each start takes one of them, another
   one than last time, and names it as soon as the other side's
   choice is on the board. There is still one right move for you in every
-  position. The variations depend on the colour you train: with White
+  position. The variations depend on the color you train: with White
   you meet Black's choices, with Black White's.
 - With **Opponent may leave the line (Maia)** ticked there, the other
   side plays like a human opponent: once the opening is on the board,
@@ -86,7 +86,7 @@ the New Game dialog, and the app remembers it for next time.
   electronic board a piece put on a wrong square shows as a mismatch and
   is no mistake.
 - **Progress** in the menu shows your puzzle rating and, for each opening
-  and colour, whether its main line is solid - or, if you play
+  and color, whether its main line is solid – or, if you play
   variations, how many of them are. Both can be reset there.
 - The **Opening Library** in the menu shows each opening move by move,
   without a game, with its variations to choose from.
@@ -95,13 +95,13 @@ the New Game dialog, and the app remembers it for next time.
 
 - **Puzzles** in New Game sets tactics puzzles: positions from real games
   in which one move or a short sequence wins material or mates. The
-  puzzle decides which colour you play.
+  puzzle decides which color you play.
 - The opponent moves first; its move is marked on the board. Then find
   the best move for your side. If the solution takes several moves, the
   app answers each correct one until the puzzle is solved. Any move that
   mates solves it, even if the stored solution mates another way.
 - A wrong move is shown briefly and taken back; try again.
-- **Hint** marks the piece that has to move. **Show solution** plays the
+- **Hint** marks the piece that has to move. **Show Solution** plays the
   rest of the solution move by move.
 - Your **puzzle rating** starts at 1200 and is shown next to the puzzle's
   own rating. Solving a puzzle without a wrong move, hint or solution
@@ -115,7 +115,7 @@ the New Game dialog, and the app remembers it for next time.
   **Normal** is the default. Your rating counts the same way: a harder
   puzzle solved simply brings more.
 - After a clean solve the next puzzle follows by itself. Otherwise the
-  position stays on the board until you press **Next puzzle**.
+  position stays on the board until you press **Next Puzzle**.
 - Undo, the evaluation and the engine's hints are off during puzzles.
   Electronic boards are not used for puzzles yet; play them on the
   screen. The NEW GAME button of a Chessnut starts the next puzzle;
@@ -131,7 +131,7 @@ the New Game dialog, and the app remembers it for next time.
   shuffled, the same for both sides, and the pawns stand as usual. It
   works against Stockfish, Maia or a second person; the app shows the
   number of the position.
-- Maia learnt from standard games only. In Chess960 it plays noticeably
+- Maia learned from standard games only. In Chess960 it plays noticeably
   weaker than the chosen rating; a higher rating still plays stronger than
   a lower one.
 - To castle, move the king onto its own rook. King and rook then stand as
@@ -160,7 +160,7 @@ MoveAPiece works with the DGT Pegasus and the Chessnut Air, Air+, Pro and
 Go over Bluetooth.
 
 - Switch the board on and press the board button (next to Hint). Pick
-  your board from the list; the app recognises the type by itself. On
+  your board from the list; the app recognizes the type by itself. On
   Android, allow Bluetooth access when asked.
 - Moves made on the board appear on the screen, and the opponent's reply
   lights up on the board: make it there. You can still move on the screen
@@ -171,11 +171,11 @@ Go over Bluetooth.
   which piece. Promotions are chosen on the screen. If a capture is
   unclear, briefly lift the piece on the target square.
   A position set up on the board can be taken over in the Android app by
-  photographing it: choose "Take position from board" in the menu or tap
+  photographing it: choose “Take Position from Board” in the menu or tap
   the note that appears, and photograph the board at an angle with all of
   it in the picture. Compare every piece of the position that was read with the board,
   tap a square to change it, and confirm. The photo is read on your device and not kept.
-- **Chessnut**: the board recognises every piece. A position set up on
+- **Chessnut**: the board recognizes every piece. A position set up on
   the board can be taken over: tap or click the note that appears. The
   NEW GAME button on the board starts a new game; during a game, press it
   twice.
