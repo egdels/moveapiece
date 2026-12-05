@@ -621,7 +621,8 @@ public class ChessGame {
      */
     private static boolean impliesChess960(String[] fields, Piece[][] squares) {
         String rights = fields[2];
-        for (char c : rights.toCharArray()) {
+        for (int i = 0; i < rights.length(); i++) {
+            char c = rights.charAt(i);
             if ((c >= 'A' && c <= 'H') || (c >= 'a' && c <= 'h')) {
                 return true;
             }
@@ -648,7 +649,8 @@ public class ChessGame {
         Piece[][] squares = placement(fields[0]);
         boolean as960 = chess960 || impliesChess960(fields, squares);
         StringBuilder kept = new StringBuilder();
-        for (char c : fields[2].toCharArray()) {
+        for (int i = 0; i < fields[2].length(); i++) {
+            char c = fields[2].charAt(i);
             if (castlingRightHolds(squares, c, as960)) {
                 kept.append(c);
             }
@@ -710,7 +712,8 @@ public class ChessGame {
         String[] ranks = field.split("/");
         for (int r = 0; r < ranks.length && r < 8; r++) {
             int file = 0;
-            for (char c : ranks[r].toCharArray()) {
+            for (int k = 0; k < ranks[r].length(); k++) {
+                char c = ranks[r].charAt(k);
                 if (Character.isDigit(c)) {
                     file += c - '0';
                 } else {
