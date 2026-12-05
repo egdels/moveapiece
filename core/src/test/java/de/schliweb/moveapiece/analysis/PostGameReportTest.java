@@ -122,4 +122,29 @@ public class PostGameReportTest {
                 PostGameReport.sanMoveList("1... c6 2. Nf3 d6"));
         assertTrue(PostGameReport.sanMoveList("").isEmpty());
     }
+
+    @Test
+    public void mateScores_areCappedInLossesAndAverages() {
+        // Black allows a mate in 1, and White mates.
+        List<String> uci = List.of("e2e4", "f7f6", "d2d4", "g7g5", "d1h5");
+        List<Integer> evals =
+                List.of(20, -20, 30, -50, MoveQuality.mateToCp(1), -MoveQuality.mateToCp(0));
+        PostGameReport report = PostGameReport.of(uci, evals, List.of(), 0);
+
+        assertEquals(1, report.flaggedMoves().size());
+        PostGameReport.FlaggedMove blunder = report.flaggedMoves().get(0);
+        assertEquals(MoveQuality.BLUNDER, blunder.quality());
+        assertEquals(-9.5, blunder.lossPawns(), 1e-9);
+        // Black's average stays in pawns, not hundreds of them; the mating move loses nothing.
+        assertEquals(4.8, report.black().averageLossPawns(), 1e-9);
+        assertEquals(0.0, report.white().averageLossPawns(), 1e-9);
+    }
+
+    @Test
+    public void aMoveThatKeepsAForcedMate_isNoBlunder() {
+        List<Integer> evals =
+                List.of(MoveQuality.mateToCp(2), -MoveQuality.mateToCp(5), MoveQuality.mateToCp(4));
+        PostGameReport report = PostGameReport.of(List.of("a2a3", "a7a6"), evals, List.of(), 0);
+        assertTrue(report.flaggedMoves().isEmpty());
+    }
 }

@@ -12,8 +12,10 @@ import de.schliweb.moveapiece.logic.ChessGame;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.OptionalInt;
+import java.util.Set;
 
 /**
  * Everything the one shared Stockfish process is asked to search, and what becomes of its answers:
@@ -151,6 +153,9 @@ public final class EngineSearchFlow {
         /** A hint search given up for a newer search; its answer is no longer a hint. */
         boolean superseded;
 
+        /** For {@link SearchPurpose#HINT}: the position searched, to drop a hint for another. */
+        String fen;
+
         /** For {@link SearchPurpose#EVAL_BEFORE_MOVE}: how long the move search after it gets. */
         int engineMovetimeMs;
 
@@ -228,6 +233,14 @@ public final class EngineSearchFlow {
 
     /** How many of {@link #postGameRefinePositions} are done. */
     private int postGameRefinedCount;
+
+    /** The sides whose mistakes the running analysis searches again; see startPostGameAnalysis. */
+    private Set<Side> postGameRefineSides;
+
+    /** Whether the last position of the analysed line is checkmate, or stalemate. */
+    private boolean postGameEndsInCheckmate;
+
+    private boolean postGameEndsInStalemate;
 
     public EngineSearchFlow(ChessGame game, Host host) {
         this.game = game;
@@ -349,6 +362,11 @@ public final class EngineSearchFlow {
         if (!host.isEvaluationEnabled() || host.isTrainingMode() || game.isGameOver()) {
             return;
         }
+        if (postGameUciMoves != null) {
+            // The post-game analysis has the engine to itself: a live search would cut its current
+            // position short. The host resumes the live searches once the report is in.
+            return;
+        }
         if (!host.isEngineReady() || host.isEngineAboutToMove()) {
             return;
         }
@@ -406,6 +424,7 @@ public final class EngineSearchFlow {
         }
         engine.stop();
         hintSearch = newSearch(SearchPurpose.HINT);
+        hintSearch.fen = game.toFen();
         pendingSearches.add(hintSearch);
         host.onHintAvailabilityChanged();
         hintCandidates.clear();
@@ -484,18 +503,29 @@ public final class EngineSearchFlow {
                 || lastPositionEvalMoveCount != moveQualityBaselineMoveCount + 1) {
             return;
         }
-        int cpLoss = moveQualityBaselineCp + lastPositionEvalCp;
+        int cpLoss = MoveQuality.cpLoss(moveQualityBaselineCp, lastPositionEvalCp);
         moveQualityBaselineMoveCount = -1;
         host.onMoveQuality(MoveQuality.of(cpLoss), cpLoss);
     }
 
     // ------------------------------------------------------------ post-game analysis
 
+    /** {@link #startPostGameAnalysis(Set)} searching the mistakes of both sides again. */
+    public void startPostGameAnalysis() {
+        startPostGameAnalysis(EnumSet.allOf(Side.class));
+    }
+
     /**
-     * Replays the game played so far from the start, one ply at a time, and reports every
-     * position's eval once done ({@link Host#onPostGameReport}). Works whether the game has ended
-     * or is still in progress - there only has to be something to replay. Searches at full
-     * strength.
+     * Replays the whole known game from the start, one ply at a time, and reports every position's
+     * eval once done ({@link Host#onPostGameReport}). The whole line: the moves still to be redone
+     * when the board shows an earlier position count too ({@link ChessGame#toFullUciMoveList()}),
+     * and the report's moves are those - the host takes their SAN from {@link
+     * ChessGame#toFullSan()}. Works whether the game has ended or is still in progress - there only
+     * has to be something to replay. Searches at full strength.
+     *
+     * <p>The positions in which one of {@code refineSides} played a mistake or blunder are searched
+     * a second time for several lines ({@link #POST_GAME_MULTI_PV_LINES}), which only practising
+     * those mistakes needs; the other side's mistakes keep their single line.
      *
      * <p>Unlike every other search, this does not send "ucinewgame" before replaying (its "readyok"
      * would, in a still-live game, fire off an unwanted real move). The live searches cancelled
@@ -503,15 +533,23 @@ public final class EngineSearchFlow {
      * board from being played on meanwhile: a move made mid-replay would go through the same engine
      * without this flow noticing.
      */
-    public void startPostGameAnalysis() {
+    public void startPostGameAnalysis(Set<Side> refineSides) {
         if (!host.isEngineReady()
                 || host.isTrainingMode()
-                || game.moveCount() == 0
+                || game.totalPlyCount() == 0
                 || postGameUciMoves != null) {
             return;
         }
         abandonPendingSearches();
-        postGameUciMoves = Arrays.asList(game.toUciMoveList().split(" "));
+        postGameUciMoves = Arrays.asList(game.toFullUciMoveList().split(" "));
+        postGameRefineSides =
+                refineSides.isEmpty() ? EnumSet.noneOf(Side.class) : EnumSet.copyOf(refineSides);
+        // The line's last position, wherever the board stands.
+        ChessGame end = new ChessGame();
+        end.restore(game.snapshot());
+        end.jumpToPly(end.totalPlyCount());
+        postGameEndsInCheckmate = end.isCheckmate();
+        postGameEndsInStalemate = end.isStalemate();
         postGamePositionEvals = new ArrayList<>(postGameUciMoves.size() + 1);
         postGameCandidates = new ArrayList<>(postGameUciMoves.size() + 1);
         host.onHintAvailabilityChanged();
@@ -521,17 +559,17 @@ public final class EngineSearchFlow {
     }
 
     /**
-     * The final replayed position is the live game's own current one - if it is checkmate or
-     * stalemate, there is nothing for Stockfish to search (no "info score" line ever arrives, which
-     * would leave {@link #postGameLiveScoreCp} on the previous position's stale value and badly
-     * mis-grade the final move). Score it from the game's own verdict instead: very bad for whoever
-     * is mated, neutral for a stalemate.
+     * The final replayed position is the end of the known line - if it is checkmate or stalemate,
+     * there is nothing for Stockfish to search (no "info score" line ever arrives, which would
+     * leave {@link #postGameLiveScoreCp} on the previous position's stale value and badly mis-grade
+     * the final move). Score it from the game's own verdict instead: very bad for whoever is mated,
+     * neutral for a stalemate.
      */
     private void requestPostGameEvalFor(int positionIndex) {
         postGameLines.clear();
         if (positionIndex == postGameUciMoves.size()
-                && (game.isCheckmate() || game.isStalemate())) {
-            recordPostGameEval(game.isCheckmate() ? -MoveQuality.mateToCp(0) : 0);
+                && (postGameEndsInCheckmate || postGameEndsInStalemate)) {
+            recordPostGameEval(postGameEndsInCheckmate ? -MoveQuality.mateToCp(0) : 0);
             return;
         }
         searchPostGamePosition(positionIndex, POST_GAME_MOVETIME_MS);
@@ -554,7 +592,8 @@ public final class EngineSearchFlow {
             requestPostGameEvalFor(nextPositionIndex);
             return;
         }
-        postGameRefinePositions = mistakePositions(postGamePositionEvals);
+        postGameRefinePositions =
+                mistakePositions(postGamePositionEvals, game.startPly(), postGameRefineSides);
         postGameRefinedCount = 0;
         if (postGameRefinePositions.isEmpty()) {
             finishPostGameAnalysis();
@@ -571,9 +610,22 @@ public final class EngineSearchFlow {
      * move before it (see MistakePractice).
      */
     static List<Integer> mistakePositions(List<Integer> evals) {
+        return mistakePositions(evals, 0, EnumSet.allOf(Side.class));
+    }
+
+    /**
+     * {@link #mistakePositions(List)}, only of moves one of {@code sides} made; {@code startPly} as
+     * for {@link PostGameReport#of}, odd when Black made the first move.
+     */
+    static List<Integer> mistakePositions(List<Integer> evals, int startPly, Set<Side> sides) {
         List<Integer> positions = new ArrayList<>();
         for (int ply = 1; ply + 1 < evals.size(); ply++) {
-            MoveQuality quality = MoveQuality.of(Math.max(0, evals.get(ply) + evals.get(ply + 1)));
+            Side mover = (startPly + ply) % 2 == 0 ? Side.WHITE : Side.BLACK;
+            if (!sides.contains(mover)) {
+                continue;
+            }
+            MoveQuality quality =
+                    MoveQuality.of(MoveQuality.cpLoss(evals.get(ply), evals.get(ply + 1)));
             if (quality == MoveQuality.MISTAKE || quality == MoveQuality.BLUNDER) {
                 positions.add(ply);
             }
@@ -620,6 +672,7 @@ public final class EngineSearchFlow {
         postGameCandidates = null;
         postGameRefinePositions = null;
         postGameRefinedCount = 0;
+        postGameRefineSides = null;
     }
 
     // ------------------------------------------------------------ engine callbacks
@@ -648,6 +701,12 @@ public final class EngineSearchFlow {
                 hintSearch = null;
                 engine.setMultiPv(1);
                 host.onHintAvailabilityChanged();
+                if (search.moveCount != game.moveCount() || !game.toFen().equals(search.fen)) {
+                    // A move was made while the hint was searched (no other search followed to
+                    // supersede it): the arrow would be for a position no longer on the board.
+                    hintCandidates.clear();
+                    return;
+                }
                 host.onHint(move);
                 return;
             case POST_GAME:

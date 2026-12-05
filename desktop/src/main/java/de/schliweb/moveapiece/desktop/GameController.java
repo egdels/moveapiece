@@ -885,7 +885,8 @@ final class GameController
         redoButton.setOnAction(e -> redo());
         importItem.setOnAction(e -> importPgn());
         exportItem.setOnAction(e -> exportPgn());
-        analyzeGameItem.setOnAction(e -> searchFlow.startPostGameAnalysis());
+        // Only the mistakes that can be practised afterwards are searched for several lines.
+        analyzeGameItem.setOnAction(e -> searchFlow.startPostGameAnalysis(practiceSides()));
         openingLibraryItem.setOnAction(e -> OpeningLibraryWindow.show(stage));
         progressItem.setOnAction(e -> showProgress());
         helpItem.setOnAction(e -> DocumentWindow.show(stage, Messages.get("help_file")));

@@ -112,7 +112,7 @@ public final class PostGameReport {
             side.plies++;
             // Both scores are from their own side to move, so the second one is already the
             // mover's eval with the sign flipped: adding it is the subtraction.
-            int cpLoss = Math.max(0, evals.get(ply) + evals.get(ply + 1));
+            int cpLoss = MoveQuality.cpLoss(evals.get(ply), evals.get(ply + 1));
             side.lossSum += cpLoss;
             MoveQuality quality = MoveQuality.of(cpLoss);
             if (quality == null) {

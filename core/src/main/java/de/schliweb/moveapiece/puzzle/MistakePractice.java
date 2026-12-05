@@ -97,7 +97,7 @@ public final class MistakePractice {
         for (int ply = 0; ply < uciMoves.size(); ply++) {
             Side mover = replay.sideToMove();
             String fen = replay.toFen();
-            int cpLoss = Math.max(0, evals.get(ply) + evals.get(ply + 1));
+            int cpLoss = MoveQuality.cpLoss(evals.get(ply), evals.get(ply + 1));
             MoveQuality quality = MoveQuality.of(cpLoss);
             if (ply > 0
                     && ply >= bookPlies
