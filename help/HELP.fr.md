@@ -14,7 +14,8 @@ souvient pour la prochaine fois.
   comme un joueur humain du classement choisi, de 800 à 2400, erreurs
   comprises. Dans l’application de bureau, la force se règle avec le
   curseur à côté de l’échiquier, aussi en cours de partie.
-- Pour jouer, touchez ou cliquez une pièce, puis sa case d’arrivée. Un
+- Pour jouer, touchez ou cliquez une pièce, puis sa case d’arrivée ;
+  dans l’application de bureau, vous pouvez aussi l’y faire glisser. Un
   pion qui atteint la dernière rangée demande en quelle pièce il se transforme ; dans l’application de
   bureau, une touche choisit aussi : la lettre de la pièce, comme dans
   l’historique ou en anglais, ou Entrée pour une dame.
@@ -60,7 +61,7 @@ souvient pour la prochaine fois.
   ou aussi la suite ?
   Pendant l’analyse, l’échiquier, Annuler, Rétablir et l’historique
   attendent. Touchez ou cliquez sa progression sous les boutons pour
-  l’arrêter.
+  l’arrêter (dans l’application de bureau, Échap aussi).
 - **S’entraîner sur les erreurs** dans ce rapport présente chacune de vos
   erreurs et gaffes comme un problème : la position avant le dernier coup
   de l’adversaire, ce coup, puis vous trouvez un meilleur coup que le vôtre ; une erreur au
@@ -102,7 +103,9 @@ souvient pour la prochaine fois.
   passage compte s’il est joué jusqu’au bout sans suggestion de coup :
   trois de suite sans erreur, et la ligne est acquise. Un mauvais coup ou un coup joué pour vous avec Rétablir le coup fait repartir le compte ; reprendre un coup avec Annuler le coup, non. Sans échiquier électronique, un mauvais coup joué à
   l’écran est montré brièvement puis repris. Le dialogue de fin dit
-  comment le passage a compté. Avec les variantes, les lignes pas encore
+  comment le passage a compté, ou pourquoi il n’a pas compté : un passage
+  repris après un redémarrage, ou rejoué après avoir compté, ne compte
+  pas. Avec les variantes, les lignes pas encore
   acquises reviennent plus souvent. Sur un échiquier électronique, une
   pièce mal posée apparaît comme un écart et n’est pas une erreur.
 - **Progression** dans le menu montre votre classement de problèmes et,

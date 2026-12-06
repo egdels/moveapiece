@@ -13,7 +13,8 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   speelt als een menselijke speler met de gekozen rating, van 800 tot
   2400, fouten inbegrepen. In de desktop-app stel je de sterkte in met de
   schuifregelaar naast het bord, ook tijdens de partij.
-- Om te zetten tik of klik je op een stuk en daarna op het doelveld. Een
+- Om te zetten tik of klik je op een stuk en daarna op het doelveld; in
+  de desktop-app kun je het stuk er ook heen slepen. Een
   pion die de laatste rij bereikt, vraagt in welk stuk hij promoveert; in de desktop-app kiest ook een
   toets: de letter van het stuk, zoals in de zetgeschiedenis of in het
   Engels, of Enter voor een dame.
@@ -57,7 +58,7 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   kwam, of dat er geen was: of je alleen de zetten kent of ook weet hoe
   het daarna verdergaat. Zolang die loopt, wachten het bord, Terugnemen,
   Opnieuw uitvoeren en de zetgeschiedenis; tik of klik op de voortgang
-  onder de knoppen om haar te annuleren.
+  onder de knoppen om haar te annuleren (in de desktop-app ook met Esc).
 - **Fouten oefenen** in dat overzicht zet elk van je fouten en blunders
   als puzzel neer: de stelling vóór de laatste zet van de tegenstander,
   die zet, en dan zoek je een betere zet dan de jouwe; een fout bij de eerste
@@ -97,7 +98,9 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   zonder zetsuggestie tot het eind wordt gespeeld: drie op rij zonder
   fout, en de lijn zit. Een verkeerde zet of een zet die de app met Zet opnieuw uitvoeren voor je speelt, laat de telling opnieuw beginnen; een zet terugnemen niet. Zonder elektronisch bord wordt een verkeerde
   zet op het scherm even getoond en teruggenomen. Het venster aan het
-  eind zegt hoe de beurt heeft geteld. Met varianten komen lijnen die nog
+  eind zegt hoe de beurt heeft geteld, of waarom niet: een beurt die na
+  een herstart is hervat, of die na het tellen opnieuw is gespeeld, telt
+  niet. Met varianten komen lijnen die nog
   niet zitten vaker. Op een elektronisch bord verschijnt een stuk op een
   verkeerd veld als afwijking en is het geen fout.
 - **Voortgang** in het menu toont je puzzelrating en per opening en

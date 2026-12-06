@@ -27,6 +27,14 @@ candidates (`-rc`) and test tags are not listed.
   move and a king in check), say which move of the history is the current
   one, and name the strength sliders; the Stockfish slider steps by 50 Elo.
 
+- Desktop: a piece can also be dragged to its square. Esc stops the game
+  analysis; Esc and Cmd+W (Ctrl+W) close the Progress page and an opening's
+  preview too.
+
+- Desktop: screen readers say the grade of a move in the history in words
+  ("blunder"), what a score beside it is, and which opening and colour a
+  status on the Progress page belongs to.
+
 ### Changed
 
 - Android: the board's file and rank labels are drawn in the other square's
@@ -70,6 +78,46 @@ candidates (`-rc`) and test tags are not listed.
 
 - Desktop: setting up a position from the board refuses one that cannot be
   played instead of starting from it.
+
+- PGN import, in both apps: the game list of a file with moves only shows
+  each game's first moves and result instead of "? – ?", and two entries
+  that would read the same are numbered; a player's name quoted in a
+  comment no longer names the game. In such a file a second game on the
+  same line, or after a comment never closed, is no longer lost. A FEN
+  that is no FEN at all is reported as unreadable, and an en-passant
+  square no pawn can have left is dropped.
+
+- Opening Trainer, in both apps: the dialog at the end of a drill that does
+  not count (taken up again after a restart, or played again) says so.
+
+- Puzzles, in both apps: after resetting the puzzle rating, the puzzle on
+  the board no longer claims to count as lost.
+
+- Analyze Game, in both apps: a move that turns a won game into a lost one
+  counts as the decisive loss of ten pawns, not twenty.
+
+- Stockfish, in both apps: an engine that hangs or sends a move that is not
+  legal is treated as failed and started again, instead of leaving the game
+  stuck.
+
+- Desktop: Import PGN asks before replacing a game that was stepped back to
+  an earlier position; a game of more than about 800 moves is kept across a
+  restart; if Stockfish stops during the game analysis, the analysis starts
+  over once it is back, and Hint or Analyze Game counts as your action for
+  its automatic restart; without Stockfish the status says why there is no
+  evaluation or hint.
+
+- Desktop: a file that cannot be read or written is reported with a reason
+  in the app's language; OK, Cancel and Close are in Dutch too; the New
+  Game dialog no longer cuts off the move hint option; the trainer's
+  opening search finds English names and variations as the Opening Library
+  does; after Hint, the keyboard focus goes to the board, not to Connect
+  Board.
+
+- Desktop: the Progress page shows a solved puzzle or a finished drill at
+  once, opens at its top, and keeps its status words readable; it, the
+  Opening Library and the help pages have a minimum size, and the main
+  window grows its minimum with longer texts.
 
 ## [1.12.0] - 2026-11-29
 

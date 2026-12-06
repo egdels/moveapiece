@@ -15,7 +15,7 @@ la próxima vez.
   incluidos. En la aplicación de escritorio la fuerza se ajusta con el
   control deslizante junto al tablero, también durante la partida.
 - Para mover, toca o haz clic en una pieza y luego en su casilla de
-  destino. Un peón que llega a la última fila pregunta en qué pieza se convierte; en la aplicación de escritorio
+  destino; en la aplicación de escritorio también puedes arrastrarla. Un peón que llega a la última fila pregunta en qué pieza se convierte; en la aplicación de escritorio
   también elige una tecla: la letra de la pieza, como en el historial
   o en inglés, o Intro para una dama.
 - **Deshacer jugada** y **Rehacer jugada** recorren las jugadas; contra
@@ -58,7 +58,7 @@ la próxima vez.
   línea, o que no hubo ninguno: si solo conoces las jugadas o también
   sabes cómo seguir. Mientras se ejecuta, el tablero, Deshacer, Rehacer y
   el historial esperan; toca o haz clic en su progreso debajo de los
-  botones para cancelarlo.
+  botones para cancelarlo (en la aplicación de escritorio, también Esc).
 - **Practicar errores** en ese informe plantea cada uno de tus errores y
   errores garrafales como un ejercicio: la posición antes de la última
   jugada del rival, esa jugada, y luego encuentras una jugada mejor que la tuya; un error en la primera
@@ -99,7 +99,9 @@ la próxima vez.
   cuenta si se juega hasta el final sin sugerencia de jugada: tres
   seguidas sin errores, y la línea está dominada. Una jugada incorrecta o una hecha por ti con Rehacer jugada hace que la cuenta empiece de nuevo; deshacer una jugada con Deshacer jugada, no. Sin tablero electrónico, una
   jugada incorrecta en la pantalla se muestra un momento y se deshace. El
-  diálogo final dice cómo ha contado la pasada. Con variantes, las líneas
+  diálogo final dice cómo ha contado la pasada, o por qué no: una pasada
+  retomada tras un reinicio, o jugada de nuevo después de contar, no
+  cuenta. Con variantes, las líneas
   que aún no están dominadas salen más a menudo. En un tablero
   electrónico una pieza mal colocada aparece como diferencia y no es un
   error.

@@ -14,7 +14,8 @@ nächste Mal.
   spielt wie ein menschlicher Spieler mit der gewählten Wertung, von 800
   bis 2400, Fehler inklusive. In der Desktop-App stellst du die Stärke
   mit dem Schieberegler neben dem Brett ein, auch während der Partie.
-- Zum Ziehen tippst oder klickst du eine Figur an und dann ihr Zielfeld.
+- Zum Ziehen tippst oder klickst du eine Figur an und dann ihr Zielfeld;
+  in der Desktop-App kannst du die Figur auch dorthin ziehen.
   Erreicht ein Bauer die letzte Reihe, fragt die App, welche Figur er wird; in der Desktop-App wählt auch
   eine Taste: der Buchstabe der Figur, wie im Zugverlauf oder
   englisch, oder Enter für eine Dame.
@@ -58,7 +59,8 @@ nächste Mal.
   kam oder dass es keinen gab: ob du nur die Züge kennst oder auch weißt,
   wie es danach weitergeht. Solange sie läuft, warten das Brett,
   Zurücknehmen, Wiederherstellen und der Zugverlauf; ein Tippen oder
-  Klicken auf ihren Fortschritt unter den Knöpfen bricht sie ab.
+  Klicken auf ihren Fortschritt unter den Knöpfen bricht sie ab (in der
+  Desktop-App auch Esc).
 - **Fehler üben** in diesem Bericht stellt jeden deiner Fehler und Patzer
   als Puzzle: die Stellung vor dem letzten Zug des Gegners, dieser Zug,
   dann findest du einen besseren als deinen; ein Fehler im ersten Zug
@@ -99,7 +101,9 @@ nächste Mal.
 - Die App merkt sich, wie gut du eine Linie kannst. Ein Durchlauf zählt,
   wenn er ohne Zugvorschlag bis zum Ende gespielt wird: drei davon in
   Folge ohne Fehler, und die Linie sitzt. Ein falscher Zug oder einer, den „Zug wiederherstellen“ für dich spielt, lässt die Zählung neu beginnen; ein zurückgenommener Zug nicht. Ohne elektronisches Brett wird ein
-  falscher Zug auf dem Bildschirm kurz gezeigt und zurückgenommen. Der Dialog am Ende sagt, wie der Durchlauf gezählt hat.
+  falscher Zug auf dem Bildschirm kurz gezeigt und zurückgenommen. Der Dialog am Ende sagt, wie der Durchlauf gezählt hat, oder warum nicht:
+  Ein nach einem Neustart fortgesetzter oder nach dem Zählen noch einmal
+  gespielter Durchlauf zählt nicht.
   Mit Varianten kommen Linien, die noch nicht sitzen, öfter. Auf einem
   elektronischen Brett erscheint eine falsch gestellte Figur als
   Abweichung und ist kein Fehler.

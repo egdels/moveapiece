@@ -14,7 +14,8 @@ successiva.
   come un giocatore umano con il punteggio scelto, da 800 a 2400, errori
   compresi. Nell’applicazione desktop la forza si imposta con il cursore
   accanto alla scacchiera, anche durante la partita.
-- Per muovere, tocca o fai clic su un pezzo e poi sulla casa di arrivo.
+- Per muovere, tocca o fai clic su un pezzo e poi sulla casa di arrivo;
+  nell’app desktop puoi anche trascinarlo lì.
   Un pedone che raggiunge l’ultima traversa chiede in quale pezzo promuovere; nell’app desktop sceglie anche un
   tasto: la lettera del pezzo, come nella cronologia o in inglese,
   oppure Invio per una donna.
@@ -59,7 +60,8 @@ successiva.
   la linea, o che non ce n’è stato nessuno: se conosci solo le mosse o
   sai anche come proseguire. Mentre è in corso, la scacchiera, Annulla,
   Ripristina e la cronologia aspettano; tocca o fai clic sul suo
-  avanzamento sotto i pulsanti per interromperla.
+  avanzamento sotto i pulsanti per interromperla (nell’app desktop anche
+  Esc).
 - **Esercitarsi sugli errori** in quel rapporto propone ognuno dei tuoi errori
   ed errori gravi come un problema: la posizione prima dell’ultima mossa
   dell’avversario, quella mossa, poi trovi una mossa migliore della tua; un errore alla prima mossa
@@ -100,7 +102,9 @@ successiva.
   viene giocato fino alla fine senza suggerimento mossa: tre di fila
   senza errori, e la linea è acquisita. Una mossa sbagliata o una giocata per te con Ripristina mossa fa ripartire il conteggio; annullare una mossa con Annulla mossa no. Senza scacchiera elettronica, una mossa
   sbagliata sullo schermo viene mostrata per un attimo e ritirata. La
-  finestra finale dice come ha contato il passaggio. Con le varianti, le
+  finestra finale dice come ha contato il passaggio, o perché no: un
+  passaggio ripreso dopo un riavvio, o rigiocato dopo essere stato
+  contato, non conta. Con le varianti, le
   linee non ancora acquisite escono più spesso. Su una scacchiera
   elettronica un pezzo messo sulla casa sbagliata appare come differenza
   e non è un errore.

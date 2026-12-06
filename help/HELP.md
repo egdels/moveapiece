@@ -12,7 +12,8 @@ the New Game dialog, and the app remembers it for next time.
   plays like a human player of the chosen rating, from 800 to 2400,
   mistakes included. In the desktop app the strength is set with the
   slider next to the board, also during a game.
-- To move, tap or click a piece and then its target square. A pawn that
+- To move, tap or click a piece and then its target square; in the
+  desktop app you can also drag the piece there. A pawn that
   reaches the last rank asks which piece it becomes; in the desktop app a
   key chooses too: the piece's letter, as in the move history or in
   English, or Enter for a queen.
@@ -53,7 +54,8 @@ the New Game dialog, and the app remembers it for next time.
   and says where your first mistake after the line came, or that there
   was none: whether you know only the moves or also what to do after
   them. While it runs, the board, Undo, Redo and the move history wait;
-  tap or click its progress under the buttons to cancel it.
+  tap or click its progress under the buttons to cancel it (in the
+  desktop app Esc does too).
 - **Practice Mistakes** in that report sets each of your mistakes and
   blunders as a puzzle: the position before the opponent's last move,
   that move, then you find a better move than the one you played; a
@@ -92,7 +94,9 @@ the New Game dialog, and the app remembers it for next time.
   played to the end without move hints: three of them in a row without a
   mistake, and the line is solid. A wrong move, or one played for you with Redo, starts the count again; taking a move back with Undo does not. Without an
   electronic board a wrong move tapped on the screen is shown briefly and
-  taken back. The dialog at the end says how the drill counted. With
+  taken back. The dialog at the end says how the drill counted, or why it did not: a
+  drill taken up again after a restart, or played again after it counted,
+  does not count. With
   variations, lines that are not solid yet come up more often. On an
   electronic board a piece put on a wrong square shows as a mismatch and
   is no mistake.
