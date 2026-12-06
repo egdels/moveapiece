@@ -1014,6 +1014,12 @@ final class GameController
                         noteLabel,
                         movesHeading,
                         moveListScroll);
+        // A wrapped text keeps all its lines; the move list gives way, down to a few rows, and
+        // below that the window grows (see DesktopApp).
+        for (Label label : List.of(statusLabel, pegasusMismatchLabel, infoLabel, noteLabel)) {
+            label.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        }
+        moveListScroll.setMinHeight(72);
         sidebar.getStyleClass().addAll("card", "sidebar");
         sidebar.setPrefWidth(260);
         return sidebar;
@@ -2635,6 +2641,8 @@ final class GameController
         updateNoteLabel();
         updatePuzzleControls();
         saveGame();
+        // A puzzle solved or a drill finished shows at once on a Progress page left open.
+        ProgressWindow.refreshIfOpen();
 
         // A puzzle that ends in mate ends with its own status line, not the game-over dialog.
         // Opened in a pulse of its own: this refresh may run from an animation (Maia's pause),
@@ -3889,8 +3897,7 @@ final class GameController
             return new PgnFile(List.of(text), imported.loadPgn(text) ? imported : null, null, null);
         } catch (IOException | RuntimeException | OutOfMemoryError e) {
             LOG.log(Level.WARNING, "Could not read the PGN", e);
-            return new PgnFile(
-                    null, null, "error_read_file_format", String.valueOf(e.getMessage()));
+            return new PgnFile(null, null, "error_read_file_format", fileErrorReason(e, path));
         }
     }
 
@@ -4073,8 +4080,32 @@ final class GameController
             Files.writeString(
                     Path.of(file.toURI()), game.toFullPgn(white, black), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            showError(Messages.get("error_write_file_format", file, e.getMessage()));
+            showError(
+                    Messages.get(
+                            "error_write_file_format", file, fileErrorReason(e, file.toPath())));
         }
+    }
+
+    /**
+     * Why a file could not be read or written, in the app's language: the exceptions' own messages
+     * are the path again or the system's English.
+     */
+    private static String fileErrorReason(Throwable e, Path path) {
+        if (Files.isDirectory(path)) {
+            return Messages.get("file_error_folder");
+        }
+        if (e instanceof java.nio.file.AccessDeniedException
+                || e instanceof java.nio.file.ReadOnlyFileSystemException) {
+            return Messages.get("file_error_no_permission");
+        }
+        if (e instanceof java.nio.file.NoSuchFileException
+                || e instanceof java.io.FileNotFoundException) {
+            return Messages.get("file_error_not_found");
+        }
+        if (e instanceof OutOfMemoryError) {
+            return Messages.get("pgn_import_too_large");
+        }
+        return Messages.get("file_error_other");
     }
 
     private void showInfo(String title, String message) {
@@ -4480,6 +4511,9 @@ final class GameController
         onStockfishFailed(error);
     }
 
+    /** Whether the game analysis Stockfish's failure broke off starts over once it is ready. */
+    private boolean resumeAnalysisWhenReady;
+
     /**
      * Stockfish could not be started or stopped answering - during its own move, or while idle. The
      * first time since the player last did something it is started anew at once, and once ready it
@@ -4503,9 +4537,6 @@ final class GameController
         }
         // Otherwise (Stockfish missing at start-up) buildView's first refresh says it.
     }
-
-    /** Whether the game analysis Stockfish's failure broke off starts over once it is ready. */
-    private boolean resumeAnalysisWhenReady;
 
     /**
      * Whether Stockfish was already started anew by itself since the player last did something: a

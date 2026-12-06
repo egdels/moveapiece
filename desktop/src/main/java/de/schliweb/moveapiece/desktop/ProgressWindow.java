@@ -23,6 +23,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -36,6 +37,19 @@ final class ProgressWindow {
 
     /** The one window, while it is open: the menu brings it to the front instead of a second. */
     private static Stage open;
+
+    /** Shows what is kept now, while the window is open; see {@link #refreshIfOpen}. */
+    private static Runnable openRefresh;
+
+    /**
+     * Brings the open page up to date, if it is open and anything it shows has changed: a puzzle
+     * solved or a drill finished in the game window beside it shows at once.
+     */
+    static void refreshIfOpen() {
+        if (openRefresh != null) {
+            openRefresh.run();
+        }
+    }
 
     private ProgressWindow() {}
 
@@ -79,16 +93,30 @@ final class ProgressWindow {
         table.setVgap(6);
         ColumnConstraints nameColumn = new ColumnConstraints();
         nameColumn.setHgrow(Priority.ALWAYS);
+        // The short status words are never cut to "...": the opening names wrap instead.
         ColumnConstraints whiteColumn = new ColumnConstraints();
         whiteColumn.setHalignment(HPos.LEFT);
+        whiteColumn.setMinWidth(Region.USE_PREF_SIZE);
         ColumnConstraints blackColumn = new ColumnConstraints();
         blackColumn.setHalignment(HPos.LEFT);
+        blackColumn.setMinWidth(Region.USE_PREF_SIZE);
         table.getColumnConstraints().setAll(nameColumn, whiteColumn, blackColumn);
         Button resetOpeningsButton = new Button(Messages.get("progress_reset_openings"));
 
+        Object[] shown = new Object[3]; // the rating, progress and variations last shown
         Runnable refresh =
                 () -> {
                     PuzzleRating rating = puzzleRating.get();
+                    TrainingProgress kept = progress.get();
+                    Boolean drillsVariations = variations.get();
+                    if (rating.equals(shown[0])
+                            && kept.equals(shown[1])
+                            && drillsVariations.equals(shown[2])) {
+                        return;
+                    }
+                    shown[0] = rating;
+                    shown[1] = kept;
+                    shown[2] = drillsVariations;
                     ratingLabel.setText(
                             Messages.get("progress_puzzle_rating_format", rating.rating()));
                     playedLabel.setText(
@@ -105,21 +133,23 @@ final class ProgressWindow {
                     table.add(black, 2, 0);
                     int row = 1;
                     for (OpeningLine opening : OpeningRepository.ALL) {
-                        Label name = new Label(OpeningNames.displayName(opening));
+                        String openingName = OpeningNames.displayName(opening);
+                        Label name = new Label(openingName);
                         name.setWrapText(true);
+                        name.setMinWidth(0);
                         table.add(name, 0, row);
                         table.add(
-                                new Label(
-                                        statusText(
-                                                current.summary(
-                                                        opening, Side.WHITE, variations.get()))),
+                                statusCell(
+                                        openingName,
+                                        Messages.get("color_white"),
+                                        current.summary(opening, Side.WHITE, drillsVariations)),
                                 1,
                                 row);
                         table.add(
-                                new Label(
-                                        statusText(
-                                                current.summary(
-                                                        opening, Side.BLACK, variations.get()))),
+                                statusCell(
+                                        openingName,
+                                        Messages.get("color_black"),
+                                        current.summary(opening, Side.BLACK, drillsVariations)),
                                 2,
                                 row);
                         row++;
@@ -160,7 +190,10 @@ final class ProgressWindow {
 
         Scene scene = new Scene(scroll, 460, 640);
         Styles.apply(scene);
+        DocumentWindow.closeOnEscapeOrShortcutW(scene, stage);
         stage.setScene(scene);
+        stage.setMinWidth(MIN_WIDTH);
+        stage.setMinHeight(MIN_HEIGHT);
         // Back from the game window, the page shows what was played meanwhile.
         stage.focusedProperty()
                 .addListener(
@@ -169,10 +202,35 @@ final class ProgressWindow {
                                 refresh.run();
                             }
                         });
-        stage.setOnHidden(e -> open = null);
+        stage.setOnHidden(
+                e -> {
+                    open = null;
+                    openRefresh = null;
+                });
         open = stage;
+        openRefresh = refresh;
         refresh.run();
         stage.show();
+        // Opened at the top, with the keyboard on the page, not on a reset button further down
+        // (the first one that can take it), which would scroll the puzzles out of sight.
+        scroll.requestFocus();
+        scroll.setVvalue(0);
+    }
+
+    /** The smallest size of the window at which its texts still read. */
+    private static final double MIN_WIDTH = 340;
+
+    private static final double MIN_HEIGHT = 320;
+
+    /** An opening's status for one colour; a screen reader hears the opening and colour too. */
+    private static Label statusCell(
+            String opening, String colour, TrainingProgress.Summary summary) {
+        String status = statusText(summary);
+        Label cell = new Label(status);
+        cell.setMinWidth(Region.USE_PREF_SIZE);
+        cell.setAccessibleText(
+                Messages.get("progress_status_accessible_format", opening, colour, status));
+        return cell;
     }
 
     /** "new", "shaky", "2 of 4" or "solid" for an opening's lines of one colour. */

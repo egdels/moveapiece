@@ -69,6 +69,9 @@ final class DocumentWindow {
         Styles.apply(scene);
         closeOnEscapeOrShortcutW(scene, stage);
         stage.setScene(scene);
+        // Never so small that a line holds only a word or two.
+        stage.setMinWidth(320);
+        stage.setMinHeight(240);
         stage.setOnHidden(e -> OPEN.remove(file));
         stage.show();
         moveAsideFrom(stage, OPEN.values());
@@ -105,12 +108,22 @@ final class DocumentWindow {
         open.requestFocus();
     }
 
-    /** Esc and Cmd+W (Ctrl+W) close a window that is only there to be read. */
+    /**
+     * Esc and Cmd+W (Ctrl+W) close a window that is only there to be read. Caught before the
+     * focused control, so that a list that takes Esc itself does not keep the window open; only an
+     * open drop-down list closes first.
+     */
     static void closeOnEscapeOrShortcutW(Scene scene, Stage stage) {
         KeyCombination closeKey = new KeyCodeCombination(KeyCode.W, KeyCombination.SHORTCUT_DOWN);
-        scene.addEventHandler(
+        scene.addEventFilter(
                 KeyEvent.KEY_PRESSED,
                 event -> {
+                    if (event.getCode() == KeyCode.ESCAPE
+                            && scene.getFocusOwner()
+                                    instanceof javafx.scene.control.ComboBoxBase<?> box
+                            && box.isShowing()) {
+                        return;
+                    }
                     if (event.getCode() == KeyCode.ESCAPE || closeKey.match(event)) {
                         event.consume();
                         stage.close();

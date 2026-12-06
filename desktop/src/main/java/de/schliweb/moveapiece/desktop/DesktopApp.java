@@ -20,6 +20,7 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 import javax.imageio.ImageIO;
 
@@ -53,8 +54,34 @@ public class DesktopApp extends Application {
         stage.show();
         // Never smaller than the board's and the side panel's own minimum: below it, buttons and
         // texts of the side panel would be cut off.
-        stage.setMinWidth(stage.getWidth() - scene.getWidth() + root.minWidth(-1));
-        stage.setMinHeight(stage.getHeight() - scene.getHeight() + root.minHeight(-1));
+        double frameWidth = stage.getWidth() - scene.getWidth();
+        double frameHeight = stage.getHeight() - scene.getHeight();
+        double startMinWidth = frameWidth + root.minWidth(-1);
+        double startMinHeight = frameHeight + root.minHeight(-1);
+        stage.setMinWidth(startMinWidth);
+        stage.setMinHeight(startMinHeight);
+        // Texts that come later (a puzzle's rating line, a second status line, the puzzle
+        // buttons) need more height: the minimum grows with the side panel's content at its width,
+        // and shrinks back with it.
+        scene.addPostLayoutPulseListener(
+                () -> {
+                    Region side = (Region) root.getRight();
+                    if (side == null || side.getWidth() <= 0) {
+                        return;
+                    }
+                    double needed =
+                            frameHeight
+                                    + root.snappedTopInset()
+                                    + root.snappedBottomInset()
+                                    + side.minHeight(side.getWidth());
+                    double min = Math.ceil(Math.max(startMinHeight, needed));
+                    if (Math.abs(stage.getMinHeight() - min) >= 1) {
+                        stage.setMinHeight(min);
+                        if (stage.getHeight() < min) {
+                            stage.setHeight(min);
+                        }
+                    }
+                });
     }
 
     /**

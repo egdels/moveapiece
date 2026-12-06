@@ -12,8 +12,13 @@ import de.schliweb.moveapiece.puzzle.PuzzleDifficulty;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
 import de.schliweb.moveapiece.training.OpeningSearch;
-import java.util.ArrayList;
+import de.schliweb.moveapiece.training.OpeningVariations;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Node;
@@ -28,6 +33,7 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -57,9 +63,14 @@ final class GameSetupDialog {
      */
     static Dialog<GameSetup> create(Stage owner, GameSetup initial) {
         List<OpeningLine> allLines = OpeningRepository.ALL;
-        List<String> allDisplayNames = new ArrayList<>();
-        for (OpeningLine line : allLines) {
-            allDisplayNames.add(OpeningNames.displayName(line));
+        // Searched as in the Opening Library: by the names in the user's language and in English,
+        // and by a variation's name, which finds the opening it belongs to ("berlin").
+        Map<String, List<String>> searchNames = OpeningNames.searchNames(allLines);
+        Map<String, OpeningLine> openingOf = new HashMap<>();
+        for (OpeningLine opening : allLines) {
+            for (OpeningLine line : OpeningVariations.library(opening)) {
+                openingOf.putIfAbsent(line.id(), opening);
+            }
         }
 
         ToggleGroup opponentGroup = new ToggleGroup();
@@ -120,7 +131,12 @@ final class GameSetupDialog {
                 .textProperty()
                 .addListener(
                         (obs, old, value) -> {
-                            items.setAll(OpeningSearch.filter(allLines, allDisplayNames, value));
+                            Set<OpeningLine> found = new LinkedHashSet<>();
+                            for (OpeningLine line :
+                                    OpeningSearch.library(allLines, searchNames::get, value)) {
+                                found.add(openingOf.getOrDefault(line.id(), line));
+                            }
+                            items.setAll(found);
                             if (!items.isEmpty()) {
                                 listView.getSelectionModel().selectFirst();
                             }
@@ -129,8 +145,7 @@ final class GameSetupDialog {
 
         CheckBox hintsBox = new CheckBox(Messages.get("dialog_training_hint_checkbox"));
         hintsBox.setSelected(initial.hintsEnabled());
-        // The text says that such drills do not count; it takes two lines.
-        hintsBox.setWrapText(true);
+        // The text says that such drills do not count; it takes two lines (wrapped below).
 
         // Trainer only: each drill takes one of the opening's variations instead of its main line.
         CheckBox variationsBox = new CheckBox(Messages.get("dialog_training_variations_checkbox"));
@@ -143,10 +158,13 @@ final class GameSetupDialog {
         CheckBox chess960Box = new CheckBox(Messages.get("dialog_chess960_checkbox"));
         chess960Box.setSelected(initial.chess960());
 
-        // In some languages these run longer than the dialog is wide: wrapped, never cut off.
-        variationsBox.setWrapText(true);
-        deviatesBox.setWrapText(true);
-        chess960Box.setWrapText(true);
+        // In some languages these run longer than the dialog is wide: wrapped, never cut off. A
+        // wrapped label is never squeezed below the height its lines take (by default the window
+        // may shrink it to one line, which then ends in "...").
+        for (CheckBox box : List.of(hintsBox, variationsBox, deviatesBox, chess960Box)) {
+            box.setWrapText(true);
+            box.setMinHeight(Region.USE_PREF_SIZE);
+        }
 
         // Puzzles only: aims the puzzles below, at or above the trainee's rating.
         ToggleGroup difficultyGroup = new ToggleGroup();
@@ -210,6 +228,14 @@ final class GameSetupDialog {
                     difficultyBox.setManaged(isPuzzle);
                     if (content.getScene() != null) {
                         content.getScene().getWindow().sizeToScene();
+                        // The wrapped texts know their height only once laid out at the final
+                        // width: once more after that layout.
+                        Platform.runLater(
+                                () -> {
+                                    if (content.getScene() != null) {
+                                        content.getScene().getWindow().sizeToScene();
+                                    }
+                                });
                     }
                 };
         opponentGroup

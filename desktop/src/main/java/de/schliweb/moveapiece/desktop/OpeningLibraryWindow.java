@@ -101,6 +101,9 @@ final class OpeningLibraryWindow {
         Styles.apply(scene);
         DocumentWindow.closeOnEscapeOrShortcutW(scene, stage);
         stage.setScene(scene);
+        // The search field and a few rows of openings stay whole.
+        stage.setMinWidth(280);
+        stage.setMinHeight(260);
         stage.setOnHidden(e -> open = null);
         open = stage;
         stage.show();

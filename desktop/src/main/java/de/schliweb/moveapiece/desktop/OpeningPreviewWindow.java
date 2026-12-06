@@ -154,6 +154,7 @@ final class OpeningPreviewWindow {
         stage.setTitle(OpeningNames.displayName(opening));
         Scene scene = new Scene(root, 420, 640);
         Styles.apply(scene);
+        DocumentWindow.closeOnEscapeOrShortcutW(scene, stage);
         stage.setScene(scene);
         stage.setMinWidth(300);
         stage.setMinHeight(480);
