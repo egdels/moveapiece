@@ -19,9 +19,10 @@ import java.util.ResourceBundle;
  */
 final class Messages {
 
+    static final String BUNDLE_NAME = "de.schliweb.moveapiece.desktop.i18n.Messages";
+
     private static final ResourceBundle BUNDLE =
-            ResourceBundle.getBundle(
-                    "de.schliweb.moveapiece.desktop.i18n.Messages", Locale.getDefault());
+            ResourceBundle.getBundle(BUNDLE_NAME, Locale.getDefault());
 
     private Messages() {}
 
@@ -31,6 +32,11 @@ final class Messages {
      */
     static String get(String key) {
         return BUNDLE.getString(key);
+    }
+
+    /** The strings in the language the app runs in, for a trial run's matching of texts. */
+    static ResourceBundle bundle() {
+        return BUNDLE;
     }
 
     /**

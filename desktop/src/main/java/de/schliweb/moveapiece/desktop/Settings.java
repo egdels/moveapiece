@@ -23,7 +23,8 @@ import java.util.prefs.Preferences;
  */
 final class Settings {
 
-    private static final Preferences PREFS = Preferences.userNodeForPackage(Settings.class);
+    // The player's own preferences, or in a trial run a file in the trial's folder (see Trial).
+    private static final Preferences PREFS = Trial.preferences(Settings.class);
     private static final String KEY_ENGINE_ELO = "engineElo";
     private static final String KEY_EVALUATION_ENABLED = "evaluationEnabled";
     private static final String KEY_MAIA_RATING = "maiaRating";

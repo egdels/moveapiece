@@ -70,8 +70,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
@@ -86,6 +88,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceDialog;
@@ -3652,7 +3655,7 @@ final class GameController
         chooser.setTitle(Messages.get("action_import_pgn"));
         chooser.getExtensionFilters()
                 .add(new FileChooser.ExtensionFilter(Messages.get("pgn_file_filter"), "*.pgn"));
-        java.io.File file = chooser.showOpenDialog(stage);
+        java.io.File file = Trial.showOpenDialog(chooser, stage);
         if (file == null) {
             return;
         }
@@ -3843,7 +3846,7 @@ final class GameController
         chooser.getExtensionFilters()
                 .add(new FileChooser.ExtensionFilter(Messages.get("pgn_file_filter"), "*.pgn"));
         chooser.setInitialFileName("game.pgn");
-        java.io.File file = chooser.showSaveDialog(stage);
+        java.io.File file = Trial.showSaveDialog(chooser, stage);
         if (file == null) {
             return;
         }
@@ -3907,6 +3910,159 @@ final class GameController
         if (pegasusBridge != null) {
             pegasusBridge.shutdown();
         }
+    }
+
+    // ---- Trial runs (see Trial) -------------------------------------------------------------
+
+    /** The board the trial clicks on, as a player does. */
+    BoardCanvas trialBoard() {
+        return boardCanvas;
+    }
+
+    /** The menus behind buttons, by the button's name, for the trial's {@code menu} command. */
+    Map<String, ContextMenu> trialMenus() {
+        return Map.of(moreButton.getAccessibleText(), moreMenu);
+    }
+
+    /** What the main window shows and what the game is, for the trial's state file. */
+    Map<String, String> trialState() {
+        Map<String, String> state = new LinkedHashMap<>();
+        state.put("mode", mode.name());
+        state.put(
+                "opponent",
+                switch (mode) {
+                    case HUMAN_VS_STOCKFISH -> "Stockfish " + (int) strengthSlider.getValue();
+                    case HUMAN_VS_MAIA -> "Maia " + currentMaiaRating;
+                    case HUMAN_VS_HUMAN -> "none (two players)";
+                    case TRAINING, PUZZLE -> "-";
+                });
+        state.put("player", humanSide.name().toLowerCase(Locale.ROOT));
+        state.put("fen", game.toFen());
+        state.put("start", game.startFen() + (game.isChess960() ? " (Chess960)" : ""));
+        state.put("moves", game.toFullSan());
+        state.put("ply", game.moveCount() + " of " + game.totalPlyCount());
+        state.put("tomove", game.sideToMove().name().toLowerCase(Locale.ROOT));
+        String outcome;
+        if (game.isCheckmate()) {
+            outcome =
+                    "checkmate, " + (game.sideToMove() == Side.WHITE ? "black" : "white") + " wins";
+        } else if (game.isStalemate()) {
+            outcome = "stalemate";
+        } else if (game.isDraw()) {
+            outcome = "draw (" + game.drawReason() + ")";
+        } else {
+            outcome = game.isCheck() ? "ongoing, check" : "ongoing";
+        }
+        state.put("outcome", outcome);
+        state.put(
+                "engine",
+                (engineReady ? "ready" : engineFailed ? "failed" : "starting")
+                        + (waitingForEngineMove ? ", thinking" : "")
+                        + (searchFlow.isPostGameAnalysisRunning()
+                                ? ", analysing "
+                                        + searchFlow.postGamePositionsDone()
+                                        + "/"
+                                        + searchFlow.postGamePositionsTotal()
+                                : ""));
+        state.put(
+                "maia",
+                (maiaReady ? "ready" : maiaFailed ? "failed" : "not loaded")
+                        + (loadedMaiaRating > 0 ? " (" + loadedMaiaRating + ")" : ""));
+        state.put("strength", strengthLabel.isVisible() ? strengthLabel.getText() : "hidden");
+        state.put("maiarating", maiaRatingLabel.isVisible() ? maiaRatingLabel.getText() : "hidden");
+        state.put("status", statusLabel.getText());
+        state.put("info", infoLabel.isVisible() ? infoLabel.getText() : "");
+        state.put("note", noteLabel.isVisible() ? noteLabel.getText() : "");
+        state.put(
+                "evaluation",
+                !evaluationCheckbox.isVisible()
+                        ? "hidden"
+                        : evaluationEnabled ? "on " + evaluationLabel.getText() : "off");
+        Square hintFrom = boardCanvas.hintFrom();
+        state.put(
+                "hint",
+                hintFrom == null
+                        ? "-"
+                        : hintFrom.value().toLowerCase(Locale.ROOT)
+                                + boardCanvas.hintTo().value().toLowerCase(Locale.ROOT)
+                                + (hintAlternativesNote == null ? "" : " " + hintAlternativesNote));
+        Square selected = boardCanvas.selected();
+        state.put(
+                "board",
+                (boardFlipped ? "flipped" : "white at the bottom")
+                        + (boardCanvas.isInteractive() ? "" : ", not interactive")
+                        + (selected == null
+                                ? ""
+                                : ", selected " + selected.value().toLowerCase(Locale.ROOT)));
+        state.put(
+                "buttons",
+                buttonState("newgame", newGameButton)
+                        + buttonState(" undo", undoButton)
+                        + buttonState(" redo", redoButton)
+                        + buttonState(" hint", hintButton)
+                        + buttonState(" flip", flipBoardButton));
+        if (puzzleFlow.isActive() || mode == Mode.PUZZLE) {
+            Puzzle puzzle = puzzleFlow.puzzle();
+            PuzzleFlow.Progress progress = puzzleFlow.progress();
+            state.put(
+                    "puzzle",
+                    (puzzle == null ? "none" : puzzle.id() + " rated " + puzzle.rating())
+                            + ", "
+                            + puzzleFlow.state()
+                            + (progress == null ? "" : ", ply " + progress.ply())
+                            + (puzzleFlow.isFailed() ? ", failed" : "")
+                            + (puzzleSession.isPractising() ? ", practising mistakes" : ""));
+        }
+        TrainingSession session = trainingFlow.session();
+        if (session != null) {
+            state.put(
+                    "training",
+                    session.line().id()
+                            + " ("
+                            + OpeningNames.displayName(session.line())
+                            + "), "
+                            + session.humanSide().name().toLowerCase(Locale.ROOT)
+                            + ", ply "
+                            + session.plyIndex()
+                            + "/"
+                            + session.totalPlies()
+                            + (session.hintsEnabled() ? ", hints" : "")
+                            + (session.opponentDeviates() ? ", deviates" : "")
+                            + (trainingFlow.result() == null ? "" : ", " + trainingFlow.result()));
+        }
+        PuzzleRating rating = puzzleSession.rating();
+        TrainingProgress progress = trainingFlow.progress();
+        int solid = 0;
+        int tried = 0;
+        for (OpeningLine opening : OpeningRepository.ALL) {
+            for (Side side : Side.values()) {
+                TrainingProgress.Summary summary =
+                        progress.summary(opening, side, lastSetup.variations());
+                solid += summary.solid();
+                tried += summary.tried();
+            }
+        }
+        state.put(
+                "progress",
+                "puzzle rating "
+                        + rating.rating()
+                        + " ("
+                        + rating.played()
+                        + " played), opening lines solid "
+                        + solid
+                        + ", tried "
+                        + tried);
+        state.put("lastsetup", String.valueOf(lastSetup));
+        state.put(
+                "physicalboard",
+                pegasusBridge == null
+                        ? "none"
+                        : boardType.key() + " " + pegasusBridge.getConnectionState());
+        return state;
+    }
+
+    private static String buttonState(String name, ButtonBase button) {
+        return name + (button.isDisabled() ? " off" : " on");
     }
 
     // ---- EngineListener -------------------------------------------------------

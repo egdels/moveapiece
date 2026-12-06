@@ -34,20 +34,40 @@ import javafx.scene.media.AudioClip;
  */
 final class MoveSoundPlayer {
 
-    private final AudioClip moveClip = load("move.mp3");
-    private final AudioClip captureClip = load("capture.mp3");
-    private final AudioClip checkClip = load("check.mp3");
+    // A trial run (see Trial) is silent: nothing is extracted or played, the trial only notes
+    // which sound would have played.
+    private final AudioClip moveClip = Trial.isActive() ? null : load("move.mp3");
+    private final AudioClip captureClip = Trial.isActive() ? null : load("capture.mp3");
+    private final AudioClip checkClip = Trial.isActive() ? null : load("check.mp3");
+
+    /** The sound a trial would have heard last, and how many; for its state file. */
+    private static String lastTrialSound = "-";
+
+    private static int trialSounds;
+
+    static String lastTrialSound() {
+        return trialSounds == 0 ? "-" : lastTrialSound + " (" + trialSounds + " so far)";
+    }
 
     void playMove() {
-        moveClip.play();
+        play(moveClip, "move");
     }
 
     void playCapture() {
-        captureClip.play();
+        play(captureClip, "capture");
     }
 
     void playCheck() {
-        checkClip.play();
+        play(checkClip, "check");
+    }
+
+    private static void play(AudioClip clip, String name) {
+        if (clip == null) {
+            lastTrialSound = name;
+            trialSounds++;
+        } else {
+            clip.play();
+        }
     }
 
     private static AudioClip load(String resourceName) {

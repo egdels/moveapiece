@@ -318,6 +318,34 @@ public class BoardCanvas extends Canvas {
         draw();
     }
 
+    // ---- For a trial run (see TrialDriver), which clicks where a player would ----------------
+
+    /** The middle of {@code square} in this canvas's coordinates, the board's flip considered. */
+    javafx.geometry.Point2D centerOf(Square square) {
+        double squareSize = getWidth() / 8.0;
+        int file = square.getFile().ordinal();
+        int rank = square.getRank().ordinal();
+        int col = flipped ? 7 - file : file;
+        int row = flipped ? rank : 7 - rank;
+        return new javafx.geometry.Point2D((col + 0.5) * squareSize, (row + 0.5) * squareSize);
+    }
+
+    Square selected() {
+        return selected;
+    }
+
+    Square hintFrom() {
+        return trainingHintFrom;
+    }
+
+    Square hintTo() {
+        return trainingHintTo;
+    }
+
+    boolean isInteractive() {
+        return interactive;
+    }
+
     private Square squareAt(int row, int col) {
         int file = flipped ? 7 - col : col;
         int rank = flipped ? row : 7 - row;

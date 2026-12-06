@@ -39,6 +39,20 @@ if (JavaVersion.current() < JavaVersion.VERSION_22) {
     }
 }
 
+// A trial run (see TRIAL.md): `./gradlew :desktop:run -Dmoveapiece.trial=<folder>` hands the
+// trial's properties, and a language chosen with -Duser.language, on to the app.
+tasks.named('run', JavaExec) {
+    if (System.getProperty('moveapiece.trial') != null) {
+        System.getProperties().each { key, value ->
+            String name = key.toString()
+            if (name.startsWith('moveapiece.trial') || name == 'user.language') {
+                systemProperty name, value
+            }
+        }
+        environment 'ORT_DISABLE_TELEMETRY', '1'
+    }
+}
+
 dependencies {
     implementation project(':core')
     implementation project(':pegasus-core')

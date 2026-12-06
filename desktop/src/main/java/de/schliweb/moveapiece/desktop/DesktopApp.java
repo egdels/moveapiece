@@ -38,12 +38,18 @@ public class DesktopApp extends Application {
         // plain `:desktop:run` (title bar on Windows/Linux; macOS windows
         // don't show one).
         stage.getIcons().add(toFxImage(icon));
-        setDockIcon(icon);
+        // A background trial leaves the Dock alone (see Trial#configureToolkit).
+        if (!Trial.isBackground()) {
+            setDockIcon(icon);
+        }
         controller = new GameController(stage);
         BorderPane root = controller.buildView();
         Scene scene = new Scene(root, 900, 640);
         Styles.apply(scene);
         stage.setScene(scene);
+        if (Trial.isActive()) {
+            TrialDriver.start(stage, controller);
+        }
         stage.show();
     }
 
@@ -60,6 +66,7 @@ public class DesktopApp extends Application {
     }
 
     public static void main(String[] args) {
+        Trial.configureToolkit();
         launch(args);
     }
 
