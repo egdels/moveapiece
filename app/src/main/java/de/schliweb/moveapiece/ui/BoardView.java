@@ -70,8 +70,11 @@ public class BoardView extends View {
     private final Paint mismatchStrokePaint = new Paint();
     private final Paint piecePaint = new Paint();
 
-    /** File/rank labels in the squares' corners, one dark shade readable on both square colors. */
+    /** File/rank labels in the squares' corners, in the other square color, as on the desktop. */
     private final Paint coordPaint = new Paint();
+
+    private int lightColor;
+    private int darkColor;
 
     private final RectF reusablePieceRect = new RectF();
 
@@ -121,9 +124,10 @@ public class BoardView extends View {
         mismatchStrokePaint.setColor(getResources().getColor(R.color.board_mismatch, null));
         mismatchStrokePaint.setStyle(Paint.Style.STROKE);
         mismatchStrokePaint.setAntiAlias(true);
-        // One dark shade on both square colors: the board's own colors swapped gave only
-        // about 2.3:1, and no light shade reaches 4.5:1 on the dark squares.
-        coordPaint.setColor(getResources().getColor(R.color.board_coordinate, null));
+        // The board's own two colors swapped, as on the desktop and the Mac: calm, and the
+        // bold, larger type keeps them readable.
+        lightColor = getResources().getColor(R.color.board_light, null);
+        darkColor = getResources().getColor(R.color.board_dark, null);
         coordPaint.setAntiAlias(true);
         coordPaint.setTypeface(Typeface.DEFAULT_BOLD);
         // Piece bitmaps are fixed 256x256 sources scaled to whatever the board's
@@ -323,7 +327,7 @@ public class BoardView extends View {
                     canvas.drawRect(left, top, left + squareSize, top + squareSize, selectedPaint);
                 }
                 // Above the highlights, so their tint does not wash the labels out.
-                drawCoordinateLabels(canvas, row, col, left, top);
+                drawCoordinateLabels(canvas, row, col, left, top, isLight);
 
                 Piece piece = boardState[square.ordinal()];
                 if (piece != null && piece != Piece.NONE) {
@@ -355,8 +359,10 @@ public class BoardView extends View {
      * top-left corner) for the square at {@code (row, col)}, honoring {@link #flipped} the same way
      * {@link #squareAt} does.
      */
-    private void drawCoordinateLabels(Canvas canvas, int row, int col, float left, float top) {
+    private void drawCoordinateLabels(
+            Canvas canvas, int row, int col, float left, float top, boolean isLight) {
         Paint paint = coordPaint;
+        paint.setColor(isLight ? darkColor : lightColor);
         float padding = squareSize * 0.06f;
         if (row == 7) {
             char fileChar = (char) ('a' + (flipped ? 7 - col : col));

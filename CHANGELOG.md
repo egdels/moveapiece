@@ -28,6 +28,9 @@ candidates (`-rc`) and test tags are not listed.
 
 ### Changed
 
+- Android: the board's file and rank labels are drawn in the other square's
+  colour again, as in the desktop app, in the larger bold type.
+
 - PGN import, in both apps: moves in long notation (e2-e4), files with
   moves only and comments that begin with a semicolon are read. A comment
   or variation that is never closed no longer hides the rest of the file:
