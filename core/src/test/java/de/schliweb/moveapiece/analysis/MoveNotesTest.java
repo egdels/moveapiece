@@ -30,6 +30,16 @@ public class MoveNotesTest {
     }
 
     @Test
+    public void aScoreThatRoundsToZeroHasNoSign() {
+        assertEquals("0.0", cp(-4).text());
+        assertEquals("0.0", cp(0).text());
+        assertEquals("0.0", cp(3).text());
+        assertEquals("-0.1", cp(-6).text());
+        assertEquals("0,0", MoveNotes.withoutSignOfZero("-0,0"));
+        assertEquals("-10.0", MoveNotes.withoutSignOfZero("-10.0"));
+    }
+
+    @Test
     public void anEngineScoreIsTurnedToWhitesSide_withMatesAsMoves() {
         assertEquals("+1.2", MoveNotes.whiteScore(120, true).text());
         assertEquals("-1.2", MoveNotes.whiteScore(120, false).text());

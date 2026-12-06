@@ -38,6 +38,20 @@ public class LocalNotationTest {
     }
 
     @Test
+    public void pawns_thatRoundToZeroHaveNoSign() {
+        Locale before = Locale.getDefault();
+        Locale.setDefault(Locale.GERMANY);
+        try {
+            assertEquals("0,0", LocalNotation.signedPawns(-0.04));
+            assertEquals("0,0", LocalNotation.pawns(-0.04));
+            assertEquals("+0,4", LocalNotation.signedPawns(0.4));
+            assertEquals("0,0", LocalNotation.whiteScore(-4, true));
+        } finally {
+            Locale.setDefault(before);
+        }
+    }
+
+    @Test
     public void whiteScore_isFromWhitesSide_andWritesMatesAsMoves() {
         Locale before = Locale.getDefault();
         Locale.setDefault(Locale.ROOT);

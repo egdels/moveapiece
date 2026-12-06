@@ -50,12 +50,12 @@ final class LocalNotation {
      * the language, so the evaluation, the history's scores and the report agree.
      */
     static String pawns(double pawns) {
-        return String.format(Locale.getDefault(), "%.1f", pawns);
+        return MoveNotes.withoutSignOfZero(String.format(Locale.getDefault(), "%.1f", pawns));
     }
 
-    /** Like {@link #pawns}, with its sign always written: "+0,4". */
+    /** Like {@link #pawns}, with its sign written: "+0,4"; a value that rounds to zero is "0,0". */
     static String signedPawns(double pawns) {
-        return String.format(Locale.getDefault(), "%+.1f", pawns);
+        return MoveNotes.withoutSignOfZero(String.format(Locale.getDefault(), "%+.1f", pawns));
     }
 
     /** A score of the move history ("+0.4", "#3") with the language's decimal separator. */

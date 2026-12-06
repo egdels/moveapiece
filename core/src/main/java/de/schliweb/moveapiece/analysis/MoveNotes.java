@@ -28,14 +28,31 @@ public final class MoveNotes {
      */
     public record Score(boolean mate, int value) {
 
-        /** "+0.4", "-1.2"; "#3" for White mating in three, "-#3" for Black. */
+        /**
+         * "+0.4", "-1.2"; "#3" for White mating in three, "-#3" for Black. A score that rounds to
+         * zero has no sign: "0.0", never "-0.0".
+         */
         public String text() {
             if (mate) {
                 boolean given = value == 0 || value == Integer.MIN_VALUE;
                 return (value < 0 ? "-#" : "#") + (given ? "" : String.valueOf(Math.abs(value)));
             }
-            return String.format(Locale.ROOT, "%+.1f", value / 100.0);
+            return withoutSignOfZero(String.format(Locale.ROOT, "%+.1f", value / 100.0));
         }
+    }
+
+    /**
+     * {@code pawns}, a number of pawns written with one decimal and maybe a sign, without the sign
+     * when it rounds to zero: "-0.0", "+0,0" become "0.0", "0,0".
+     */
+    public static String withoutSignOfZero(String pawns) {
+        if (pawns.length() == 4
+                && (pawns.charAt(0) == '-' || pawns.charAt(0) == '+')
+                && pawns.charAt(1) == '0'
+                && pawns.charAt(3) == '0') {
+            return pawns.substring(1);
+        }
+        return pawns;
     }
 
     private String startFen = "";
