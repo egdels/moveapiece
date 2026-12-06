@@ -15,8 +15,9 @@ nächste Mal.
   bis 2400, Fehler inklusive. In der Desktop-App stellst du die Stärke
   mit dem Schieberegler neben dem Brett ein, auch während der Partie.
 - Zum Ziehen tippst oder klickst du eine Figur an und dann ihr Zielfeld.
-  Erreicht ein Bauer die letzte Reihe, fragt die App, welche Figur er
-  wird.
+  Erreicht ein Bauer die letzte Reihe, fragt die App, welche Figur er wird; in der Desktop-App wählt auch
+  eine Taste: der Buchstabe der Figur, wie im Zugverlauf oder
+  englisch, oder Enter für eine Dame.
 - **Zug zurücknehmen** und **Zug wiederherstellen** gehen durch die Züge;
   gegen eine Engine nimmt Zurücknehmen deinen Zug und die Antwort
   zusammen zurück. **Brett drehen** dreht das Brett um.
@@ -60,7 +61,8 @@ nächste Mal.
   Klicken auf ihren Fortschritt unter den Knöpfen bricht sie ab.
 - **Fehler üben** in diesem Bericht stellt jeden deiner Fehler und Patzer
   als Puzzle: die Stellung vor dem letzten Zug des Gegners, dieser Zug,
-  dann findest du einen besseren als deinen. Einer der drei besten Züge
+  dann findest du einen besseren als deinen; ein Fehler im ersten Zug
+  der Partie beginnt in der Ausgangsstellung, mit dir am Zug. Einer der drei besten Züge
   der Engine zählt auch, wenn er höchstens einen halben Bauern schlechter
   ist als der beste, ebenso jeder Zug, der mattsetzt. Gegen Stockfish oder
   Maia werden nur deine eigenen Fehler geübt, in einer Partie zu zweit
@@ -106,7 +108,9 @@ nächste Mal.
   Varianten spielst, wie viele davon. Beides lässt sich dort
   zurücksetzen.
 - Die **Eröffnungsbibliothek** im Menü zeigt jede Eröffnung Zug für Zug,
-  ohne Partie, mit ihren Varianten zur Auswahl.
+  ohne Partie, mit ihren Varianten zur Auswahl. Ihre Suche findet auch die
+  Varianten, nach ihren Namen in der Sprache der App oder auf
+  Englisch, und öffnet die Eröffnung bei der gefundenen Variante.
 
 ## Puzzles
 
@@ -128,8 +132,12 @@ nächste Mal.
   Puzzles zählen am stärksten, so findet die Wertung dein Niveau meist
   nach wenigen Puzzles. Das nächste Puzzle wird nahe deiner Wertung
   ausgesucht; kürzlich gespielte Puzzles kommen nicht so bald wieder.
-  Verlässt du ein Puzzle ungelöst, für eine neue Partie oder ein anderes
-  Puzzle, zählt es als nicht gelöst.
+  Gehst du zum nächsten Puzzle, bevor eines gelöst ist, zählt es als
+  nicht gelöst; die Änderung deiner Wertung bleibt beim nächsten
+  Puzzle zu sehen. Verlässt du ein Puzzle ungelöst für eine Partie
+  oder das Training, zählt es in der Android-App als nicht gelöst; in
+  der Desktop-App wartet es ohne Wertung und kommt wieder, wenn du
+  Puzzles startest.
 - Sind dir die Puzzles trotzdem zu leicht oder zu schwer, stelle sie
   unter Neue Partie **Leichter** oder **Schwerer** als deine Wertung, um
   etwa 300 Punkte; **Normal** ist voreingestellt. Deine Wertung zählt
@@ -182,7 +190,12 @@ nächste Mal.
   mehrere Partien, wählst du eine aus. Die Partie wird mit ihrem letzten
   Zug geladen; Zug zurücknehmen geht durch sie zurück, und du kannst an
   jeder Stelle weiterspielen. Eine Datei, deren Stellung sich nicht
-  spielen lässt, etwa ohne König, wird mit einem Hinweis abgelehnt.
+  spielen lässt, etwa ohne König oder mit mehr Figuren, als eine Partie hervorbringen
+  kann, wird mit einem Hinweis abgelehnt.
+- Züge in langer Notation (e2-e4) und Dateien nur mit Zügen, ohne
+  Kopfzeilen, werden auch gelesen. In der Desktop-App wird eine
+  Partie, deren Kommentar oder Variante nie geschlossen wird, bis
+  dorthin gelesen, und ein Hinweis sagt das.
 
 ## Elektronische Bretter
 
@@ -218,6 +231,9 @@ Pro und Go über Bluetooth.
 
 - MoveAPiece arbeitet komplett offline und sammelt keine Daten; die
   Datenschutzerklärung steht im Menü.
+- Hält Stockfish in der Desktop-App an, wird es von selbst neu
+  gestartet; hält es noch einmal an, versuchen Zug zurücknehmen oder
+  Neue Partie es erneut.
 - Die App ist freie Software unter der GPL. Quellcode, Releases und der
   Issue-Tracker für Fragen und Fehlermeldungen sind unter
   github.com/egdels/moveapiece.

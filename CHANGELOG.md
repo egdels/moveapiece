@@ -10,6 +10,63 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+### Added
+
+- Desktop: a puzzle left unsolved for a game or the trainer waits, unrated,
+  and comes back when you start puzzles again.
+
+- Desktop: in the promotion dialog a key chooses the piece - its letter in
+  the app's language or in English - and Enter takes a queen.
+
+- Desktop: the Opening Library's search finds the variations too, by their
+  names in the app's language or in English, and opens the opening on the
+  variation found.
+
+- Desktop: screen readers describe the board (pieces, last move, a marked
+  move and a king in check), say which move of the history is the current
+  one, and name the strength sliders; the Stockfish slider steps by 50 Elo.
+
+### Changed
+
+- PGN import, in both apps: moves in long notation (e2-e4), files with
+  moves only and comments that begin with a semicolon are read. A comment
+  or variation that is never closed no longer hides the rest of the file:
+  the game is read up to there, and the desktop app says so.
+
+- Practice Mistakes, in both apps: a mistake on the game's very first move
+  is practised too, from the starting position.
+
+- Desktop: skipping a puzzle keeps the change of your rating in sight on
+  the next puzzle.
+
+- Desktop: when Stockfish stops, it is started again by itself; Undo now
+  tries again too, not only New Game.
+
+- Desktop: export suggests a file name in the app's language; the window
+  no longer shrinks below the size its controls need; the Privacy Policy
+  and the Licenses open side by side; long move numbers fit in the move
+  list; the Opening Library's board gives way in a low window; long options
+  in the New Game dialog wrap.
+
+### Fixed
+
+- Positions, in both apps: a position with more pieces than a game can
+  bring about, or with a check no move can give, is refused; very large
+  move counters in a FEN no longer stop Stockfish.
+
+- PGN import, in both apps: a header line inside a comment no longer starts
+  a new game, and the Result header is taken from the moves when it is
+  missing or invalid.
+
+- Engine lines, in both apps: the best moves of a search are handed out
+  only as a whole round of one depth, so hints and the analysis no longer
+  mix scores of different depths.
+
+- Scores that round to zero are written without a sign (0.0, not -0.0).
+
+- Desktop: setting up a position from the board refuses one that cannot be
+  played instead of starting from it.
+
 ## [1.12.0] - 2026-11-29
 
 ### Added

@@ -15,8 +15,9 @@ successiva.
   compresi. Nell’applicazione desktop la forza si imposta con il cursore
   accanto alla scacchiera, anche durante la partita.
 - Per muovere, tocca o fai clic su un pezzo e poi sulla casa di arrivo.
-  Un pedone che raggiunge l’ultima traversa chiede in quale pezzo
-  promuovere.
+  Un pedone che raggiunge l’ultima traversa chiede in quale pezzo promuovere; nell’app desktop sceglie anche un
+  tasto: la lettera del pezzo, come nella cronologia o in inglese,
+  oppure Invio per una donna.
 - **Annulla mossa** e **Ripristina mossa** scorrono le mosse; contro un
   motore, Annulla ritira la tua mossa e la sua risposta insieme. **Ruota
   scacchiera** capovolge la scacchiera.
@@ -61,7 +62,8 @@ successiva.
   avanzamento sotto i pulsanti per interromperla.
 - **Esercitarsi sugli errori** in quel rapporto propone ognuno dei tuoi errori
   ed errori gravi come un problema: la posizione prima dell’ultima mossa
-  dell’avversario, quella mossa, poi trovi una mossa migliore della tua.
+  dell’avversario, quella mossa, poi trovi una mossa migliore della tua; un errore alla prima mossa
+  della partita parte dalla posizione iniziale, con te al tratto.
   Conta anche una delle tre migliori mosse del motore se è a meno di
   mezzo pedone dalla migliore, così come qualsiasi mossa che dà matto.
   Contro Stockfish o Maia si esercitano solo i tuoi errori; in una
@@ -106,7 +108,9 @@ successiva.
   apertura e colore, se la sua linea principale è acquisita o, se giochi
   le varianti, quante di esse lo sono. Entrambi si possono azzerare lì.
 - La **Libreria delle aperture** nel menu mostra ogni apertura mossa per
-  mossa, senza partita, con le sue varianti tra cui scegliere.
+  mossa, senza partita, con le sue varianti tra cui scegliere. La sua ricerca trova anche le
+  varianti, per nome nella lingua dell’app o in inglese, e apre
+  l’apertura sulla variante trovata.
 
 ## Problemi
 
@@ -127,8 +131,12 @@ successiva.
   più difficili contano di più. I primi problemi contano più di tutti,
   così il punteggio di solito trova il tuo livello in pochi problemi. Il
   problema successivo viene scelto vicino al tuo punteggio; i problemi
-  giocati di recente non tornano presto. Lasciare un problema irrisolto,
-  per una nuova partita o un altro problema, conta come non risolto.
+  giocati di recente non tornano presto. Passare al problema successivo prima di averne risolto uno conta
+  come non risolto; la variazione del tuo punteggio resta visibile sul
+  problema successivo. Lasciare un problema irrisolto per una partita
+  o l’allenatore conta come non risolto nell’app Android; nell’app
+  desktop il problema aspetta, senza punteggio, e torna quando riavvii
+  i problemi.
 - Se i problemi restano troppo facili o troppo difficili, impostali
   **Più facile** o **Più difficile** rispetto al tuo punteggio in Nuova
   partita, di circa 300 punti; **Normale** è l’impostazione predefinita.
@@ -182,7 +190,12 @@ successiva.
   contiene più partite, scegline una. La partita viene caricata
   all’ultima mossa; Annulla mossa la ripercorre all’indietro, e puoi
   continuare a giocare da qualsiasi punto. Un file la cui posizione non si
-  può giocare, per esempio senza re, viene rifiutato con una nota.
+  può giocare, per esempio senza re o con più pezzi di quanti una partita possa
+  produrne, viene rifiutato con una nota.
+- Si leggono anche le mosse in notazione lunga (e2-e4) e i file con
+  sole mosse, senza intestazioni. Nell’app desktop, una partita il cui
+  commento o variante non viene mai chiuso è letta fino a quel punto,
+  e una nota lo dice.
 
 ## Scacchiere elettroniche
 
@@ -218,6 +231,8 @@ tramite Bluetooth.
 
 - MoveAPiece funziona completamente offline e non raccoglie dati;
   l’informativa sulla privacy è nel menu.
+- Se Stockfish si ferma nell’app desktop, viene riavviato da solo; se
+  si ferma di nuovo, Annulla mossa o Nuova partita riprova.
 - L’app è software libero sotto licenza GPL. Codice sorgente, versioni e
   il tracker delle segnalazioni per domande e bug sono su
   github.com/egdels/moveapiece.
