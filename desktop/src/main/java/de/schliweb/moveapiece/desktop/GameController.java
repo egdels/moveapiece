@@ -3831,7 +3831,11 @@ final class GameController
      * lost - once the player confirmed it.
      */
     private boolean confirmReplacingGame() {
-        boolean inProgress = !isDrillMode() && game.moveCount() > 0 && !game.isGameOver();
+        // Also a game stepped back to an earlier position: its moves ahead would be lost too.
+        boolean inProgress =
+                !isDrillMode()
+                        && game.totalPlyCount() > 0
+                        && (game.canRedo() || !game.isGameOver());
         if (!inProgress) {
             return true;
         }

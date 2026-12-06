@@ -3474,7 +3474,11 @@ public class MainActivity extends AppCompatActivity
      * player confirmed it.
      */
     private void confirmReplacingGame(Runnable replace) {
-        boolean inProgress = !isDrillMode() && game.moveCount() > 0 && !game.isGameOver();
+        // Also a game stepped back to an earlier position: its moves ahead would be lost too.
+        boolean inProgress =
+                !isDrillMode()
+                        && game.totalPlyCount() > 0
+                        && (game.canRedo() || !game.isGameOver());
         if (!inProgress) {
             replace.run();
             return;
