@@ -124,9 +124,8 @@ the New Game dialog, and the app remembers it for next time.
   you played recently do not come up again soon. Moving on to the next
   puzzle before solving one counts as not solved; the change of your
   rating stays in sight on the next puzzle. Leaving a puzzle unsolved for
-  a game or the trainer counts as not solved in the Android app; in the
-  desktop app the puzzle waits, unrated, and comes back when you start
-  puzzles again.
+  a game or the trainer does not count: the puzzle waits, unrated, and
+  comes back when you start puzzles again, also after a restart.
 - If the puzzles are still too easy or too hard, set them **Easier** or
   **Harder** than your rating in New Game, by about 300 points;
   **Normal** is the default. Your rating counts the same way: a harder
@@ -176,9 +175,8 @@ the New Game dialog, and the app remembers it for next time.
   cannot be played, such as one without a king or with more pieces than
   a game can bring about, is refused with a note.
 - Moves in long notation (e2-e4) and files with moves only, without
-  headers, are read too. In the desktop app, a game whose comment or
-  variation is never closed is read up to that point, and a note says
-  so.
+  headers, are read too. A game whose comment or variation is never
+  closed is read up to that point, and a note says so.
 
 ## Electronic boards
 

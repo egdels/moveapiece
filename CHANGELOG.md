@@ -12,8 +12,9 @@ candidates (`-rc`) and test tags are not listed.
 
 ### Added
 
-- Desktop: a puzzle left unsolved for a game or the trainer waits, unrated,
-  and comes back when you start puzzles again.
+- Puzzles, in both apps: a puzzle left unsolved for a game or the trainer
+  waits, unrated, and comes back when you start puzzles again, also after
+  a restart.
 
 - Desktop: in the promotion dialog a key chooses the piece - its letter in
   the app's language or in English - and Enter takes a queen.
@@ -31,13 +32,13 @@ candidates (`-rc`) and test tags are not listed.
 - PGN import, in both apps: moves in long notation (e2-e4), files with
   moves only and comments that begin with a semicolon are read. A comment
   or variation that is never closed no longer hides the rest of the file:
-  the game is read up to there, and the desktop app says so.
+  the game is read up to there, and the app says so.
 
 - Practice Mistakes, in both apps: a mistake on the game's very first move
   is practised too, from the starting position.
 
-- Desktop: skipping a puzzle keeps the change of your rating in sight on
-  the next puzzle.
+- Puzzles, in both apps: skipping a puzzle keeps the change of your rating
+  in sight on the next puzzle.
 
 - Desktop: when Stockfish stops, it is started again by itself; Undo now
   tries again too, not only New Game.

@@ -131,9 +131,9 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   terug. Ga je naar de volgende puzzel voordat je er een hebt opgelost, dan
   telt die als niet opgelost; de verandering van je rating blijft bij
   de volgende puzzel zichtbaar. Verlaat je een puzzel onopgelost voor
-  een partij of de trainer, dan telt hij in de Android-app als niet
-  opgelost; in de desktop-app wacht hij, zonder rating, en komt terug
-  wanneer je weer puzzels start.
+  een partij of de trainer, dan telt dat niet: hij wacht, zonder
+  rating, en komt terug wanneer je weer puzzels start, ook na een
+  herstart.
 - Zijn de puzzels toch te makkelijk of te moeilijk, zet ze dan in Nieuwe
   partij op **Makkelijker** of **Moeilijker** dan je rating, met ongeveer
   300 punten; **Normaal** is de standaard. Je rating telt op dezelfde
@@ -188,9 +188,9 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   spelen is, bijvoorbeeld zonder koning of met meer stukken dan een partij kan
   opleveren, wordt met een melding geweigerd.
 - Zetten in lange notatie (e2-e4) en bestanden met alleen zetten,
-  zonder koppen, worden ook gelezen. In de desktop-app wordt een
-  partij waarvan een commentaar of variant nooit wordt gesloten tot
-  dat punt gelezen, en een melding zegt dat.
+  zonder koppen, worden ook gelezen. Een partij waarvan een
+  commentaar of variant nooit wordt gesloten, wordt tot dat punt
+  gelezen, en een melding zegt dat.
 
 ## Elektronische borden
 

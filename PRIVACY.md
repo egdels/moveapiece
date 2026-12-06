@@ -28,10 +28,10 @@ app never opens a network connection either.
   storage, on the desktop in the operating system's user preferences.
 - **Puzzles**: your puzzle rating, how many puzzles you have played and
   which ones you played recently, so the next puzzles fit your level and
-  do not repeat soon. In the desktop app also a puzzle you left unsolved
-  for a game or the trainer - which puzzle, how far you got and whether
-  it was already counted -, so it comes back when you start puzzles
-  again; it is deleted then. Stored next to the settings.
+  do not repeat soon. Also a puzzle you left unsolved for a game or
+  the trainer - which puzzle, how far you got and whether it was
+  already counted -, so it comes back when you start puzzles again; it
+  is deleted then. Stored next to the settings.
 - **Opening trainer**: for each opening line you have drilled and the
   colour you had, how many drills in a row (up to three) you played
   without a mistake - or only that you have drilled it -, so the app can

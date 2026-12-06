@@ -134,9 +134,8 @@ successiva.
   giocati di recente non tornano presto. Passare al problema successivo prima di averne risolto uno conta
   come non risolto; la variazione del tuo punteggio resta visibile sul
   problema successivo. Lasciare un problema irrisolto per una partita
-  o l’allenatore conta come non risolto nell’app Android; nell’app
-  desktop il problema aspetta, senza punteggio, e torna quando riavvii
-  i problemi.
+  o l’allenatore non conta: il problema aspetta, senza punteggio, e
+  torna quando riavvii i problemi, anche dopo aver chiuso l’app.
 - Se i problemi restano troppo facili o troppo difficili, impostali
   **Più facile** o **Più difficile** rispetto al tuo punteggio in Nuova
   partita, di circa 300 punti; **Normale** è l’impostazione predefinita.
@@ -193,9 +192,9 @@ successiva.
   può giocare, per esempio senza re o con più pezzi di quanti una partita possa
   produrne, viene rifiutato con una nota.
 - Si leggono anche le mosse in notazione lunga (e2-e4) e i file con
-  sole mosse, senza intestazioni. Nell’app desktop, una partita il cui
-  commento o variante non viene mai chiuso è letta fino a quel punto,
-  e una nota lo dice.
+  sole mosse, senza intestazioni. Una partita il cui commento o
+  variante non viene mai chiuso è letta fino a quel punto, e una nota
+  lo dice.
 
 ## Scacchiere elettroniche
 

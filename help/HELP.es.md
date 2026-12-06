@@ -135,9 +135,8 @@ la próxima vez.
   jugados hace poco no vuelven pronto. Pasar al siguiente ejercicio sin haber resuelto uno cuenta como no
   resuelto; el cambio de tu puntuación sigue a la vista en el
   siguiente ejercicio. Dejar un ejercicio sin resolver por una partida
-  o el entrenador cuenta como no resuelto en la aplicación de Android;
-  en la de escritorio el ejercicio espera, sin puntuar, y vuelve
-  cuando empiezas de nuevo los ejercicios.
+  o el entrenador no cuenta: el ejercicio espera, sin puntuar, y vuelve
+  cuando empiezas de nuevo los ejercicios, también tras reiniciar.
 - Si los ejercicios siguen siendo demasiado fáciles o difíciles,
   ponlos **Más fácil** o **Más difícil** que tu puntuación en Partida
   nueva, en unos 300 puntos; **Normal** es lo predeterminado. Tu
@@ -194,9 +193,9 @@ la próxima vez.
   ejemplo sin rey o con más piezas de las que puede producir una
   partida, se rechaza con una nota.
 - También se leen las jugadas en notación larga (e2-e4) y los archivos
-  solo con jugadas, sin encabezados. En la aplicación de escritorio,
-  una partida cuyo comentario o variante nunca se cierra se lee hasta
-  ese punto, y una nota lo indica.
+  solo con jugadas, sin encabezados. Una partida cuyo comentario o
+  variante nunca se cierra se lee hasta ese punto, y una nota lo
+  indica.
 
 ## Tableros electrónicos
 

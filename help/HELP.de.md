@@ -135,9 +135,8 @@ nächste Mal.
   Gehst du zum nächsten Puzzle, bevor eines gelöst ist, zählt es als
   nicht gelöst; die Änderung deiner Wertung bleibt beim nächsten
   Puzzle zu sehen. Verlässt du ein Puzzle ungelöst für eine Partie
-  oder das Training, zählt es in der Android-App als nicht gelöst; in
-  der Desktop-App wartet es ohne Wertung und kommt wieder, wenn du
-  Puzzles startest.
+  oder das Training, zählt das nicht: Es wartet ohne Wertung und kommt
+  wieder, wenn du Puzzles startest, auch nach einem Neustart.
 - Sind dir die Puzzles trotzdem zu leicht oder zu schwer, stelle sie
   unter Neue Partie **Leichter** oder **Schwerer** als deine Wertung, um
   etwa 300 Punkte; **Normal** ist voreingestellt. Deine Wertung zählt
@@ -193,9 +192,9 @@ nächste Mal.
   spielen lässt, etwa ohne König oder mit mehr Figuren, als eine Partie hervorbringen
   kann, wird mit einem Hinweis abgelehnt.
 - Züge in langer Notation (e2-e4) und Dateien nur mit Zügen, ohne
-  Kopfzeilen, werden auch gelesen. In der Desktop-App wird eine
-  Partie, deren Kommentar oder Variante nie geschlossen wird, bis
-  dorthin gelesen, und ein Hinweis sagt das.
+  Kopfzeilen, werden auch gelesen. Eine Partie, deren Kommentar oder
+  Variante nie geschlossen wird, wird bis dorthin gelesen, und ein
+  Hinweis sagt das.
 
 ## Elektronische Bretter
 
