@@ -94,7 +94,30 @@ public final class PuzzleFlow {
      * @param ply how many moves of the line are played
      * @param failed whether the puzzle was already rated as lost
      */
-    public record Progress(String puzzleId, int ply, boolean failed) {}
+    public record Progress(String puzzleId, int ply, boolean failed) {
+
+        /** "id ply lost", the form a host keeps a puzzle left waiting in; see {@link #fromKey}. */
+        public String toKey() {
+            return puzzleId + " " + ply + " " + failed;
+        }
+
+        /** A progress read back from {@link #toKey}; null for null and anything else. */
+        public static Progress fromKey(String key) {
+            if (key == null) {
+                return null;
+            }
+            String[] parts = key.trim().split(" ");
+            if (parts.length != 3 || parts[0].isEmpty()) {
+                return null;
+            }
+            try {
+                return new Progress(
+                        parts[0], Integer.parseInt(parts[1]), Boolean.parseBoolean(parts[2]));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+    }
 
     /** Before the opening move: long enough to take in the position. */
     public static final long OPENING_MOVE_MS = 900;

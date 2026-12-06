@@ -138,9 +138,9 @@ souvient pour la prochaine fois.
   Passer au problème suivant avant d’en avoir résolu un compte comme
   non résolu ; la variation de votre classement reste visible sur le
   problème suivant. Quitter un problème non résolu pour une partie ou
-  l’entraîneur compte comme non résolu dans l’application Android ;
-  dans l’application de bureau, le problème attend, sans être classé,
-  et revient quand vous relancez les problèmes.
+  l’entraîneur ne compte pas : le problème attend, sans être classé, et
+  revient quand vous relancez les problèmes, même après un
+  redémarrage.
 - Si les problèmes restent trop faciles ou trop difficiles, rendez-les
   **Plus facile** ou **Plus difficile** que votre classement dans
   Nouvelle partie, d’environ 300 points ; **Normal** est la valeur par
@@ -202,9 +202,9 @@ souvient pour la prochaine fois.
   ne peut pas être jouée, par exemple sans roi ou avec plus de pièces qu’une partie ne peut en
   produire, est refusé avec une note.
 - Les coups en notation longue (e2-e4) et les fichiers ne contenant
-  que des coups, sans en-têtes, sont lus aussi. Dans l’application de
-  bureau, une partie dont un commentaire ou une variante n’est jamais
-  fermé est lue jusqu’à ce point, et une note le signale.
+  que des coups, sans en-têtes, sont lus aussi. Une partie dont un
+  commentaire ou une variante n’est jamais fermé est lue jusqu’à ce
+  point, et une note le signale.
 
 ## Échiquiers électroniques
 

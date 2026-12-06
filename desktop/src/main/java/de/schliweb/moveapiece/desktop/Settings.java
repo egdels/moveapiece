@@ -159,7 +159,7 @@ final class Settings {
 
     /** The puzzle left unsolved for another mode, where it was; null if there is none. */
     static PuzzleFlow.Progress getWaitingPuzzle() {
-        return waitingPuzzleFromKey(PREFS.get(KEY_WAITING_PUZZLE, null));
+        return PuzzleFlow.Progress.fromKey(PREFS.get(KEY_WAITING_PUZZLE, null));
     }
 
     /** Keeps {@code progress} as the waiting puzzle; null forgets it. */
@@ -167,29 +167,7 @@ final class Settings {
         if (progress == null || progress.puzzleId() == null) {
             PREFS.remove(KEY_WAITING_PUZZLE);
         } else {
-            PREFS.put(KEY_WAITING_PUZZLE, waitingPuzzleKey(progress));
-        }
-    }
-
-    /** "id ply lost", the form the waiting puzzle is kept in. */
-    static String waitingPuzzleKey(PuzzleFlow.Progress progress) {
-        return progress.puzzleId() + " " + progress.ply() + " " + progress.failed();
-    }
-
-    /** The waiting puzzle read back from {@link #waitingPuzzleKey}; null for anything else. */
-    static PuzzleFlow.Progress waitingPuzzleFromKey(String key) {
-        if (key == null) {
-            return null;
-        }
-        String[] parts = key.trim().split(" ");
-        if (parts.length != 3 || parts[0].isEmpty()) {
-            return null;
-        }
-        try {
-            return new PuzzleFlow.Progress(
-                    parts[0], Integer.parseInt(parts[1]), Boolean.parseBoolean(parts[2]));
-        } catch (NumberFormatException e) {
-            return null;
+            PREFS.put(KEY_WAITING_PUZZLE, progress.toKey());
         }
     }
 

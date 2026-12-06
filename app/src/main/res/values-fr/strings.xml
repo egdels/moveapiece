@@ -68,6 +68,8 @@
     <string name="pgn_import_failed">Impossible de lire le PGN</string>
     <string name="pgn_import_progress">Importation du PGN…</string>
     <string name="pgn_select_game_title">Sélectionner la partie</string>
+    <string name="pgn_read_in_part_title">Partie lue en partie</string>
+    <string name="pgn_read_in_part">La partie n’a pas pu être lue en entier : un commentaire ou une variante n’est pas fermé. Les coups qui précèdent sont sur l’échiquier.</string>
 
     <string name="action_analyze_game">Analyser la partie</string>
     <string name="action_analyzing_format">Analyse en cours… (%1$d/%2$d)</string>

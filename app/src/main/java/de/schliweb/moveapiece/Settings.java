@@ -11,6 +11,7 @@ import de.schliweb.moveapiece.engine.MaiaRatings;
 import de.schliweb.moveapiece.logic.BoardType;
 import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.logic.GameSetup;
+import de.schliweb.moveapiece.puzzle.PuzzleFlow;
 import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.puzzle.RecentPuzzles;
 import de.schliweb.moveapiece.training.TrainingProgress;
@@ -38,6 +39,7 @@ final class Settings {
     private static final String KEY_LAST_PUZZLE_DIFFICULTY = "lastPuzzleDifficulty";
     private static final String KEY_PUZZLE_RATING = "puzzleRating";
     private static final String KEY_RECENT_PUZZLES = "recentPuzzles";
+    private static final String KEY_WAITING_PUZZLE = "waitingPuzzle";
     private static final String KEY_TRAINING_PROGRESS = "trainingProgress";
     private static final int DEFAULT_MAIA_RATING = 1500;
 
@@ -152,6 +154,20 @@ final class Settings {
 
     void setRecentPuzzles(RecentPuzzles recent) {
         prefs.edit().putString(KEY_RECENT_PUZZLES, recent.toKey()).apply();
+    }
+
+    /** The puzzle left unsolved for another mode, where it was; null if there is none. */
+    PuzzleFlow.Progress getWaitingPuzzle() {
+        return PuzzleFlow.Progress.fromKey(prefs.getString(KEY_WAITING_PUZZLE, null));
+    }
+
+    /** Keeps {@code progress} as the waiting puzzle; null forgets it. */
+    void setWaitingPuzzle(PuzzleFlow.Progress progress) {
+        if (progress == null || progress.puzzleId() == null) {
+            prefs.edit().remove(KEY_WAITING_PUZZLE).apply();
+        } else {
+            prefs.edit().putString(KEY_WAITING_PUZZLE, progress.toKey()).apply();
+        }
     }
 
     // ---- The game in progress ---------------------------------------------------------------
