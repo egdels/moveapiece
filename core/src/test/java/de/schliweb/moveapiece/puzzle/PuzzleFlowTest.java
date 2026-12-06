@@ -574,4 +574,14 @@ public class PuzzleFlowTest {
         flow.onUserMove("e4d5");
         assertTrue(flow.isConfirmingCorrectMove());
     }
+
+    @Test
+    public void progress_isKeptAsAKeyAndReadBack() {
+        PuzzleFlow.Progress progress = new PuzzleFlow.Progress("00sHx", 3, true);
+        assertEquals(progress, PuzzleFlow.Progress.fromKey(progress.toKey()));
+        assertNull(PuzzleFlow.Progress.fromKey(null));
+        assertNull(PuzzleFlow.Progress.fromKey(""));
+        assertNull(PuzzleFlow.Progress.fromKey("00sHx three false"));
+        assertNull(PuzzleFlow.Progress.fromKey("00sHx"));
+    }
 }

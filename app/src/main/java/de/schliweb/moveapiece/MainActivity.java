@@ -3725,6 +3725,21 @@ public class MainActivity extends AppCompatActivity
         scrollMoveHistoryToEnd = true;
         refreshBoard();
         syncPegasusPosition();
+        if (imported.pgnReadInPart()) {
+            // A comment or variation left open: the moves after it are not on the board.
+            showPgnReadInPartDialog();
+        }
+    }
+
+    /** Says that an imported game was read only up to an unclosed comment or variation. */
+    private void showPgnReadInPartDialog() {
+        currentDialog =
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.pgn_read_in_part_title)
+                        .setMessage(R.string.pgn_read_in_part)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+        reopenOnRotation(currentDialog, this::showPgnReadInPartDialog);
     }
 
     private void maybeTriggerEngineMove() {
@@ -4098,7 +4113,31 @@ public class MainActivity extends AppCompatActivity
         if (engineReady) {
             engine.newGame();
         }
-        nextPuzzle();
+        if (!resumeWaitingPuzzle()) {
+            nextPuzzle();
+        }
+    }
+
+    /**
+     * Puts back the puzzle left unsolved for another mode ({@link #stopPuzzles}), where it was and
+     * still unrated; false if there is none (or it is no longer in the set).
+     */
+    private boolean resumeWaitingPuzzle() {
+        PuzzleFlow.Progress waiting = settings.getWaitingPuzzle();
+        if (waiting == null) {
+            return false;
+        }
+        settings.setWaitingPuzzle(null);
+        PuzzleRepository repository = puzzleRepository();
+        Puzzle puzzle = repository == null ? null : repository.byId(waiting.puzzleId());
+        if (puzzle == null) {
+            return false;
+        }
+        cancelNextPuzzle();
+        puzzleSession.puzzleStarted();
+        prepareBoardForPuzzle(puzzle);
+        scrollMoveHistoryToEnd = true;
+        return puzzleFlow.resume(puzzle, waiting.ply(), waiting.failed());
     }
 
     /**
@@ -4107,11 +4146,15 @@ public class MainActivity extends AppCompatActivity
      */
     private void nextPuzzle() {
         cancelNextPuzzle();
-        puzzleFlow.abandon(); // a puzzle left unsolved counts as lost (never while practising)
         if (puzzleSession.isPractising()) {
+            puzzleFlow.abandon(); // a practised mistake is never rated
             nextMistake();
             return;
         }
+        // A puzzle skipped unsolved counts as lost; the change of the rating that brings stays in
+        // sight on the next puzzle's line, the change of a finished one does not.
+        puzzleSession.puzzleStarted();
+        puzzleFlow.abandon();
         PuzzleRepository repository = puzzleRepository();
         Puzzle puzzle =
                 repository == null
@@ -4123,13 +4166,23 @@ public class MainActivity extends AppCompatActivity
         if (puzzle == null) {
             return;
         }
-        setUpPuzzle(puzzle);
+        prepareBoardForPuzzle(puzzle);
+        puzzleFlow.start(puzzle); // sets the position up, refreshes, schedules the first move
     }
 
     /** Puts {@code puzzle} on the board and lets its flow begin; safe before bindViews. */
     private void setUpPuzzle(Puzzle puzzle) {
-        searchFlow.abandonPendingSearches();
         puzzleSession.puzzleStarted();
+        prepareBoardForPuzzle(puzzle);
+        puzzleFlow.start(puzzle); // sets the position up, refreshes, schedules the first move
+    }
+
+    /**
+     * The board turned to the side {@code puzzle} is played with, nothing marked on it; safe before
+     * bindViews.
+     */
+    private void prepareBoardForPuzzle(Puzzle puzzle) {
+        searchFlow.abandonPendingSearches();
         puzzleHintSquare = null;
         setBoardFlipped(puzzle.humanSide() == Side.BLACK);
         setLastMove(null, null);
@@ -4137,15 +4190,22 @@ public class MainActivity extends AppCompatActivity
             binding.boardView.setTrainingHint(null, null);
             binding.boardView.clearSelection();
         }
-        puzzleFlow.start(puzzle); // sets the position up, refreshes, schedules the first move
     }
 
     /**
-     * Leaves puzzles for another mode or a PGN import; a puzzle left unsolved counts as lost (see
-     * {@link PuzzleFlow#abandon()}).
+     * Leaves puzzles for another mode or a PGN import. A puzzle left unsolved waits, unrated, as
+     * after closing the app: the next start of puzzles puts it back ({@link #resumeWaitingPuzzle}),
+     * also after a restart.
      */
     private void stopPuzzles() {
         cancelNextPuzzle();
+        if (!puzzleSession.isPractising()) {
+            PuzzleFlow.Progress progress = puzzleFlow.progress();
+            if (progress != null) {
+                settings.setWaitingPuzzle(progress);
+                puzzleFlow.stop();
+            }
+        }
         puzzleFlow.abandon();
         puzzleSession
                 .leave(); // leaving practice this way drops its game: something else was chosen

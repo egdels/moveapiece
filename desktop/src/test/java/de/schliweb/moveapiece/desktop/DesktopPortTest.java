@@ -6,13 +6,11 @@
 package de.schliweb.moveapiece.desktop;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Square;
-import de.schliweb.moveapiece.puzzle.PuzzleFlow;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
 import de.schliweb.moveapiece.training.OpeningSearch;
@@ -20,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.Test;
 
-/** The board's spoken description, the library's search names and the waiting puzzle's key. */
+/** The board's spoken description and the library's search names. */
 public class DesktopPortTest {
 
     private static Piece[] pieces(String fen) {
@@ -71,14 +69,5 @@ public class DesktopPortTest {
         // English names are found whatever the app's language.
         List<OpeningLine> english = OpeningSearch.library(openings, names::get, "English Attack");
         assertTrue(english.stream().anyMatch(line -> line.id().startsWith("sicilian_najdorf:")));
-    }
-
-    @Test
-    public void waitingPuzzle_isKeptAndReadBack() {
-        PuzzleFlow.Progress progress = new PuzzleFlow.Progress("00sHx", 3, true);
-        assertEquals(progress, Settings.waitingPuzzleFromKey(Settings.waitingPuzzleKey(progress)));
-        assertNull(Settings.waitingPuzzleFromKey(null));
-        assertNull(Settings.waitingPuzzleFromKey("00sHx three false"));
-        assertNull(Settings.waitingPuzzleFromKey("00sHx"));
     }
 }

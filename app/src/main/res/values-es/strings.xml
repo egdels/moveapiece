@@ -68,6 +68,8 @@
     <string name="pgn_import_failed">No se pudo leer el PGN</string>
     <string name="pgn_import_progress">Importando PGN…</string>
     <string name="pgn_select_game_title">Seleccionar partida</string>
+    <string name="pgn_read_in_part_title">Partida leída en parte</string>
+    <string name="pgn_read_in_part">La partida no se pudo leer entera: un comentario o una variante no está cerrado. Las jugadas anteriores están en el tablero.</string>
 
     <string name="action_analyze_game">Analizar partida</string>
     <string name="action_analyzing_format">Analizando… (%1$d/%2$d)</string>

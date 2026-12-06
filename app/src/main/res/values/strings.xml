@@ -72,6 +72,8 @@
     <string name="pgn_import_failed">Could not read PGN</string>
     <string name="pgn_import_progress">Importing PGN…</string>
     <string name="pgn_select_game_title">Select Game</string>
+    <string name="pgn_read_in_part_title">Game Read in Part</string>
+    <string name="pgn_read_in_part">The game could not be read in full: a comment or variation is not closed. The moves before it are on the board.</string>
 
     <string name="action_analyze_game">Analyze Game</string>
     <string name="action_analyzing_format">Analyzing… (%1$d/%2$d)</string>

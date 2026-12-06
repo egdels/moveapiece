@@ -68,6 +68,8 @@
     <string name="pgn_import_failed">PGN konnte nicht gelesen werden</string>
     <string name="pgn_import_progress">PGN wird importiert…</string>
     <string name="pgn_select_game_title">Partie auswählen</string>
+    <string name="pgn_read_in_part_title">Partie teilweise gelesen</string>
+    <string name="pgn_read_in_part">Die Partie konnte nicht ganz gelesen werden: Ein Kommentar oder eine Variante ist nicht geschlossen. Die Züge davor stehen auf dem Brett.</string>
 
     <string name="action_analyze_game">Partie analysieren</string>
     <string name="action_analyzing_format">Analysiere… (%1$d/%2$d)</string>

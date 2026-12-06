@@ -68,6 +68,8 @@
     <string name="pgn_import_failed">PGN kon niet worden gelezen</string>
     <string name="pgn_import_progress">PGN wordt geïmporteerd…</string>
     <string name="pgn_select_game_title">Partij selecteren</string>
+    <string name="pgn_read_in_part_title">Partij deels gelezen</string>
+    <string name="pgn_read_in_part">De partij kon niet helemaal worden gelezen: een commentaar of variant is niet gesloten. De zetten daarvoor staan op het bord.</string>
 
     <string name="action_analyze_game">Partij analyseren</string>
     <string name="action_analyzing_format">Analyseren… (%1$d/%2$d)</string>
