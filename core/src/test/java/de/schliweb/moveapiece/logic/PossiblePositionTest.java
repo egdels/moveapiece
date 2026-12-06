@@ -115,4 +115,33 @@ public class PossiblePositionTest {
         }
         throw new AssertionError("an impossible double check was loaded");
     }
+
+    @Test
+    public void anEnPassantSquareNoDoubleStepCanHaveLeftIsDropped() {
+        ChessGame game = new ChessGame();
+        game.loadFen("4k3/p7/8/8/8/8/P7/4K3 w - e6 0 1");
+        assertEquals("4k3/p7/8/8/8/8/P7/4K3 w - - 0 1", game.startFen());
+
+        game.loadFen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2");
+        assertEquals("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2", game.startFen());
+
+        game.loadFen("4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 2");
+        assertEquals("4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 2", game.startFen());
+
+        // On the wrong rank for the side to move, or with a piece behind it.
+        game.loadFen("4k3/8/8/8/3Pp3/8/8/4K3 w - d3 0 2");
+        assertEquals("4k3/8/8/8/3Pp3/8/8/4K3 w - - 0 2", game.startFen());
+        game.loadFen("4k3/3n4/8/3pP3/8/8/8/4K3 w - d6 0 2");
+        assertEquals("4k3/3n4/8/3pP3/8/8/8/4K3 w - - 0 2", game.startFen());
+    }
+
+    @Test
+    public void aTextThatIsNoFenIsToldApartFromAnImpossiblePosition() {
+        assertFalse(ChessGame.isReadableFen("this is not a fen"));
+        assertFalse(ChessGame.isReadableFen("4k3/8/8/8/8/8/8 w - - 0 1"));
+        assertFalse(ChessGame.isReadableFen("4k3/8/8/8/8/8/8/4K3 x - - 0 1"));
+        assertFalse(ChessGame.isReadableFen("4k3/8/8/8/8/8/8/4K2X w - - 0 1"));
+        assertTrue(ChessGame.isReadableFen("8/8/8/8/8/8/8/8 w - - 0 1"));
+        assertFalse(ChessGame.isPlayable("8/8/8/8/8/8/8/8 w - - 0 1"));
+    }
 }

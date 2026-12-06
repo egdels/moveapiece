@@ -40,4 +40,5 @@
     <string name="status_puzzle_you_play_black">Puzzle: Du spielst Schwarz</string>
     <string name="puzzle_counts_as_lost">zählt als verloren</string>
     <string name="pgn_position_invalid">Die Startstellung der Partie ist nicht spielbar (Könige, Bauern oder Schach)</string>
+    <string name="pgn_fen_unreadable">Die Startstellung der Partie (FEN) ist nicht lesbar</string>
 </resources>

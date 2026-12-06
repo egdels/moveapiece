@@ -40,4 +40,5 @@
     <string name="status_puzzle_you_play_black">Puzzle: you play Black</string>
     <string name="puzzle_counts_as_lost">counts as lost</string>
     <string name="pgn_position_invalid">The game\'s starting position cannot be played (kings, pawns or check)</string>
+    <string name="pgn_fen_unreadable">The game\'s starting position (FEN) cannot be read</string>
 </resources>

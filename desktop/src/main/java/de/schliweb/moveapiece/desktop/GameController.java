@@ -3865,6 +3865,9 @@ final class GameController
     private static String pgnFailureMessage(String pgn) {
         Matcher fen = FEN_TAG.matcher(pgn);
         if (fen.find()) {
+            if (!ChessGame.isReadableFen(fen.group(1).trim())) {
+                return Messages.get("pgn_fen_unreadable");
+            }
             try {
                 if (!ChessGame.isPlayable(fen.group(1).trim(), CHESS960_TAG.matcher(pgn).find())) {
                     return Messages.get("pgn_position_invalid");
@@ -3885,8 +3888,9 @@ final class GameController
 
     private void showPgnGameSelectionDialog(List<String> games) {
         List<PgnGameOption> options = new ArrayList<>();
+        List<String> labels = PgnGames.summarizeAll(games);
         for (int i = 0; i < games.size(); i++) {
-            options.add(new PgnGameOption(i, PgnGames.summarize(games.get(i))));
+            options.add(new PgnGameOption(i, labels.get(i)));
         }
         ChoiceDialog<PgnGameOption> dialog = new ChoiceDialog<>(options.get(0), options);
         dialog.initOwner(stage);

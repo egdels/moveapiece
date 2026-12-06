@@ -45,8 +45,62 @@ public class PgnGamesTest {
     }
 
     @Test
-    public void summarize_missingTags_fallsBackToPlaceholders() {
-        assertEquals("? – ?", PgnGames.summarize("1. e4 e5 *\n"));
+    public void summarize_noPlayers_givesTheFirstMovesAndTheResult() {
+        assertEquals("1. e4 e5 *", PgnGames.summarize("1. e4 e5 *\n"));
+        assertEquals(
+                "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 … 1-0",
+                PgnGames.summarize("1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 1-0\n"));
+        assertEquals(
+                "5... Kd7 6. Kf2",
+                PgnGames.summarize("[FEN \"4k3/8/8/8/8/8/8/4K3 b - - 0 5\"]\n\nKd7 Kf2\n"));
+        assertEquals("? – ?", PgnGames.summarize("[Event \"Only tags\"]\n"));
+    }
+
+    @Test
+    public void summarize_readsOnlyTheHeaderNotTagsQuotedInAComment() {
+        String game =
+                "[White \"Alice\"]\n[Black \"Bob\"]\n\n1. e4 e5 {quoting:\n\n[Event \"Fake\"]\n"
+                        + "[White \"Mallory\"]\n[Black \"Eve\"]\n\n1. d4 d5 } 2. Nf3 *\n";
+        assertEquals("Alice – Bob", PgnGames.summarize(game));
+    }
+
+    @Test
+    public void summarizeAll_tellsGamesThatReadTheSameApart() {
+        assertEquals(
+                List.of("1. e4 e5 1-0 [1]", "1. d4 d5 0-1", "1. e4 e5 1-0 [3]"),
+                PgnGames.summarizeAll(
+                        List.of("1. e4 e5 1-0\n", "1. d4 d5 0-1\n", "1. e4 e5 1-0\n")));
+    }
+
+    @Test
+    public void splitGames_movesOnly_aSecondGameOnTheSameLineIsSplitOff() {
+        List<String> games = PgnGames.splitGames("1. e4 e5 2. Nf3 Nc6 1-0 1. d4 d5 2. c4 0-1\n");
+        assertEquals(2, games.size());
+        assertEquals("1. d4 d5 2. c4 0-1", PgnGames.summarize(games.get(1)));
+    }
+
+    @Test
+    public void splitGames_movesOnly_aCommentAfterTheResultStaysWithItsGame() {
+        List<String> games =
+                PgnGames.splitGames("1. e4 e5 1-0 {White resigned?}\n\n1. d4 d5 0-1\n");
+        assertEquals(2, games.size());
+        assertTrue(games.get(0).contains("resigned"));
+    }
+
+    @Test
+    public void splitGames_movesOnly_aCommentNeverClosedDoesNotSwallowTheNextGame() {
+        List<String> games =
+                PgnGames.splitGames("1. e4 e5 { never closed 2. Nf3 1-0\n\n1. d4 d5 0-1\n");
+        assertEquals(2, games.size());
+        assertEquals("1. d4 d5 0-1", PgnGames.summarize(games.get(1)));
+    }
+
+    @Test
+    public void splitGames_movesOnly_aCommentWithABlankLineClosedLaterStaysOneGame() {
+        List<String> games =
+                PgnGames.splitGames("1. e4 e5 { a long\n\ncomment } 2. Nf3 1-0\n\n1. d4 d5 0-1\n");
+        assertEquals(2, games.size());
+        assertTrue(games.get(0).contains("Nf3"));
     }
 
     @Test

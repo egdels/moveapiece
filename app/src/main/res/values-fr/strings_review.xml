@@ -40,4 +40,5 @@
     <string name="status_puzzle_you_play_black">Problème : vous jouez les Noirs</string>
     <string name="puzzle_counts_as_lost">compte comme perdu</string>
     <string name="pgn_position_invalid">La position de départ de la partie n’est pas jouable (rois, pions ou échec)</string>
+    <string name="pgn_fen_unreadable">La position de départ de la partie (FEN) est illisible</string>
 </resources>

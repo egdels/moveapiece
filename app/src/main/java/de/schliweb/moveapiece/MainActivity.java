@@ -3604,10 +3604,8 @@ public class MainActivity extends AppCompatActivity
                                         });
                             } else {
                                 // The labels of a long list take a while as well.
-                                String[] labels = new String[games.size()];
-                                for (int i = 0; i < games.size(); i++) {
-                                    labels[i] = PgnGames.summarize(games.get(i));
-                                }
+                                String[] labels =
+                                        PgnGames.summarizeAll(games).toArray(new String[0]);
                                 runOnUiThread(
                                         () -> {
                                             pgnImportRunning = false;
@@ -3676,6 +3674,9 @@ public class MainActivity extends AppCompatActivity
     private static int pgnFailureMessage(String pgn) {
         java.util.regex.Matcher fen = FEN_TAG.matcher(pgn);
         if (fen.find()) {
+            if (!ChessGame.isReadableFen(fen.group(1).trim())) {
+                return R.string.pgn_fen_unreadable;
+            }
             try {
                 if (!ChessGame.isPlayable(fen.group(1).trim())) {
                     return R.string.pgn_position_invalid;

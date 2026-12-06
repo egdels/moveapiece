@@ -547,6 +547,9 @@ public class ChessGame {
      * kept as {@link #startFen()} then has them dropped too): no castle is offered with a piece
      * that is not there.
      *
+     * <p>An en-passant square no pawn can have passed (no pawn of the side that moved last in front
+     * of it, or a piece on it or behind it) is dropped as well.
+     *
      * <p>The move counters are held in the range Stockfish accepts ({@link #withCountersInRange}):
      * a FEN with a huge or negative counter loads, with the counter at its limit.
      *
@@ -557,7 +560,7 @@ public class ChessGame {
         Board probe = new Board();
         String usable;
         try {
-            usable = withPossibleCastlingRights(withCountersInRange(fen), chess960);
+            usable = usableFen(fen, chess960);
             probe.loadFromFen(usable, chess960);
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("Unreadable FEN: " + fen, e);
@@ -590,8 +593,7 @@ public class ChessGame {
     public static boolean isPlayable(String fen, boolean chess960) {
         try {
             Board probe = new Board();
-            probe.loadFromFen(
-                    withPossibleCastlingRights(withCountersInRange(fen), chess960), chess960);
+            probe.loadFromFen(usableFen(fen, chess960), chess960);
             return unplayableReason(probe) == null;
         } catch (RuntimeException e) {
             return false;
@@ -624,6 +626,97 @@ public class ChessGame {
             return "a check no move can give";
         }
         return null;
+    }
+
+    /**
+     * {@code fen} as it is loaded: counters in range, castling rights and an en-passant square only
+     * where the pieces allow them.
+     */
+    static String usableFen(String fen, boolean chess960) {
+        return withPossibleEnPassant(
+                withPossibleCastlingRights(withCountersInRange(fen), chess960));
+    }
+
+    /**
+     * Whether {@code fen} reads as a FEN at all: eight ranks of eight squares with known piece
+     * letters, and the side to move as "w" or "b". Says nothing about whether the position can be
+     * played from ({@link #isPlayable}); a text that fails here is no position, not an impossible
+     * one.
+     */
+    public static boolean isReadableFen(String fen) {
+        if (fen == null) {
+            return false;
+        }
+        String[] fields = fen.trim().split("\\s+");
+        if (fields.length < 2 || !(fields[1].equals("w") || fields[1].equals("b"))) {
+            return false;
+        }
+        String[] ranks = fields[0].split("/", -1);
+        if (ranks.length != 8) {
+            return false;
+        }
+        for (String rank : ranks) {
+            int files = 0;
+            for (int k = 0; k < rank.length(); k++) {
+                char c = rank.charAt(k);
+                if (c >= '1' && c <= '8') {
+                    files += c - '0';
+                } else if ("pnbrqkPNBRQK".indexOf(c) >= 0) {
+                    files++;
+                } else {
+                    return false;
+                }
+            }
+            if (files != 8) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * {@code fen} without an en-passant square that no double step can have left: with White to
+     * move it must be on the sixth rank, empty, with the square behind it empty and a black pawn in
+     * front of it (and mirrored for Black). Returned unchanged when the square holds or none is
+     * given.
+     */
+    static String withPossibleEnPassant(String fen) {
+        if (fen == null) {
+            return null;
+        }
+        String[] fields = fen.trim().split("\\s+");
+        if (fields.length < 4 || fields[3].equals("-")) {
+            return fen;
+        }
+        if (enPassantHolds(fields)) {
+            return fen;
+        }
+        fields[3] = "-";
+        return String.join(" ", fields);
+    }
+
+    private static boolean enPassantHolds(String[] fields) {
+        String square = fields[3];
+        if (square.length() != 2) {
+            return false;
+        }
+        int file = square.charAt(0) - 'a';
+        int rank = square.charAt(1) - '1';
+        boolean whiteToMove = fields[1].equals("w");
+        if (file < 0 || file > 7 || rank != (whiteToMove ? 5 : 2)) {
+            return false;
+        }
+        Piece[][] squares;
+        try {
+            squares = placement(fields[0]);
+        } catch (RuntimeException e) {
+            return true; // left for the FEN reader to refuse
+        }
+        int step = whiteToMove ? -1 : 1; // from the square towards the pawn that passed it
+        Piece passed = whiteToMove ? Piece.BLACK_PAWN : Piece.WHITE_PAWN;
+        return squares[rank][file] == Piece.NONE
+                && squares[rank - step][file] == Piece.NONE
+                && squares[rank + step][file] == passed;
     }
 
     /** Light squares of the board (h1 is light), for telling bishops apart. */
@@ -1203,7 +1296,7 @@ public class ChessGame {
      * Puts the tag pairs of a game's header into {@code tags} and returns the movetext after it.
      * Text before the first tag is left out; a game without tags is all movetext.
      */
-    private static String headerAndMovetext(String gameText, Map<String, String> tags) {
+    static String headerAndMovetext(String gameText, Map<String, String> tags) {
         String[] lines = gameText.split("\n", -1);
         int first = -1;
         for (int i = 0; i < lines.length; i++) {

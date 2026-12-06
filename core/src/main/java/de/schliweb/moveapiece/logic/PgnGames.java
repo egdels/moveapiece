@@ -6,9 +6,10 @@
 package de.schliweb.moveapiece.logic;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Map;
 
 /**
  * Lightweight, chesslib-free scan of a PGN text's game boundaries and header tags - used only to
@@ -17,8 +18,6 @@ import java.util.regex.Pattern;
  * authoritative parse of whichever single block is ultimately picked).
  */
 public final class PgnGames {
-
-    private static final Pattern TAG = Pattern.compile("\\[(\\w+)\\s+\"([^\"]*)\"]");
 
     private PgnGames() {}
 
@@ -115,17 +114,48 @@ public final class PgnGames {
         return true;
     }
 
-    /** A file of moves only, split after each result token outside comments and variations. */
+    /**
+     * A file of moves only, split after each result token outside comments and variations - also in
+     * the middle of a line, when moves follow the result on it. A comment after the result on its
+     * line stays with that game. A comment left open that is never closed ends its game at the next
+     * blank line, so that it cannot swallow the games after it.
+     */
     private static List<String> splitAtResults(String[] lines) {
         List<String> blocks = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         Lexer lexer = new Lexer();
-        for (String line : lines) {
-            current.append(line).append('\n');
-            if (!line.startsWith("%") && lexer.read(line, true)) {
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            if (line.startsWith("%")) {
+                current.append(line).append('\n');
+                continue;
+            }
+            if (lexer.inComment && line.isBlank() && neverClosed(lines, i + 1)) {
+                if (!current.toString().isBlank()) {
+                    blocks.add(current.toString());
+                    current.setLength(0);
+                }
+                lexer = new Lexer();
+                continue;
+            }
+            int pos = 0;
+            while (true) {
+                int end = lexer.readToResult(line, pos);
+                if (end < 0) {
+                    current.append(line, pos, line.length()).append('\n');
+                    break;
+                }
+                String rest = line.substring(end);
+                boolean nextGame = new Lexer().hasToken(rest);
+                current.append(nextGame ? line.substring(pos, end) : line.substring(pos))
+                        .append('\n');
                 blocks.add(current.toString());
                 current.setLength(0);
                 lexer = new Lexer();
+                if (!nextGame) {
+                    break;
+                }
+                pos = end;
             }
         }
         if (blocks.isEmpty()) {
@@ -135,6 +165,26 @@ public final class PgnGames {
             blocks.add(current.toString());
         }
         return blocks;
+    }
+
+    /**
+     * Whether a comment open before {@code lines[from]} is never closed: the text from there to the
+     * end closes no brace it did not open.
+     */
+    private static boolean neverClosed(String[] lines, int from) {
+        Lexer lexer = new Lexer();
+        boolean text = false;
+        for (int i = from; i < lines.length; i++) {
+            String line = lines[i];
+            if (line.startsWith("%")) {
+                continue;
+            }
+            text |= !line.isBlank();
+            if (lexer.read(line)) {
+                return false;
+            }
+        }
+        return text;
     }
 
     /**
@@ -167,12 +217,12 @@ public final class PgnGames {
         }
 
         /**
-         * With {@code results}: reads a line and tells whether a result token outside comments and
-         * variations ends a game in it (the rest of the line then belongs to that game too).
+         * Reads {@code line} from {@code from} up to the end of the first result token outside
+         * comments and variations, and returns the index right after it; -1 if the line holds none
+         * (it is then read to its end).
          */
-        boolean read(String line, boolean results) {
-            int k = 0;
-            boolean ended = false;
+        int readToResult(String line, int from) {
+            int k = from;
             while (k < line.length()) {
                 char c = line.charAt(k);
                 if (inComment) {
@@ -182,7 +232,7 @@ public final class PgnGames {
                     inComment = true;
                     k++;
                 } else if (c == ';') {
-                    break;
+                    return -1;
                 } else if (c == '(') {
                     depth++;
                     k++;
@@ -192,46 +242,129 @@ public final class PgnGames {
                 } else if (Character.isWhitespace(c) || c == '}') {
                     k++;
                 } else {
-                    int end = k;
-                    while (end < line.length()
-                            && "{}();".indexOf(line.charAt(end)) < 0
-                            && !Character.isWhitespace(line.charAt(end))) {
-                        end++;
-                    }
-                    if (results && depth == 0 && PgnMovetext.isResult(line.substring(k, end))) {
-                        ended = true;
+                    int end = tokenEnd(line, k);
+                    if (depth == 0 && PgnMovetext.isResult(line.substring(k, end))) {
+                        return end;
                     }
                     k = end;
                 }
             }
-            return ended;
+            return -1;
+        }
+
+        /** Whether {@code text} holds anything outside comments: a move, a number, a result. */
+        boolean hasToken(String text) {
+            for (int k = 0; k < text.length(); k++) {
+                char c = text.charAt(k);
+                if (inComment) {
+                    inComment = c != '}';
+                } else if (c == '{') {
+                    inComment = true;
+                } else if (c == ';') {
+                    return false;
+                } else if (!Character.isWhitespace(c) && "}()".indexOf(c) < 0) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static int tokenEnd(String line, int k) {
+            int end = k;
+            while (end < line.length()
+                    && "{}();".indexOf(line.charAt(end)) < 0
+                    && !Character.isWhitespace(line.charAt(end))) {
+                end++;
+            }
+            return end;
         }
     }
 
-    /** "White – Black (Date)" summary from a single game block's header tags, for a picker list. */
+    /** How many of a game's first moves a summary of a game without players shows. */
+    private static final int SUMMARY_PLIES = 6;
+
+    /**
+     * "White – Black (Date)" summary from a single game block's header tags, for a picker list.
+     * Only the header counts, not a tag quoted in a comment. A game that names neither player is
+     * summed up by its first moves and its result instead ("1. e4 e5 2. Nf3 … 1-0"), so that the
+     * games of a file of moves only can be told apart.
+     */
     public static String summarize(String gameBlock) {
-        String white = "?";
-        String black = "?";
-        String date = null;
-        Matcher m = TAG.matcher(gameBlock);
-        while (m.find()) {
-            switch (m.group(1)) {
-                case "White":
-                    white = m.group(2);
-                    break;
-                case "Black":
-                    black = m.group(2);
-                    break;
-                case "Date":
-                    date = m.group(2);
-                    break;
-                default:
-                    break;
+        Map<String, String> tags = new LinkedHashMap<>();
+        String movetext = ChessGame.headerAndMovetext(PgnText.normalizeLineEnds(gameBlock), tags);
+        String white = nonEmpty(tags.get("White"));
+        String black = nonEmpty(tags.get("Black"));
+        String date = tags.get("Date");
+        if (white == null && black == null) {
+            String moves = firstMoves(movetext, tags.get("FEN"));
+            if (moves != null) {
+                return moves;
             }
         }
-        String summary = white + " – " + black;
+        String summary = (white == null ? "?" : white) + " – " + (black == null ? "?" : black);
         return date != null && !date.isEmpty() && !date.equals("????.??.??")
                 ? summary + " (" + date + ")"
                 : summary;
+    }
+
+    /**
+     * {@link #summarize} of every game of a file, for its pick list; two games that would read the
+     * same get their place in the file added ("[2]"), so that no two entries look alike.
+     */
+    public static List<String> summarizeAll(List<String> games) {
+        List<String> labels = new ArrayList<>(games.size());
+        Map<String, Integer> seen = new HashMap<>();
+        for (String game : games) {
+            String label = summarize(game);
+            labels.add(label);
+            seen.merge(label, 1, Integer::sum);
+        }
+        for (int i = 0; i < labels.size(); i++) {
+            if (seen.get(labels.get(i)) > 1) {
+                labels.set(i, labels.get(i) + " [" + (i + 1) + "]");
+            }
+        }
+        return labels;
+    }
+
+    private static String nonEmpty(String value) {
+        return value == null || value.isBlank() || value.trim().equals("?") ? null : value.trim();
+    }
+
+    /** The first moves of a movetext with move numbers, and its result; null without moves. */
+    private static String firstMoves(String movetext, String fen) {
+        PgnMovetext.Read read = PgnMovetext.read(movetext);
+        if (read.moves().isEmpty()) {
+            return null;
+        }
+        int ply = 0;
+        if (fen != null) {
+            String[] fields = fen.trim().split("\\s+");
+            int fullMove = 1;
+            if (fields.length > 5 && fields[5].matches("\\d{1,6}")) {
+                fullMove = Math.max(1, Integer.parseInt(fields[5]));
+            }
+            ply = (fullMove - 1) * 2 + (fields.length > 1 && fields[1].equals("b") ? 1 : 0);
+        }
+        StringBuilder text = new StringBuilder();
+        int shown = Math.min(SUMMARY_PLIES, read.moves().size());
+        for (int i = 0; i < shown; i++, ply++) {
+            if (i > 0) {
+                text.append(' ');
+            }
+            if (ply % 2 == 0) {
+                text.append(ply / 2 + 1).append(". ");
+            } else if (i == 0) {
+                text.append(ply / 2 + 1).append("... ");
+            }
+            text.append(read.moves().get(i));
+        }
+        if (read.moves().size() > shown) {
+            text.append(" …");
+        }
+        if (read.result() != null) {
+            text.append(' ').append(read.result());
+        }
+        return text.toString();
     }
 }
