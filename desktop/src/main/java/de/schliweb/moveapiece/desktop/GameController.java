@@ -3090,7 +3090,7 @@ final class GameController
             }
             case MISTAKES -> Messages.get("training_result_mistakes");
             case HINTS -> Messages.get("training_result_hints");
-            case UNRATED -> null;
+            case UNRATED -> Messages.get("training_result_unrated");
         };
     }
 

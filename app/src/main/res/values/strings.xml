@@ -312,4 +312,5 @@
     <string name="training_result_solid">No mistakes – this line is solid.</string>
     <string name="training_result_mistakes">Not without mistakes – the count starts again.</string>
     <string name="training_result_hints">Practiced with move hints; only drills without them count.</string>
+    <string name="training_result_unrated">This pass does not count: the drill was taken up again after a restart, or had already been counted.</string>
 </resources>

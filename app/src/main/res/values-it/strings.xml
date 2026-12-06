@@ -309,4 +309,5 @@
     <string name="training_result_solid">Senza errori: la linea è acquisita.</string>
     <string name="training_result_mistakes">Non senza errori: il conteggio riparte.</string>
     <string name="training_result_hints">Allenato con suggerimenti; contano solo i passaggi senza.</string>
+    <string name="training_result_unrated">Questo passaggio non conta: l’esercizio è stato ripreso dopo un riavvio o era già stato contato.</string>
 </resources>

@@ -4464,8 +4464,8 @@ public class MainActivity extends AppCompatActivity
     }
 
     /**
-     * The completion dialog's text: the line's name and, for a drill that counted, how it counted
-     * for the trainee's progress.
+     * The completion dialog's text: the line's name and how the drill counted for the trainee's
+     * progress, or why it did not.
      */
     private String trainingCompleteMessage(OpeningLine line, Side side) {
         String message =
@@ -4473,7 +4473,7 @@ public class MainActivity extends AppCompatActivity
                         R.string.dialog_training_complete_message_format,
                         OpeningNames.displayName(this, line));
         TrainingFlow.Result result = trainingFlow.result();
-        if (result == null || result == TrainingFlow.Result.UNRATED) {
+        if (result == null) {
             return message;
         }
         String counted;
@@ -4490,6 +4490,9 @@ public class MainActivity extends AppCompatActivity
                 break;
             case MISTAKES:
                 counted = getString(R.string.training_result_mistakes);
+                break;
+            case UNRATED:
+                counted = getString(R.string.training_result_unrated);
                 break;
             default:
                 counted = getString(R.string.training_result_hints);

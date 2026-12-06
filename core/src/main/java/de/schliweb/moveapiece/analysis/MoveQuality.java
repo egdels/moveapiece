@@ -49,10 +49,12 @@ public enum MoveQuality {
      * The centipawns a move lost: the score before it, for the side that made it, minus the score
      * after it for that side - {@code opponentAfter} is the next position's score for the opponent,
      * who is to move there, so it is added. Both are first limited to {@link #EVAL_CAP_CP}; never
-     * negative, at most twice that cap.
+     * negative, and never more than that cap itself: a move that turns a won game (a mate included)
+     * into a lost one loses the game, not twice the decisive ten pawns.
      */
     public static int cpLoss(int moverBefore, int opponentAfter) {
-        return Math.max(0, clampEval(moverBefore) + clampEval(opponentAfter));
+        return Math.min(
+                EVAL_CAP_CP, Math.max(0, clampEval(moverBefore) + clampEval(opponentAfter)));
     }
 
     /**

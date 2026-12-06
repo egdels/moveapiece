@@ -65,6 +65,21 @@ public class PuzzleSessionTest {
     }
 
     @Test
+    public void aLostPuzzle_noLongerCountsAsLostOnceTheRatingIsReset() {
+        PuzzleFlow flow = new PuzzleFlow(new ChessGame(), new RecordingHost());
+        Puzzle puzzle = puzzle("p", 1500);
+        assertTrue(flow.resume(puzzle, 1, true));
+        assertTrue(session.isResumedAsLost(flow));
+
+        session.setRating(PuzzleRating.START);
+        assertFalse(session.isResumedAsLost(flow));
+
+        // The next puzzle is judged on its own again.
+        session.puzzleStarted();
+        assertTrue(session.isResumedAsLost(flow));
+    }
+
+    @Test
     public void theOpeningPause_isTheStartOfThePuzzle() {
         PuzzleFlow flow = new PuzzleFlow(new ChessGame(), new RecordingHost());
         flow.start(puzzle("p", 1500));

@@ -309,4 +309,5 @@
     <string name="training_result_solid">Sin errores: la línea está dominada.</string>
     <string name="training_result_mistakes">No sin errores: la cuenta empieza de nuevo.</string>
     <string name="training_result_hints">Practicado con sugerencias; solo cuentan las pasadas sin ellas.</string>
+    <string name="training_result_unrated">Esta pasada no cuenta: el ejercicio se retomó tras un reinicio o ya se había contado.</string>
 </resources>

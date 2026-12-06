@@ -37,4 +37,14 @@ public class MoveQualityTest {
         // Capped, so even a very long mate stays far above any centipawn score.
         assertEquals(90000, MoveQuality.mateToCp(500));
     }
+
+    @Test
+    public void aMoveLosesAtMostTheDecisiveCapEvenFromAMateToBeingMated() {
+        assertEquals(
+                MoveQuality.EVAL_CAP_CP,
+                MoveQuality.cpLoss(MoveQuality.mateToCp(3), MoveQuality.mateToCp(2)));
+        assertEquals(MoveQuality.EVAL_CAP_CP, MoveQuality.cpLoss(900, 900));
+        assertEquals(400, MoveQuality.cpLoss(100, 300));
+        assertEquals(0, MoveQuality.cpLoss(100, -300));
+    }
 }

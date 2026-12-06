@@ -809,7 +809,7 @@ public class EngineSearchFlowTest {
         flow.onInfo("info depth 10 score mate 1 pv e7e5");
         flow.onBestMove("e7e5");
 
-        assertEquals("quality:BLUNDER:1030", host.events.get(host.events.size() - 1));
+        assertEquals("quality:BLUNDER:1000", host.events.get(host.events.size() - 1));
     }
 
     @Test

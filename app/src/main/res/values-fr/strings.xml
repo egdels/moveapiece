@@ -309,4 +309,5 @@
     <string name="training_result_solid">Sans erreur – la ligne est acquise.</string>
     <string name="training_result_mistakes">Pas sans erreur – le compte repart de zéro.</string>
     <string name="training_result_hints">Travaillé avec suggestions ; seuls les passages sans elles comptent.</string>
+    <string name="training_result_unrated">Ce passage ne compte pas : l’exercice a été repris après un redémarrage ou avait déjà été compté.</string>
 </resources>

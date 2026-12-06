@@ -308,4 +308,5 @@
     <string name="training_result_solid">Fehlerfrei – die Linie sitzt.</string>
     <string name="training_result_mistakes">Nicht fehlerfrei – die Zählung beginnt neu.</string>
     <string name="training_result_hints">Mit Zugvorschlag geübt; es zählen nur Durchläufe ohne.</string>
+    <string name="training_result_unrated">Dieser Durchlauf zählt nicht: Die Übung wurde nach einem Neustart fortgesetzt oder war schon gezählt.</string>
 </resources>
