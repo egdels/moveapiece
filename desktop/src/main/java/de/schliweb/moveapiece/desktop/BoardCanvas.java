@@ -71,11 +71,23 @@ public class BoardCanvas extends Canvas {
     private OnMoveListener onMoveListener;
     private boolean interactive = true;
 
+    /** The square a piece is being dragged from, or null; and where the pointer is meanwhile. */
+    private Square dragFrom = null;
+
+    private double dragX;
+    private double dragY;
+
+    /** Whether the drag ended on the board: the click JavaFX sends after it is not a tap. */
+    private boolean dropped = false;
+
     public BoardCanvas() {
         for (int i = 0; i < boardState.length; i++) {
             boardState[i] = Piece.NONE;
         }
         setOnMouseClicked(this::handleClick);
+        setOnMousePressed(this::handlePress);
+        setOnMouseDragged(this::handleDrag);
+        setOnMouseReleased(this::handleRelease);
         // Drawn, so it has no parts a screen reader could read: it says what it shows instead.
         setAccessibleRole(javafx.scene.AccessibleRole.TEXT);
         updateAccessibleText();
@@ -176,6 +188,7 @@ public class BoardCanvas extends Canvas {
 
     public void clearSelection() {
         selected = null;
+        dragFrom = null;
         legalDestinations = new ArrayList<>();
         draw();
     }
@@ -243,7 +256,7 @@ public class BoardCanvas extends Canvas {
                 }
 
                 Piece piece = boardState[square.ordinal()];
-                if (piece != null && piece != Piece.NONE) {
+                if (piece != null && piece != Piece.NONE && square != dragFrom) {
                     Image img = PIECE_IMAGES.get(piece);
                     if (img != null) {
                         gc.drawImage(img, left, top, squareSize, squareSize);
@@ -265,6 +278,17 @@ public class BoardCanvas extends Canvas {
                         gc.fillOval(cx - radius, cy - radius, radius * 2, radius * 2);
                     }
                 }
+            }
+        }
+        if (dragFrom != null) {
+            Image img = PIECE_IMAGES.get(boardState[dragFrom.ordinal()]);
+            if (img != null) {
+                gc.drawImage(
+                        img,
+                        dragX - squareSize / 2,
+                        dragY - squareSize / 2,
+                        squareSize,
+                        squareSize);
             }
         }
     }
@@ -303,16 +327,82 @@ public class BoardCanvas extends Canvas {
     }
 
     private void handleClick(javafx.scene.input.MouseEvent event) {
+        if (dropped) {
+            dropped = false; // the drag played the move or put the piece back
+            return;
+        }
+        Square square = squareOf(event);
+        if (square != null) {
+            handleTap(square);
+        }
+    }
+
+    /** The square under the pointer, or null off the board or while the board takes no moves. */
+    private Square squareOf(javafx.scene.input.MouseEvent event) {
         double squareSize = getWidth() / 8.0;
         if (!interactive || squareSize <= 0) {
-            return;
+            return null;
         }
-        int col = (int) (event.getX() / squareSize);
-        int row = (int) (event.getY() / squareSize);
+        int col = (int) Math.floor(event.getX() / squareSize);
+        int row = (int) Math.floor(event.getY() / squareSize);
         if (col < 0 || col > 7 || row < 0 || row > 7) {
+            return null;
+        }
+        return squareAt(row, col);
+    }
+
+    /**
+     * Pressing on a piece of the side to move picks it up at once, so that it can also be dragged
+     * to its square, as in most chess programs; a click without moving the mouse does as before.
+     */
+    private void handlePress(javafx.scene.input.MouseEvent event) {
+        dropped = false;
+        dragFrom = null;
+        if (event.getButton() != javafx.scene.input.MouseButton.PRIMARY) {
             return;
         }
-        handleTap(squareAt(row, col));
+        Square square = squareOf(event);
+        if (square == null || moveSource == null) {
+            return;
+        }
+        if (selected != null && legalDestinations.contains(square)) {
+            return; // the click that follows plays the move
+        }
+        if (moveSource.hasOwnPieceOn(square)) {
+            selected = square;
+            legalDestinations = moveSource.legalDestinationsFrom(square);
+            draw();
+        }
+    }
+
+    private void handleDrag(javafx.scene.input.MouseEvent event) {
+        if (!interactive || selected == null || !event.isPrimaryButtonDown()) {
+            return;
+        }
+        if (dragFrom == null) {
+            if (event.isStillSincePress()) {
+                return;
+            }
+            dragFrom = selected;
+        }
+        dragX = event.getX();
+        dragY = event.getY();
+        draw();
+    }
+
+    private void handleRelease(javafx.scene.input.MouseEvent event) {
+        if (dragFrom == null) {
+            return;
+        }
+        Square from = dragFrom;
+        dragFrom = null;
+        dropped = true;
+        Square target = squareOf(event);
+        if (target != null && target != from && legalDestinations.contains(target)) {
+            handleTap(target);
+        } else {
+            draw(); // back on its square, still picked up
+        }
     }
 
     private void handleTap(Square tapped) {

@@ -885,6 +885,8 @@ final class GameController
                             if (scene != null) {
                                 stepThroughMovesWithArrowKeys(scene);
                                 addShortcuts(scene);
+                                keepFocusOffConnectButton(scene);
+                                cancelAnalysisWithEscape(scene);
                                 // The board has the keyboard at the start and after a click on
                                 // it, not the strength slider, which would take the arrows.
                                 boardCanvas.setFocusTraversable(true);
@@ -965,6 +967,15 @@ final class GameController
         noteLabel.setVisible(false);
         noteLabel.managedProperty().bind(noteLabel.visibleProperty());
         noteLabel.setOnMouseClicked(e -> cancelGameAnalysis());
+        // While the analysis runs, the note is a button to stop it, also from the keyboard.
+        noteLabel.setOnKeyPressed(
+                e -> {
+                    if (e.getCode() == javafx.scene.input.KeyCode.SPACE
+                            || e.getCode() == javafx.scene.input.KeyCode.ENTER) {
+                        e.consume();
+                        cancelGameAnalysis();
+                    }
+                });
 
         // The six everyday actions plus the overflow menu; everything else is in that menu.
         HBox actionBox =
@@ -1988,6 +1999,12 @@ final class GameController
         noteLabel.setText(text == null ? "" : text);
         noteLabel.setVisible(text != null);
         noteLabel.setCursor(analysing ? javafx.scene.Cursor.HAND : null);
+        noteLabel.setFocusTraversable(analysing);
+        noteLabel.setAccessibleRole(
+                analysing ? javafx.scene.AccessibleRole.BUTTON : javafx.scene.AccessibleRole.TEXT);
+        if (!analysing && noteLabel.isFocused()) {
+            boardCanvas.requestFocus();
+        }
         updateUndoRedoButtons();
     }
 
@@ -2708,8 +2725,17 @@ final class GameController
                         new Label(grade == null ? sans[side] : sans[side] + moveNotes.symbol(ply));
                 cell.setMaxWidth(Double.MAX_VALUE);
                 cell.getStyleClass().add("move-cell");
+                // A screen reader says the grade in words, not as "??".
+                String spoken = sans[side];
                 if (grade != null) {
                     cell.getStyleClass().add("move-" + grade.name().toLowerCase(Locale.ROOT));
+                    spoken =
+                            sans[side]
+                                    + ", "
+                                    + Messages.get(
+                                            "move_quality_"
+                                                    + grade.name().toLowerCase(Locale.ROOT));
+                    cell.setAccessibleText(spoken);
                 }
                 if (ply > 0) {
                     if (!drill) {
@@ -2720,7 +2746,7 @@ final class GameController
                         cell.getStyleClass().add("move-cell-current");
                         // The mark is a colour; a screen reader says it in words.
                         cell.setAccessibleText(
-                                Messages.get("move_current_accessible_format", cell.getText()));
+                                Messages.get("move_current_accessible_format", spoken));
                         currentCell = cell;
                     }
                 }
@@ -2736,6 +2762,7 @@ final class GameController
                 Label note = new Label(score);
                 note.setMaxWidth(Double.MAX_VALUE);
                 note.getStyleClass().add("move-score");
+                note.setAccessibleText(Messages.get("move_score_accessible_format", score));
                 moveListGrid.add(note, 3, rowIndex);
             }
             rowIndex++;
@@ -2876,6 +2903,54 @@ final class GameController
                     }
                     event.consume();
                     jumpToPly(target);
+                });
+    }
+
+    /**
+     * A button that turns itself off when pressed (Hint while it searches, Undo or Redo while the
+     * engine thinks) would hand the keyboard to the next button in the row - possibly Connect
+     * Board, where the next Space would start a Bluetooth scan. The focus goes to the board
+     * instead, which takes no action from a key.
+     */
+    private void keepFocusOffConnectButton(Scene scene) {
+        // The focus may pass through "nobody" on its way on: the last real owner counts.
+        javafx.scene.Node[] last = {null};
+        scene.focusOwnerProperty()
+                .addListener(
+                        (obs, before, now) -> {
+                            if (now == null) {
+                                return;
+                            }
+                            javafx.scene.Node previous = last[0];
+                            last[0] = now;
+                            if (previous instanceof Button
+                                    && previous != now
+                                    && previous.isDisabled()
+                                    && now != boardCanvas) {
+                                // After the scene has finished moving the focus on.
+                                Platform.runLater(
+                                        () -> {
+                                            if (scene.getFocusOwner() == now) {
+                                                boardCanvas.requestFocus();
+                                            }
+                                        });
+                            }
+                        });
+    }
+
+    /**
+     * Esc stops the game analysis, as a click on its progress does; also for a player who uses no
+     * mouse.
+     */
+    private void cancelAnalysisWithEscape(Scene scene) {
+        scene.addEventFilter(
+                javafx.scene.input.KeyEvent.KEY_PRESSED,
+                event -> {
+                    if (event.getCode() == javafx.scene.input.KeyCode.ESCAPE
+                            && searchFlow.isPostGameAnalysisRunning()) {
+                        event.consume();
+                        cancelGameAnalysis();
+                    }
                 });
     }
 
