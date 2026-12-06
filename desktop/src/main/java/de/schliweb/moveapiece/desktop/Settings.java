@@ -215,7 +215,7 @@ final class Settings {
             return null;
         }
         String startFen = node.get(KEY_GAME_START_FEN, null);
-        String uciMoves = node.get(KEY_GAME_UCI_MOVES, null);
+        String uciMoves = PreferenceParts.get(node, KEY_GAME_UCI_MOVES);
         ChessGame.Snapshot snapshot =
                 startFen == null || uciMoves == null
                         ? null
@@ -240,16 +240,15 @@ final class Settings {
     }
 
     /**
-     * Keeps {@code game} for the next launch, replacing what was kept before. A game too long for a
-     * preference value (over about 1600 moves) is not kept.
+     * Keeps {@code game} for the next launch, replacing what was kept before. The moves of a game
+     * of any length are kept, in parts if a preference value cannot hold them ({@link
+     * PreferenceParts#put}).
      */
     static void setSavedGame(SavedGame game) {
         Preferences node = PREFS.node(NODE_SAVED_GAME);
         ChessGame.Snapshot snapshot = game.snapshot();
-        if (snapshot != null
-                && (snapshot.uciMoves().length() > Preferences.MAX_VALUE_LENGTH
-                        || snapshot.startFen().length() > Preferences.MAX_VALUE_LENGTH)) {
-            clearSavedGame();
+        if (snapshot != null && snapshot.startFen().length() > Preferences.MAX_VALUE_LENGTH) {
+            clearSavedGame(); // no FEN is that long
             return;
         }
         node.put(KEY_GAME_MODE, game.mode());
@@ -259,13 +258,13 @@ final class Settings {
         if (snapshot == null) {
             node.remove(KEY_GAME_START_FEN);
             node.remove(KEY_GAME_CHESS960);
-            node.remove(KEY_GAME_UCI_MOVES);
+            PreferenceParts.remove(node, KEY_GAME_UCI_MOVES);
             node.remove(KEY_GAME_PLY);
             setPgnTags(node, Map.of());
         } else {
             node.put(KEY_GAME_START_FEN, snapshot.startFen());
             node.putBoolean(KEY_GAME_CHESS960, snapshot.chess960());
-            node.put(KEY_GAME_UCI_MOVES, snapshot.uciMoves());
+            PreferenceParts.put(node, KEY_GAME_UCI_MOVES, snapshot.uciMoves());
             node.putInt(KEY_GAME_PLY, snapshot.ply());
             setPgnTags(node, snapshot.pgnTags());
         }

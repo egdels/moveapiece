@@ -8,13 +8,14 @@ package de.schliweb.moveapiece.desktop;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 import java.util.TreeSet;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.prefs.AbstractPreferences;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
@@ -37,14 +38,34 @@ final class FilePreferences extends AbstractPreferences {
         private final Path file;
         private final Properties values = new Properties();
 
+        /**
+         * Reads {@code file}. One that cannot be read (broken by hand, say) is moved aside to
+         * {@code <file>.unreadable} and the trial starts afresh, rather than not at all.
+         */
         Store(Path file) {
             this.file = file;
             if (Files.isRegularFile(file)) {
                 try (InputStream in = Files.newInputStream(file)) {
                     values.load(in);
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
+                } catch (IOException | IllegalArgumentException e) {
+                    values.clear();
+                    Path aside = file.resolveSibling(file.getFileName() + ".unreadable");
+                    LOG.log(
+                            Level.WARNING,
+                            "Unreadable trial preferences, starting afresh; the file is now "
+                                    + aside,
+                            e);
+                    try {
+                        Files.move(file, aside, StandardCopyOption.REPLACE_EXISTING);
+                    } catch (IOException moveFailed) {
+                        LOG.log(Level.WARNING, "Could not move the file aside", moveFailed);
+                    }
                 }
+            } else if (Files.exists(file)) {
+                LOG.warning(
+                        "The trial preferences file "
+                                + file
+                                + " is no file; what the app remembers is kept in memory only");
             }
         }
 
@@ -104,11 +125,17 @@ final class FilePreferences extends AbstractPreferences {
             }
         }
 
+        /**
+         * Writes the values to the file. If that fails (the file's place is taken by a folder, the
+         * disk is full), the values stay in memory, the app goes on and the temporary file is
+         * removed again; the log says what happened.
+         */
         private void save() {
+            Path temporary = null;
             try {
                 Path folder = file.toAbsolutePath().getParent();
                 Files.createDirectories(folder);
-                Path temporary = Files.createTempFile(folder, "preferences", ".tmp");
+                temporary = Files.createTempFile(folder, "preferences", ".tmp");
                 try (OutputStream out = Files.newOutputStream(temporary)) {
                     values.store(out, "MoveAPiece trial preferences");
                 }
@@ -122,10 +149,25 @@ final class FilePreferences extends AbstractPreferences {
                     Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
                 }
             } catch (IOException e) {
-                throw new UncheckedIOException(e);
+                if (!saveFailureLogged) {
+                    saveFailureLogged = true;
+                    LOG.log(Level.WARNING, "Could not write the trial preferences " + file, e);
+                }
+                if (temporary != null) {
+                    try {
+                        Files.deleteIfExists(temporary);
+                    } catch (IOException ignored) {
+                        // Nothing more to do about it.
+                    }
+                }
             }
         }
+
+        /** Whether a failed save was logged already: not once for every change. */
+        private boolean saveFailureLogged;
     }
+
+    private static final Logger LOG = Logger.getLogger(FilePreferences.class.getName());
 
     /** Between a node's path and a key: neither node names nor the app's keys contain a tab. */
     private static final char SEPARATOR = '\t';

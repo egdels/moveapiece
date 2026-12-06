@@ -113,4 +113,46 @@ public class FilePreferencesTest {
         root.node(NODE).put("x", "y");
         assertTrue(Files.exists(file));
     }
+
+    @Test
+    public void anUnreadableFile_isMovedAsideAndTheTrialStartsAfresh() throws Exception {
+        Path file = file("preferences.properties");
+        Files.writeString(file, "bad\\uZZZZ=1\n");
+
+        Preferences node = FilePreferences.root(file).node(NODE);
+
+        assertNull(node.get("bad", null));
+        assertTrue(Files.isRegularFile(file("preferences.properties.unreadable")));
+        node.put("a", "1");
+        assertEquals("1", FilePreferences.root(file).node(NODE).get("a", null));
+    }
+
+    @Test
+    public void aFolderInPlaceOfTheFile_keepsTheValuesInMemoryAndLeavesNoTemporaryFile()
+            throws Exception {
+        Path file = file("preferences.properties");
+        Files.createDirectories(file);
+
+        Preferences node = FilePreferences.root(file).node(NODE);
+        node.put("a", "1");
+
+        assertEquals("1", node.get("a", null));
+        try (var files = Files.list(temporary.getRoot().toPath())) {
+            assertEquals(1, files.count());
+        }
+    }
+
+    @Test
+    public void aValueLongerThanAPreferenceMayBe_isKeptInParts() {
+        Path file = file("long.properties");
+        Preferences node = FilePreferences.root(file).node(NODE);
+        String moves = "e2e4 e7e5 ".repeat(2000);
+
+        PreferenceParts.put(node, "uciMoves", moves);
+        assertEquals(moves, PreferenceParts.get(FilePreferences.root(file).node(NODE), "uciMoves"));
+
+        PreferenceParts.put(node, "uciMoves", "d2d4");
+        assertEquals("d2d4", PreferenceParts.get(node, "uciMoves"));
+        assertNull(node.get("uciMoves.0", null));
+    }
 }

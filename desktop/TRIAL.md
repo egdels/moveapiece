@@ -41,6 +41,11 @@ Options:
 
 Stop an instance with `quit` or, if it hangs, by the PID in `<folder>/pid`.
 
+A `preferences.properties` that cannot be read is moved aside to
+`preferences.properties.unreadable` and the instance starts afresh; if it cannot be
+written (a folder in its place), what the app remembers is kept in memory only, and
+the log says so.
+
 ## Isolation
 
 In a trial nothing of the user's own data is read or written:
@@ -78,7 +83,10 @@ The commands go through the user interface: board moves are clicks on the board,
 items and buttons are fired as a click fires them, keys are key events sent into the
 window. A command that opens a modal dialog (New Game, a confirmation, the promotion
 picker) waits in it as the app's own code does, and the trial goes on meanwhile: the
-next command answers the dialog. The state's `waiting` line shows such commands.
+next command answers the dialog. The state's `waiting` line shows such commands. While
+a modal dialog is open, a command for a window behind it (a board move, a menu item, a
+click into the main window) is refused with an error, as a player could not reach it
+either.
 
 ### Naming windows and controls
 
@@ -106,9 +114,9 @@ Where a command takes a window, it is written `window|...` and may be left out.
 
 | Command | What it does |
 |---|---|
-| `move e2e4`, `move e2-e4`, `move e7e8q` | clicks the from and the to square of the main board; with a piece letter (q r b n) it also picks that piece in the promotion picker |
+| `move e2e4`, `move e2-e4`, `move e7e8q` | clicks the from and the to square of the main board; with a piece letter (q r b n) it also picks that piece in the promotion picker, before the next command runs |
 | `tap e4` | one click on a square |
-| `drag e2 e4` | press on one square, drag, release on the other, and the click JavaFX adds on release; the board takes clicks only, so like a real drag this taps the target square |
+| `drag e2 e4` | press on one square, drag, release on the other, and the click JavaFX adds on release: the piece is dragged to its square, as with the mouse |
 | `promote q` | picks the piece (q r b n) in the open promotion picker |
 
 ### The user interface

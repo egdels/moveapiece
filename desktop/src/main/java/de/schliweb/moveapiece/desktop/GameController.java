@@ -4117,12 +4117,13 @@ final class GameController
                         ? "hidden"
                         : evaluationEnabled ? "on " + evaluationLabel.getText() : "off");
         Square hintFrom = boardCanvas.hintFrom();
+        Square hintTo = boardCanvas.hintTo(); // null when only a square is marked (puzzles)
         state.put(
                 "hint",
                 hintFrom == null
                         ? "-"
                         : hintFrom.value().toLowerCase(Locale.ROOT)
-                                + boardCanvas.hintTo().value().toLowerCase(Locale.ROOT)
+                                + (hintTo == null ? "" : hintTo.value().toLowerCase(Locale.ROOT))
                                 + (hintAlternativesNote == null ? "" : " " + hintAlternativesNote));
         Square selected = boardCanvas.selected();
         state.put(

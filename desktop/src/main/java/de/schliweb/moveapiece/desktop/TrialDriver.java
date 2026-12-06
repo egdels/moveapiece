@@ -132,6 +132,9 @@ final class TrialDriver {
     /** The piece a {@code move} with a promotion picks once the picker is open; 0 for none. */
     private char pendingPromotion;
 
+    /** Whether that piece is still to be picked: the ticks wait for it. */
+    private boolean promotionPickPending;
+
     private long resumeAtNanos;
     private long lastStateNanos;
     private final AtomicBoolean tickQueued = new AtomicBoolean();
@@ -313,6 +316,9 @@ final class TrialDriver {
     private void tick() {
         // Cleared first: a command waiting in a modal dialog lets the next ticks run meanwhile.
         tickQueued.set(false);
+        if (promotionPickPending) {
+            return; // a "move ...q" is still under way
+        }
         try {
             if (!pendingStrokes.isEmpty()) {
                 Runnable stroke = pendingStrokes.poll();
@@ -410,6 +416,7 @@ final class TrialDriver {
     private String execute(TrialCommand command, String line) throws TrialException {
         switch (command.verb()) {
             case "move" -> {
+                requireReachable(main);
                 TrialCommand.BoardMove move = TrialCommand.parseMove(command.argument());
                 if (move == null) {
                     throw new TrialException("not a move: " + command.argument());
@@ -417,6 +424,7 @@ final class TrialDriver {
                 return move(move);
             }
             case "tap" -> {
+                requireReachable(main);
                 tap(square(command.argument()));
                 return null;
             }
@@ -425,6 +433,7 @@ final class TrialDriver {
                 if (words.size() != 2) {
                     throw new TrialException("drag <from> <to>");
                 }
+                requireReachable(main);
                 drag(square(words.get(0)), square(words.get(1)));
                 return null;
             }
@@ -433,24 +442,26 @@ final class TrialDriver {
                 return null;
             }
             case "menu" -> {
+                requireReachable(main);
                 return menu(command.menuPath());
             }
             case "click" -> {
                 TrialCommand.Addressed a = command.addressed(1);
                 Window window = findWindow(a.window());
+                requireReachable(window);
                 Node node = findNode(window, a.field(0));
                 click(node);
                 return "clicked " + describe(node);
             }
             case "rightclick" -> {
                 TrialCommand.Addressed a = command.addressed(1);
-                Node node = findNode(findWindow(a.window()), a.field(0));
+                Node node = findNode(reachable(a.window()), a.field(0));
                 mouseClick(node, center(node), MouseButton.SECONDARY);
                 return "right-clicked " + describe(node);
             }
             case "doubleclick" -> {
                 TrialCommand.Addressed a = command.addressed(1);
-                Node node = findNode(findWindow(a.window()), a.field(0));
+                Node node = findNode(reachable(a.window()), a.field(0));
                 mouseClick(node, center(node), MouseButton.PRIMARY);
                 mouseEvent(
                         node,
@@ -464,12 +475,12 @@ final class TrialDriver {
             }
             case "set" -> {
                 TrialCommand.Addressed a = command.addressed(2);
-                Node node = findNode(findWindow(a.window()), a.field(0));
+                Node node = findNode(reachable(a.window()), a.field(0));
                 return set(node, a.field(1));
             }
             case "focus" -> {
                 TrialCommand.Addressed a = command.addressed(1);
-                Node node = findNode(findWindow(a.window()), a.field(0));
+                Node node = findNode(reachable(a.window()), a.field(0));
                 node.requestFocus();
                 return "focus on " + describe(node);
             }
@@ -482,7 +493,7 @@ final class TrialDriver {
                     throw new TrialException(e.getMessage());
                 }
                 String window = a.window();
-                findWindow(window); // fails now if there is no such window
+                reachable(window); // fails now if there is no such window, or it is blocked
                 for (TrialKeys.Stroke stroke : strokes) {
                     pendingStrokes.add(
                             () -> {
@@ -510,7 +521,7 @@ final class TrialDriver {
                 return "the next file chooser is cancelled";
             }
             case "close" -> {
-                Window window = findWindow(command.argument());
+                Window window = reachable(command.argument());
                 Event.fireEvent(window, new WindowEvent(window, WindowEvent.WINDOW_CLOSE_REQUEST));
                 return window.isShowing() ? "still open (the close was refused)" : "closed";
             }
@@ -1118,6 +1129,57 @@ final class TrialDriver {
         return top;
     }
 
+    /** {@link #findWindow}, refused while a modal dialog keeps the player from it. */
+    private Window reachable(String name) throws TrialException {
+        Window window = findWindow(name);
+        requireReachable(window);
+        return window;
+    }
+
+    /**
+     * Refuses a command for {@code window} while a modal dialog it is not part of is open: a player
+     * cannot click a menu or the board behind it either. The dialog is to be answered first.
+     */
+    private void requireReachable(Window window) throws TrialException {
+        for (Window other : showingWindows()) {
+            if (other == window
+                    || !(other instanceof Stage stage)
+                    || stage.getModality() == javafx.stage.Modality.NONE
+                    || ownedBy(window, other)) {
+                continue;
+            }
+            boolean blocks =
+                    stage.getModality() == javafx.stage.Modality.APPLICATION_MODAL
+                            || ownedBy(other, window);
+            if (blocks) {
+                throw new TrialException(
+                        "the modal window \""
+                                + stage.getTitle()
+                                + "\" is open; answer or close it first");
+            }
+        }
+    }
+
+    /** Whether {@code window} belongs to {@code owner}: owned by it, directly or further down. */
+    private static boolean ownedBy(Window window, Window owner) {
+        for (Window w = ownerOf(window); w != null; w = ownerOf(w)) {
+            if (w == owner) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Window ownerOf(Window window) {
+        if (window instanceof Stage stage) {
+            return stage.getOwner();
+        }
+        if (window instanceof PopupWindow popup) {
+            return popup.getOwnerWindow();
+        }
+        return null;
+    }
+
     /**
      * The window {@code name} means: empty or {@code top} for the topmost, {@code main}, {@code #n}
      * (as numbered in the state file), {@code popup} for the newest popup, or a title (as shown or
@@ -1214,12 +1276,16 @@ final class TrialDriver {
         if (pendingPromotion != 0 && isPromotionWindow(window)) {
             char piece = pendingPromotion;
             pendingPromotion = 0;
+            // The move is not done until the piece is picked: no other command runs before.
+            promotionPickPending = true;
             Platform.runLater(
                     () -> {
                         try {
                             promote(piece);
                         } catch (TrialException e) {
                             lastError = e.getMessage();
+                        } finally {
+                            promotionPickPending = false;
                         }
                     });
         }
