@@ -944,6 +944,8 @@ final class GameController
                     if (mode == Mode.PUZZLE) {
                         showPuzzleHint();
                     } else {
+                        // The player did something: a failure from here on gets a restart again.
+                        stockfishRestartedByItself = false;
                         searchFlow.requestHint();
                     }
                 });
@@ -1995,6 +1997,7 @@ final class GameController
      * note under the buttons shows the progress and cancels it on a click.
      */
     private void startGameAnalysis() {
+        stockfishRestartedByItself = false; // the player asked for it, see onStockfishFailed
         // Only the mistakes that can be practised afterwards are searched for several lines.
         searchFlow.startPostGameAnalysis(practiceSides());
         // The board learns here that the analysis locks it.
@@ -2591,7 +2594,14 @@ final class GameController
         boardCanvas.setInteractive(isBoardInteractiveNow());
         maiaRatingSlider.setDisable(waitingForEngineMove);
         updateMoveHistory();
-        statusLabel.setText(statusText());
+        String status = statusText();
+        if (engineFailed
+                && (mode == Mode.HUMAN_VS_MAIA || mode == Mode.HUMAN_VS_HUMAN)
+                && !game.isGameOver()) {
+            // Without Stockfish the game goes on, but evaluation and Hint are gone: say why.
+            status += " · " + Messages.get("status_engine_unavailable_extras");
+        }
+        statusLabel.setText(status);
         statusLabel.getStyleClass().removeAll("check", "gameover");
         if (game.isGameOver() && mode != Mode.PUZZLE) {
             statusLabel.getStyleClass().add("gameover");
@@ -4256,11 +4266,22 @@ final class GameController
             refresh();
             return;
         }
+        if (!game.isLegalUci(uci)) {
+            onEngineError(
+                    new java.io.IOException("Stockfish sent a move that is not legal: " + uci));
+            return;
+        }
         applyEngineReply(uci);
     }
 
     @Override
     public void onHint(String bestMoveUci) {
+        if (bestMoveUci != null && !game.isLegalUci(bestMoveUci)) {
+            onEngineError(
+                    new java.io.IOException(
+                            "Stockfish sent a hint that is not legal: " + bestMoveUci));
+            return;
+        }
         if (bestMoveUci != null) {
             showHint(bestMoveUci);
         }
@@ -4350,6 +4371,14 @@ final class GameController
     @Override
     public void onReadyOk() {
         engineReady = true;
+        if (resumeAnalysisWhenReady) {
+            resumeAnalysisWhenReady = false;
+            if (!isDrillMode() && game.totalPlyCount() > 0) {
+                searchFlow.startPostGameAnalysis(practiceSides());
+                refresh();
+                return;
+            }
+        }
         maybeStartEngineMove();
         maybeTriggerAnalysis();
         updateHintButtonState();
@@ -4368,7 +4397,10 @@ final class GameController
 
     @Override
     public void onEngineError(Exception error) {
+        boolean analysing = searchFlow.isPostGameAnalysisRunning();
         searchFlow.onEngineError();
+        // The game analysis starts over once Stockfish is back by itself, rather than vanishing.
+        resumeAnalysisWhenReady = analysing && viewBuilt && !stockfishRestartedByItself;
         onStockfishFailed(error);
     }
 
@@ -4396,6 +4428,9 @@ final class GameController
         // Otherwise (Stockfish missing at start-up) buildView's first refresh says it.
     }
 
+    /** Whether the game analysis Stockfish's failure broke off starts over once it is ready. */
+    private boolean resumeAnalysisWhenReady;
+
     /**
      * Whether Stockfish was already started anew by itself since the player last did something: a
      * second failure then waits for the player, so that a position Stockfish cannot take does not
@@ -4406,6 +4441,7 @@ final class GameController
     /** Undo, a move or New Game by the player: a failed Stockfish is started anew. */
     private void retryStockfishForPlayer() {
         stockfishRestartedByItself = false;
+        resumeAnalysisWhenReady = false;
         restartEngineIfFailed();
     }
 

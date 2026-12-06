@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -28,11 +30,33 @@ import java.util.function.Consumer;
 public class StockfishEngine {
 
     private static final long SHUTDOWN_TIMEOUT_MS = 2000;
+
+    /**
+     * How long the engine may take beyond what was asked of it to answer "uci", "isready" (which
+     * includes loading the network) or a search ("go movetime" plus this): an engine that started
+     * but hangs is then given up as failed, as one that ended, instead of being waited for forever.
+     */
+    static long answerTimeoutMs = 20_000;
+
     private static final String CRITICAL_ERROR_PREFIX = "info string CRITICAL ERROR:";
 
     private final String enginePath;
     private final Consumer<Runnable> mainThreadDispatcher;
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
+
+    /** The answers still owed: one for each "uci", "isready" and "go" sent. */
+    private int answersOwed;
+
+    /** When the owed answers are overdue (System.nanoTime); meaningless while none are owed. */
+    private long answerDeadline;
+
+    private final ScheduledExecutorService watchdog =
+            Executors.newSingleThreadScheduledExecutor(
+                    runnable -> {
+                        Thread thread = new Thread(runnable, "stockfish-watchdog");
+                        thread.setDaemon(true);
+                        return thread;
+                    });
 
     private Process process;
     private BufferedWriter stdin;
@@ -80,6 +104,10 @@ public class StockfishEngine {
                                             }
                                         });
                         new Thread(reader, "stockfish-stdout").start();
+                        // Ends with the watchdog itself (shutdown); nothing to wait on.
+                        java.util.concurrent.ScheduledFuture<?> unused =
+                                watchdog.scheduleWithFixedDelay(
+                                        this::checkAnswerOverdue, 500, 500, TimeUnit.MILLISECONDS);
                         writeLine("uci");
                     } catch (IOException e) {
                         notifyError(e);
@@ -175,6 +203,59 @@ public class StockfishEngine {
         writeLineAsync("go movetime " + movetimeMs);
     }
 
+    /**
+     * Notes that {@code command}, just sent, owes an answer, and by when: at the latest the given
+     * time beyond the usual allowance.
+     */
+    private synchronized void expectAnswer(String command) {
+        long extra = 0;
+        if (command.startsWith("go movetime ")) {
+            try {
+                extra = Long.parseLong(command.substring("go movetime ".length()).trim());
+            } catch (NumberFormatException e) {
+                extra = 0;
+            }
+        } else if (!command.equals("uci") && !command.equals("isready")) {
+            return;
+        }
+        long deadline = System.nanoTime() + (answerTimeoutMs + extra) * 1_000_000L;
+        answerDeadline = answersOwed == 0 ? deadline : Math.max(answerDeadline, deadline);
+        answersOwed++;
+    }
+
+    /** One of the owed answers came; the others get a fresh allowance. */
+    private synchronized void answerReceived() {
+        if (answersOwed == 0) {
+            return;
+        }
+        answersOwed--;
+        long fresh = System.nanoTime() + answerTimeoutMs * 1_000_000L;
+        answerDeadline = Math.max(answerDeadline, fresh);
+    }
+
+    /**
+     * Run now and then: an answer overdue means the engine hangs. That is reported as a failure, as
+     * an engine that ended ({@link #handleProcessEnded}), and the process is ended.
+     */
+    private void checkAnswerOverdue() {
+        Process running;
+        synchronized (this) {
+            if (shuttingDown || answersOwed == 0 || System.nanoTime() < answerDeadline) {
+                return;
+            }
+            answersOwed = 0;
+            running = process;
+            hangReported = true;
+        }
+        notifyError(new IOException("Engine did not answer in time"));
+        if (running != null) {
+            running.destroy();
+        }
+    }
+
+    /** Whether the engine was given up as hanging: its end that follows is no news. */
+    private boolean hangReported;
+
     public void stop() {
         writeLineAsync("stop");
     }
@@ -190,6 +271,7 @@ public class StockfishEngine {
             return;
         }
         shuttingDown = true;
+        watchdog.shutdownNow();
         submit(() -> writeLine("quit"));
         submit(
                 () -> {
@@ -244,6 +326,7 @@ public class StockfishEngine {
             return;
         }
         try {
+            expectAnswer(command);
             stdin.write(command);
             stdin.write("\n");
             stdin.flush();
@@ -261,10 +344,13 @@ public class StockfishEngine {
             return;
         }
         if (line.equals("uciok")) {
+            answerReceived();
             post(EngineListener::onUciOk);
         } else if (line.equals("readyok")) {
+            answerReceived();
             post(EngineListener::onReadyOk);
         } else if (line.startsWith("bestmove")) {
+            answerReceived();
             String[] parts = line.split("\\s+");
             String best = parts.length > 1 ? parts[1] : null;
             String ponder = parts.length > 3 ? parts[3] : null;
@@ -282,8 +368,10 @@ public class StockfishEngine {
      * comes.
      */
     private void handleProcessEnded() {
-        if (shuttingDown) {
-            return;
+        synchronized (this) {
+            if (shuttingDown || hangReported) {
+                return;
+            }
         }
         String reason = criticalError;
         notifyError(new IOException(reason != null ? reason : "Engine process ended unexpectedly"));

@@ -4935,11 +4935,22 @@ public class MainActivity extends AppCompatActivity
             refreshBoard();
             return;
         }
+        if (!game.isLegalUci(uci)) {
+            onEngineError(
+                    new java.io.IOException("Stockfish sent a move that is not legal: " + uci));
+            return;
+        }
         applyEngineReply(uci);
     }
 
     @Override
     public void onHint(String bestMoveUci) {
+        if (bestMoveUci != null && !game.isLegalUci(bestMoveUci)) {
+            onEngineError(
+                    new java.io.IOException(
+                            "Stockfish sent a hint that is not legal: " + bestMoveUci));
+            return;
+        }
         if (bestMoveUci != null) {
             showHint(bestMoveUci);
         }

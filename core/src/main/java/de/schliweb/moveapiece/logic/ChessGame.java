@@ -222,19 +222,30 @@ public class ChessGame {
      * @return false, with nothing changed, for anything that is not a legal move here
      */
     public boolean applyUciMove(String uciMove) {
+        Move move = legalMoveOf(uciMove);
+        return move != null && play(move);
+    }
+
+    /**
+     * Whether {@code uciMove} is a legal move in the position on the board, written in UCI
+     * notation; false for anything else, also for text that is no move at all ("z9z9"), as an
+     * engine that went wrong may send.
+     */
+    public boolean isLegalUci(String uciMove) {
+        return legalMoveOf(uciMove) != null;
+    }
+
+    private Move legalMoveOf(String uciMove) {
         if (uciMove == null || uciMove.length() < 4 || uciMove.length() > 5) {
-            return false;
+            return null;
         }
         Move move;
         try {
             move = new Move(uciMove, board.getSideToMove());
         } catch (RuntimeException notAMove) {
-            return false;
+            return null;
         }
-        if (!board.legalMoves().contains(move)) {
-            return false;
-        }
-        return play(move);
+        return board.legalMoves().contains(move) ? move : null;
     }
 
     /**

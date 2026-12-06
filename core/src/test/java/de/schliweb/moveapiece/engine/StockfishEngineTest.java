@@ -146,6 +146,7 @@ public class StockfishEngineTest {
         if (engine != null) {
             engine.shutdown();
         }
+        StockfishEngine.answerTimeoutMs = 20_000;
     }
 
     /** Starts the engine against a fresh scripted process and swallows its opening "uci". */
@@ -379,5 +380,31 @@ public class StockfishEngineTest {
 
         String event = nextEvent();
         assertTrue(event, event != null && event.startsWith("error:"));
+    }
+
+    @Test
+    public void anEngineThatNeverAnswersIsReportedAsFailedOnce() throws Exception {
+        StockfishEngine.answerTimeoutMs = 300;
+        startEngine();
+
+        assertEquals("error:Engine did not answer in time", nextEvent());
+        process.exit();
+        assertNull(listener.events.poll(1, TimeUnit.SECONDS));
+    }
+
+    @Test
+    public void anEngineThatAnswersInTimeIsNotGivenUp() throws Exception {
+        StockfishEngine.answerTimeoutMs = 600;
+        startEngine();
+        process.print("uciok");
+        assertEquals("uciok", nextEvent());
+
+        engine.go(500);
+        assertEquals("go movetime 500", nextCommand());
+        Thread.sleep(800);
+        process.print("bestmove e2e4");
+
+        assertEquals("bestmove:e2e4:null", nextEvent());
+        assertNull(listener.events.poll(1500, TimeUnit.MILLISECONDS));
     }
 }
