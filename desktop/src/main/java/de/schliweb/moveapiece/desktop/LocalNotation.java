@@ -46,6 +46,26 @@ final class LocalNotation {
     }
 
     /**
+     * The promotion piece a typed key names: 0 queen, 1 rook, 2 bishop, 3 knight, or -1 for none.
+     * The language's own letter ({@code letters}, king queen rook bishop knight) counts first, then
+     * the English one, in either case - a French "r" (roi, the king) is the English rook.
+     */
+    static int promotionChoice(String typed, String letters) {
+        if (typed == null || typed.length() != 1) {
+            return -1;
+        }
+        char key = Character.toUpperCase(typed.charAt(0));
+        if (letters.length() == ENGLISH_LETTERS.length()) {
+            int local = letters.toUpperCase(Locale.ROOT).indexOf(key);
+            if (local >= 1) {
+                return local - 1;
+            }
+        }
+        int english = ENGLISH_LETTERS.indexOf(key);
+        return english >= 1 ? english - 1 : -1;
+    }
+
+    /**
      * A number of pawns as the screen shows them all: one decimal, with the decimal separator of
      * the language, so the evaluation, the history's scores and the report agree.
      */

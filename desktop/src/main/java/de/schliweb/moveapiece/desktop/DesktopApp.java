@@ -45,6 +45,10 @@ public class DesktopApp extends Application {
         Styles.apply(scene);
         stage.setScene(scene);
         stage.show();
+        // Never smaller than the board's and the side panel's own minimum: below it, buttons and
+        // texts of the side panel would be cut off.
+        stage.setMinWidth(stage.getWidth() - scene.getWidth() + root.minWidth(-1));
+        stage.setMinHeight(stage.getHeight() - scene.getHeight() + root.minHeight(-1));
     }
 
     /**

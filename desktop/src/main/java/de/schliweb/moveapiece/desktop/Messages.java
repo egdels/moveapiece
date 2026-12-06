@@ -33,6 +33,18 @@ final class Messages {
         return BUNDLE.getString(key);
     }
 
+    private static final ResourceBundle ENGLISH =
+            ResourceBundle.getBundle(
+                    "de.schliweb.moveapiece.desktop.i18n.Messages",
+                    Locale.ROOT,
+                    ResourceBundle.Control.getNoFallbackControl(
+                            ResourceBundle.Control.FORMAT_PROPERTIES));
+
+    /** The English text, whatever the language: for searches that find English names too. */
+    static String english(String key) {
+        return ENGLISH.getString(key);
+    }
+
     /**
      * Lookup with {0}/{1}/... placeholder substitution via {@link MessageFormat}. Arguments are
      * stringified first so a plain {0} placeholder never triggers MessageFormat's locale-sensitive

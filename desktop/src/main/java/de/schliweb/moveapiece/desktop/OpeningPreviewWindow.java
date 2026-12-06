@@ -34,16 +34,21 @@ final class OpeningPreviewWindow {
 
     private OpeningPreviewWindow() {}
 
-    static void show(Stage owner, OpeningLine opening) {
+    /**
+     * Opens the page of {@code shown}'s opening, on {@code shown} itself: the opening's main line,
+     * or the variation a search found.
+     */
+    static void show(Stage owner, OpeningLine shown) {
+        OpeningLine opening = OpeningVariations.openingOf(shown);
         // One element, replaced when another variation is chosen.
-        OpeningLinePlayer[] current = {new OpeningLinePlayer(opening)};
+        OpeningLinePlayer[] current = {new OpeningLinePlayer(shown)};
 
         BoardCanvas board = new BoardCanvas();
         board.setInteractive(false);
 
         Label progressLabel = new Label();
         progressLabel.getStyleClass().add("training-progress-label");
-        TextArea moveListArea = new TextArea(fullSan(opening));
+        TextArea moveListArea = new TextArea(fullSan(shown));
         moveListArea.setEditable(false);
         moveListArea.setWrapText(true);
         moveListArea.setPrefRowCount(4);
@@ -101,7 +106,7 @@ final class OpeningPreviewWindow {
                         return null;
                     }
                 });
-        variationBox.getSelectionModel().select(opening);
+        variationBox.getSelectionModel().select(shown);
         variationBox.setMaxWidth(Double.MAX_VALUE);
         variationBox.setAccessibleText(Messages.get("opening_variation_label"));
         variationBox
@@ -117,7 +122,9 @@ final class OpeningPreviewWindow {
 
         StackPane boardHolder = new StackPane(board);
         boardHolder.getStyleClass().add("card");
-        boardHolder.setMinSize(320, 320);
+        // In a low window the board gives way, so that the moves stay in sight below it.
+        boardHolder.setMinSize(160, 160);
+        moveListArea.setMinHeight(64);
         boardHolder.widthProperty().addListener((obs, old, val) -> resizeBoard(board, boardHolder));
         boardHolder
                 .heightProperty()
@@ -148,6 +155,8 @@ final class OpeningPreviewWindow {
         Scene scene = new Scene(root, 420, 640);
         Styles.apply(scene);
         stage.setScene(scene);
+        stage.setMinWidth(300);
+        stage.setMinHeight(480);
 
         refresh.run();
         stage.show();

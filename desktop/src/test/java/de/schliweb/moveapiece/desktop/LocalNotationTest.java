@@ -38,6 +38,23 @@ public class LocalNotationTest {
     }
 
     @Test
+    public void promotionChoice_takesTheLanguagesLettersAndTheEnglishOnes() {
+        assertEquals(0, LocalNotation.promotionChoice("d", "KDTLS"));
+        assertEquals(1, LocalNotation.promotionChoice("T", "KDTLS"));
+        assertEquals(2, LocalNotation.promotionChoice("l", "KDTLS"));
+        assertEquals(3, LocalNotation.promotionChoice("s", "KDTLS"));
+        assertEquals(0, LocalNotation.promotionChoice("q", "KDTLS"));
+        assertEquals(3, LocalNotation.promotionChoice("n", "KDTLS"));
+        assertEquals(3, LocalNotation.promotionChoice("p", "KDTLP"));
+        // French: "r" is the king (roi), no promotion piece - the English rook then.
+        assertEquals(1, LocalNotation.promotionChoice("r", "RDTFC"));
+        assertEquals(2, LocalNotation.promotionChoice("f", "RDTFC"));
+        assertEquals(-1, LocalNotation.promotionChoice("k", "KQRBN"));
+        assertEquals(-1, LocalNotation.promotionChoice("x", "KQRBN"));
+        assertEquals(-1, LocalNotation.promotionChoice("", "KQRBN"));
+    }
+
+    @Test
     public void pawns_thatRoundToZeroHaveNoSign() {
         Locale before = Locale.getDefault();
         Locale.setDefault(Locale.GERMANY);

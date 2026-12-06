@@ -70,8 +70,32 @@ final class DocumentWindow {
         closeOnEscapeOrShortcutW(scene, stage);
         stage.setScene(scene);
         stage.setOnHidden(e -> OPEN.remove(file));
-        OPEN.put(file, stage);
         stage.show();
+        moveAsideFrom(stage, OPEN.values());
+        OPEN.put(file, stage);
+    }
+
+    /** How far a window that would open exactly on another is moved aside. */
+    private static final double ASIDE = 32;
+
+    /**
+     * Moves {@code stage} aside while it stands exactly where one of {@code others} does: every
+     * page window opens centred on the main window, so the privacy policy would hide the licenses.
+     */
+    private static void moveAsideFrom(Stage stage, Iterable<Stage> others) {
+        boolean moved = true;
+        for (int round = 0; moved && round < 16; round++) {
+            moved = false;
+            for (Stage other : others) {
+                if (other != stage
+                        && Math.abs(other.getX() - stage.getX()) < 1
+                        && Math.abs(other.getY() - stage.getY()) < 1) {
+                    stage.setX(stage.getX() + ASIDE);
+                    stage.setY(stage.getY() + ASIDE);
+                    moved = true;
+                }
+            }
+        }
     }
 
     /** An open window back in front, also out of the Dock or taskbar. */

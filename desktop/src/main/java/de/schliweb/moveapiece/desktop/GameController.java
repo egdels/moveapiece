@@ -807,6 +807,12 @@ final class GameController
         infoLabel.managedProperty().bind(infoLabel.visibleProperty());
 
         strengthSlider.setShowTickLabels(false);
+        // The arrow keys step by 50 Elo; a screen reader names the slider by its label's text.
+        strengthSlider.setBlockIncrement(50);
+        strengthSlider.accessibleTextProperty().bind(strengthLabel.textProperty());
+        strengthLabel.setLabelFor(strengthSlider);
+        maiaRatingSlider.accessibleTextProperty().bind(maiaRatingLabel.textProperty());
+        maiaRatingLabel.setLabelFor(maiaRatingSlider);
         strengthSlider
                 .valueProperty()
                 .addListener(
@@ -967,6 +973,9 @@ final class GameController
                         pegasusButton,
                         moreButton);
         actionBox.setAlignment(Pos.CENTER_LEFT);
+        // Each button whole: the side panel, and with it the window, is never narrower than the
+        // row.
+        actionBox.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         HBox evalBox = new HBox(8, evaluationCheckbox, evaluationLabel);
         evalBox.setAlignment(Pos.CENTER_LEFT);
 
@@ -1036,6 +1045,7 @@ final class GameController
             }
         }
         boolean wasCapture = game.isCapture(from, to);
+        retryStockfishForPlayer();
         searchFlow.recordMoveQualityBaseline();
         if (!game.applyMove(from, to, promotion)) {
             refresh();
@@ -1124,12 +1134,38 @@ final class GameController
 
         Scene scene = new Scene(content);
         Styles.apply(scene);
-        // Esc closes the picker without a piece, as its close button does.
+        // Esc closes the picker without a piece, as its close button does. Return takes the
+        // queen, and a piece's letter - the language's own or the English one - that piece.
+        Piece[] choices =
+                white
+                        ? new Piece[] {
+                            Piece.WHITE_QUEEN,
+                            Piece.WHITE_ROOK,
+                            Piece.WHITE_BISHOP,
+                            Piece.WHITE_KNIGHT
+                        }
+                        : new Piece[] {
+                            Piece.BLACK_QUEEN,
+                            Piece.BLACK_ROOK,
+                            Piece.BLACK_BISHOP,
+                            Piece.BLACK_KNIGHT
+                        };
         scene.addEventFilter(
                 javafx.scene.input.KeyEvent.KEY_PRESSED,
                 event -> {
                     if (event.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
                         event.consume();
+                        dialog.close();
+                        return;
+                    }
+                    int choice =
+                            event.getCode() == javafx.scene.input.KeyCode.ENTER
+                                    ? 0
+                                    : LocalNotation.promotionChoice(
+                                            event.getText(), Messages.get("piece_letters"));
+                    if (choice >= 0 && !event.isShortcutDown()) {
+                        event.consume();
+                        result[0] = choices[choice];
                         dialog.close();
                     }
                 });
@@ -1573,6 +1609,12 @@ final class GameController
                         default -> "board_position_invalid";
                     };
             showError(Messages.get(key));
+            return;
+        }
+        // Beyond what the board checks: more pieces than a game can bring about, or a check no
+        // move can give (see ChessGame#isPlayable), as in the Android app.
+        if (!ChessGame.isPlayable(fen)) {
+            showError(Messages.get("board_position_invalid"));
             return;
         }
         searchFlow.abandonPendingSearches();
@@ -2202,7 +2244,7 @@ final class GameController
      */
     private void applyGameSetup(GameSetup setup) {
         rememberSetup(setup);
-        restartEngineIfFailed();
+        retryStockfishForPlayer();
         switch (setup.opponent()) {
             case HUMAN -> startHumanVsHuman();
             case STOCKFISH -> startStockfishGame(setup.side());
@@ -2497,6 +2539,7 @@ final class GameController
             undoTrainingMove();
             return;
         }
+        retryStockfishForPlayer();
         searchFlow.abandonPendingSearches();
         if (!game.undoLastMove(autoMoveSide())) {
             refresh();
@@ -2623,7 +2666,9 @@ final class GameController
         int currentPly = game.moveCount();
         Label currentCell = null;
         int rowIndex = 0;
-        for (MoveTable.Row row : MoveTable.rows(drill ? game.toSan() : game.toFullSan())) {
+        List<MoveTable.Row> rows = MoveTable.rows(drill ? game.toSan() : game.toFullSan());
+        fitMoveNumberColumn(rows.isEmpty() ? 1 : rows.get(rows.size() - 1).number());
+        for (MoveTable.Row row : rows) {
             Label number = new Label(row.number() + ".");
             number.getStyleClass().add("move-number");
             number.setMaxWidth(Double.MAX_VALUE);
@@ -2660,6 +2705,9 @@ final class GameController
                     }
                     if (ply == currentPly) {
                         cell.getStyleClass().add("move-cell-current");
+                        // The mark is a colour; a screen reader says it in words.
+                        cell.setAccessibleText(
+                                Messages.get("move_current_accessible_format", cell.getText()));
                         currentCell = cell;
                     }
                 }
@@ -2719,6 +2767,22 @@ final class GameController
         } else if (cellBottom > top + viewHeight) {
             moveListScroll.setVvalue(Math.min(1.0, (cellBottom - viewHeight) / scrollable));
         }
+    }
+
+    /**
+     * Widens the number column for move numbers of four digits and more - a game from a position
+     * with a high move number - so that they are never cut off; the moves give the room.
+     */
+    private void fitMoveNumberColumn(int largestNumber) {
+        int extraDigits = Math.max(0, String.valueOf(largestNumber).length() - 3);
+        double number = 12 + 4 * extraDigits;
+        double move = (100 - 20 - number) / 2;
+        javafx.collections.ObservableList<ColumnConstraints> columns =
+                moveListGrid.getColumnConstraints();
+        if (columns.size() == 4 && Double.compare(columns.get(0).getPercentWidth(), number) == 0) {
+            return;
+        }
+        columns.setAll(column(number), column(move), column(move), column(20));
     }
 
     private static ColumnConstraints column(double percentWidth) {
@@ -3373,7 +3437,30 @@ final class GameController
         if (pegasusBridge != null) {
             pegasusBridge.resetForNewGame(); // clears a guide left over from the last game
         }
-        nextPuzzle();
+        if (!resumeWaitingPuzzle()) {
+            nextPuzzle();
+        }
+    }
+
+    /**
+     * Puts back the puzzle left unsolved for another mode ({@link #stopPuzzles}), where it was and
+     * still unrated; false if there is none (or it is no longer in the set).
+     */
+    private boolean resumeWaitingPuzzle() {
+        PuzzleFlow.Progress waiting = Settings.getWaitingPuzzle();
+        if (waiting == null) {
+            return false;
+        }
+        Settings.setWaitingPuzzle(null);
+        PuzzleRepository repository = puzzleRepository();
+        Puzzle puzzle = repository == null ? null : repository.byId(waiting.puzzleId());
+        if (puzzle == null) {
+            return false;
+        }
+        cancelNextPuzzleTimer();
+        puzzleSession.puzzleStarted();
+        prepareBoardForPuzzle(puzzle);
+        return puzzleFlow.resume(puzzle, waiting.ply(), waiting.failed());
     }
 
     /**
@@ -3382,11 +3469,15 @@ final class GameController
      */
     private void nextPuzzle() {
         cancelNextPuzzleTimer();
-        puzzleFlow.abandon(); // a puzzle left unsolved counts as lost (never while practising)
         if (puzzleSession.isPractising()) {
+            puzzleFlow.abandon(); // a practised mistake is never rated
             nextMistake();
             return;
         }
+        // A puzzle skipped unsolved counts as lost; the change of the rating that brings stays in
+        // sight on the next puzzle's line, the change of a finished one does not.
+        puzzleSession.puzzleStarted();
+        puzzleFlow.abandon();
         PuzzleRepository repository = puzzleRepository();
         Puzzle puzzle =
                 repository == null
@@ -3398,13 +3489,20 @@ final class GameController
         if (puzzle == null) {
             return;
         }
-        setUpPuzzle(puzzle);
+        prepareBoardForPuzzle(puzzle);
+        puzzleFlow.start(puzzle); // sets the position up, refreshes, schedules the first move
     }
 
     /** Puts {@code puzzle} on the board and lets its flow begin. */
     private void setUpPuzzle(Puzzle puzzle) {
-        searchFlow.abandonPendingSearches();
         puzzleSession.puzzleStarted();
+        prepareBoardForPuzzle(puzzle);
+        puzzleFlow.start(puzzle); // sets the position up, refreshes, schedules the first move
+    }
+
+    /** The board turned to the side {@code puzzle} is played with, nothing marked on it. */
+    private void prepareBoardForPuzzle(Puzzle puzzle) {
+        searchFlow.abandonPendingSearches();
         puzzleHintSquare = null;
         humanSide = puzzle.humanSide();
         boardFlipped = humanSide == Side.BLACK;
@@ -3412,16 +3510,23 @@ final class GameController
         boardCanvas.setLastMove(null, null);
         boardCanvas.setTrainingHint(null, null);
         boardCanvas.clearSelection();
-        puzzleFlow.start(puzzle); // sets the position up, refreshes, schedules the first move
     }
 
     /**
-     * Leaves puzzles for another mode, a PGN import or the trainer; a puzzle left unsolved counts
-     * as lost (see {@link PuzzleFlow#abandon()}). Leaving practice this way drops the game it came
-     * from: something else was chosen.
+     * Leaves puzzles for another mode, a PGN import or the trainer. A puzzle left unsolved waits,
+     * unrated, as after quitting: the next start of puzzles puts it back ({@link
+     * #resumeWaitingPuzzle}). Leaving practice this way drops the game it came from: something else
+     * was chosen.
      */
     private void stopPuzzles() {
         cancelNextPuzzleTimer();
+        if (!puzzleSession.isPractising()) {
+            PuzzleFlow.Progress progress = puzzleFlow.progress();
+            if (progress != null) {
+                Settings.setWaitingPuzzle(progress);
+                puzzleFlow.stop();
+            }
+        }
         puzzleFlow.abandon();
         puzzleSession.leave();
         puzzleHintSquare = null;
@@ -3834,6 +3939,10 @@ final class GameController
         scrollMoveHistoryToEnd = true;
         refresh();
         syncPegasusPosition();
+        if (imported.pgnReadInPart()) {
+            // A comment or variation left open: the moves after it are not on the board.
+            showInfo(Messages.get("pgn_read_in_part_title"), Messages.get("pgn_read_in_part"));
+        }
     }
 
     private void exportPgn() {
@@ -3842,7 +3951,8 @@ final class GameController
         chooser.setTitle(Messages.get("action_export_pgn"));
         chooser.getExtensionFilters()
                 .add(new FileChooser.ExtensionFilter(Messages.get("pgn_file_filter"), "*.pgn"));
-        chooser.setInitialFileName("game.pgn");
+        // In the language of the app, as the rest of the save dialog.
+        chooser.setInitialFileName(Messages.get("pgn_file_name"));
         java.io.File file = chooser.showSaveDialog(stage);
         if (file == null) {
             return;
@@ -3869,6 +3979,16 @@ final class GameController
         } catch (IOException e) {
             showError(Messages.get("error_write_file_format", file, e.getMessage()));
         }
+    }
+
+    private void showInfo(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.initOwner(stage);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        Styles.apply(alert.getDialogPane());
+        showTracked(alert);
     }
 
     private void showError(String message) {
@@ -4089,22 +4209,43 @@ final class GameController
     }
 
     /**
-     * Stockfish could not be started or stopped answering: kept in {@link #engineFailed}, so the
-     * status says so for as long as the game needs it - not only until the next refresh - and New
-     * Game tries again ({@link #restartEngineIfFailed}).
+     * Stockfish could not be started or stopped answering - during its own move, or while idle. The
+     * first time since the player last did something it is started anew at once, and once ready it
+     * takes up its move by itself ({@link #onReadyOk}). If that fails too, it is kept in {@link
+     * #engineFailed}, so the status says so for as long as the game needs it, and Undo, the
+     * player's next move or New Game tries again ({@link #retryStockfishForPlayer}).
      */
     private void onStockfishFailed(Exception error) {
         LOG.log(Level.WARNING, "Stockfish failed", error);
         waitingForEngineMove = false;
         engineReady = false;
         engineFailed = true;
+        if (viewBuilt && !stockfishRestartedByItself) {
+            stockfishRestartedByItself = true;
+            // Not from within the dead engine's own callback.
+            Platform.runLater(this::restartEngineIfFailed);
+            return;
+        }
         if (viewBuilt) {
             refresh();
         }
         // Otherwise (Stockfish missing at start-up) buildView's first refresh says it.
     }
 
-    /** New Game after Stockfish failed: a fresh engine process. */
+    /**
+     * Whether Stockfish was already started anew by itself since the player last did something: a
+     * second failure then waits for the player, so that a position Stockfish cannot take does not
+     * start it again and again.
+     */
+    private boolean stockfishRestartedByItself;
+
+    /** Undo, a move or New Game by the player: a failed Stockfish is started anew. */
+    private void retryStockfishForPlayer() {
+        stockfishRestartedByItself = false;
+        restartEngineIfFailed();
+    }
+
+    /** A fresh engine process after Stockfish failed. */
     private void restartEngineIfFailed() {
         if (!engineFailed) {
             return;

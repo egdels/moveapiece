@@ -143,6 +143,11 @@ final class GameSetupDialog {
         CheckBox chess960Box = new CheckBox(Messages.get("dialog_chess960_checkbox"));
         chess960Box.setSelected(initial.chess960());
 
+        // In some languages these run longer than the dialog is wide: wrapped, never cut off.
+        variationsBox.setWrapText(true);
+        deviatesBox.setWrapText(true);
+        chess960Box.setWrapText(true);
+
         // Puzzles only: aims the puzzles below, at or above the trainee's rating.
         ToggleGroup difficultyGroup = new ToggleGroup();
         RadioButton easierRadio = new RadioButton(Messages.get("puzzle_difficulty_easier"));
