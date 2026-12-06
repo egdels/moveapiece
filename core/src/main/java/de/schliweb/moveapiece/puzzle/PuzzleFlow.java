@@ -140,7 +140,10 @@ public final class PuzzleFlow {
 
     // ------------------------------------------------------------------ lifecycle
 
-    /** Sets {@code puzzle} up and schedules its opening move. */
+    /**
+     * Sets {@code puzzle} up and schedules its opening move - or, if the trainee plays first
+     * ({@link Puzzle#humanMovesFirst()}), waits for the trainee's.
+     */
     public void start(Puzzle puzzle) {
         cancelScheduled();
         this.puzzle = puzzle;
@@ -149,10 +152,20 @@ public final class PuzzleFlow {
         rated = false;
         wrongMoveNotice = false;
         game.loadFen(puzzle.fen(), puzzle.chess960());
-        state = State.OPPONENT_TO_MOVE;
         host.historyRewritten();
+        if (puzzle.humanMovesFirst()) {
+            state = State.HUMAN_TO_MOVE;
+            host.refresh();
+            return;
+        }
+        state = State.OPPONENT_TO_MOVE;
         host.refresh();
         schedule(this::playOpponentMove, OPENING_MOVE_MS);
+    }
+
+    /** Whether the trainee has seen the position: the app's opening move, if any, is played. */
+    private boolean isPosed() {
+        return ply >= 1 || puzzle.humanMovesFirst();
     }
 
     /**
@@ -181,7 +194,7 @@ public final class PuzzleFlow {
         this.rated = failed;
         wrongMoveNotice = false;
         host.historyRewritten();
-        if (ply % 2 == 1) {
+        if (puzzle.isHumanPly(ply)) {
             state = State.HUMAN_TO_MOVE;
             host.refresh();
         } else {
@@ -199,7 +212,7 @@ public final class PuzzleFlow {
      * not leaving: the host keeps {@link #progress()} and resumes it.
      */
     public void abandon() {
-        if (puzzle != null && state != State.COMPLETE && ply >= 1 && !rated) {
+        if (puzzle != null && state != State.COMPLETE && isPosed() && !rated) {
             markFailed();
         }
         stop();
@@ -356,7 +369,7 @@ public final class PuzzleFlow {
     public boolean canShowSolution() {
         return switch (state) {
             case HUMAN_TO_MOVE, WRONG_MOVE_SHOWN -> true;
-            case OPPONENT_TO_MOVE -> ply >= 1;
+            case OPPONENT_TO_MOVE -> isPosed();
             default -> false;
         };
     }

@@ -11,19 +11,15 @@ import com.github.bhlangonijr.chesslib.PieceType;
 import com.github.bhlangonijr.chesslib.Rank;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.Square;
-import com.github.bhlangonijr.chesslib.game.Game;
 import com.github.bhlangonijr.chesslib.game.VariationType;
 import com.github.bhlangonijr.chesslib.move.Move;
 import com.github.bhlangonijr.chesslib.move.MoveConversionException;
 import com.github.bhlangonijr.chesslib.move.MoveList;
-import com.github.bhlangonijr.chesslib.pgn.PgnHolder;
-import com.github.bhlangonijr.chesslib.pgn.PgnIterator;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -551,6 +547,9 @@ public class ChessGame {
      * kept as {@link #startFen()} then has them dropped too): no castle is offered with a piece
      * that is not there.
      *
+     * <p>The move counters are held in the range Stockfish accepts ({@link #withCountersInRange}):
+     * a FEN with a huge or negative counter loads, with the counter at its limit.
+     *
      * @throws IllegalArgumentException if the FEN cannot be read or the position cannot be played
      *     from (see {@link #isPlayable}); the game is then left as it was
      */
@@ -558,7 +557,7 @@ public class ChessGame {
         Board probe = new Board();
         String usable;
         try {
-            usable = withPossibleCastlingRights(fen, chess960);
+            usable = withPossibleCastlingRights(withCountersInRange(fen), chess960);
             probe.loadFromFen(usable, chess960);
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("Unreadable FEN: " + fen, e);
@@ -573,12 +572,15 @@ public class ChessGame {
         moveHistory.clear();
         redoHistory.clear();
         pgnTags = Map.of();
+        readInPart = false;
     }
 
     /**
      * Whether a game can be played on from {@code fen}: it can be read, each side has exactly one
-     * king, no pawn stands on the first or last rank, and the side that is not to move is not in
-     * check (its king could be taken).
+     * king, no pawn stands on the first or last rank, the side that is not to move is not in check
+     * (its king could be taken), each side has no more pieces than a game can bring about (at most
+     * eight pawns, and no more promoted pieces than pawns it lacks), and the side to move is not in
+     * a check no move can give.
      */
     public static boolean isPlayable(String fen) {
         return isPlayable(fen, false);
@@ -588,7 +590,8 @@ public class ChessGame {
     public static boolean isPlayable(String fen, boolean chess960) {
         try {
             Board probe = new Board();
-            probe.loadFromFen(withPossibleCastlingRights(fen, chess960), chess960);
+            probe.loadFromFen(
+                    withPossibleCastlingRights(withCountersInRange(fen), chess960), chess960);
             return unplayableReason(probe) == null;
         } catch (RuntimeException e) {
             return false;
@@ -612,7 +615,122 @@ public class ChessGame {
         if (board.squareAttackedBy(board.getKingSquare(toMove.flip()), toMove) != 0L) {
             return "the side not to move is in check";
         }
+        for (Side side : Side.values()) {
+            if (!hasPossibleMaterial(board, side)) {
+                return "more pieces than a game can bring about";
+            }
+        }
+        if (!isPossibleCheck(board)) {
+            return "a check no move can give";
+        }
         return null;
+    }
+
+    /** Light squares of the board (h1 is light), for telling bishops apart. */
+    private static final long LIGHT_SQUARES = 0x55AA55AA55AA55AAL;
+
+    /**
+     * Whether {@code side}'s pieces can stand on the board after a game: at most eight pawns, and
+     * no more pieces beyond the starting set - a second queen, a third rook or knight, a second
+     * bishop on squares of one colour - than pawns it lacks, since each came from a promotion.
+     */
+    static boolean hasPossibleMaterial(Board board, Side side) {
+        boolean white = side == Side.WHITE;
+        int pawns = Long.bitCount(board.getBitboard(white ? Piece.WHITE_PAWN : Piece.BLACK_PAWN));
+        if (pawns > 8) {
+            return false;
+        }
+        int queens =
+                Long.bitCount(board.getBitboard(white ? Piece.WHITE_QUEEN : Piece.BLACK_QUEEN));
+        int rooks = Long.bitCount(board.getBitboard(white ? Piece.WHITE_ROOK : Piece.BLACK_ROOK));
+        int knights =
+                Long.bitCount(board.getBitboard(white ? Piece.WHITE_KNIGHT : Piece.BLACK_KNIGHT));
+        long bishops = board.getBitboard(white ? Piece.WHITE_BISHOP : Piece.BLACK_BISHOP);
+        int lightBishops = Long.bitCount(bishops & LIGHT_SQUARES);
+        int darkBishops = Long.bitCount(bishops & ~LIGHT_SQUARES);
+        int promoted =
+                Math.max(0, queens - 1)
+                        + Math.max(0, rooks - 2)
+                        + Math.max(0, knights - 2)
+                        + Math.max(0, lightBishops - 1)
+                        + Math.max(0, darkBishops - 1);
+        return promoted <= 8 - pawns;
+    }
+
+    /**
+     * Whether the check the side to move is in, if any, can have come from a move: never by three
+     * pieces or more, and a double check always involves a bishop, rook or queen whose line the
+     * moving piece opened - so not by two pieces of which neither is one, nor by two bishops.
+     */
+    static boolean isPossibleCheck(Board board) {
+        Side toMove = board.getSideToMove();
+        long checkers = board.squareAttackedBy(board.getKingSquare(toMove), toMove.flip());
+        int count = Long.bitCount(checkers);
+        if (count <= 1) {
+            return true;
+        }
+        if (count > 2) {
+            return false;
+        }
+        boolean white = toMove.flip() == Side.WHITE;
+        long sliders =
+                board.getBitboard(white ? Piece.WHITE_BISHOP : Piece.BLACK_BISHOP)
+                        | board.getBitboard(white ? Piece.WHITE_ROOK : Piece.BLACK_ROOK)
+                        | board.getBitboard(white ? Piece.WHITE_QUEEN : Piece.BLACK_QUEEN);
+        if ((checkers & sliders) == 0L) {
+            return false;
+        }
+        long bishops = board.getBitboard(white ? Piece.WHITE_BISHOP : Piece.BLACK_BISHOP);
+        return Long.bitCount(checkers & bishops) < 2;
+    }
+
+    /** The largest full-move number Stockfish accepts in a FEN; above it, it quits. */
+    static final long MAX_FULLMOVE_NUMBER = 100_000;
+
+    /** The largest halfmove clock kept from a FEN: far beyond the fifty-move rule. */
+    static final long MAX_HALFMOVE_CLOCK = 30_000;
+
+    /**
+     * {@code fen} with its move counters in range: a halfmove clock from 0 to {@link
+     * #MAX_HALFMOVE_CLOCK}, a full-move number from 1 to {@link #MAX_FULLMOVE_NUMBER} - any number
+     * of digits is read, a negative one counts as the lowest value. Counters that are no number at
+     * all are left for the FEN reader to refuse. Returned unchanged when both are in range.
+     */
+    static String withCountersInRange(String fen) {
+        if (fen == null) {
+            return null;
+        }
+        String[] fields = fen.trim().split("\\s+");
+        if (fields.length < 6) {
+            return fen;
+        }
+        String halfmove = counterInRange(fields[4], 0, MAX_HALFMOVE_CLOCK);
+        String fullmove = counterInRange(fields[5], 1, MAX_FULLMOVE_NUMBER);
+        if (halfmove.equals(fields[4]) && fullmove.equals(fields[5])) {
+            return fen;
+        }
+        fields[4] = halfmove;
+        fields[5] = fullmove;
+        return String.join(" ", fields);
+    }
+
+    private static String counterInRange(String counter, long min, long max) {
+        if (!counter.matches("[+-]?\\d+")) {
+            return counter;
+        }
+        if (counter.startsWith("-")) {
+            return Long.toString(min);
+        }
+        String digits = counter.replaceFirst("^\\+?0*", "");
+        if (digits.isEmpty()) {
+            return Long.toString(min);
+        }
+        if (digits.length() > 18) {
+            return Long.toString(max);
+        }
+        long value = Long.parseLong(digits);
+        long kept = Math.max(min, Math.min(max, value));
+        return kept == value && digits.equals(counter) ? counter : Long.toString(kept);
     }
 
     /**
@@ -996,158 +1114,194 @@ public class ChessGame {
 
     /**
      * Replaces the current game with the first game found in {@code pgnText}. Read leniently, as
-     * valid PGN may be written: text and '%' escape lines before the first tag, no result token at
-     * the end, castling written with zeros, Windows or classic Mac line ends; a game without moves
-     * (only a position, or only tags) loads too. Only the first game's own text is parsed - where
-     * it ends, see {@link PgnGames#splitGames} - so a broken game after it does not matter. The
-     * game's tags are kept for its export ({@link #pgnTags()}).
+     * valid PGN may be written and as other programs write it: text and '%' escape lines before the
+     * first tag, no result token at the end, castling written with zeros, long algebraic notation
+     * ("e2-e4", "Ng1f3"), "e8Q" and "exd6 e.p.", annotations, comments after a semicolon, Windows
+     * or classic Mac line ends; a game without moves (only a position, or only tags) loads too.
+     * Only the main line is read ({@link PgnMovetext}), in one pass that no nesting or stray
+     * bracket can hold up. Only the first game's own text is parsed - where it ends, see {@link
+     * PgnGames#splitGames} - so a broken game after it does not matter. The game's tags are kept
+     * for its export ({@link #pgnTags()}); a missing or invalid Result tag is taken from the
+     * movetext's result token.
      *
-     * <p>On any failure (unparsable PGN, no games found, text without any tag that yields no move -
-     * chesslib's PGN parser is lenient enough to "succeed" with zero moves on arbitrary non-PGN
-     * text - a start position that cannot be played from (see {@link #isPlayable}), or a half-move
-     * that doesn't apply) this is left at the start position, as if {@link #reset()} had been
-     * called, and {@code false} is returned - never a half-imported game.
+     * <p>A comment or variation left open ends the reading: the moves before it load, and {@link
+     * #pgnReadInPart()} says so.
      *
-     * <p>Uses {@link PgnIterator} directly rather than {@link PgnHolder}: {@code PgnHolder.loadPgn}
-     * eagerly parses every game in the text into memory even though only the first is ever used
-     * here, which turns importing a large multi-game PGN (a tournament or opening database) into a
-     * multi-second UI freeze. {@link PgnIterator} parses lazily, so taking just the first game
-     * leaves the rest of the file untouched.
+     * <p>On any failure (no game found, text without any tag that yields no move, a start position
+     * that cannot be played from (see {@link #isPlayable}), or a move that is not legal or cannot
+     * be read) this is left at the start position, as if {@link #reset()} had been called, and
+     * {@code false} is returned - never a half-imported game.
      */
     public boolean loadPgn(String pgnText) {
-        String gameText = PgnText.prepareGame(PgnGames.splitGames(pgnText).get(0));
-        Game pgnGame;
-        try {
-            // PgnIterator's constructor itself eagerly parses ahead to the
-            // first game (see PgnIterator#loadNextGame), so malformed leading
-            // content throws from here, not from hasNext()/next() below - must
-            // be inside this try too, or it escapes uncaught as a PgnException.
-            // Only the first game's own text is handed over, so a broken game
-            // after it cannot fail it.
-            Iterator<Game> games =
-                    new PgnIterator(
-                                    Arrays.asList(normalizeChess960Fen(gameText).split("\n"))
-                                            .iterator())
-                            .iterator();
-            if (!games.hasNext()) {
-                reset();
-                return false;
-            }
-            pgnGame = games.next();
-        } catch (RuntimeException e) {
-            reset();
-            return false;
-        }
-        MoveList halfMoves;
-        try {
-            halfMoves = pgnGame.getHalfMoves();
-        } catch (RuntimeException e) {
-            reset();
-            return false;
-        }
-        Map<String, String> tags = tagsOf(gameText);
+        String gameText = PgnText.normalizeLineEnds(PgnGames.splitGames(pgnText).get(0));
+        Map<String, String> tags = new LinkedHashMap<>();
+        String movetext = headerAndMovetext(gameText, tags);
+        PgnMovetext.Read read = PgnMovetext.read(movetext);
         // A game without moves is fine as a position (or an empty game) with its tags; text
         // without any tag that yields no move is no PGN at all.
-        if (halfMoves == null || (halfMoves.isEmpty() && tags.isEmpty())) {
+        if (read.moves().isEmpty() && tags.isEmpty()) {
             reset();
             return false;
         }
-        reset();
-        String fen = pgnGame.getFen();
-        boolean chess960 = isChess960Variant(pgnGame);
-        if (fen != null && !fen.isBlank()) {
-            try {
-                loadFen(fen, chess960);
-            } catch (RuntimeException e) {
-                reset();
-                return false;
+        String fen = null;
+        boolean chess960 = false;
+        for (Map.Entry<String, String> tag : tags.entrySet()) {
+            if ("fen".equalsIgnoreCase(tag.getKey())) {
+                fen = tag.getValue();
+            } else if ("variant".equalsIgnoreCase(tag.getKey())) {
+                chess960 = isChess960Name(tag.getValue());
             }
         }
-        for (Move move : halfMoves) {
-            if (!applyUciMove(move.toString())) {
+        if ((fen == null || fen.isBlank()) && chess960) {
+            fen = Chess960.startFen(Chess960.STANDARD);
+        }
+        try {
+            if (fen != null && !fen.isBlank()) {
+                loadFen(fen.trim(), chess960);
+            } else {
                 reset();
-                return false;
             }
+            for (String token : read.moves()) {
+                Move move = moveOfToken(token);
+                if (move == null || !play(move)) {
+                    reset();
+                    return false;
+                }
+            }
+        } catch (RuntimeException e) {
+            reset();
+            return false;
+        }
+        String tagResult = tags.get("Result");
+        boolean tagIsResult = tagResult != null && PgnMovetext.isResult(tagResult.trim());
+        if ((!tagIsResult || "*".equals(tagResult.trim())) && read.result() != null) {
+            tags.put("Result", read.result());
+        } else if (tagResult != null && !tagIsResult) {
+            tags.remove("Result");
         }
         tags.put(IMPORTED_LINE, toFullUciMoveList());
         setPgnTags(tags);
+        readInPart = read.partial();
         return true;
     }
 
-    /** Every tag pair of a game's text, by name. */
-    private static Map<String, String> tagsOf(String gameText) {
-        Map<String, String> tags = new LinkedHashMap<>();
-        for (String line : gameText.split("\n")) {
-            Matcher tag = TAG.matcher(line);
-            if (tag.matches()) {
-                tags.put(tag.group(1), tag.group(2).replace("\\\"", "\"").replace("\\\\", "\\"));
+    /**
+     * Whether the last {@link #loadPgn} read the moves only up to a comment or variation left open.
+     */
+    private boolean readInPart;
+
+    /**
+     * Whether the game was loaded by {@link #loadPgn} from a text whose moves could be read only in
+     * part: a comment or variation was left open, and the moves after it are not on the board.
+     * False once anything else is loaded.
+     */
+    public boolean pgnReadInPart() {
+        return readInPart;
+    }
+
+    /**
+     * Puts the tag pairs of a game's header into {@code tags} and returns the movetext after it.
+     * Text before the first tag is left out; a game without tags is all movetext.
+     */
+    private static String headerAndMovetext(String gameText, Map<String, String> tags) {
+        String[] lines = gameText.split("\n", -1);
+        int first = -1;
+        for (int i = 0; i < lines.length; i++) {
+            if (PgnText.isTagLine(lines[i])) {
+                first = i;
+                break;
             }
         }
-        return tags;
+        if (first < 0) {
+            return gameText;
+        }
+        int i = first;
+        for (; i < lines.length; i++) {
+            Matcher tag = TAG.matcher(lines[i]);
+            if (tag.matches()) {
+                tags.put(tag.group(1), tag.group(2).replace("\\\"", "\"").replace("\\\\", "\\"));
+            } else if (!lines[i].isBlank() && !lines[i].startsWith("%")) {
+                break;
+            }
+        }
+        return String.join("\n", Arrays.asList(lines).subList(i, lines.length));
     }
 
     private static final Pattern TAG = Pattern.compile("^\\s*\\[(\\w+)\\s+\"(.*)\"\\s*]\\s*$");
 
-    /**
-     * For a first game tagged {@code [Variant "Chess960"]}: rewrites its FEN tag into chesslib's
-     * Shredder form, or adds the standard array as one if it has none. chesslib parses the movetext
-     * from that tag while reading the PGN, regardless of the Variant tag, so an X-FEN start
-     * ("KQkq") with the king on the e-file would read as standard chess - O-O as e1g1 - and fail.
-     * Any other text is returned unchanged.
-     */
-    static String normalizeChess960Fen(String pgnText) {
-        String[] lines = pgnText.split("\n", -1);
-        boolean chess960 = false;
-        int fenLine = -1;
-        int lastTagLine = -1;
-        for (int i = 0; i < lines.length; i++) {
-            Matcher tag = TAG.matcher(lines[i]);
-            if (tag.matches()) {
-                lastTagLine = i;
-                if ("variant".equalsIgnoreCase(tag.group(1))) {
-                    chess960 = isChess960Name(tag.group(2));
-                } else if ("fen".equalsIgnoreCase(tag.group(1))) {
-                    fenLine = i;
-                }
-            } else if (lastTagLine >= 0 && !lines[i].isBlank()) {
-                break; // the first game's movetext
-            }
-        }
-        if (!chess960) {
-            return pgnText;
-        }
-        if (fenLine < 0) {
-            lines[lastTagLine] +=
-                    "\n[SetUp \"1\"]\n[FEN \"" + Chess960.startFen(Chess960.STANDARD) + "\"]";
-            return String.join("\n", lines);
-        }
-        Matcher tag = TAG.matcher(lines[fenLine]);
-        tag.matches();
-        try {
-            Board board = new Board();
-            board.loadFromFen(tag.group(2), true);
-            lines[fenLine] = "[FEN \"" + board.getFen() + "\"]";
-        } catch (RuntimeException e) {
-            return pgnText; // an unusable FEN is left to loadPgn's own error handling
-        }
-        return String.join("\n", lines);
-    }
+    private static final Pattern CASTLING = Pattern.compile("[O0o]-[O0o](-[O0o])?");
+
+    private static final Pattern SAN_OR_LONG =
+            Pattern.compile("([KQRBNP])?([a-h])?([1-8])?[x:-]?([a-h][1-8])=?\\(?([QRBNqrbn])?\\)?");
 
     /**
-     * Whether the game's PGN {@code Variant} tag names Chess960 (also known as Fischer Random).
-     * chesslib keeps that tag among the unrecognised ones; its own "variation" is the opening
-     * variation.
+     * The legal move of the position that a movetext token writes: SAN with or without check and
+     * annotation marks, "e8Q" or "e8=Q", "exd6 e.p.", long algebraic ("e2-e4", "Ng1xf3", "e2e4"),
+     * castling with O or 0. Null if no legal move or more than one fits.
      */
-    private static boolean isChess960Variant(Game pgnGame) {
-        if (pgnGame.getProperty() == null) {
-            return false;
+    private Move moveOfToken(String token) {
+        String t = token;
+        if (t.endsWith("e.p.")) {
+            t = t.substring(0, t.length() - 4);
         }
-        for (Map.Entry<String, String> tag : pgnGame.getProperty().entrySet()) {
-            if ("variant".equalsIgnoreCase(tag.getKey().trim())) {
-                return isChess960Name(tag.getValue());
+        int end = t.length();
+        while (end > 0 && "+#!?".indexOf(t.charAt(end - 1)) >= 0) {
+            end--;
+        }
+        t = t.substring(0, end);
+        List<Move> legal = board.legalMoves();
+        if (CASTLING.matcher(t).matches()) {
+            boolean kingSide = t.length() == 3;
+            for (Move m : legal) {
+                if (board.getPiece(m.getFrom()).getPieceType() == PieceType.KING
+                        && board.getContext().isCastleMove(m)
+                        && board.getContext().isKingSideCastle(m) == kingSide) {
+                    return m;
+                }
             }
+            return null;
         }
-        return false;
+        Matcher san = SAN_OR_LONG.matcher(t);
+        if (!san.matches()) {
+            return null;
+        }
+        PieceType type = pieceTypeOf(san.group(1) == null ? 'P' : san.group(1).charAt(0));
+        Square to = Square.valueOf(san.group(4).toUpperCase(Locale.ROOT));
+        Piece promotion =
+                san.group(5) == null
+                        ? Piece.NONE
+                        : Piece.make(
+                                board.getSideToMove(),
+                                pieceTypeOf(Character.toUpperCase(san.group(5).charAt(0))));
+        Move found = null;
+        for (Move m : legal) {
+            Square from = m.getFrom();
+            if (m.getTo() != to
+                    || board.getPiece(from).getPieceType() != type
+                    || m.getPromotion() != promotion
+                    || (san.group(2) != null
+                            && from.getFile().ordinal() != san.group(2).charAt(0) - 'a')
+                    || (san.group(3) != null
+                            && from.getRank().ordinal() != san.group(3).charAt(0) - '1')) {
+                continue;
+            }
+            if (found != null) {
+                return null; // ambiguous
+            }
+            found = m;
+        }
+        return found;
+    }
+
+    private static PieceType pieceTypeOf(char letter) {
+        return switch (letter) {
+            case 'K' -> PieceType.KING;
+            case 'Q' -> PieceType.QUEEN;
+            case 'R' -> PieceType.ROOK;
+            case 'B' -> PieceType.BISHOP;
+            case 'N' -> PieceType.KNIGHT;
+            default -> PieceType.PAWN;
+        };
     }
 
     private static boolean isChess960Name(String variant) {

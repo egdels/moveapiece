@@ -13,7 +13,9 @@ the New Game dialog, and the app remembers it for next time.
   mistakes included. In the desktop app the strength is set with the
   slider next to the board, also during a game.
 - To move, tap or click a piece and then its target square. A pawn that
-  reaches the last rank asks which piece it becomes.
+  reaches the last rank asks which piece it becomes; in the desktop app a
+  key chooses too: the piece's letter, as in the move history or in
+  English, or Enter for a queen.
 - **Undo** and **Redo** step through the moves; against an engine, Undo
   takes back your move and its reply together. **Flip Board** turns the
   board around.
@@ -54,7 +56,9 @@ the New Game dialog, and the app remembers it for next time.
   tap or click its progress under the buttons to cancel it.
 - **Practice Mistakes** in that report sets each of your mistakes and
   blunders as a puzzle: the position before the opponent's last move,
-  that move, then you find a better move than the one you played. One of
+  that move, then you find a better move than the one you played; a
+  mistake on the game's first move starts from the starting position,
+  with you to move. One of
   the engine's three best moves counts too if it is within half a pawn of
   the best, and so does any move that mates. Against Stockfish or Maia
   only your own mistakes are practiced; in a game between two players or
@@ -96,7 +100,9 @@ the New Game dialog, and the app remembers it for next time.
   and color, whether its main line is solid – or, if you play
   variations, how many of them are. Both can be reset there.
 - The **Opening Library** in the menu shows each opening move by move,
-  without a game, with its variations to choose from.
+  without a game, with its variations to choose from. Its search finds
+  the variations too, by their names in the app's language or in
+  English, and opens the opening on the variation found.
 
 ## Puzzles
 
@@ -115,8 +121,12 @@ the New Game dialog, and the app remembers it for next time.
   raises it; otherwise it falls, and harder puzzles count for more. The
   first puzzles count most, so the rating usually finds your level within
   a few puzzles. The next puzzle is picked close to your rating; puzzles
-  you played recently do not come up again soon. Leaving a puzzle
-  unsolved, for a new game or another puzzle, counts as not solved.
+  you played recently do not come up again soon. Moving on to the next
+  puzzle before solving one counts as not solved; the change of your
+  rating stays in sight on the next puzzle. Leaving a puzzle unsolved for
+  a game or the trainer counts as not solved in the Android app; in the
+  desktop app the puzzle waits, unrated, and comes back when you start
+  puzzles again.
 - If the puzzles are still too easy or too hard, set them **Easier** or
   **Harder** than your rating in New Game, by about 300 points;
   **Normal** is the default. Your rating counts the same way: a harder
@@ -163,7 +173,12 @@ the New Game dialog, and the app remembers it for next time.
   first, since the imported game replaces it. If the file holds several
   games, choose one. The game is loaded at its last move; Undo steps back
   through it, and you can play on from any point. A file whose position
-  cannot be played, such as one without a king, is refused with a note.
+  cannot be played, such as one without a king or with more pieces than
+  a game can bring about, is refused with a note.
+- Moves in long notation (e2-e4) and files with moves only, without
+  headers, are read too. In the desktop app, a game whose comment or
+  variation is never closed is read up to that point, and a note says
+  so.
 
 ## Electronic boards
 
@@ -197,6 +212,8 @@ Go over Bluetooth.
 
 - MoveAPiece works fully offline and collects no data; the privacy
   policy is in the menu.
+- If Stockfish stops in the desktop app, it is started again by itself;
+  if it stops once more, Undo or New Game tries again.
 - The app is free software under the GPL. Source code, releases and the
   issue tracker for questions and bug reports are at
   github.com/egdels/moveapiece.

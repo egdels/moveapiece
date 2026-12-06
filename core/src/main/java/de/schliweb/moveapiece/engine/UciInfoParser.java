@@ -23,6 +23,7 @@ public final class UciInfoParser {
     private static final Pattern SCORE_CP = Pattern.compile("score cp (-?\\d+)");
     private static final Pattern SCORE_MATE = Pattern.compile("score mate (-?\\d+)");
     private static final Pattern MULTIPV = Pattern.compile("multipv (\\d+)");
+    private static final Pattern DEPTH = Pattern.compile("\\bdepth (\\d+)");
     private static final Pattern PV_FIRST_MOVE = Pattern.compile("\\bpv (\\S+)");
 
     private UciInfoParser() {}
@@ -40,6 +41,11 @@ public final class UciInfoParser {
      */
     public static OptionalInt parseMultiPv(String infoLine) {
         return parse(MULTIPV, infoLine);
+    }
+
+    /** The depth of the search this line reports ("depth 12"), not its selective depth. */
+    public static OptionalInt parseDepth(String infoLine) {
+        return parse(DEPTH, infoLine);
     }
 
     /**

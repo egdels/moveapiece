@@ -6,6 +6,12 @@
 package de.schliweb.moveapiece.desktop;
 
 import de.schliweb.moveapiece.training.OpeningLine;
+import de.schliweb.moveapiece.training.OpeningSearch;
+import de.schliweb.moveapiece.training.OpeningVariations;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Resolves an {@link OpeningLine}'s platform-agnostic {@link OpeningLine#id()} to a localized
@@ -39,5 +45,27 @@ final class OpeningNames {
         return line.isVariation()
                 ? Messages.get("opening_" + line.id().replace(':', '_'))
                 : Messages.get("opening_main_line");
+    }
+
+    /**
+     * The names the library's search compares, by line id: the name in the app's language first,
+     * then the English one - for an opening its name, for a variation its own name without its
+     * opening's, as {@link OpeningSearch#library} takes them. So variations are found too.
+     */
+    static Map<String, List<String>> searchNames(List<OpeningLine> openings) {
+        Map<String, List<String>> names = new HashMap<>();
+        for (OpeningLine opening : openings) {
+            for (OpeningLine line : OpeningVariations.library(opening)) {
+                String key = "opening_" + line.id().replace(':', '_');
+                List<String> both = new ArrayList<>();
+                both.add(Messages.get(key));
+                String english = Messages.english(key);
+                if (!both.contains(english)) {
+                    both.add(english);
+                }
+                names.put(line.id(), both);
+            }
+        }
+        return names;
     }
 }

@@ -20,7 +20,8 @@ import java.util.Set;
  *
  * @param id the Lichess puzzle id (lichess.org/training/{id})
  * @param fen the position before the opponent's first move
- * @param moves the full line in UCI notation, opponent's move first; always an even count
+ * @param moves the full line in UCI notation, opponent's move first; always an even count for a
+ *     Lichess puzzle, a single move (the trainee's) for a mistake on a game's very first move
  * @param rating the puzzle's Lichess rating
  * @param themes the Lichess theme tags, e.g. "fork", "mateIn2"
  * @param chess960 whether {@code fen} is a Chess960 position (castling onto the own rook); false
@@ -43,15 +44,37 @@ public record Puzzle(
         moves = List.copyOf(moves);
         themes = List.copyOf(themes);
         alsoAccepted = alsoAccepted == null ? Set.of() : Set.copyOf(alsoAccepted);
-        if (moves.size() < 2 || moves.size() % 2 != 0) {
-            throw new IllegalArgumentException(
-                    "puzzle " + id + ": expected an even number of moves, got " + moves.size());
+        if (moves.isEmpty()) {
+            throw new IllegalArgumentException("puzzle " + id + ": no moves");
         }
     }
 
     /** A Lichess puzzle: standard chess, only the stored moves solve it. */
     public Puzzle(String id, String fen, List<String> moves, int rating, List<String> themes) {
-        this(id, fen, moves, rating, themes, false, Set.of());
+        this(id, fen, evenLine(id, moves), rating, themes, false, Set.of());
+    }
+
+    /** A Lichess line always begins with the opponent's move and ends on the trainee's. */
+    private static List<String> evenLine(String id, List<String> moves) {
+        if (moves.size() < 2 || moves.size() % 2 != 0) {
+            throw new IllegalArgumentException(
+                    "puzzle " + id + ": expected an even number of moves, got " + moves.size());
+        }
+        return moves;
+    }
+
+    /**
+     * Whether the trainee plays the line's first move: a line of an odd count, which only a mistake
+     * on a game's very first move gives (see {@link MistakePractice}) - there is no previous move
+     * to show. Then {@code fen} is the position the trainee is to move in.
+     */
+    public boolean humanMovesFirst() {
+        return moves.size() % 2 == 1;
+    }
+
+    /** Whether the move at {@code ply} of the line is the trainee's. */
+    public boolean isHumanPly(int ply) {
+        return ply % 2 == (humanMovesFirst() ? 0 : 1);
     }
 
     /**
@@ -64,10 +87,13 @@ public record Puzzle(
                 || (ply == moves.size() - 1 && alsoAccepted.contains(uci));
     }
 
-    /** The side the trainee plays: the one not to move in {@link #fen()}. */
+    /**
+     * The side the trainee plays: the one not to move in {@link #fen()}, or the one to move there
+     * if the trainee plays first ({@link #humanMovesFirst()}).
+     */
     public Side humanSide() {
         String[] fields = fen.split(" ");
         boolean whiteToMove = fields.length < 2 || "w".equals(fields[1]);
-        return whiteToMove ? Side.BLACK : Side.WHITE;
+        return whiteToMove != humanMovesFirst() ? Side.BLACK : Side.WHITE;
     }
 }

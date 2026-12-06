@@ -124,10 +124,12 @@ public class MistakePracticeTest {
                         .isEmpty());
     }
 
-    @Test
-    public void find_leavesOutAMistakeOnTheFirstMove() {
+    /** 1. e4 "loses" 330 cp, d4 is best: the puzzle is White's first move alone. */
+    private static Puzzle firstMoveMistake() {
         List<Integer> evals = new ArrayList<>(SCHOLARS_MATE_EVALS);
-        evals.set(1, 300); // 1. e4 now "loses" 330 cp
+        evals.set(1, 300);
+        List<List<MoveCandidate>> candidates = scholarsMateCandidates();
+        candidates.set(0, List.of(new MoveCandidate("d2d4", 30)));
 
         List<Mistake> mistakes =
                 MistakePractice.find(
@@ -135,13 +137,46 @@ public class MistakePracticeTest {
                         false,
                         SCHOLARS_MATE,
                         evals,
-                        scholarsMateCandidates(),
+                        candidates,
                         SCHOLARS_MATE_SAN,
-                        Set.of(Side.WHITE, Side.BLACK));
+                        Set.of(Side.WHITE));
+        assertEquals(1, mistakes.size());
+        assertEquals("1.", mistakes.get(0).moveLabel());
+        return mistakes.get(0).puzzle();
+    }
 
-        for (Mistake mistake : mistakes) {
-            assertTrue(!mistake.puzzle().id().equals("mistake-0"));
-        }
+    @Test
+    public void find_turnsAMistakeOnTheFirstMoveIntoTheTraineesMoveAlone() {
+        Puzzle puzzle = firstMoveMistake();
+
+        assertEquals("mistake-0", puzzle.id());
+        assertEquals(START, puzzle.fen());
+        assertEquals(List.of("d2d4"), puzzle.moves());
+        assertTrue(puzzle.humanMovesFirst());
+        assertEquals(Side.WHITE, puzzle.humanSide());
+    }
+
+    @Test
+    public void flow_letsTheTraineeBeginAFirstMovePuzzle() {
+        Puzzle puzzle = firstMoveMistake();
+        SilentHost host = new SilentHost();
+        PuzzleFlow flow = new PuzzleFlow(new ChessGame(), host);
+
+        flow.start(puzzle);
+
+        assertTrue(flow.isHumanTurn());
+        assertEquals(null, host.scheduled); // no opponent's move to wait for
+        assertTrue(flow.canShowSolution());
+        assertEquals(PuzzleFlow.MoveResult.CORRECT, flow.onUserMove("d2d4"));
+        assertEquals(List.of("mistake-0/true"), host.completed);
+    }
+
+    @Test
+    public void flow_resumesAFirstMovePuzzleWithTheTraineeToMove() {
+        PuzzleFlow flow = new PuzzleFlow(new ChessGame(), new SilentHost());
+
+        assertTrue(flow.resume(firstMoveMistake(), 0, false));
+        assertTrue(flow.isHumanTurn());
     }
 
     @Test

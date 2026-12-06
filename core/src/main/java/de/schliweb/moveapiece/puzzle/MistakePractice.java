@@ -28,9 +28,10 @@ import java.util.Set;
  * as well ({@link Puzzle#alsoAccepted()}), and when the best move forces mate, so does any other
  * move that forces mate (a mate in three instead of two scores only 100 cp lower); any move that
  * mates at once solves it anyway. A mistake on the game's very first move has no previous move to
- * show and is left out, as is one where the move played is itself among the accepted ones: the
- * grade comes from separate searches of the positions before and after, which can disagree slightly
- * with the best lines of one search.
+ * show: its puzzle is the trainee's move alone, from the start position ({@link
+ * Puzzle#humanMovesFirst()}). A mistake is left out where the move played is itself among the
+ * accepted ones: the grade comes from separate searches of the positions before and after, which
+ * can disagree slightly with the best lines of one search.
  */
 public final class MistakePractice {
 
@@ -99,8 +100,7 @@ public final class MistakePractice {
             String fen = replay.toFen();
             int cpLoss = MoveQuality.cpLoss(evals.get(ply), evals.get(ply + 1));
             MoveQuality quality = MoveQuality.of(cpLoss);
-            if (ply > 0
-                    && ply >= bookPlies
+            if (ply >= bookPlies
                     && sides.contains(mover)
                     && !decidedByMate(evals.get(ply), evals.get(ply + 1))
                     && (quality == MoveQuality.MISTAKE || quality == MoveQuality.BLUNDER)) {
@@ -108,7 +108,7 @@ public final class MistakePractice {
                         mistakeAt(
                                 ply,
                                 startPly,
-                                previousFen,
+                                ply == 0 ? fen : previousFen,
                                 chess960,
                                 uciMoves,
                                 candidates.get(ply),
@@ -183,7 +183,8 @@ public final class MistakePractice {
                 new Puzzle(
                         "mistake-" + (startPly + ply),
                         previousFen,
-                        List.of(uciMoves.get(ply - 1), best.uci()),
+                        // The game's first move has no previous move to show: the trainee begins.
+                        ply == 0 ? List.of(best.uci()) : List.of(uciMoves.get(ply - 1), best.uci()),
                         0,
                         List.of(),
                         chess960,

@@ -10,20 +10,12 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.regex.Pattern;
 
-/**
- * Turns the bytes and text of a PGN file into what chesslib's parser reads reliably: the right
- * character set, plain line ends, and of a game only what belongs to it (see {@link #prepareGame}).
- */
+/** Turns the bytes of a PGN file into text: the right character set and plain line ends. */
 public final class PgnText {
 
     private static final Pattern TAG_LINE = Pattern.compile("^\\s*\\[\\w+\\s+\".*\"\\s*]\\s*$");
-    private static final Pattern RESULT_AT_END = Pattern.compile("(1-0|0-1|1/2-1/2|\\*)\\s*$");
-    private static final Pattern CASTLE_LONG = Pattern.compile("(?<![\\w-])0-0-0(?![\\w-])");
-    private static final Pattern CASTLE_SHORT = Pattern.compile("(?<![\\w-])0-0(?![\\w-])");
 
     private PgnText() {}
 
@@ -105,50 +97,5 @@ public final class PgnText {
     /** Whether {@code line} is a tag pair such as {@code [White "Alice"]}. */
     static boolean isTagLine(String line) {
         return TAG_LINE.matcher(line).matches();
-    }
-
-    /**
-     * One game's text as chesslib reads it: without '%' escape lines and without free text before
-     * its first tag; castling written with zeros ("0-0") as with the letter O; and with a result
-     * token at the end of the movetext, which chesslib needs to parse the moves at all.
-     */
-    static String prepareGame(String gameText) {
-        String[] lines = normalizeLineEnds(gameText).split("\n", -1);
-        boolean hasTag = false;
-        for (String line : lines) {
-            if (isTagLine(line)) {
-                hasTag = true;
-                break;
-            }
-        }
-        List<String> kept = new ArrayList<>();
-        boolean tagSeen = false;
-        String lastMovetext = null;
-        for (String line : lines) {
-            if (line.startsWith("%")) {
-                continue;
-            }
-            if (isTagLine(line)) {
-                tagSeen = true;
-                kept.add(line);
-                continue;
-            }
-            if (hasTag && !tagSeen) {
-                continue; // text before the first tag
-            }
-            String movetext =
-                    CASTLE_SHORT
-                            .matcher(CASTLE_LONG.matcher(line).replaceAll("O-O-O"))
-                            .replaceAll("O-O");
-            kept.add(movetext);
-            if (!movetext.isBlank()) {
-                lastMovetext = movetext;
-            }
-        }
-        if (lastMovetext == null || !RESULT_AT_END.matcher(lastMovetext).find()) {
-            kept.add("");
-            kept.add("*");
-        }
-        return String.join("\n", kept) + "\n";
     }
 }

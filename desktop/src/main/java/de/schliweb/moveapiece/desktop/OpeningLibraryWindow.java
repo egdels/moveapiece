@@ -8,8 +8,8 @@ package de.schliweb.moveapiece.desktop;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
 import de.schliweb.moveapiece.training.OpeningSearch;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.scene.Scene;
@@ -41,10 +41,7 @@ final class OpeningLibraryWindow {
             return;
         }
         List<OpeningLine> allLines = OpeningRepository.ALL;
-        List<String> allDisplayNames = new ArrayList<>();
-        for (OpeningLine line : allLines) {
-            allDisplayNames.add(OpeningNames.displayName(line));
-        }
+        Map<String, List<String>> searchNames = OpeningNames.searchNames(allLines);
 
         TextField searchField = new TextField();
         searchField.setPromptText(Messages.get("opening_library_search_hint"));
@@ -74,7 +71,7 @@ final class OpeningLibraryWindow {
                 .addListener(
                         (obs, old, value) ->
                                 items.setAll(
-                                        OpeningSearch.filter(allLines, allDisplayNames, value)));
+                                        OpeningSearch.library(allLines, searchNames::get, value)));
 
         Runnable openSelected =
                 () -> {

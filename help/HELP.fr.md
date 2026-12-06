@@ -15,8 +15,9 @@ souvient pour la prochaine fois.
   comprises. Dans l’application de bureau, la force se règle avec le
   curseur à côté de l’échiquier, aussi en cours de partie.
 - Pour jouer, touchez ou cliquez une pièce, puis sa case d’arrivée. Un
-  pion qui atteint la dernière rangée demande en quelle pièce il se
-  transforme.
+  pion qui atteint la dernière rangée demande en quelle pièce il se transforme ; dans l’application de
+  bureau, une touche choisit aussi : la lettre de la pièce, comme dans
+  l’historique ou en anglais, ou Entrée pour une dame.
 - **Annuler le coup** et **Rétablir le coup** parcourent les coups ;
   contre un moteur, Annuler reprend votre coup et sa réponse ensemble.
   **Retourner l’échiquier** inverse l’échiquier.
@@ -62,8 +63,9 @@ souvient pour la prochaine fois.
   l’arrêter.
 - **S’entraîner sur les erreurs** dans ce rapport présente chacune de vos
   erreurs et gaffes comme un problème : la position avant le dernier coup
-  de l’adversaire, ce coup, puis vous trouvez un meilleur coup que le
-  vôtre. L’un des trois meilleurs coups du moteur compte aussi s’il est à
+  de l’adversaire, ce coup, puis vous trouvez un meilleur coup que le vôtre ; une erreur au
+  premier coup de la partie part de la position initiale, à vous de
+  jouer. L’un des trois meilleurs coups du moteur compte aussi s’il est à
   moins d’un demi-pion du meilleur, de même que tout coup qui fait mat.
   Contre Stockfish ou Maia, seules vos propres erreurs sont travaillées ;
   dans une partie à deux ou une partie importée, celles des deux camps.
@@ -108,7 +110,9 @@ souvient pour la prochaine fois.
   acquise – ou, si vous jouez les variantes, combien d’entre elles le
   sont. Les deux peuvent y être réinitialisés.
 - La **Bibliothèque d’ouvertures** dans le menu montre chaque ouverture
-  coup par coup, sans partie, avec ses variantes au choix.
+  coup par coup, sans partie, avec ses variantes au choix. Sa recherche trouve aussi les
+  variantes, par leur nom dans la langue de l’application ou en
+  anglais, et ouvre l’ouverture sur la variante trouvée.
 
 ## Problèmes
 
@@ -131,8 +135,12 @@ souvient pour la prochaine fois.
   plus, si bien que le classement trouve en général votre niveau en
   quelques problèmes. Le problème suivant est choisi près de votre
   classement ; les problèmes joués récemment ne reviennent pas de sitôt.
-  Quitter un problème non résolu, pour une nouvelle partie ou un autre
-  problème, compte comme non résolu.
+  Passer au problème suivant avant d’en avoir résolu un compte comme
+  non résolu ; la variation de votre classement reste visible sur le
+  problème suivant. Quitter un problème non résolu pour une partie ou
+  l’entraîneur compte comme non résolu dans l’application Android ;
+  dans l’application de bureau, le problème attend, sans être classé,
+  et revient quand vous relancez les problèmes.
 - Si les problèmes restent trop faciles ou trop difficiles, rendez-les
   **Plus facile** ou **Plus difficile** que votre classement dans
   Nouvelle partie, d’environ 300 points ; **Normal** est la valeur par
@@ -191,7 +199,12 @@ souvient pour la prochaine fois.
   le fichier contient plusieurs parties, choisissez-en une. La partie est
   chargée à son dernier coup ; Annuler le coup la parcourt à rebours, et
   vous pouvez reprendre le jeu à tout moment. Un fichier dont la position
-  ne peut pas être jouée, par exemple sans roi, est refusé avec une note.
+  ne peut pas être jouée, par exemple sans roi ou avec plus de pièces qu’une partie ne peut en
+  produire, est refusé avec une note.
+- Les coups en notation longue (e2-e4) et les fichiers ne contenant
+  que des coups, sans en-têtes, sont lus aussi. Dans l’application de
+  bureau, une partie dont un commentaire ou une variante n’est jamais
+  fermé est lue jusqu’à ce point, et une note le signale.
 
 ## Échiquiers électroniques
 
@@ -230,6 +243,9 @@ et Go via Bluetooth.
 
 - MoveAPiece fonctionne entièrement hors ligne et ne collecte aucune
   donnée ; la politique de confidentialité se trouve dans le menu.
+- Si Stockfish s’arrête dans l’application de bureau, il est relancé
+  de lui-même ; s’il s’arrête encore, Annuler le coup ou Nouvelle
+  partie réessaie.
 - L’application est un logiciel libre sous licence GPL. Le code source,
   les versions et le suivi des tickets pour les questions et les
   rapports de bogues se trouvent sur github.com/egdels/moveapiece.

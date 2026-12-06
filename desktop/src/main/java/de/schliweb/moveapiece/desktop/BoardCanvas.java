@@ -76,6 +76,21 @@ public class BoardCanvas extends Canvas {
             boardState[i] = Piece.NONE;
         }
         setOnMouseClicked(this::handleClick);
+        // Drawn, so it has no parts a screen reader could read: it says what it shows instead.
+        setAccessibleRole(javafx.scene.AccessibleRole.TEXT);
+        updateAccessibleText();
+    }
+
+    /** The board's description for screen readers, after every change of what it shows. */
+    private void updateAccessibleText() {
+        setAccessibleText(
+                BoardDescription.describe(
+                        boardState,
+                        lastMoveFrom,
+                        lastMoveTo,
+                        trainingHintFrom,
+                        trainingHintTo,
+                        checkedKingSquare));
     }
 
     private static EnumMap<Piece, Image> loadPieceImages() {
@@ -180,6 +195,7 @@ public class BoardCanvas extends Canvas {
     }
 
     private void draw() {
+        updateAccessibleText();
         double squareSize = getWidth() / 8.0;
         if (squareSize <= 0) {
             return;

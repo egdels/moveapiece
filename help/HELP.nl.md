@@ -14,7 +14,9 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   2400, fouten inbegrepen. In de desktop-app stel je de sterkte in met de
   schuifregelaar naast het bord, ook tijdens de partij.
 - Om te zetten tik of klik je op een stuk en daarna op het doelveld. Een
-  pion die de laatste rij bereikt, vraagt in welk stuk hij promoveert.
+  pion die de laatste rij bereikt, vraagt in welk stuk hij promoveert; in de desktop-app kiest ook een
+  toets: de letter van het stuk, zoals in de zetgeschiedenis of in het
+  Engels, of Enter voor een dame.
 - **Zet terugnemen** en **Zet opnieuw uitvoeren** lopen door de zetten;
   tegen een engine neemt Terugnemen jouw zet en het antwoord samen terug.
   **Bord draaien** draait het bord om.
@@ -58,7 +60,8 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   onder de knoppen om haar te annuleren.
 - **Fouten oefenen** in dat overzicht zet elk van je fouten en blunders
   als puzzel neer: de stelling vóór de laatste zet van de tegenstander,
-  die zet, en dan zoek je een betere zet dan de jouwe. Een van de drie
+  die zet, en dan zoek je een betere zet dan de jouwe; een fout bij de eerste
+  zet van de partij begint in de beginstelling, met jou aan zet. Een van de drie
   beste zetten van de engine telt ook als die hoogstens een halve pion
   slechter is dan de beste, net als elke zet die mat zet. Tegen Stockfish
   of Maia oefen je alleen je eigen fouten; in een partij met z'n tweeën
@@ -101,7 +104,9 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   kleur of de hoofdvariant zit – of, als je varianten speelt, hoeveel
   daarvan. Beide kun je daar terugzetten.
 - De **Openingsbibliotheek** in het menu toont elke opening zet voor zet,
-  zonder partij, met haar varianten om uit te kiezen.
+  zonder partij, met haar varianten om uit te kiezen. De zoekfunctie vindt ook de
+  varianten, op hun naam in de taal van de app of in het Engels, en
+  opent de opening bij de gevonden variant.
 
 ## Puzzels
 
@@ -123,8 +128,12 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   De eerste puzzels tellen het zwaarst, zo vindt de rating meestal na
   een paar puzzels je niveau. De volgende puzzel wordt dicht bij je
   rating gekozen; puzzels die je kort geleden speelde, komen niet snel
-  terug. Verlaat je een puzzel onopgelost, voor een nieuwe partij of een
-  andere puzzel, dan telt hij als niet opgelost.
+  terug. Ga je naar de volgende puzzel voordat je er een hebt opgelost, dan
+  telt die als niet opgelost; de verandering van je rating blijft bij
+  de volgende puzzel zichtbaar. Verlaat je een puzzel onopgelost voor
+  een partij of de trainer, dan telt hij in de Android-app als niet
+  opgelost; in de desktop-app wacht hij, zonder rating, en komt terug
+  wanneer je weer puzzels start.
 - Zijn de puzzels toch te makkelijk of te moeilijk, zet ze dan in Nieuwe
   partij op **Makkelijker** of **Moeilijker** dan je rating, met ongeveer
   300 punten; **Normaal** is de standaard. Je rating telt op dezelfde
@@ -176,7 +185,12 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   er meerdere partijen in het bestand, kies er dan een. De partij wordt
   bij de laatste zet geladen; Zet terugnemen loopt erdoor terug, en je
   kunt op elk punt verder spelen. Een bestand waarvan de stelling niet te
-  spelen is, bijvoorbeeld zonder koning, wordt met een melding geweigerd.
+  spelen is, bijvoorbeeld zonder koning of met meer stukken dan een partij kan
+  opleveren, wordt met een melding geweigerd.
+- Zetten in lange notatie (e2-e4) en bestanden met alleen zetten,
+  zonder koppen, worden ook gelezen. In de desktop-app wordt een
+  partij waarvan een commentaar of variant nooit wordt gesloten tot
+  dat punt gelezen, en een melding zegt dat.
 
 ## Elektronische borden
 
@@ -211,6 +225,9 @@ via Bluetooth.
 
 - MoveAPiece werkt volledig offline en verzamelt geen gegevens; het
   privacybeleid staat in het menu.
+- Stopt Stockfish in de desktop-app, dan wordt hij vanzelf opnieuw
+  gestart; stopt hij nog eens, dan probeert Zet terugnemen of Nieuwe
+  partij het opnieuw.
 - De app is vrije software onder de GPL. Broncode, releases en de
   issuetracker voor vragen en foutmeldingen staan op
   github.com/egdels/moveapiece.

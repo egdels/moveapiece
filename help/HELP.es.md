@@ -15,8 +15,9 @@ la próxima vez.
   incluidos. En la aplicación de escritorio la fuerza se ajusta con el
   control deslizante junto al tablero, también durante la partida.
 - Para mover, toca o haz clic en una pieza y luego en su casilla de
-  destino. Un peón que llega a la última fila pregunta en qué pieza se
-  convierte.
+  destino. Un peón que llega a la última fila pregunta en qué pieza se convierte; en la aplicación de escritorio
+  también elige una tecla: la letra de la pieza, como en el historial
+  o en inglés, o Intro para una dama.
 - **Deshacer jugada** y **Rehacer jugada** recorren las jugadas; contra
   un motor, Deshacer retira tu jugada y su respuesta a la vez. **Girar
   tablero** da la vuelta al tablero.
@@ -60,8 +61,9 @@ la próxima vez.
   botones para cancelarlo.
 - **Practicar errores** en ese informe plantea cada uno de tus errores y
   errores garrafales como un ejercicio: la posición antes de la última
-  jugada del rival, esa jugada, y luego encuentras una jugada mejor que
-  la tuya. Una de las tres mejores jugadas del motor también cuenta si
+  jugada del rival, esa jugada, y luego encuentras una jugada mejor que la tuya; un error en la primera
+  jugada de la partida empieza desde la posición inicial, con tu
+  turno. Una de las tres mejores jugadas del motor también cuenta si
   está a menos de medio peón de la mejor, igual que cualquier jugada que
   dé mate. Contra Stockfish o Maia solo se practican tus propios errores;
   en una partida entre dos o una importada, los de ambos bandos.
@@ -106,7 +108,9 @@ la próxima vez.
   juegas las variantes, cuántas de ellas lo están. Ambos se pueden
   restablecer allí.
 - La **Biblioteca de aperturas** en el menú muestra cada apertura jugada
-  a jugada, sin partida, con sus variantes para elegir.
+  a jugada, sin partida, con sus variantes para elegir. Su búsqueda encuentra también las
+  variantes, por sus nombres en el idioma de la aplicación o en
+  inglés, y abre la apertura en la variante encontrada.
 
 ## Ejercicios
 
@@ -128,8 +132,12 @@ la próxima vez.
   cuentan más. Los primeros ejercicios son los que más cuentan, así que
   la puntuación suele encontrar tu nivel en pocos ejercicios. El
   siguiente ejercicio se elige cerca de tu puntuación; los ejercicios
-  jugados hace poco no vuelven pronto. Dejar un ejercicio sin resolver,
-  por una partida nueva u otro ejercicio, cuenta como no resuelto.
+  jugados hace poco no vuelven pronto. Pasar al siguiente ejercicio sin haber resuelto uno cuenta como no
+  resuelto; el cambio de tu puntuación sigue a la vista en el
+  siguiente ejercicio. Dejar un ejercicio sin resolver por una partida
+  o el entrenador cuenta como no resuelto en la aplicación de Android;
+  en la de escritorio el ejercicio espera, sin puntuar, y vuelve
+  cuando empiezas de nuevo los ejercicios.
 - Si los ejercicios siguen siendo demasiado fáciles o difíciles,
   ponlos **Más fácil** o **Más difícil** que tu puntuación en Partida
   nueva, en unos 300 puntos; **Normal** es lo predeterminado. Tu
@@ -183,7 +191,12 @@ la próxima vez.
   contiene varias partidas, elige una. La partida se carga en su última
   jugada; Deshacer jugada la recorre hacia atrás, y puedes seguir jugando
   desde cualquier punto. Un archivo cuya posición no se puede jugar, por
-  ejemplo sin rey, se rechaza con una nota.
+  ejemplo sin rey o con más piezas de las que puede producir una
+  partida, se rechaza con una nota.
+- También se leen las jugadas en notación larga (e2-e4) y los archivos
+  solo con jugadas, sin encabezados. En la aplicación de escritorio,
+  una partida cuyo comentario o variante nunca se cierra se lee hasta
+  ese punto, y una nota lo indica.
 
 ## Tableros electrónicos
 
@@ -219,6 +232,9 @@ por Bluetooth.
 
 - MoveAPiece funciona totalmente sin conexión y no recoge datos; la
   política de privacidad está en el menú.
+- Si Stockfish se detiene en la aplicación de escritorio, se vuelve a
+  iniciar solo; si se detiene otra vez, Deshacer jugada o Partida
+  nueva lo intentan de nuevo.
 - La aplicación es software libre bajo la GPL. El código fuente, las
   versiones y el gestor de incidencias para preguntas y errores están en
   github.com/egdels/moveapiece.

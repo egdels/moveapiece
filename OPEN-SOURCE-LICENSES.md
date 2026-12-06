@@ -64,7 +64,8 @@ is. The full license texts and notices follow at the end.
   Copyright (c) Soumith Chintala 2016. BSD 3-Clause License.
   https://github.com/pytorch/vision. These weights were trained on
   ImageNet-1k, whose terms of access allow only non-commercial research and
-  educational use of the images; see `BOARD_VISION_PROVENANCE.md`.
+  educational use of the images; see `BOARD_VISION_PROVENANCE.md` in the
+  source code repository.
 - **Guava**, **Error Prone annotations**, **J2ObjC annotations**,
   **AutoValue annotations**, **Dagger**, **JSR 305 annotations** and
   **JSpecify**, also used by AndroidX. Copyright The Guava Authors, The Error
