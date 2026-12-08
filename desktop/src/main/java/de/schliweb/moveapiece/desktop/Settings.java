@@ -202,7 +202,7 @@ final class Settings {
             String trainingLine,
             boolean trainingHints,
             int trainingPly,
-            boolean trainingCounts,
+            Boolean trainingCounts,
             String puzzleId,
             int puzzlePly,
             boolean puzzleFailed) {}
@@ -251,7 +251,9 @@ final class Settings {
                 node.get(KEY_GAME_TRAINING_LINE, null),
                 node.getBoolean(KEY_GAME_TRAINING_HINTS, true),
                 node.getInt(KEY_GAME_TRAINING_PLY, 0),
-                node.getBoolean(KEY_GAME_TRAINING_COUNTS, false),
+                node.get(KEY_GAME_TRAINING_COUNTS, null) == null
+                        ? null // kept by an older version: not known
+                        : node.getBoolean(KEY_GAME_TRAINING_COUNTS, false),
                 node.get(KEY_GAME_PUZZLE_ID, null),
                 node.getInt(KEY_GAME_PUZZLE_PLY, 0),
                 node.getBoolean(KEY_GAME_PUZZLE_FAILED, false));
@@ -293,8 +295,11 @@ final class Settings {
         }
         node.putBoolean(KEY_GAME_TRAINING_HINTS, game.trainingHints());
         node.putInt(KEY_GAME_TRAINING_PLY, game.trainingPly());
-        // Absent in a drill kept by an older version: it does not count.
-        node.putBoolean(KEY_GAME_TRAINING_COUNTS, game.trainingCounts());
+        if (game.trainingCounts() == null) {
+            node.remove(KEY_GAME_TRAINING_COUNTS);
+        } else {
+            node.putBoolean(KEY_GAME_TRAINING_COUNTS, game.trainingCounts());
+        }
         if (game.puzzleId() == null) {
             node.remove(KEY_GAME_PUZZLE_ID);
         } else {

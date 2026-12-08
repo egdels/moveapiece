@@ -188,7 +188,7 @@ final class Settings {
             String trainingLine,
             boolean trainingHints,
             int trainingPly,
-            boolean trainingCounts,
+            Boolean trainingCounts,
             String puzzleId,
             int puzzlePly,
             boolean puzzleFailed) {}
@@ -235,7 +235,9 @@ final class Settings {
                 gamePrefs.getString(KEY_GAME_TRAINING_LINE, null),
                 gamePrefs.getBoolean(KEY_GAME_TRAINING_HINTS, true),
                 gamePrefs.getInt(KEY_GAME_TRAINING_PLY, 0),
-                gamePrefs.getBoolean(KEY_GAME_TRAINING_COUNTS, false),
+                gamePrefs.contains(KEY_GAME_TRAINING_COUNTS)
+                        ? gamePrefs.getBoolean(KEY_GAME_TRAINING_COUNTS, false)
+                        : null, // kept by an older version: not known
                 gamePrefs.getString(KEY_GAME_PUZZLE_ID, null),
                 gamePrefs.getInt(KEY_GAME_PUZZLE_PLY, 0),
                 gamePrefs.getBoolean(KEY_GAME_PUZZLE_FAILED, false));
@@ -253,8 +255,9 @@ final class Settings {
                         .putInt(KEY_GAME_MAIA_RATING, game.maiaRating())
                         .putBoolean(KEY_GAME_TRAINING_HINTS, game.trainingHints())
                         .putInt(KEY_GAME_TRAINING_PLY, game.trainingPly())
-                        // Absent in a drill kept by an older version: it does not count.
-                        .putBoolean(KEY_GAME_TRAINING_COUNTS, game.trainingCounts())
+                        .putBoolean(
+                                KEY_GAME_TRAINING_COUNTS,
+                                Boolean.TRUE.equals(game.trainingCounts()))
                         .putInt(KEY_GAME_PUZZLE_PLY, game.puzzlePly())
                         .putBoolean(KEY_GAME_PUZZLE_FAILED, game.puzzleFailed());
         ChessGame.Snapshot snapshot = game.snapshot();

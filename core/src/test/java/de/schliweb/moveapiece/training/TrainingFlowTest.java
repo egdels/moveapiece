@@ -1071,6 +1071,18 @@ public class TrainingFlowTest {
     }
 
     @Test
+    public void drillSavedBeforeTheFirstMoveByAnOlderVersion_doesNotCountAndClaimsNoMistake() {
+        board.connected = false;
+        assertTrue(flow.resume(SHORT, Side.WHITE, false, false, false, null, 0));
+        flow.advance();
+        assertTrue(flow.onUserMove("e2e4"));
+        host.scheduled.run(); // 1... e5
+
+        assertEquals(TrainingFlow.Result.UNRATED, flow.result());
+        assertTrue(flow.progress().isEmpty());
+    }
+
+    @Test
     public void lineLeftByTheOpponent_countsWhatTheTraineePlayedUpToThere() {
         startDeviatingWithoutBoard();
         flow.onUserMove("e7e6");

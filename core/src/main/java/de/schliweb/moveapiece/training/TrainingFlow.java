@@ -310,7 +310,8 @@ public final class TrainingFlow {
      * #countsIfTakenUp()}): a drill saved before the trainee's first move, with no mistake made,
      * counts again, as every move that counts is then played from here; one saved there after a
      * wrong move (taken back, so still before the first move) ends as one with mistakes, which it
-     * is.
+     * is. {@code countedSoFar} null: not known (kept by an older version), the drill does not
+     * count.
      */
     public boolean resume(
             OpeningLine line,
@@ -318,7 +319,7 @@ public final class TrainingFlow {
             boolean hintsEnabled,
             boolean opponentDeviates,
             boolean variations,
-            boolean countedSoFar,
+            Boolean countedSoFar,
             int plyIndex) {
         return resumeAt(
                 line,
