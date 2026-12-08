@@ -95,8 +95,7 @@ the New Game dialog, and the app remembers it for next time.
   mistake, and the line is solid. A wrong move, or one played for you with Redo, starts the count again; taking a move back with Undo does not. Without an
   electronic board a wrong move tapped on the screen is shown briefly and
   taken back. The dialog at the end says how the drill counted, or why it did not: a
-  drill taken up again after a restart, or played again after it counted,
-  does not count. With
+  drill taken up again after a restart once you had moved, or played again after it counted, does not count. With
   variations, lines that are not solid yet come up more often. On an
   electronic board a piece put on a wrong square shows as a mismatch and
   is no mistake.

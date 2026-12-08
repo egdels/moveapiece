@@ -88,7 +88,12 @@ candidates (`-rc`) and test tags are not listed.
   square no pawn can have left is dropped.
 
 - Opening Trainer, in both apps: the dialog at the end of a drill that does
-  not count (taken up again after a restart, or played again) says so.
+  not count (taken up again after a restart, or played again) says so. A
+  drill saved before your first move, with no wrong move made, counts when
+  taken up again.
+
+- PGN import, in both apps: games without tags that follow a tagged game in
+  the same file are read as games of their own.
 
 - Puzzles, in both apps: after resetting the puzzle rating, the puzzle on
   the board no longer claims to count as lost.
@@ -111,8 +116,14 @@ candidates (`-rc`) and test tags are not listed.
   in the app's language; OK, Cancel and Close are in Dutch too; the New
   Game dialog no longer cuts off the move hint option; the trainer's
   opening search finds English names and variations as the Opening Library
-  does; after Hint, the keyboard focus goes to the board, not to Connect
-  Board.
+  does, and a variation found by its name is drilled itself, shown openly
+  also after a restart; after Hint, the
+  keyboard focus goes to the board, not to Connect Board; after a finished
+  game the next start follows the last New Game setup; the game list for a
+  file of several games keeps its width with long names; a Progress page
+  left open shows a finished drill at once and keeps its place after a
+  reset; Practice Mistakes sits at the left of the analysis report's
+  buttons; screen readers say mate scores in words.
 
 - Desktop: the Progress page shows a solved puzzle or a finished drill at
   once, opens at its top, and keeps its status words readable; it, the

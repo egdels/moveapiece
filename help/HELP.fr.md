@@ -103,9 +103,7 @@ souvient pour la prochaine fois.
   passage compte s’il est joué jusqu’au bout sans suggestion de coup :
   trois de suite sans erreur, et la ligne est acquise. Un mauvais coup ou un coup joué pour vous avec Rétablir le coup fait repartir le compte ; reprendre un coup avec Annuler le coup, non. Sans échiquier électronique, un mauvais coup joué à
   l’écran est montré brièvement puis repris. Le dialogue de fin dit
-  comment le passage a compté, ou pourquoi il n’a pas compté : un passage
-  repris après un redémarrage, ou rejoué après avoir compté, ne compte
-  pas. Avec les variantes, les lignes pas encore
+  comment le passage a compté, ou pourquoi il n’a pas compté : un passage repris après un redémarrage alors que vous aviez déjà joué, ou rejoué après avoir compté, ne compte pas. Avec les variantes, les lignes pas encore
   acquises reviennent plus souvent. Sur un échiquier électronique, une
   pièce mal posée apparaît comme un écart et n’est pas une erreur.
 - **Progression** dans le menu montre votre classement de problèmes et,

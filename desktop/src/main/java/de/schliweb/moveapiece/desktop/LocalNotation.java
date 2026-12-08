@@ -78,6 +78,31 @@ final class LocalNotation {
         return MoveNotes.withoutSignOfZero(String.format(Locale.getDefault(), "%+.1f", pawns));
     }
 
+    /**
+     * A mate score as written in the move list, such as "#3", "-#1" or "-#" for mate on the board.
+     */
+    private static final java.util.regex.Pattern MATE_SCORE =
+            java.util.regex.Pattern.compile("([-\u2212]?)#(\\d*)");
+
+    /**
+     * {@code score} as a screen reader should say it: a mate score in words ("mate in 1 for
+     * Black"), the rest as written.
+     */
+    static String spokenScore(String score) {
+        java.util.regex.Matcher m = MATE_SCORE.matcher(score);
+        StringBuilder spoken = new StringBuilder();
+        while (m.find()) {
+            String side = Messages.get(m.group(1).isEmpty() ? "color_white" : "color_black");
+            String words =
+                    m.group(2).isEmpty()
+                            ? Messages.get("move_score_checkmate_spoken_format", side)
+                            : Messages.get("move_score_mate_spoken_format", m.group(2), side);
+            m.appendReplacement(spoken, java.util.regex.Matcher.quoteReplacement(words));
+        }
+        m.appendTail(spoken);
+        return spoken.toString();
+    }
+
     /** A score of the move history ("+0.4", "#3") with the language's decimal separator. */
     static String score(String score) {
         char separator =

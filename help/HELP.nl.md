@@ -98,9 +98,7 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   zonder zetsuggestie tot het eind wordt gespeeld: drie op rij zonder
   fout, en de lijn zit. Een verkeerde zet of een zet die de app met Zet opnieuw uitvoeren voor je speelt, laat de telling opnieuw beginnen; een zet terugnemen niet. Zonder elektronisch bord wordt een verkeerde
   zet op het scherm even getoond en teruggenomen. Het venster aan het
-  eind zegt hoe de beurt heeft geteld, of waarom niet: een beurt die na
-  een herstart is hervat, of die na het tellen opnieuw is gespeeld, telt
-  niet. Met varianten komen lijnen die nog
+  eind zegt hoe de beurt heeft geteld, of waarom niet: een beurt die na een herstart is hervat terwijl je al had gezet, of die na het tellen opnieuw is gespeeld, telt niet. Met varianten komen lijnen die nog
   niet zitten vaker. Op een elektronisch bord verschijnt een stuk op een
   verkeerd veld als afwijking en is het geen fout.
 - **Voortgang** in het menu toont je puzzelrating en per opening en

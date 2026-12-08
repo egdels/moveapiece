@@ -11,6 +11,7 @@ import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
 import de.schliweb.moveapiece.training.TrainingProgress;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
@@ -156,21 +157,6 @@ final class ProgressWindow {
                     }
                 };
 
-        resetPuzzlesButton.setOnAction(
-                e -> {
-                    if (confirmed(stage, Messages.get("progress_reset_puzzles"))) {
-                        resetPuzzles.run();
-                        refresh.run();
-                    }
-                });
-        resetOpeningsButton.setOnAction(
-                e -> {
-                    if (confirmed(stage, Messages.get("progress_reset_openings"))) {
-                        resetOpenings.run();
-                        refresh.run();
-                    }
-                });
-
         VBox content =
                 new VBox(
                         8,
@@ -187,6 +173,30 @@ final class ProgressWindow {
         content.setPadding(new Insets(16));
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
+        // After a reset the page stays where it was, with the keyboard on the page instead of
+        // the next button that can take it.
+        Consumer<Runnable> keepPlace =
+                r -> {
+                    double place = scroll.getVvalue();
+                    r.run();
+                    scroll.requestFocus();
+                    scroll.setVvalue(place);
+                };
+
+        resetPuzzlesButton.setOnAction(
+                e -> {
+                    if (confirmed(stage, Messages.get("progress_reset_puzzles"))) {
+                        resetPuzzles.run();
+                        keepPlace.accept(refresh);
+                    }
+                });
+        resetOpeningsButton.setOnAction(
+                e -> {
+                    if (confirmed(stage, Messages.get("progress_reset_openings"))) {
+                        resetOpenings.run();
+                        keepPlace.accept(refresh);
+                    }
+                });
 
         Scene scene = new Scene(scroll, 460, 640);
         Styles.apply(scene);

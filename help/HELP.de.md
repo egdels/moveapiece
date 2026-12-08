@@ -102,8 +102,7 @@ nächste Mal.
   wenn er ohne Zugvorschlag bis zum Ende gespielt wird: drei davon in
   Folge ohne Fehler, und die Linie sitzt. Ein falscher Zug oder einer, den „Zug wiederherstellen“ für dich spielt, lässt die Zählung neu beginnen; ein zurückgenommener Zug nicht. Ohne elektronisches Brett wird ein
   falscher Zug auf dem Bildschirm kurz gezeigt und zurückgenommen. Der Dialog am Ende sagt, wie der Durchlauf gezählt hat, oder warum nicht:
-  Ein nach einem Neustart fortgesetzter oder nach dem Zählen noch einmal
-  gespielter Durchlauf zählt nicht.
+  Ein nach einem Neustart fortgesetzter Durchlauf, in dem du schon gezogen hattest, oder ein nach dem Zählen noch einmal gespielter zählt nicht.
   Mit Varianten kommen Linien, die noch nicht sitzen, öfter. Auf einem
   elektronischen Brett erscheint eine falsch gestellte Figur als
   Abweichung und ist kein Fehler.

@@ -55,16 +55,26 @@ import javafx.stage.Stage;
  */
 final class GameSetupDialog {
 
+    record Selection(GameSetup setup, OpeningLine selectedLine) {
+        OpeningLine lineToDrill() {
+            return selectedLine == null ? setup.opening() : selectedLine;
+        }
+
+        boolean drillsExactLine() {
+            return (selectedLine != null && selectedLine.isVariation()) || !setup.variations();
+        }
+    }
+
     private GameSetupDialog() {}
 
     /**
      * Builds the dialog without showing it; the caller runs {@code showAndWait()} so it can keep
      * track of the open dialog (see {@code GameController#showTracked}).
      */
-    static Dialog<GameSetup> create(Stage owner, GameSetup initial) {
+    static Dialog<Selection> create(Stage owner, GameSetup initial) {
         List<OpeningLine> allLines = OpeningRepository.ALL;
         // Searched as in the Opening Library: by the names in the user's language and in English,
-        // and by a variation's name, which finds the opening it belongs to ("berlin").
+        // and by a variation's name, which lists that variation ("berlin").
         Map<String, List<String>> searchNames = OpeningNames.searchNames(allLines);
         Map<String, OpeningLine> openingOf = new HashMap<>();
         for (OpeningLine opening : allLines) {
@@ -117,9 +127,14 @@ final class GameSetupDialog {
                                                 : OpeningNames.displayName(item));
                             }
                         });
-        if (initial.opening() != null && items.contains(initial.opening())) {
-            listView.getSelectionModel().select(initial.opening());
-            listView.scrollTo(initial.opening());
+        // A variation drilled last time is shown by its opening until it is searched for.
+        OpeningLine initialOpening =
+                initial.opening() == null
+                        ? null
+                        : openingOf.getOrDefault(initial.opening().id(), initial.opening());
+        if (initialOpening != null && items.contains(initialOpening)) {
+            listView.getSelectionModel().select(initialOpening);
+            listView.scrollTo(initialOpening);
         } else {
             listView.getSelectionModel().selectFirst();
         }
@@ -134,7 +149,10 @@ final class GameSetupDialog {
                             Set<OpeningLine> found = new LinkedHashSet<>();
                             for (OpeningLine line :
                                     OpeningSearch.library(allLines, searchNames::get, value)) {
-                                found.add(openingOf.getOrDefault(line.id(), line));
+                                // A variation found by its own name is listed as itself and
+                                // drilled as such (OpeningSearch gives the opening instead when
+                                // the opening's name matches).
+                                found.add(line);
                             }
                             items.setAll(found);
                             if (!items.isEmpty()) {
@@ -243,7 +261,7 @@ final class GameSetupDialog {
                 .addListener((obs, old, val) -> updateVisibility.run());
         updateVisibility.run();
 
-        Dialog<GameSetup> dialog = new Dialog<>();
+        Dialog<Selection> dialog = new Dialog<>();
         dialog.initOwner(owner);
         dialog.setTitle(Messages.get("menu_new_game"));
         dialog.getDialogPane().setContent(content);
@@ -295,15 +313,17 @@ final class GameSetupDialog {
                                     : harderRadio.isSelected()
                                             ? PuzzleDifficulty.HARDER
                                             : PuzzleDifficulty.NORMAL;
-                    return new GameSetup(
-                                    opponent,
-                                    side,
-                                    opening,
-                                    hintsBox.isSelected(),
-                                    chess960Box.isSelected(),
-                                    difficulty,
-                                    deviatesBox.isSelected())
-                            .withVariations(variationsBox.isSelected());
+                    GameSetup setup =
+                            new GameSetup(
+                                            opponent,
+                                            side,
+                                            opening,
+                                            hintsBox.isSelected(),
+                                            chess960Box.isSelected(),
+                                            difficulty,
+                                            deviatesBox.isSelected())
+                                    .withVariations(variationsBox.isSelected());
+                    return new Selection(setup, opening);
                 });
 
         return dialog;

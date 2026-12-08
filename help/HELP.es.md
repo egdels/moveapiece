@@ -99,9 +99,7 @@ la próxima vez.
   cuenta si se juega hasta el final sin sugerencia de jugada: tres
   seguidas sin errores, y la línea está dominada. Una jugada incorrecta o una hecha por ti con Rehacer jugada hace que la cuenta empiece de nuevo; deshacer una jugada con Deshacer jugada, no. Sin tablero electrónico, una
   jugada incorrecta en la pantalla se muestra un momento y se deshace. El
-  diálogo final dice cómo ha contado la pasada, o por qué no: una pasada
-  retomada tras un reinicio, o jugada de nuevo después de contar, no
-  cuenta. Con variantes, las líneas
+  diálogo final dice cómo ha contado la pasada, o por qué no: una pasada retomada tras un reinicio cuando ya habías jugado, o jugada de nuevo después de contar, no cuenta. Con variantes, las líneas
   que aún no están dominadas salen más a menudo. En un tablero
   electrónico una pieza mal colocada aparece como diferencia y no es un
   error.

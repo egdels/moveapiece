@@ -95,6 +95,8 @@ import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
@@ -547,11 +549,27 @@ final class GameController
         refresh();
         if (restored) {
             resumeRestoredGame();
+        } else {
+            startRememberedGame();
         }
         return root;
     }
 
     // ---- Keeping the game across a restart ----------------------------------------------------
+
+    /**
+     * With no game to take up (none kept, or the last one was over), the fresh game follows the
+     * remembered setup: the same opponent and side as last time. A drill or puzzles are not started
+     * by themselves; their setup waits in the New Game dialog.
+     */
+    private void startRememberedGame() {
+        switch (lastSetup.opponent()) {
+            case HUMAN -> startHumanVsHuman();
+            case STOCKFISH -> startStockfishGame(lastSetup.side());
+            case MAIA -> startMaiaGame(lastSetup.side(), Settings.getMaiaRating());
+            case TRAINER, PUZZLE -> {}
+        }
+    }
 
     /** What {@link #saveGame} last wrote, so an unchanged game is not written again. */
     private Settings.SavedGame lastSavedGame;
@@ -584,6 +602,7 @@ final class GameController
                             null,
                             true,
                             0,
+                            false,
                             null,
                             0,
                             false));
@@ -606,6 +625,7 @@ final class GameController
                             null,
                             true,
                             0,
+                            false,
                             progress.puzzleId(),
                             progress.ply(),
                             progress.failed()));
@@ -630,6 +650,7 @@ final class GameController
                                 session.line().id(),
                                 session.hintsEnabled(),
                                 session.plyIndex(),
+                                trainingFlow.countsIfTakenUp(),
                                 null,
                                 0,
                                 false)
@@ -642,6 +663,7 @@ final class GameController
                                 null,
                                 true,
                                 0,
+                                false,
                                 null,
                                 0,
                                 false);
@@ -695,7 +717,12 @@ final class GameController
                             // A drill in progress was started from the remembered setup.
                             lastSetup.opponent() == Opponent.TRAINER
                                     && lastSetup.opponentDeviates(),
-                            lastSetup.opponent() == Opponent.TRAINER && lastSetup.variations(),
+                            // Hidden only as it was before: a line picked or repeated is shown
+                            // openly.
+                            lastSetup.opponent() == Opponent.TRAINER
+                                    && lastSetup.variations()
+                                    && !Settings.isTrainingLineOpen(),
+                            saved.trainingCounts(),
                             saved.trainingPly())) {
                 return false;
             }
@@ -2141,7 +2168,8 @@ final class GameController
                         bookPlies);
         ButtonType practiceType =
                 new ButtonType(
-                        Messages.get("action_practice_mistakes"), ButtonBar.ButtonData.OTHER);
+                        // At the left edge, as a dialog's extra button, not alone in the middle.
+                        Messages.get("action_practice_mistakes"), ButtonBar.ButtonData.LEFT);
         if (!mistakes.isEmpty()) {
             // A hidden CLOSE keeps Esc, the window's close button and the board's NEW GAME button
             // (closeCurrentModal) working: JavaFX only closes a dialog that way when it has a
@@ -2272,6 +2300,11 @@ final class GameController
      * Starts {@code setup} and remembers it as {@link #lastSetup}, persisted for the next launch.
      */
     private void applyGameSetup(GameSetup setup) {
+        applyGameSetup(new GameSetupDialog.Selection(setup, null));
+    }
+
+    private void applyGameSetup(GameSetupDialog.Selection selection) {
+        GameSetup setup = selection.setup();
         rememberSetup(setup);
         retryStockfishForPlayer();
         switch (setup.opponent()) {
@@ -2280,11 +2313,11 @@ final class GameController
             case MAIA -> startMaiaGame(setup.side(), Settings.getMaiaRating());
             case TRAINER ->
                     startTraining(
-                            setup.opening(),
+                            selection.lineToDrill(),
                             setup.side(),
                             setup.hintsEnabled(),
                             setup.opponentDeviates(),
-                            !setup.variations());
+                            selection.drillsExactLine());
             case PUZZLE -> startPuzzles();
         }
     }
@@ -2770,7 +2803,9 @@ final class GameController
                 Label note = new Label(score);
                 note.setMaxWidth(Double.MAX_VALUE);
                 note.getStyleClass().add("move-score");
-                note.setAccessibleText(Messages.get("move_score_accessible_format", score));
+                note.setAccessibleText(
+                        Messages.get(
+                                "move_score_accessible_format", LocalNotation.spokenScore(score)));
                 moveListGrid.add(note, 3, rowIndex);
             }
             rowIndex++;
@@ -3122,6 +3157,7 @@ final class GameController
             boolean exactLine) {
         searchFlow.abandonPendingSearches();
         stopPuzzles();
+        Settings.setTrainingLineOpen(exactLine);
         if (exactLine) {
             trainingFlow.startLine(opening, side, hintsEnabled, opponentDeviates);
         } else {
@@ -3975,25 +4011,77 @@ final class GameController
         return Messages.get("pgn_import_failed");
     }
 
-    private record PgnGameOption(int index, String label) {
+    record PgnGameOption(int index, String summary) {
         @Override
         public String toString() {
-            return label;
+            // As text: a number would be grouped ("1,000.") in a file of a thousand games.
+            return Messages.get("pgn_game_option_format", String.valueOf(index + 1), summary);
         }
     }
 
-    private void showPgnGameSelectionDialog(List<String> games) {
-        List<PgnGameOption> options = new ArrayList<>();
-        List<String> labels = PgnGames.summarizeAll(games);
+    /** The width of the game list in the dialog for a file of several games. */
+    private static final double PGN_PICKER_WIDTH = 420;
+
+    static List<PgnGameOption> pgnGameOptions(List<String> games) {
+        List<String> summaries = PgnGames.summarizeAll(games);
+        List<PgnGameOption> options = new ArrayList<>(games.size());
         for (int i = 0; i < games.size(); i++) {
-            options.add(new PgnGameOption(i, labels.get(i)));
+            options.add(new PgnGameOption(i, summaries.get(i)));
         }
-        ChoiceDialog<PgnGameOption> dialog = new ChoiceDialog<>(options.get(0), options);
+        return List.copyOf(options);
+    }
+
+    private void showPgnGameSelectionDialog(List<String> games) {
+        List<PgnGameOption> options = pgnGameOptions(games);
+        ListView<PgnGameOption> list = new ListView<>();
+        list.getItems().setAll(options);
+        list.setPrefSize(PGN_PICKER_WIDTH, 220);
+        list.setCellFactory(
+                view ->
+                        new ListCell<>() {
+                            @Override
+                            protected void updateItem(PgnGameOption option, boolean empty) {
+                                super.updateItem(option, empty);
+                                setText(empty || option == null ? null : option.toString());
+                            }
+                        });
+        TextArea summary = new TextArea(options.get(0).summary());
+        summary.setEditable(false);
+        summary.setWrapText(true);
+        summary.setPrefWidth(PGN_PICKER_WIDTH);
+        summary.setPrefRowCount(4);
+        list.getSelectionModel().selectFirst();
+        list.getSelectionModel()
+                .selectedItemProperty()
+                .addListener(
+                        (obs, previous, selected) -> {
+                            if (selected != null) {
+                                summary.setText(selected.summary());
+                            }
+                        });
+
+        Label previewLabel = new Label(Messages.get("pgn_select_game_preview"));
+        VBox content =
+                new VBox(
+                        8,
+                        new Label(Messages.get("pgn_select_game_message")),
+                        list,
+                        previewLabel,
+                        summary);
+        content.setPrefWidth(PGN_PICKER_WIDTH);
+
+        Dialog<PgnGameOption> dialog = new Dialog<>();
         dialog.initOwner(stage);
         dialog.setTitle(Messages.get("pgn_select_game_title"));
         dialog.setHeaderText(null);
-        dialog.setContentText(Messages.get("pgn_select_game_message"));
+        dialog.getDialogPane().setContent(content);
+        dialog.getDialogPane().getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
         Styles.apply(dialog.getDialogPane());
+        dialog.setResultConverter(
+                buttonType ->
+                        buttonType == ButtonType.OK
+                                ? list.getSelectionModel().getSelectedItem()
+                                : null);
         showTracked(dialog).ifPresent(option -> importPgnGame(games.get(option.index())));
     }
 
@@ -4666,6 +4754,8 @@ final class GameController
         @Override
         public void progressChanged(TrainingProgress progress) {
             Settings.setTrainingProgress(progress);
+            // A finished drill shows at once on a Progress page left open.
+            ProgressWindow.refreshIfOpen();
         }
 
         @Override

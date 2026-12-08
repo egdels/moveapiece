@@ -102,9 +102,7 @@ successiva.
   viene giocato fino alla fine senza suggerimento mossa: tre di fila
   senza errori, e la linea è acquisita. Una mossa sbagliata o una giocata per te con Ripristina mossa fa ripartire il conteggio; annullare una mossa con Annulla mossa no. Senza scacchiera elettronica, una mossa
   sbagliata sullo schermo viene mostrata per un attimo e ritirata. La
-  finestra finale dice come ha contato il passaggio, o perché no: un
-  passaggio ripreso dopo un riavvio, o rigiocato dopo essere stato
-  contato, non conta. Con le varianti, le
+  finestra finale dice come ha contato il passaggio, o perché no: un passaggio ripreso dopo un riavvio quando avevi già mosso, o rigiocato dopo essere stato contato, non conta. Con le varianti, le
   linee non ancora acquisite escono più spesso. Su una scacchiera
   elettronica un pezzo messo sulla casa sbagliata appare come differenza
   e non è un errore.

@@ -69,6 +69,21 @@ final class Settings {
         PREFS.putInt(KEY_MAIA_RATING, rating);
     }
 
+    private static final String KEY_TRAINING_LINE_OPEN = "trainingLineOpen";
+
+    /**
+     * Whether the drill last started shows its line openly from the first move (a variation picked
+     * by name, a repeated line, or no variations), so that it does so again when it is taken up
+     * after a restart.
+     */
+    static boolean isTrainingLineOpen() {
+        return PREFS.getBoolean(KEY_TRAINING_LINE_OPEN, false);
+    }
+
+    static void setTrainingLineOpen(boolean open) {
+        PREFS.putBoolean(KEY_TRAINING_LINE_OPEN, open);
+    }
+
     static boolean isEvaluationDisplayEnabled() {
         return PREFS.getBoolean(KEY_EVALUATION_ENABLED, DEFAULT_EVALUATION_ENABLED);
     }
@@ -187,6 +202,7 @@ final class Settings {
             String trainingLine,
             boolean trainingHints,
             int trainingPly,
+            boolean trainingCounts,
             String puzzleId,
             int puzzlePly,
             boolean puzzleFailed) {}
@@ -203,6 +219,7 @@ final class Settings {
     private static final String KEY_GAME_TRAINING_LINE = "trainingLine";
     private static final String KEY_GAME_TRAINING_HINTS = "trainingHints";
     private static final String KEY_GAME_TRAINING_PLY = "trainingPly";
+    private static final String KEY_GAME_TRAINING_COUNTS = "trainingCounts";
     private static final String KEY_GAME_PUZZLE_ID = "puzzleId";
     private static final String KEY_GAME_PUZZLE_PLY = "puzzlePly";
     private static final String KEY_GAME_PUZZLE_FAILED = "puzzleFailed";
@@ -234,6 +251,7 @@ final class Settings {
                 node.get(KEY_GAME_TRAINING_LINE, null),
                 node.getBoolean(KEY_GAME_TRAINING_HINTS, true),
                 node.getInt(KEY_GAME_TRAINING_PLY, 0),
+                node.getBoolean(KEY_GAME_TRAINING_COUNTS, false),
                 node.get(KEY_GAME_PUZZLE_ID, null),
                 node.getInt(KEY_GAME_PUZZLE_PLY, 0),
                 node.getBoolean(KEY_GAME_PUZZLE_FAILED, false));
@@ -275,6 +293,8 @@ final class Settings {
         }
         node.putBoolean(KEY_GAME_TRAINING_HINTS, game.trainingHints());
         node.putInt(KEY_GAME_TRAINING_PLY, game.trainingPly());
+        // Absent in a drill kept by an older version: it does not count.
+        node.putBoolean(KEY_GAME_TRAINING_COUNTS, game.trainingCounts());
         if (game.puzzleId() == null) {
             node.remove(KEY_GAME_PUZZLE_ID);
         } else {

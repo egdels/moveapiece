@@ -6,11 +6,15 @@
 package de.schliweb.moveapiece.desktop;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
+import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.Square;
+import de.schliweb.moveapiece.logic.GameSetup;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
 import de.schliweb.moveapiece.training.OpeningSearch;
@@ -29,6 +33,17 @@ public class DesktopPortTest {
             pieces[i] = board.getPiece(Square.squareAt(i));
         }
         return pieces;
+    }
+
+    @Test
+    public void spokenScore_saysMatesInWordsAndKeepsTheRest() {
+        String mate = LocalNotation.spokenScore("-#1");
+        assertTrue(mate, !mate.contains("#") && mate.contains("1"));
+        assertTrue(mate, mate.contains(Messages.get("color_black")));
+        String mated = LocalNotation.spokenScore("-#");
+        assertTrue(mated, !mated.contains("#") && mated.contains(Messages.get("color_black")));
+        assertTrue(LocalNotation.spokenScore("#3").contains(Messages.get("color_white")));
+        assertEquals("+0,4", LocalNotation.spokenScore("+0,4"));
     }
 
     @Test
@@ -69,5 +84,28 @@ public class DesktopPortTest {
         // English names are found whatever the app's language.
         List<OpeningLine> english = OpeningSearch.library(openings, names::get, "English Attack");
         assertTrue(english.stream().anyMatch(line -> line.id().startsWith("sicilian_najdorf:")));
+    }
+
+    @Test
+    public void setupSelection_drillsPickedVariationAndKeepsRandomChoiceForOpening() {
+        OpeningLine opening = OpeningRepository.byId("ruy_lopez");
+        OpeningLine berlin = OpeningRepository.byId("ruy_lopez:berlin");
+        GameSetup setup = GameSetup.training(berlin, Side.WHITE, false).withVariations(true);
+
+        GameSetupDialog.Selection selectedVariation = new GameSetupDialog.Selection(setup, berlin);
+        assertSame(opening, setup.opening());
+        assertSame(berlin, selectedVariation.lineToDrill());
+        assertTrue(selectedVariation.drillsExactLine());
+
+        GameSetupDialog.Selection selectedOpening = new GameSetupDialog.Selection(setup, opening);
+        assertSame(opening, selectedOpening.lineToDrill());
+        assertFalse(selectedOpening.drillsExactLine());
+
+        GameSetupDialog.Selection restoredSetup = new GameSetupDialog.Selection(setup, null);
+        assertSame(opening, restoredSetup.lineToDrill());
+        assertFalse(restoredSetup.drillsExactLine());
+        assertTrue(
+                new GameSetupDialog.Selection(setup.withVariations(false), opening)
+                        .drillsExactLine());
     }
 }
