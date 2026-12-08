@@ -559,17 +559,12 @@ final class GameController
     // ---- Keeping the game across a restart ----------------------------------------------------
 
     /**
-     * With no game to take up (none kept, or the last one was over), the fresh game follows the
-     * remembered setup: the same opponent and side as last time. A drill or puzzles are not started
-     * by themselves; their setup waits in the New Game dialog.
+     * With no game to take up (none kept, or the last game or drill was over), the start follows
+     * the last New Game setup - the same opponent and side, or a drill or puzzles - as the board's
+     * NEW GAME button does; the same in the Android app.
      */
     private void startRememberedGame() {
-        switch (lastSetup.opponent()) {
-            case HUMAN -> startHumanVsHuman();
-            case STOCKFISH -> startStockfishGame(lastSetup.side());
-            case MAIA -> startMaiaGame(lastSetup.side(), Settings.getMaiaRating());
-            case TRAINER, PUZZLE -> {}
-        }
+        restartLastActivity();
     }
 
     /** What {@link #saveGame} last wrote, so an unchanged game is not written again. */
@@ -2263,6 +2258,11 @@ final class GameController
         evaluationLabel.setVisible(visible);
         if (!evaluationEnabled || isDrillMode() || game.isGameOver()) {
             evaluationLabel.setText("");
+            MoveNotes.Score verdict = MoveNotes.verdict(game);
+            if (evaluationEnabled && verdict != null && mode != Mode.PUZZLE) {
+                // The last move's score is the finished position's, not the one before it.
+                noteScore(verdict);
+            }
             return;
         }
         searchFlow.maybeStartAnalysis();
@@ -3773,9 +3773,16 @@ final class GameController
             }
             uci += promotionSuffix(promotion.getPieceType());
         }
-        puzzleHintSquare = null;
         boardCanvas.clearSelection();
-        if (puzzleFlow.onUserMove(uci) == PuzzleFlow.MoveResult.IGNORED) {
+        // The hint stays marked after a wrong move, which is taken back: it was paid for, and
+        // Hint cannot be asked again for this move.
+        Square hinted = puzzleHintSquare;
+        puzzleHintSquare = null;
+        PuzzleFlow.MoveResult result = puzzleFlow.onUserMove(uci);
+        if (result == PuzzleFlow.MoveResult.WRONG) {
+            puzzleHintSquare = hinted;
+        }
+        if (result != PuzzleFlow.MoveResult.CORRECT) {
             refresh();
         }
     }

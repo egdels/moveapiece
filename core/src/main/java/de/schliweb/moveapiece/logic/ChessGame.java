@@ -1174,7 +1174,12 @@ public class ChessGame {
         appendTag(
                 sb, "Event", pgnTags.getOrDefault("Event", event != null ? event : DEFAULT_EVENT));
         appendTag(sb, "Site", pgnTags.getOrDefault("Site", "?"));
-        appendTag(sb, "Date", pgnTags.getOrDefault("Date", day));
+        // An imported game without a date keeps it unknown rather than taking the export's day.
+        appendTag(
+                sb,
+                "Date",
+                pgnTags.getOrDefault(
+                        "Date", pgnTags.containsKey(IMPORTED_LINE) ? "????.??.??" : day));
         appendTag(sb, "Round", pgnTags.getOrDefault("Round", "?"));
         appendTag(sb, "White", pgnTags.getOrDefault("White", whiteName));
         appendTag(sb, "Black", pgnTags.getOrDefault("Black", blackName));

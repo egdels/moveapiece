@@ -437,8 +437,13 @@ public class MainActivity extends AppCompatActivity
                             } else {
                                 Toast.makeText(
                                                 this,
-                                                R.string.pegasus_permission_required,
-                                                Toast.LENGTH_SHORT)
+                                                // Up to Android 11 the prompt asked for location.
+                                                android.os.Build.VERSION.SDK_INT
+                                                                < android.os.Build.VERSION_CODES.S
+                                                        ? R.string
+                                                                .board_location_permission_settings_message
+                                                        : R.string.pegasus_permission_required,
+                                                Toast.LENGTH_LONG)
                                         .show();
                             }
                         });
@@ -508,6 +513,10 @@ public class MainActivity extends AppCompatActivity
         startEngine();
         if (restored) {
             resumeRestoredGame();
+        } else {
+            // Nothing to take up (none kept, or the last game or drill was over): the start follows
+            // the last New Game setup, a drill or puzzles included, as the board's NEW GAME does.
+            restartLastActivity();
         }
         Uri pendingImport =
                 savedInstanceState == null
@@ -654,6 +663,11 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onResume() {
         super.onResume();
+        if (binding != null) {
+            // A display size changed while another app (the share sheet) was in front can leave
+            // the layout without its status bar padding until the insets are asked for again.
+            androidx.core.view.ViewCompat.requestApplyInsets(binding.getRoot());
+        }
         trainingFlow.setProgress(settings.getTrainingProgress());
         if (!puzzleSession.rating().equals(settings.getPuzzleRating())) {
             puzzleSession.setRating(settings.getPuzzleRating());
@@ -883,6 +897,7 @@ public class MainActivity extends AppCompatActivity
                     if (mode == GameMode.PUZZLE) {
                         showPuzzleHint();
                     } else {
+                        stockfishRestartedByItself = false;
                         searchFlow.requestHint();
                     }
                 });
@@ -981,6 +996,18 @@ public class MainActivity extends AppCompatActivity
                 () -> {
                     if (binding != null && binding.boardView == board) {
                         binding.boardView.setMaxSize(wanted);
+                        // The view itself as narrow as the board, so that its constraints centre
+                        // it; a match-constraint width would keep it full width, the board drawn
+                        // at its left (0: no limit).
+                        if (board.getLayoutParams()
+                                instanceof
+                                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+                                        params) {
+                            if (params.matchConstraintMaxWidth != wanted) {
+                                params.matchConstraintMaxWidth = wanted;
+                                board.setLayoutParams(params);
+                            }
+                        }
                     }
                 });
     }
@@ -1106,8 +1133,14 @@ public class MainActivity extends AppCompatActivity
     private void showBlePermissionSettingsDialog() {
         currentDialog =
                 new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.pegasus_permission_required)
-                        .setMessage(R.string.board_permission_settings_message)
+                        .setTitle(
+                                android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S
+                                        ? R.string.board_location_permission_required
+                                        : R.string.pegasus_permission_required)
+                        .setMessage(
+                                android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S
+                                        ? R.string.board_location_permission_settings_message
+                                        : R.string.board_permission_settings_message)
                         .setPositiveButton(
                                 R.string.action_open_settings,
                                 (d, w) ->
@@ -1276,10 +1309,10 @@ public class MainActivity extends AppCompatActivity
                 .findItem(R.id.menuAnalyzeGame)
                 .setVisible(!isDrillMode())
                 .setEnabled(
+                        // After a failure it starts Stockfish again and then the analysis.
                         !searchFlow.isPostGameAnalysisRunning()
-                                && engineReady
-                                && hasMoves
-                                && !engineFailed);
+                                && (engineReady || engineFailed)
+                                && hasMoves);
         // The banner offers this only while board and screen disagree; for trying the photo
         // recognition it is here as well, whatever stands on the board.
         popup.getMenu()
@@ -1299,7 +1332,13 @@ public class MainActivity extends AppCompatActivity
                     } else if (id == R.id.menuSavePgn) {
                         pgnSaveLauncher.launch(getString(R.string.app_name) + ".pgn");
                     } else if (id == R.id.menuAnalyzeGame) {
-                        startGameAnalysis();
+                        if (engineFailed) {
+                            retryStockfishForPlayer();
+                            resumeAnalysisWhenReady = true;
+                            refreshBoard();
+                        } else {
+                            startGameAnalysis();
+                        }
                     } else if (id == R.id.menuProgress) {
                         startActivity(new Intent(this, ProgressActivity.class));
                     } else if (id == R.id.menuHelp) {
@@ -1985,6 +2024,9 @@ public class MainActivity extends AppCompatActivity
     // ---- New game setup ----------------------------------------------------
 
     private void showNewGameDialog() {
+        if (currentDialog != null && currentDialog.isShowing()) {
+            return; // a second quick tap on New Game opens no second dialog
+        }
         showNewGameDialog(lastSetup, engineElo, settings.getMaiaRating(), null);
     }
 
@@ -2003,10 +2045,7 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.strengthLabel.setLabelFor(dialogBinding.strengthSeekBar.getId());
         sliderSays(dialogBinding.strengthSeekBar, prefillElo);
         dialogBinding.openingLabel.setLabelFor(dialogBinding.openingSpinner.getId());
-        if (getResources().getConfiguration().fontScale >= 1.3f) {
-            // Three choices side by side do not fit a large font.
-            dialogBinding.difficultyGroup.setOrientation(android.widget.LinearLayout.VERTICAL);
-        }
+        stackWhenCramped(dialogBinding.difficultyGroup);
         dialogBinding.strengthSeekBar.setOnSeekBarChangeListener(
                 new SeekBar.OnSeekBarChangeListener() {
                     @Override
@@ -3281,39 +3320,86 @@ public class MainActivity extends AppCompatActivity
             status.setText(puzzleStatusText());
         } else if (engineFailed && mode == GameMode.ENGINE && !game.isGameOver()) {
             status.setText(R.string.status_engine_unavailable_retry);
-        } else if (maiaFailed && mode == GameMode.MAIA && !game.isGameOver()) {
-            status.setText(R.string.status_maia_unavailable_retry);
+        } else if (engineFailed && !isDrillMode() && mode != GameMode.PUZZLE) {
+            // Without Stockfish a game goes on, and a finished one stays, but evaluation, Hint
+            // and Analyze Game are gone: say why.
+            status.setText(
+                    getString(
+                            R.string.status_with_note_format,
+                            plainStatusText(),
+                            getString(R.string.status_engine_unavailable_extras)));
+        } else {
+            status.setText(plainStatusText());
+        }
+    }
+
+    /** The status line from the game itself: its end, whose move it is, who is thinking. */
+    private String plainStatusText() {
+        if (maiaFailed && mode == GameMode.MAIA && !game.isGameOver()) {
+            return getString(R.string.status_maia_unavailable_retry);
         } else if (game.isCheckmate()) {
             boolean whiteWon = game.sideToMove() == Side.BLACK;
-            status.setText(
+            return getString(
                     whiteWon ? R.string.status_checkmate_white : R.string.status_checkmate_black);
         } else if (game.isStalemate()) {
-            status.setText(R.string.status_stalemate);
+            return getString(R.string.status_stalemate);
         } else if (game.isDraw()) {
-            status.setText(drawText(game.drawReason()));
+            return getString(drawText(game.drawReason()));
         } else if (waitingForEngineMove) {
-            status.setText(
+            return getString(
                     mode == GameMode.MAIA
                             ? R.string.status_maia_thinking
                             : R.string.status_engine_thinking);
         } else if (trainingFlow.isWrongMoveShown()) {
-            status.setText(R.string.status_training_wrong_move);
+            return getString(R.string.status_training_wrong_move);
         } else if (trainingFlow.isBookMoveScheduled()) {
-            status.setText(R.string.status_training_auto_move);
-        } else {
-            int turn =
-                    game.isCheck()
-                            ? R.string.status_check
-                            : game.sideToMove() == Side.WHITE
-                                    ? R.string.status_white_to_move
-                                    : R.string.status_black_to_move;
-            if (isEarlierPositionShown()) {
-                // A move made here drops the moves that followed: say where the board is.
-                status.setText(getString(R.string.status_earlier_position, getString(turn)));
-            } else {
-                status.setText(turn);
-            }
+            return getString(R.string.status_training_auto_move);
         }
+        int turn =
+                game.isCheck()
+                        ? R.string.status_check
+                        : game.sideToMove() == Side.WHITE
+                                ? R.string.status_white_to_move
+                                : R.string.status_black_to_move;
+        // A move made at an earlier position drops the moves that followed: say where it is.
+        return isEarlierPositionShown()
+                ? getString(R.string.status_earlier_position, getString(turn))
+                : getString(turn);
+    }
+
+    /**
+     * Puts the choices of {@code group} under each other as soon as one of them does not get the
+     * width of its label side by side: a long word ("Moeilijker", "Più difficile"), a large font or
+     * a narrow column of a landscape dialog.
+     */
+    private static void stackWhenCramped(android.widget.RadioGroup group) {
+        group.addOnLayoutChangeListener(
+                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                    if (group.getOrientation() != android.widget.LinearLayout.HORIZONTAL
+                            || group.getWidth() == 0) {
+                        return;
+                    }
+                    int unspecified =
+                            android.view.View.MeasureSpec.makeMeasureSpec(
+                                    0, android.view.View.MeasureSpec.UNSPECIFIED);
+                    int needed = group.getPaddingLeft() + group.getPaddingRight();
+                    for (int i = 0; i < group.getChildCount(); i++) {
+                        android.view.View child = group.getChildAt(i);
+                        if (child.getVisibility() == android.view.View.GONE) {
+                            continue;
+                        }
+                        child.measure(unspecified, unspecified);
+                        android.view.ViewGroup.MarginLayoutParams params =
+                                (android.view.ViewGroup.MarginLayoutParams) child.getLayoutParams();
+                        needed += child.getMeasuredWidth() + params.leftMargin + params.rightMargin;
+                    }
+                    // Measuring again here changes no bounds: the next layout pass measures the
+                    // children anew in any case.
+                    if (needed > group.getWidth()) {
+                        group.post(
+                                () -> group.setOrientation(android.widget.LinearLayout.VERTICAL));
+                    }
+                });
     }
 
     private int drawText(ChessGame.DrawReason reason) {
@@ -3343,6 +3429,7 @@ public class MainActivity extends AppCompatActivity
                 || searchFlow.isPostGameAnalysisRunning()) {
             return;
         }
+        retryStockfishForPlayer();
         if (mode == GameMode.TRAINING) {
             undoTrainingMove();
             return;
@@ -3632,12 +3719,26 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void showPgnGameSelectionDialog(List<String> games, String[] labels) {
-        currentDialog =
+        showPgnGameSelectionDialog(games, labels, 0);
+    }
+
+    /** With the list scrolled to {@code firstShown}, as it was before a rotation. */
+    private void showPgnGameSelectionDialog(List<String> games, String[] labels, int firstShown) {
+        AlertDialog dialog =
                 new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.pgn_select_game_title)
-                        .setItems(labels, (dialog, which) -> loadPickedPgnGame(games.get(which)))
+                        .setItems(labels, (d, which) -> loadPickedPgnGame(games.get(which)))
                         .show();
-        reopenOnRotation(currentDialog, () -> showPgnGameSelectionDialog(games, labels));
+        currentDialog = dialog;
+        android.widget.ListView list = dialog.getListView();
+        if (list != null && firstShown > 0) {
+            list.setSelection(firstShown);
+        }
+        reopenOnRotation(
+                dialog,
+                () ->
+                        showPgnGameSelectionDialog(
+                                games, labels, list == null ? 0 : list.getFirstVisiblePosition()));
     }
 
     /** The game picked from a file of several, loaded off the UI thread like the file itself. */
@@ -3709,6 +3810,7 @@ public class MainActivity extends AppCompatActivity
 
     /** Replaces the game with {@code imported}, a successfully loaded PGN game. */
     private void finishPgnImport(ChessGame imported) {
+        retryStockfishForPlayer(); // a failed Stockfish gets another try for the new game
         if (puzzleSession.isPractising()) {
             // Practice ends for an import, back on the game it came from, which the import then
             // replaces.
@@ -4055,6 +4157,11 @@ public class MainActivity extends AppCompatActivity
         binding.evaluationText.setVisibility(evalVisibility);
         if (!evaluationEnabled || isDrillMode() || game.isGameOver()) {
             binding.evaluationText.setText("");
+            MoveNotes.Score verdict = MoveNotes.verdict(game);
+            if (evaluationEnabled && verdict != null && mode != GameMode.PUZZLE) {
+                // The last move's score is the finished position's, not the one before it.
+                noteScore(verdict);
+            }
             return;
         }
         if (searchFlow.isPostGameAnalysisRunning()) {
@@ -4334,9 +4441,16 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void playPuzzleMove(String uci) {
-        puzzleHintSquare = null;
         binding.boardView.clearSelection();
-        if (puzzleFlow.onUserMove(uci) == PuzzleFlow.MoveResult.IGNORED) {
+        // The hint stays marked after a wrong move, which is taken back: it was paid for, and
+        // Hint cannot be asked again for this move.
+        Square hinted = puzzleHintSquare;
+        puzzleHintSquare = null;
+        PuzzleFlow.MoveResult result = puzzleFlow.onUserMove(uci);
+        if (result == PuzzleFlow.MoveResult.WRONG) {
+            puzzleHintSquare = hinted;
+        }
+        if (result != PuzzleFlow.MoveResult.CORRECT) {
             refreshBoard();
         }
     }
@@ -4871,6 +4985,7 @@ public class MainActivity extends AppCompatActivity
             refreshBoard();
             return;
         }
+        retryStockfishForPlayer();
         boolean wasCapture = game.isCapture(from, to);
         searchFlow.recordMoveQualityBaseline();
         if (!game.applyMove(from, to, promotion)) {
@@ -5065,8 +5180,20 @@ public class MainActivity extends AppCompatActivity
         if (mode == GameMode.ENGINE) {
             engine.setStrength(engineElo);
         }
+        if (resumeAnalysisWhenReady) {
+            resumeAnalysisWhenReady = false;
+            if (!isDrillMode() && game.totalPlyCount() > 0) {
+                startGameAnalysis();
+                return;
+            }
+        }
         maybeTriggerEngineMove();
         maybeTriggerAnalysis();
+        int hintAt = resumeHintAtMoveCount;
+        resumeHintAtMoveCount = -1;
+        if (hintAt >= 0 && hintAt == game.moveCount() && mode != GameMode.PUZZLE) {
+            searchFlow.requestHint();
+        }
         updateHintButtonState();
         updateNoteText();
     }
@@ -5093,18 +5220,52 @@ public class MainActivity extends AppCompatActivity
             return;
         }
         Log.w(TAG, "Stockfish failed", error);
+        boolean analysing = searchFlow.isPostGameAnalysisRunning();
+        boolean hinting = searchFlow.isWaitingForHint();
         searchFlow.onEngineError();
         waitingForEngineMove = false;
         engineReady = false;
         engineFailed = true;
+        if (!stockfishRestartedByItself) {
+            // The first failure since the player last did something: a fresh process at once,
+            // which takes up the analysis or the hint it broke off (onReadyOk). A second one waits
+            // for the player, so that a position Stockfish cannot take does not loop.
+            stockfishRestartedByItself = true;
+            resumeAnalysisWhenReady = analysing;
+            resumeHintAtMoveCount = hinting ? game.moveCount() : -1;
+            new Handler(Looper.getMainLooper()).post(this::restartEngineIfFailed);
+        } else {
+            resumeAnalysisWhenReady = false;
+            resumeHintAtMoveCount = -1;
+        }
         updateHintButtonState();
         updateNoteText();
         refreshBoard();
     }
 
-    /** New Game after Stockfish failed: a fresh engine process. */
+    /** Whether Stockfish was started anew by itself since the player last did something. */
+    private boolean stockfishRestartedByItself;
+
+    /** Whether the game analysis Stockfish's failure broke off starts over once it is ready. */
+    private boolean resumeAnalysisWhenReady;
+
+    /** The move count of the position whose hint the failure broke off; -1 if none. */
+    private int resumeHintAtMoveCount = -1;
+
+    /**
+     * The player did something (a move, Undo, an import, Analyze Game): a failed Stockfish is
+     * started anew, and a failure from here on gets its own restart again.
+     */
+    private void retryStockfishForPlayer() {
+        stockfishRestartedByItself = false;
+        resumeAnalysisWhenReady = false;
+        resumeHintAtMoveCount = -1;
+        restartEngineIfFailed();
+    }
+
+    /** A fresh engine process after Stockfish failed. */
     private void restartEngineIfFailed() {
-        if (!engineFailed) {
+        if (!engineFailed || destroyed) {
             return;
         }
         engineFailed = false;
@@ -5206,10 +5367,59 @@ public class MainActivity extends AppCompatActivity
                     }
                 });
         loadedEngine.setElo(rating);
-        // Read on the engine's own thread: 21 MB would hold up the screen. A model that cannot
-        // be read arrives as onEngineError.
+        // From a file ONNX Runtime reads itself, copied out of the APK once on the engine's own
+        // thread: 21 MB through the Java heap would not fit a phone with a small heap limit, and
+        // would hold up the screen. A model that cannot be read arrives as onEngineError.
         android.content.res.AssetManager assets = getAssets();
-        loadedEngine.start(() -> assets.open(MaiaRatings.MODEL_RESOURCE));
+        File folder = new File(getNoBackupFilesDir(), "maia");
+        long installed;
+        try {
+            // Changes with every install or update of the app, and with it the model.
+            installed = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            installed = 0;
+        }
+        String version = Long.toString(installed);
+        loadedEngine.startFromFile(() -> maiaModelFile(assets, folder, version).getAbsolutePath());
+    }
+
+    /**
+     * The Maia model as a file in {@code folder}, copied from the APK's assets the first time and
+     * again after each install or update ({@code version}); older copies are removed.
+     */
+    private static File maiaModelFile(
+            android.content.res.AssetManager assets, File folder, String version)
+            throws IOException {
+        String name = "maia-" + version + ".onnx";
+        File file = new File(folder, name);
+        if (file.isFile()) {
+            return file;
+        }
+        if (!folder.isDirectory() && !folder.mkdirs()) {
+            throw new IOException("Cannot create " + folder);
+        }
+        File[] old = folder.listFiles();
+        if (old != null) {
+            for (File other : old) {
+                //noinspection ResultOfMethodCallIgnored
+                other.delete();
+            }
+        }
+        File partial = new File(folder, name + ".part");
+        try (InputStream in = assets.open(MaiaRatings.MODEL_RESOURCE);
+                java.io.OutputStream out = new java.io.FileOutputStream(partial)) {
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                out.write(buffer, 0, read);
+            }
+        }
+        if (!partial.renameTo(file)) {
+            //noinspection ResultOfMethodCallIgnored
+            partial.delete();
+            throw new IOException("Cannot write " + file);
+        }
+        return file;
     }
 
     /**

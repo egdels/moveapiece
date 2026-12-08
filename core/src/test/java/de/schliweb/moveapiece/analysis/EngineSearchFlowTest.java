@@ -607,7 +607,7 @@ public class EngineSearchFlowTest {
         // First pass: one line per position, as for any eval.
         assertFalse(engine.commands.contains("multipv 3"));
         int[] scores = {20, -20, 280, -30};
-        String[] best = {"e2e4", "e7e5", "d2d4", "b8c6"};
+        String[] best = {"e2e4", "d7d5", "d2d4", "b8c6"};
         for (int i = 0; i < scores.length; i++) {
             flow.onInfo("info depth 8 score cp " + scores[i] + " pv " + best[i]);
             flow.onBestMove(best[i]);
@@ -637,6 +637,7 @@ public class EngineSearchFlowTest {
         List<List<MoveCandidate>> candidates = flow.postGameCandidates();
         assertEquals(4, candidates.size());
         assertEquals(List.of(new MoveCandidate("e2e4", 20)), candidates.get(0));
+        // (Position 1's first-pass line, d7d5, was replaced by the second search's three.)
         assertEquals(
                 List.of(
                         new MoveCandidate("d7d5", -15),
@@ -648,6 +649,43 @@ public class EngineSearchFlowTest {
         assertEquals(List.of(new MoveCandidate("b8c6", -30)), candidates.get(3));
         assertEquals("multipv 1", engine.commands.get(engine.commands.size() - 1));
         assertEquals(4, engine.count("go 400"));
+    }
+
+    @Test
+    public void postGameAnalysis_theBestMovePlayed_losesNothing() {
+        game.applyUciMove("e2e4");
+        game.applyUciMove("d7d5");
+
+        flow.startPostGameAnalysis();
+        // 1.e4 is the best move, but the next, separate search scores the position 90 cp worse.
+        flow.onInfo("info depth 8 score cp 40 pv e2e4");
+        flow.onBestMove("e2e4");
+        flow.onInfo("info depth 8 score cp 50 pv d7d5");
+        flow.onBestMove("d7d5");
+        flow.onInfo("info depth 8 score cp 30 pv e4d5");
+        flow.onBestMove("e4d5");
+
+        assertFalse(flow.isPostGameAnalysisRunning());
+        // After 1.e4 the position is worth what the search before gave it: no loss, no grade.
+        // 1...d5 was best as well, and its next score (30) is no worse for Black: kept.
+        assertEquals(Arrays.asList(40, -40, 30), host.reportEvals);
+    }
+
+    @Test
+    public void postGameAnalysis_aGameEndingInRepetition_endsAtZero() {
+        for (String move :
+                List.of("g1f3", "g8f6", "f3g1", "f6g8", "g1f3", "g8f6", "f3g1", "f6g8")) {
+            game.applyUciMove(move);
+        }
+        flow.startPostGameAnalysis();
+        String[] best = {"e2e4", "e7e5", "d2d4", "d7d5", "e2e4", "e7e5", "d2d4", "d7d5"};
+        for (String move : best) {
+            flow.onInfo("info depth 8 score cp 20 pv " + move);
+            flow.onBestMove(move);
+        }
+        assertFalse(flow.isPostGameAnalysisRunning());
+        assertEquals(9, host.reportEvals.size());
+        assertEquals(Integer.valueOf(0), host.reportEvals.get(8));
     }
 
     @Test

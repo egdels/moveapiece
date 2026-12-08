@@ -42,6 +42,26 @@ public final class MoveNotes {
     }
 
     /**
+     * The score of a finished game's final position from the game's own verdict, as the history
+     * shows it after its last move: "#" or "-#" for a mate given, "0.0" for any draw; null while
+     * the game goes on. No search is made of a position that is over, so this stands in for one.
+     */
+    public static Score verdict(de.schliweb.moveapiece.logic.ChessGame game) {
+        if (game.isCheckmate()) {
+            // The side to move is mated.
+            return new Score(
+                    true,
+                    game.sideToMove() == com.github.bhlangonijr.chesslib.Side.WHITE
+                            ? Integer.MIN_VALUE
+                            : 0);
+        }
+        if (game.isStalemate() || game.isDraw()) {
+            return new Score(false, 0);
+        }
+        return null;
+    }
+
+    /**
      * {@code pawns}, a number of pawns written with one decimal and maybe a sign, without the sign
      * when it rounds to zero: "-0.0", "+0,0" become "0.0", "0,0".
      */

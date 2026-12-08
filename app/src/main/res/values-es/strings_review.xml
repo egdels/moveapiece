@@ -41,4 +41,7 @@
     <string name="puzzle_counts_as_lost">cuenta como perdido</string>
     <string name="pgn_position_invalid">La posición inicial de la partida no se puede jugar (reyes, peones o jaque)</string>
     <string name="pgn_fen_unreadable">No se puede leer la posición inicial de la partida (FEN)</string>
+    <string name="status_engine_unavailable_extras">Stockfish no está disponible, así que no hay evaluación, pista ni análisis. Tu próxima jugada, «Deshacer jugada» o «Analizar partida» lo intenta de nuevo.</string>
+    <string name="board_location_permission_required">Se necesita acceso a la ubicación para Bluetooth</string>
+    <string name="board_location_permission_settings_message">Hasta Android 11, Android solo deja buscar tableros Bluetooth a una app con acceso a la ubicación. La app no usa tu ubicación. Puedes permitirlo en los ajustes de la app.</string>
 </resources>

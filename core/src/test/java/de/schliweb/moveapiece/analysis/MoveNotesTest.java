@@ -204,4 +204,17 @@ public class MoveNotesTest {
 
         assertEquals("-1.5", notes.scoreAfter(3).text());
     }
+
+    @Test
+    public void verdict_isTheFinishedPositionsScore() {
+        de.schliweb.moveapiece.logic.ChessGame game = new de.schliweb.moveapiece.logic.ChessGame();
+        assertNull(MoveNotes.verdict(game));
+        for (String move : List.of("f2f3", "e7e5", "g2g4", "d8h4")) {
+            game.applyUciMove(move);
+        }
+        assertEquals("-#", MoveNotes.verdict(game).text()); // Black has mated
+
+        game.loadFen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"); // stalemate
+        assertEquals("0.0", MoveNotes.verdict(game).text());
+    }
 }

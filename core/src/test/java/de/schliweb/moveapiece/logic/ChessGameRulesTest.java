@@ -187,6 +187,18 @@ public class ChessGameRulesTest {
         assertTrue(pgn, pgn.contains("[White \"A\"]"));
     }
 
+    @Test
+    public void anImportedGameWithoutADate_isExportedWithTheDateUnknown() {
+        ChessGame game = new ChessGame();
+        assertTrue(game.loadPgn("[Event \"E\"]\n[White \"Carl\"]\n\n1. e4 e5 *\n"));
+        String pgn = game.toFullPgn("Club night", "A", "B", LocalDate.of(2020, 3, 4));
+        assertTrue(pgn, pgn.contains("[Date \"????.??.??\"]"));
+
+        ChessGame played = gameAfter("e2e4"); // a game played here takes the day given
+        assertTrue(
+                played.toFullPgn("E", "A", "B", LocalDate.of(2020, 3, 4)).contains("2020.03.04"));
+    }
+
     private static final String IMPORTED =
             "[Event \"Test Open\"]\n[Site \"Somewhere\"]\n[Date \"1999.01.20\"]\n[Round \"4\"]\n"
                     + "[White \"Alice\"]\n[Black \"Bob\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 1-0\n";

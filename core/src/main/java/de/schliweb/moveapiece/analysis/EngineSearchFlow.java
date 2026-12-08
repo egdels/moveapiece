@@ -240,7 +240,7 @@ public final class EngineSearchFlow {
     /** Whether the last position of the analysed line is checkmate, or stalemate. */
     private boolean postGameEndsInCheckmate;
 
-    private boolean postGameEndsInStalemate;
+    private boolean postGameEndsInDraw;
 
     public EngineSearchFlow(ChessGame game, Host host) {
         this.game = game;
@@ -549,7 +549,9 @@ public final class EngineSearchFlow {
         end.restore(game.snapshot());
         end.jumpToPly(end.totalPlyCount());
         postGameEndsInCheckmate = end.isCheckmate();
-        postGameEndsInStalemate = end.isStalemate();
+        // Stalemate, repetition, fifty moves, too little material: the game's verdict, not a
+        // search of a position that is over.
+        postGameEndsInDraw = end.isStalemate() || end.isDraw();
         postGamePositionEvals = new ArrayList<>(postGameUciMoves.size() + 1);
         postGameCandidates = new ArrayList<>(postGameUciMoves.size() + 1);
         host.onHintAvailabilityChanged();
@@ -568,7 +570,7 @@ public final class EngineSearchFlow {
     private void requestPostGameEvalFor(int positionIndex) {
         postGameLines.clear();
         if (positionIndex == postGameUciMoves.size()
-                && (postGameEndsInCheckmate || postGameEndsInStalemate)) {
+                && (postGameEndsInCheckmate || postGameEndsInDraw)) {
             recordPostGameEval(postGameEndsInCheckmate ? -MoveQuality.mateToCp(0) : 0);
             return;
         }
@@ -581,6 +583,28 @@ public final class EngineSearchFlow {
         engine.setPosition(
                 game.startFen(), String.join(" ", postGameUciMoves.subList(0, positionIndex)));
         engine.go(movetimeMs);
+    }
+
+    /**
+     * The score {@code cp} of the position just searched, unless the move into it was the one the
+     * search of the position before found best and this score makes it look worse: two short
+     * searches differ by more than an inaccuracy's worth now and then, and the best move then lost
+     * nothing - the position is worth what the search before gave its best line. A difference too
+     * small for a grade is left as it is.
+     */
+    private int afterBestMove(int cp) {
+        int position = postGamePositionEvals.size();
+        if (position == 0) {
+            return cp;
+        }
+        List<MoveCandidate> before = postGameCandidates.get(position - 1);
+        int beforeCp = postGamePositionEvals.get(position - 1);
+        if (!before.isEmpty()
+                && before.get(0).uci().equals(postGameUciMoves.get(position - 1))
+                && MoveQuality.of(MoveQuality.cpLoss(beforeCp, cp)) != null) {
+            return -beforeCp;
+        }
+        return cp;
     }
 
     private void recordPostGameEval(int cp) {
@@ -713,7 +737,7 @@ public final class EngineSearchFlow {
                 if (postGameRefinePositions != null) {
                     recordPostGameRefinement();
                 } else {
-                    recordPostGameEval(postGameLiveScoreCp);
+                    recordPostGameEval(afterBestMove(postGameLiveScoreCp));
                 }
                 return;
             default:

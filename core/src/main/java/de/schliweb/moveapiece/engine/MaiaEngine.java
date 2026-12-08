@@ -115,8 +115,37 @@ public class MaiaEngine {
                     } catch (IOException | RuntimeException e) {
                         notifyError(e);
                         return;
+                    } catch (OutOfMemoryError e) {
+                        // A small heap cannot hold the model twice: Maia is not available, the
+                        // app goes on.
+                        notifyError(new IOException("Not enough memory for the Maia model", e));
+                        return;
                     }
                     createSession(modelBytes);
+                });
+    }
+
+    /** Gives the model as a file, on the engine's own thread; see {@link #startFromFile}. */
+    public interface ModelFile {
+        String path() throws IOException;
+    }
+
+    /**
+     * Like {@link #start(ModelSource)}, but ONNX Runtime reads the model from a file itself, so
+     * that its 21 MB never pass through the Java heap - on a phone with a small heap limit they
+     * would not fit. Reported as for {@link #start(ModelSource)}. Call once.
+     */
+    public void startFromFile(ModelFile file) {
+        execute(
+                () -> {
+                    String path;
+                    try {
+                        path = file.path();
+                    } catch (IOException | RuntimeException e) {
+                        notifyError(e);
+                        return;
+                    }
+                    createSession(path);
                 });
     }
 
@@ -137,6 +166,15 @@ public class MaiaEngine {
     }
 
     private void createSession(byte[] modelBytes) {
+        createSession(modelBytes, null);
+    }
+
+    private void createSession(String modelPath) {
+        createSession(null, modelPath);
+    }
+
+    /** From {@code modelBytes}, or the file at {@code modelPath} if those are null. */
+    private void createSession(byte[] modelBytes, String modelPath) {
         try {
             environment = OrtEnvironment.getEnvironment();
             // ONNX Runtime's native core bundles Microsoft's cross-platform "1DS"
@@ -152,11 +190,16 @@ public class MaiaEngine {
                 // Best-effort; native telemetry staying on is not worth failing
                 // Maia's startup over.
             }
-            session = environment.createSession(modelBytes, new OrtSession.SessionOptions());
+            session =
+                    modelBytes != null
+                            ? environment.createSession(modelBytes, new OrtSession.SessionOptions())
+                            : environment.createSession(modelPath, new OrtSession.SessionOptions());
             resetReplayState();
             post(MaiaEngineListener::onReady);
         } catch (Exception e) {
             notifyError(e);
+        } catch (OutOfMemoryError e) {
+            notifyError(new IOException("Not enough memory for the Maia model", e));
         } catch (LinkageError e) {
             // OrtEnvironment.getEnvironment() is where ONNX Runtime extracts and
             // loads its native library, and that fails with an
