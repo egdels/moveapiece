@@ -883,10 +883,16 @@ public class MainActivity extends AppCompatActivity
         binding.boardView.setFlipped(boardFlipped);
         binding.boardView.setLastMove(lastMoveFrom, lastMoveTo);
         takeTapsOnMoveTable();
-        binding.getRoot()
-                .addOnLayoutChangeListener(
-                        (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
-                                limitBoardToFit());
+        android.view.View.OnLayoutChangeListener fitBoard =
+                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                    if (bottom - top != oldBottom - oldTop || right - left != oldRight - oldLeft) {
+                        limitBoardToFit();
+                    }
+                };
+        binding.getRoot().addOnLayoutChangeListener(fitBoard);
+        // A status growing to two lines after the first layout leaves the root as it is; the
+        // room for the board shrinks all the same.
+        binding.statusText.addOnLayoutChangeListener(fitBoard);
 
         binding.newGameButton.setOnClickListener(v -> showNewGameDialog());
         binding.undoButton.setOnClickListener(v -> undo());
@@ -3318,11 +3324,10 @@ public class MainActivity extends AppCompatActivity
         TextView status = binding.statusText;
         if (mode == GameMode.PUZZLE && puzzleFlow.isActive()) {
             status.setText(puzzleStatusText());
-        } else if (engineFailed && mode == GameMode.ENGINE && !game.isGameOver()) {
-            status.setText(R.string.status_engine_unavailable_retry);
         } else if (engineFailed && !isDrillMode() && mode != GameMode.PUZZLE) {
-            // Without Stockfish a game goes on, and a finished one stays, but evaluation, Hint
-            // and Analyze Game are gone: say why.
+            // Without Stockfish a game goes on (against Stockfish only once it is back), and a
+            // finished one stays, but evaluation, Hint and Analyze Game are gone: say why, and
+            // that the next move or Undo tries again - not only New Game.
             status.setText(
                     getString(
                             R.string.status_with_note_format,
@@ -4159,8 +4164,10 @@ public class MainActivity extends AppCompatActivity
             binding.evaluationText.setText("");
             MoveNotes.Score verdict = MoveNotes.verdict(game);
             if (evaluationEnabled && verdict != null && mode != GameMode.PUZZLE) {
-                // The last move's score is the finished position's, not the one before it.
+                // The last move's score is the finished position's, not the one before it,
+                // and the move is graded from it.
                 noteScore(verdict);
+                searchFlow.gradeFinishingMove();
             }
             return;
         }
@@ -5196,6 +5203,7 @@ public class MainActivity extends AppCompatActivity
         }
         updateHintButtonState();
         updateNoteText();
+        updateStatusText(); // no longer "Stockfish is not available" once it is back
     }
 
     @Override
@@ -5392,8 +5400,27 @@ public class MainActivity extends AppCompatActivity
             throws IOException {
         String name = "maia-" + version + ".onnx";
         File file = new File(folder, name);
-        if (file.isFile()) {
-            return file;
+        // The length the copy had when it was finished; a copy cut short or damaged since then
+        // (a power cut before it reached the disk) is made again instead of failing forever.
+        File done = new File(folder, name + ".length");
+        if (file.isFile() && done.isFile()) {
+            try (InputStream in = new java.io.FileInputStream(done)) {
+                byte[] text = new byte[32];
+                int n = in.read(text);
+                if (n > 0
+                        && Long.parseLong(
+                                        new String(
+                                                        text,
+                                                        0,
+                                                        n,
+                                                        java.nio.charset.StandardCharsets.US_ASCII)
+                                                .trim())
+                                == file.length()) {
+                    return file;
+                }
+            } catch (NumberFormatException | IOException e) {
+                // copied again below
+            }
         }
         if (!folder.isDirectory() && !folder.mkdirs()) {
             throw new IOException("Cannot create " + folder);
@@ -5407,17 +5434,24 @@ public class MainActivity extends AppCompatActivity
         }
         File partial = new File(folder, name + ".part");
         try (InputStream in = assets.open(MaiaRatings.MODEL_RESOURCE);
-                java.io.OutputStream out = new java.io.FileOutputStream(partial)) {
+                java.io.FileOutputStream out = new java.io.FileOutputStream(partial)) {
             byte[] buffer = new byte[64 * 1024];
             int read;
             while ((read = in.read(buffer)) != -1) {
                 out.write(buffer, 0, read);
             }
+            out.getFD().sync();
         }
         if (!partial.renameTo(file)) {
             //noinspection ResultOfMethodCallIgnored
             partial.delete();
             throw new IOException("Cannot write " + file);
+        }
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(done)) {
+            out.write(
+                    Long.toString(file.length())
+                            .getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            out.getFD().sync();
         }
         return file;
     }

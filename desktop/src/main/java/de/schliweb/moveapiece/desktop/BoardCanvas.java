@@ -334,6 +334,11 @@ public class BoardCanvas extends Canvas {
             dropped = false; // the drag played the move or put the piece back
             return;
         }
+        if (!event.isStillSincePress()) {
+            // The mouse moved between press and release without carrying a piece (pressed beside
+            // it): that is no click on the square it was let go on.
+            return;
+        }
         Square square = squareOf(event);
         if (square != null) {
             handleTap(square);

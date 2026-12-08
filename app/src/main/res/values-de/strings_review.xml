@@ -2,7 +2,6 @@
 <!-- Strings added for the fixes of the Android review. -->
 <resources>
     <string name="analysis_tap_to_cancel">Tippen zum Abbrechen</string>
-    <string name="status_engine_unavailable_retry">Stockfish ist nicht verfügbar. „Neue Partie“ versucht es erneut.</string>
     <string name="status_maia_unavailable_retry">Maia ist nicht verfügbar. „Neue Partie“ versucht es erneut.</string>
     <string name="action_save_pgn">PGN als Datei speichern</string>
     <string name="pgn_saved">PGN gespeichert</string>

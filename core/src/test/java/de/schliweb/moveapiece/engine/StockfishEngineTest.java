@@ -173,6 +173,33 @@ public class StockfishEngineTest {
     }
 
     @Test
+    public void shutdownWhileTheProcessStarts_throwsNothing() throws Exception {
+        java.util.concurrent.atomic.AtomicReference<Throwable> thrown =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> thrown.set(e));
+        try {
+            process = new ScriptedProcess();
+            engine =
+                    new StockfishEngine("unused", Runnable::run) {
+                        @Override
+                        Process launchProcess() {
+                            shutdown(); // as an Activity rebuilt twice at once
+                            return process;
+                        }
+                    };
+            engine.setListener(listener);
+            engine.start();
+
+            assertEquals("quit", nextCommand()); // no "uci": the watchdog was gone
+            Thread.sleep(200);
+            assertEquals(null, thrown.get());
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before);
+        }
+    }
+
+    @Test
     public void start_asksForUciModeAndReportsTheAnswer() throws Exception {
         startEngine();
 

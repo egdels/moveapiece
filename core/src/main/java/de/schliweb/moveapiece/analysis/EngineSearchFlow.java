@@ -493,6 +493,21 @@ public final class EngineSearchFlow {
     }
 
     /**
+     * The game just ended with the move being graded (mate, stalemate, a draw): no search follows a
+     * position that is over, so the game's verdict stands in for its eval and the move is graded
+     * live as the analysis grades it - stalemating instead of mating is a blunder.
+     */
+    public void gradeFinishingMove() {
+        if (!game.isGameOver() || !host.isEvaluationEnabled() || host.isTrainingMode()) {
+            return;
+        }
+        // From the side to move's point of view, as a search would give it.
+        lastPositionEvalCp = game.isCheckmate() ? -MoveQuality.mateToCp(0) : 0;
+        lastPositionEvalMoveCount = game.moveCount();
+        maybeFinalizeMoveQuality();
+    }
+
+    /**
      * If a move is being graded and an eval of the resulting position is known, reports the move's
      * centipawn loss: baseline eval minus the resulting position's eval, both from the mover's
      * perspective - the latter is the raw score of the position with the opponent to move, so

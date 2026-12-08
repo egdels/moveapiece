@@ -82,6 +82,9 @@ public class StockfishEngine {
         }
         submit(
                 () -> {
+                    if (shuttingDown) {
+                        return; // shut down before it got here: nothing to start
+                    }
                     try {
                         process = launchProcess();
                         stdin =
@@ -105,9 +108,18 @@ public class StockfishEngine {
                                         });
                         new Thread(reader, "stockfish-stdout").start();
                         // Ends with the watchdog itself (shutdown); nothing to wait on.
-                        java.util.concurrent.ScheduledFuture<?> unused =
-                                watchdog.scheduleWithFixedDelay(
-                                        this::checkAnswerOverdue, 500, 500, TimeUnit.MILLISECONDS);
+                        try {
+                            java.util.concurrent.ScheduledFuture<?> unused =
+                                    watchdog.scheduleWithFixedDelay(
+                                            this::checkAnswerOverdue,
+                                            500,
+                                            500,
+                                            TimeUnit.MILLISECONDS);
+                        } catch (java.util.concurrent.RejectedExecutionException e) {
+                            // Shut down meanwhile (an Activity rebuilt twice at once): the quit
+                            // queued behind this ends the process just started.
+                            return;
+                        }
                         writeLine("uci");
                     } catch (IOException e) {
                         notifyError(e);

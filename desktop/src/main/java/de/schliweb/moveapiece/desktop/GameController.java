@@ -2260,8 +2260,10 @@ final class GameController
             evaluationLabel.setText("");
             MoveNotes.Score verdict = MoveNotes.verdict(game);
             if (evaluationEnabled && verdict != null && mode != Mode.PUZZLE) {
-                // The last move's score is the finished position's, not the one before it.
+                // The last move's score is the finished position's, not the one before it,
+                // and the move is graded from it.
                 noteScore(verdict);
+                searchFlow.gradeFinishingMove();
             }
             return;
         }
@@ -4589,7 +4591,6 @@ final class GameController
             }
         }
         maybeStartEngineMove();
-        maybeTriggerAnalysis();
         int hintAt = resumeHintAtMoveCount;
         resumeHintAtMoveCount = -1;
         if (hintAt >= 0 && hintAt == game.moveCount() && mode != Mode.PUZZLE) {
@@ -4597,6 +4598,13 @@ final class GameController
         }
         updateHintButtonState();
         updateNoteLabel();
+        if (viewBuilt) {
+            // The status no longer says Stockfish is not available; and the live evaluation
+            // starts (maybeTriggerAnalysis), which leaves a hint being searched alone.
+            refresh();
+        } else {
+            maybeTriggerAnalysis();
+        }
     }
 
     @Override

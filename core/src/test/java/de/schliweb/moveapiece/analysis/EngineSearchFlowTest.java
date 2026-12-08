@@ -822,6 +822,34 @@ public class EngineSearchFlowTest {
     }
 
     @Test
+    public void moveQuality_stalematingInsteadOfMating_isGradedFromTheVerdict() {
+        game.loadFen("7k/8/6K1/5Q2/8/8/8/8 w - - 0 1");
+        flow.maybeStartAnalysis();
+        flow.onInfo("info depth 10 score mate 1 pv f5f8");
+        flow.onBestMove("f5f8");
+        flow.recordMoveQualityBaseline();
+        game.applyUciMove("f5f7"); // stalemate
+
+        flow.gradeFinishingMove();
+
+        assertEquals("quality:BLUNDER:1000", host.events.get(host.events.size() - 1));
+    }
+
+    @Test
+    public void moveQuality_theMatingMove_losesNothing() {
+        game.loadFen("7k/8/6K1/5Q2/8/8/8/8 w - - 0 1");
+        flow.maybeStartAnalysis();
+        flow.onInfo("info depth 10 score mate 1 pv f5f8");
+        flow.onBestMove("f5f8");
+        flow.recordMoveQualityBaseline();
+        game.applyUciMove("f5f8");
+
+        flow.gradeFinishingMove();
+
+        assertEquals("quality:null:0", host.events.get(host.events.size() - 1));
+    }
+
+    @Test
     public void moveQuality_aSlowerMateIsNoLoss() {
         // White mates in 3, then Black is mated in 5: still mating.
         flow.maybeStartAnalysis();

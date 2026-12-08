@@ -105,14 +105,17 @@ candidates (`-rc`) and test tags are not listed.
   they do not fit side by side; the game list of a PGN file keeps its place
   when the device is turned; a second quick tap on New Game opens no second
   dialog; up to Android 11 the app says why it asks for location access; a
-  board made smaller is centred.
+  board made smaller is centred, also when the status takes two lines at
+  the start; changing language and font size quickly one after the other
+  no longer closes the app.
 
 - Both apps: with nothing to take up, the app starts with the last New Game
   setup, a drill or puzzles included; a puzzle's hint stays marked after a
   wrong move; the analysis no longer grades the best move as an
   inaccuracy when two searches disagree a little; the last move of a
   finished game shows the final position's score (mate, or 0.0 for a
-  draw); an imported game without a date is exported with the date
+  draw), and a move that stalemates instead of mating is named a blunder
+  at once; an imported game without a date is exported with the date
   unknown instead of today's.
 
 - PGN import, in both apps: games without tags that follow a tagged game in
