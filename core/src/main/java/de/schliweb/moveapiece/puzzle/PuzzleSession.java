@@ -160,12 +160,6 @@ public final class PuzzleSession<M> {
     private PuzzleRating rating;
     private Integer ratingDelta;
 
-    /**
-     * Whether the rating was reset while the puzzle on the board was going on: what that puzzle did
-     * belongs to the old rating, so it no longer counts as lost for the new one.
-     */
-    private boolean resetDuringPuzzle;
-
     private Practice<M> practice;
 
     public PuzzleSession(PuzzleRating rating, RecentPuzzles recent, Store store) {
@@ -187,7 +181,6 @@ public final class PuzzleSession<M> {
     public void setRating(PuzzleRating rating) {
         this.rating = rating;
         ratingDelta = null;
-        resetDuringPuzzle = true;
         store.savePuzzleRating(rating);
     }
 
@@ -213,7 +206,6 @@ public final class PuzzleSession<M> {
     /** A puzzle (or practised mistake) was put on the board: it is not rated yet. */
     public void puzzleStarted() {
         ratingDelta = null;
-        resetDuringPuzzle = false;
     }
 
     /**
@@ -332,15 +324,16 @@ public final class PuzzleSession<M> {
      * Whether the puzzle on the board already counts as lost although this session has no {@link
      * #ratingDelta()} to show for it: a puzzle resumed after a restart that had been lost before.
      * The screen says so instead of the change, so that the trainee knows a clean solve no longer
-     * counts. Not after the rating was reset during the puzzle ({@link #setRating}): the new rating
-     * has not counted it at all.
+     * counts. Not after the rating was reset since ({@link #setRating}), also across a restart or
+     * with the puzzle waiting meanwhile: a lost puzzle is rated at once, so a rating that has
+     * counted no puzzle yet has not counted this one.
      */
     public boolean isResumedAsLost(PuzzleFlow flow) {
         return practice == null
                 && flow.isActive()
                 && flow.isFailed()
                 && ratingDelta == null
-                && !resetDuringPuzzle;
+                && rating.played() > 0;
     }
 
     /**

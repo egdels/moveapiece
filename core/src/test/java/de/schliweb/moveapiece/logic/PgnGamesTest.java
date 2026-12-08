@@ -126,6 +126,32 @@ public class PgnGamesTest {
     }
 
     @Test
+    public void splitGames_aCommentOfSeveralParagraphsAfterTheResult_staysWithItsGame() {
+        String one =
+                "[Event \"Annotated\"]\n[White \"A\"]\n[Black \"B\"]\n[Result \"1-0\"]\n\n"
+                        + "1. e4 e5 2. Nf3 1-0 {Final remarks: White played well.\n\n"
+                        + "Black should have tried 2... d6 instead.}\n";
+        assertEquals(1, PgnGames.splitGames(one).size());
+
+        String withNext =
+                "[Event \"A\"]\n\n1. e4 e5 1-0 {a note\n\nover a blank line} 1. d4 d5 0-1\n\n"
+                        + "1. c4 c5 *\n";
+        List<String> games = PgnGames.splitGames(withNext);
+        assertEquals(3, games.size());
+        assertTrue(games.get(0).contains("over a blank line}"));
+        assertTrue(games.get(1).contains("1. d4 d5"));
+        assertTrue(games.get(2).contains("1. c4 c5"));
+    }
+
+    @Test
+    public void splitGames_movesOnly_aMultiLineCommentAfterTheResult_staysWithItsGame() {
+        String pgn = "1. e4 e5 1-0 {a note\n\nwith 2. d4 in it}\n\n1. d4 d5 *\n";
+        List<String> games = PgnGames.splitGames(pgn);
+        assertEquals(2, games.size());
+        assertTrue(games.get(0).contains("with 2. d4 in it}"));
+    }
+
+    @Test
     public void summarize_unknownDate_omitsDateSuffix() {
         String withUnknownDate =
                 "[Event \"Test\"]\n[White \"Alice\"]\n[Black \"Bob\"]\n[Date \"????.??.??\"]\n\n1. e4 *\n";

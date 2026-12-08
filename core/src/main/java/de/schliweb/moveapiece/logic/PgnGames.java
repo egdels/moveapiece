@@ -181,8 +181,27 @@ public final class PgnGames {
         List<String> blocks = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         Lexer lexer = new Lexer();
+        // A comment opened after the last game's result and not closed yet: it belongs to that
+        // game, also when it runs over several lines or paragraphs.
+        boolean trailingComment = false;
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i];
+            if (trailingComment) {
+                int last = blocks.size() - 1;
+                int close = line.startsWith("%") ? -1 : line.indexOf('}');
+                if (close < 0) {
+                    blocks.set(last, blocks.get(last) + line + '\n');
+                    // One never closed ends at a blank line, as a game's would.
+                    trailingComment = !(line.isBlank() && neverClosed(lines, i + 1));
+                    continue;
+                }
+                blocks.set(last, blocks.get(last) + line.substring(0, close + 1) + '\n');
+                trailingComment = false;
+                line = line.substring(close + 1);
+                if (line.isBlank()) {
+                    continue;
+                }
+            }
             if (line.startsWith("%")) {
                 current.append(line).append('\n');
                 continue;
@@ -210,6 +229,9 @@ public final class PgnGames {
                 current.setLength(0);
                 lexer = new Lexer();
                 if (!nextGame) {
+                    Lexer after = new Lexer();
+                    after.read(rest);
+                    trailingComment = after.inComment;
                     break;
                 }
                 pos = end;

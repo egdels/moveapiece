@@ -74,7 +74,13 @@ public class PuzzleSessionTest {
         session.setRating(PuzzleRating.START);
         assertFalse(session.isResumedAsLost(flow));
 
-        // The next puzzle is judged on its own again.
+        // Put back on the board later (it waited, or the app was restarted): still not lost.
+        session.puzzleStarted();
+        assertTrue(flow.resume(puzzle, 1, true));
+        assertFalse(session.isResumedAsLost(flow));
+
+        // Once the new rating has counted a puzzle, a lost one taken up is judged on its own again.
+        session.puzzleRated(puzzle("q", 1500), false);
         session.puzzleStarted();
         assertTrue(session.isResumedAsLost(flow));
     }
