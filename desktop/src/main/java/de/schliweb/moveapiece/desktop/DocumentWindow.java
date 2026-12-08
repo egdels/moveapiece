@@ -74,6 +74,8 @@ final class DocumentWindow {
         stage.setMinHeight(240);
         stage.setOnHidden(e -> OPEN.remove(file));
         stage.show();
+        // The keyboard on the page, so that the arrow keys, Page Down and Space scroll it.
+        scroll.requestFocus();
         moveAsideFrom(stage, OPEN.values());
         OPEN.put(file, stage);
     }

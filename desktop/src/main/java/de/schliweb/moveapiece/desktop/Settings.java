@@ -315,9 +315,17 @@ final class Settings {
         Map<String, String> tags = new LinkedHashMap<>();
         try {
             for (String key : node.keys()) {
-                String value = node.get(key, null);
+                // A long value is kept in parts ("Name.0", "Name.parts"); a tag name has no dot.
+                String name =
+                        key.endsWith(".parts")
+                                ? key.substring(0, key.length() - ".parts".length())
+                                : key;
+                if (name.indexOf('.') >= 0) {
+                    continue;
+                }
+                String value = PreferenceParts.get(node, name);
                 if (value != null) {
-                    tags.put(key, value);
+                    tags.put(name, value);
                 }
             }
         } catch (BackingStoreException e) {
@@ -334,10 +342,12 @@ final class Settings {
             return;
         }
         for (Map.Entry<String, String> tag : tags.entrySet()) {
-            // A value too long for a preference (a very long imported line) is left out.
-            if (tag.getKey().length() <= Preferences.MAX_KEY_LENGTH
-                    && tag.getValue().length() <= Preferences.MAX_VALUE_LENGTH) {
-                node.put(tag.getKey(), tag.getValue());
+            // A value too long for one preference (the moves of a very long imported game, which
+            // keep its result) is kept in parts; a name too long for a key is left out.
+            String name = tag.getKey();
+            if (name.length() + ".parts".length() <= Preferences.MAX_KEY_LENGTH
+                    && name.indexOf('.') < 0) {
+                PreferenceParts.put(node, name, tag.getValue());
             }
         }
     }

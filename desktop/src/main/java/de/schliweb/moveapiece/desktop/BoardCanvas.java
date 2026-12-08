@@ -74,6 +74,9 @@ public class BoardCanvas extends Canvas {
     /** The square a piece is being dragged from, or null; and where the pointer is meanwhile. */
     private Square dragFrom = null;
 
+    /** The piece the last press picked up, which alone can be dragged; null if it took none. */
+    private Square pickedUp = null;
+
     private double dragX;
     private double dragY;
 
@@ -358,6 +361,7 @@ public class BoardCanvas extends Canvas {
     private void handlePress(javafx.scene.input.MouseEvent event) {
         dropped = false;
         dragFrom = null;
+        pickedUp = null;
         if (event.getButton() != javafx.scene.input.MouseButton.PRIMARY) {
             return;
         }
@@ -370,13 +374,19 @@ public class BoardCanvas extends Canvas {
         }
         if (moveSource.hasOwnPieceOn(square)) {
             selected = square;
+            pickedUp = square;
             legalDestinations = moveSource.legalDestinationsFrom(square);
             draw();
         }
     }
 
     private void handleDrag(javafx.scene.input.MouseEvent event) {
-        if (!interactive || selected == null || !event.isPrimaryButtonDown()) {
+        // Only a piece picked up by this press is dragged: a press beside it, on an empty or a
+        // target square, does not carry the piece selected before.
+        if (!interactive
+                || selected == null
+                || selected != pickedUp
+                || !event.isPrimaryButtonDown()) {
             return;
         }
         if (dragFrom == null) {

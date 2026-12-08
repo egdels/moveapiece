@@ -93,7 +93,11 @@ candidates (`-rc`) and test tags are not listed.
   taken up again.
 
 - PGN import, in both apps: games without tags that follow a tagged game in
-  the same file are read as games of their own.
+  the same file are read as games of their own; a comment of several
+  paragraphs after a game's result stays with that game.
+
+- Puzzles, in both apps: a lost puzzle that comes back after a rating reset
+  (waiting, or after a restart) no longer claims to count as lost.
 
 - Puzzles, in both apps: after resetting the puzzle rating, the puzzle on
   the board no longer claims to count as lost.
@@ -123,7 +127,13 @@ candidates (`-rc`) and test tags are not listed.
   file of several games keeps its width with long names; a Progress page
   left open shows a finished drill at once and keeps its place after a
   reset; Practice Mistakes sits at the left of the analysis report's
-  buttons; screen readers say mate scores in words.
+  buttons; screen readers say mate scores in words; a variation of the
+  other side found by name leads to its opening; the game list numbers each
+  game once and its prompt wraps; a drag starts only from the piece pressed;
+  a hint broken off by a hung Stockfish is asked again after its restart; a
+  finished game says when Stockfish is not available; a very long imported
+  game keeps its result after a restart; Help, Privacy Policy and Licenses
+  scroll with the keyboard; an export into a missing folder says so.
 
 - Desktop: the Progress page shows a solved puzzle or a finished drill at
   once, opens at its top, and keeps its status words readable; it, the

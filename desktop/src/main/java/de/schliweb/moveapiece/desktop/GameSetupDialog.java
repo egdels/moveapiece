@@ -142,21 +142,41 @@ final class GameSetupDialog {
         // this content isn't given an explicit height (see below), so nothing forces the list to
         // be any taller than this on its own.
         listView.setPrefHeight(240);
-        searchField
-                .textProperty()
+        Runnable search =
+                () -> {
+                    Side side = whiteRadio.isSelected() ? Side.WHITE : Side.BLACK;
+                    Set<OpeningLine> found = new LinkedHashSet<>();
+                    for (OpeningLine line :
+                            OpeningSearch.library(
+                                    allLines, searchNames::get, searchField.getText())) {
+                        // A variation found by its own name is listed as itself and drilled as
+                        // such (OpeningSearch gives the opening instead when the opening's name
+                        // matches) - if it is one of the side played; one of the other side's
+                        // (the Berlin when playing White) leads to its opening, as in the
+                        // library, since a drill of it would show nowhere in Progress.
+                        OpeningLine opening = openingOf.getOrDefault(line.id(), line);
+                        found.add(
+                                line.isVariation()
+                                                && !OpeningVariations.of(opening, side)
+                                                        .contains(line)
+                                        ? opening
+                                        : line);
+                    }
+                    OpeningLine before = listView.getSelectionModel().getSelectedItem();
+                    items.setAll(found);
+                    if (before != null && items.contains(before)) {
+                        listView.getSelectionModel().select(before);
+                    } else if (!items.isEmpty()) {
+                        listView.getSelectionModel().selectFirst();
+                    }
+                };
+        searchField.textProperty().addListener((obs, old, value) -> search.run());
+        sideGroup
+                .selectedToggleProperty()
                 .addListener(
                         (obs, old, value) -> {
-                            Set<OpeningLine> found = new LinkedHashSet<>();
-                            for (OpeningLine line :
-                                    OpeningSearch.library(allLines, searchNames::get, value)) {
-                                // A variation found by its own name is listed as itself and
-                                // drilled as such (OpeningSearch gives the opening instead when
-                                // the opening's name matches).
-                                found.add(line);
-                            }
-                            items.setAll(found);
-                            if (!items.isEmpty()) {
-                                listView.getSelectionModel().selectFirst();
+                            if (!searchField.getText().isBlank()) {
+                                search.run();
                             }
                         });
         VBox openingBox = new VBox(8, searchField, listView);

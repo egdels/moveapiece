@@ -109,6 +109,7 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
@@ -2656,6 +2657,9 @@ final class GameController
                 && !game.isGameOver()) {
             // Without Stockfish the game goes on, but evaluation and Hint are gone: say why.
             status += " · " + Messages.get("status_engine_unavailable_extras");
+        } else if (engineFailed && game.isGameOver() && mode != Mode.PUZZLE && !isDrillMode()) {
+            // A finished game has no move left to try again with, and its analysis is greyed out.
+            status += " · " + Messages.get("status_engine_unavailable_retry");
         }
         statusLabel.setText(status);
         statusLabel.getStyleClass().removeAll("check", "gameover");
@@ -4023,10 +4027,10 @@ final class GameController
     private static final double PGN_PICKER_WIDTH = 420;
 
     static List<PgnGameOption> pgnGameOptions(List<String> games) {
-        List<String> summaries = PgnGames.summarizeAll(games);
+        // Numbered entries tell games that read the same apart: no "[2]" as in summarizeAll.
         List<PgnGameOption> options = new ArrayList<>(games.size());
         for (int i = 0; i < games.size(); i++) {
-            options.add(new PgnGameOption(i, summaries.get(i)));
+            options.add(new PgnGameOption(i, PgnGames.summarize(games.get(i))));
         }
         return List.copyOf(options);
     }
@@ -4061,13 +4065,11 @@ final class GameController
                         });
 
         Label previewLabel = new Label(Messages.get("pgn_select_game_preview"));
-        VBox content =
-                new VBox(
-                        8,
-                        new Label(Messages.get("pgn_select_game_message")),
-                        list,
-                        previewLabel,
-                        summary);
+        Label message = new Label(Messages.get("pgn_select_game_message"));
+        // Wrapped, not cut off: the German sentence is longer than the list is wide.
+        message.setWrapText(true);
+        message.setMinHeight(Region.USE_PREF_SIZE);
+        VBox content = new VBox(8, message, list, previewLabel, summary);
         content.setPrefWidth(PGN_PICKER_WIDTH);
 
         Dialog<PgnGameOption> dialog = new Dialog<>();
@@ -4188,7 +4190,12 @@ final class GameController
         }
         if (e instanceof java.nio.file.NoSuchFileException
                 || e instanceof java.io.FileNotFoundException) {
-            return Messages.get("file_error_not_found");
+            // Writing a file that is not there yet is normal; its folder missing is not.
+            Path folder = path.toAbsolutePath().getParent();
+            return Messages.get(
+                    folder != null && !Files.isDirectory(folder)
+                            ? "file_error_no_folder"
+                            : "file_error_not_found");
         }
         if (e instanceof OutOfMemoryError) {
             return Messages.get("pgn_import_too_large");
@@ -4576,6 +4583,11 @@ final class GameController
         }
         maybeStartEngineMove();
         maybeTriggerAnalysis();
+        int hintAt = resumeHintAtMoveCount;
+        resumeHintAtMoveCount = -1;
+        if (hintAt >= 0 && hintAt == game.moveCount() && mode != Mode.PUZZLE) {
+            searchFlow.requestHint();
+        }
         updateHintButtonState();
         updateNoteLabel();
     }
@@ -4593,14 +4605,24 @@ final class GameController
     @Override
     public void onEngineError(Exception error) {
         boolean analysing = searchFlow.isPostGameAnalysisRunning();
+        boolean hinting = searchFlow.isWaitingForHint();
         searchFlow.onEngineError();
         // The game analysis starts over once Stockfish is back by itself, rather than vanishing.
         resumeAnalysisWhenReady = analysing && viewBuilt && !stockfishRestartedByItself;
+        // So does a hint asked for, for the position it was asked for.
+        resumeHintAtMoveCount =
+                hinting && viewBuilt && !stockfishRestartedByItself ? game.moveCount() : -1;
         onStockfishFailed(error);
     }
 
     /** Whether the game analysis Stockfish's failure broke off starts over once it is ready. */
     private boolean resumeAnalysisWhenReady;
+
+    /**
+     * The move count of the position whose hint Stockfish's failure broke off, asked for again once
+     * it is ready if the game is still there; -1 if none.
+     */
+    private int resumeHintAtMoveCount = -1;
 
     /**
      * Stockfish could not be started or stopped answering - during its own move, or while idle. The
@@ -4637,6 +4659,7 @@ final class GameController
     private void retryStockfishForPlayer() {
         stockfishRestartedByItself = false;
         resumeAnalysisWhenReady = false;
+        resumeHintAtMoveCount = -1;
         restartEngineIfFailed();
     }
 

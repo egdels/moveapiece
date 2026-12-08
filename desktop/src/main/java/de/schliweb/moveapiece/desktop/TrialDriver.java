@@ -170,8 +170,10 @@ final class TrialDriver {
             write(folder.resolve("pid"), ProcessHandle.current().pid() + "\n");
             // A second run with the same folder goes on after the first one's commands (its
             // state file shows they were carried out) instead of carrying them out again.
+            // The count is the state's, not the command file's length: after 'relaunch' the
+            // commands written behind it are still to be carried out, by this run.
             if (Files.exists(stateFile)) {
-                done = readLines().size();
+                done = commandsDone(Files.readAllLines(stateFile), readLines().size());
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -1591,6 +1593,9 @@ final class TrialDriver {
             builder.environment()
                     .put("JAVA_TOOL_OPTIONS", options == null ? locale : options + " " + locale);
         }
+        // The count of commands done, this one included, is in the state before the new process
+        // reads it, so that it goes on after this command instead of relaunching again.
+        writeState();
         Process child;
         try {
             child = builder.start();
@@ -1683,6 +1688,25 @@ final class TrialDriver {
         } catch (IOException e) {
             lastError = "state file: " + e;
         }
+    }
+
+    /**
+     * The commands an earlier run with this folder carried out, from its state's "commands:" line;
+     * {@code fallback} (all of the command file) if the state has none.
+     */
+    static int commandsDone(List<String> state, int fallback) {
+        for (String line : state) {
+            if (line.startsWith("commands: ")) {
+                try {
+                    return Math.min(
+                            fallback,
+                            Integer.parseInt(line.substring("commands: ".length()).trim()));
+                } catch (NumberFormatException e) {
+                    return fallback;
+                }
+            }
+        }
+        return fallback;
     }
 
     private static void line(StringBuilder text, String key, String value) {
