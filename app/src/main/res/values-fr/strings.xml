@@ -301,7 +301,7 @@
     <string name="progress_status_new">nouvelle</string>
     <string name="progress_status_shaky">fragile</string>
     <string name="progress_status_solid">acquise</string>
-    <string name="progress_status_some_format">%1$d sur %2$d</string>
+    <string name="progress_status_some_format">%1$d sur %2$d acquises</string>
     <string name="progress_reset_puzzles">Réinitialiser le classement de problèmes</string>
     <string name="progress_reset_openings">Réinitialiser la progression</string>
     <string name="progress_reset_confirm">Cette action est irréversible.</string>

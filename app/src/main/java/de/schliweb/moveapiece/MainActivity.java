@@ -4560,13 +4560,22 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void showContinueFreePlayDialog(Side trainedSide) {
+        showContinueFreePlayDialog(trainedSide, null, engineElo, settings.getMaiaRating());
+    }
+
+    /**
+     * {@link #showContinueFreePlayDialog(Side)} with the opponent ({@code null}: the usual one),
+     * strength and Maia rating already chosen, as when it is opened again after a rotation.
+     */
+    private void showContinueFreePlayDialog(
+            Side trainedSide, Opponent chosenBefore, int elo, int maiaRating) {
         DialogContinueFreePlayBinding dialogBinding =
                 DialogContinueFreePlayBinding.inflate(getLayoutInflater());
-        dialogBinding.strengthLabel.setText(getString(R.string.dialog_strength_format, engineElo));
+        dialogBinding.strengthLabel.setText(getString(R.string.dialog_strength_format, elo));
         dialogBinding.strengthSeekBar.setMax(ELO_MAX - ELO_MIN);
-        dialogBinding.strengthSeekBar.setProgress(engineElo - ELO_MIN);
+        dialogBinding.strengthSeekBar.setProgress(elo - ELO_MIN);
         dialogBinding.strengthLabel.setLabelFor(dialogBinding.strengthSeekBar.getId());
-        sliderSays(dialogBinding.strengthSeekBar, engineElo);
+        sliderSays(dialogBinding.strengthSeekBar, elo);
         dialogBinding.strengthSeekBar.setOnSeekBarChangeListener(
                 new SeekBar.OnSeekBarChangeListener() {
                     @Override
@@ -4582,7 +4591,8 @@ public class MainActivity extends AppCompatActivity
                     @Override
                     public void onStopTrackingTouch(SeekBar seekBar) {}
                 });
-        setUpMaiaRatingSeekBar(dialogBinding.maiaRatingLabel, dialogBinding.maiaRatingSeekBar);
+        setUpMaiaRatingSeekBar(
+                dialogBinding.maiaRatingLabel, dialogBinding.maiaRatingSeekBar, maiaRating);
         dialogBinding.opponentGroup.setOnCheckedChangeListener(
                 (group, checkedId) -> {
                     int strengthVisibility =
@@ -4600,10 +4610,16 @@ public class MainActivity extends AppCompatActivity
                 });
         // Playing on from the line is playing against an engine, as a rule: Maia if it was
         // already allowed to leave the line, Stockfish otherwise.
+        Opponent shown =
+                chosenBefore != null
+                        ? chosenBefore
+                        : trainingSessionDeviates() ? Opponent.MAIA : Opponent.STOCKFISH;
         dialogBinding.opponentGroup.check(
-                trainingSessionDeviates()
+                shown == Opponent.MAIA
                         ? dialogBinding.opponentMaia.getId()
-                        : dialogBinding.opponentEngine.getId());
+                        : shown == Opponent.HUMAN
+                                ? dialogBinding.opponentHuman.getId()
+                                : dialogBinding.opponentEngine.getId());
 
         currentDialog =
                 new MaterialAlertDialogBuilder(this)
@@ -4674,7 +4690,19 @@ public class MainActivity extends AppCompatActivity
                                 (dialog, which) -> showTrainingCompleteDialog())
                         .setCancelable(false)
                         .show();
-        reopenOnRotation(currentDialog, () -> showContinueFreePlayDialog(trainedSide));
+        reopenOnRotation(
+                currentDialog,
+                () ->
+                        showContinueFreePlayDialog(
+                                trainedSide,
+                                dialogBinding.opponentEngine.isChecked()
+                                        ? Opponent.STOCKFISH
+                                        : dialogBinding.opponentMaia.isChecked()
+                                                ? Opponent.MAIA
+                                                : Opponent.HUMAN,
+                                ELO_MIN + dialogBinding.strengthSeekBar.getProgress(),
+                                MaiaRatings.ALL.get(
+                                        dialogBinding.maiaRatingSeekBar.getProgress())));
     }
 
     // ---- BoardView.MoveSource -------------------------------------------------

@@ -300,14 +300,17 @@ public final class TrainingFlow {
             boolean opponentDeviates,
             boolean variations,
             int plyIndex) {
-        return resume(line, humanSide, hintsEnabled, opponentDeviates, variations, false, plyIndex);
+        return resumeAt(
+                line, humanSide, hintsEnabled, opponentDeviates, variations, null, plyIndex);
     }
 
     /**
      * {@link #resume(OpeningLine, Side, boolean, boolean, boolean, int)} that knows whether the
      * drill still counted when it was saved ({@code countedSoFar}, from {@link
      * #countsIfTakenUp()}): a drill saved before the trainee's first move, with no mistake made,
-     * counts again, as every move that counts is then played from here.
+     * counts again, as every move that counts is then played from here; one saved there after a
+     * wrong move (taken back, so still before the first move) ends as one with mistakes, which it
+     * is.
      */
     public boolean resume(
             OpeningLine line,
@@ -316,6 +319,25 @@ public final class TrainingFlow {
             boolean opponentDeviates,
             boolean variations,
             boolean countedSoFar,
+            int plyIndex) {
+        return resumeAt(
+                line,
+                humanSide,
+                hintsEnabled,
+                opponentDeviates,
+                variations,
+                countedSoFar,
+                plyIndex);
+    }
+
+    /** {@code countedSoFar} null: not known, the drill does not count. */
+    private boolean resumeAt(
+            OpeningLine line,
+            Side humanSide,
+            boolean hintsEnabled,
+            boolean opponentDeviates,
+            boolean variations,
+            Boolean countedSoFar,
             int plyIndex) {
         boolean concealed =
                 variations
@@ -326,7 +348,9 @@ public final class TrainingFlow {
         // it still counted when it was saved before the trainee's first move (a wrong first move is
         // taken back, so the ply alone does not tell).
         int firstTraineePly = humanSide == Side.WHITE ? 0 : 1;
-        rated = countedSoFar && plyIndex <= firstTraineePly;
+        rated = countedSoFar != null && plyIndex <= firstTraineePly;
+        // The mistake was counted when it was made; the end of the drill says so again.
+        spoiled = rated && !countedSoFar;
         if (plyIndex < 0 || plyIndex > session.totalPlies()) {
             stop();
             return false;

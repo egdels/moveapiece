@@ -301,7 +301,7 @@
     <string name="progress_status_new">nuova</string>
     <string name="progress_status_shaky">incerta</string>
     <string name="progress_status_solid">acquisita</string>
-    <string name="progress_status_some_format">%1$d di %2$d</string>
+    <string name="progress_status_some_format">%1$d di %2$d acquisite</string>
     <string name="progress_reset_puzzles">Azzera il punteggio problemi</string>
     <string name="progress_reset_openings">Azzera i progressi</string>
     <string name="progress_reset_confirm">L’operazione non può essere annullata.</string>

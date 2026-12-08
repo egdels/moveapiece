@@ -304,7 +304,7 @@
     <string name="progress_status_new">new</string>
     <string name="progress_status_shaky">shaky</string>
     <string name="progress_status_solid">solid</string>
-    <string name="progress_status_some_format">%1$d of %2$d</string>
+    <string name="progress_status_some_format">%1$d of %2$d solid</string>
     <string name="progress_reset_puzzles">Reset Puzzle Rating</string>
     <string name="progress_reset_openings">Reset Opening Progress</string>
     <string name="progress_reset_confirm">This cannot be undone.</string>

@@ -1049,7 +1049,7 @@ public class TrainingFlowTest {
     }
 
     @Test
-    public void drillSavedAfterAWrongFirstMove_doesNotCountWhenTakenUp() {
+    public void drillSavedAfterAWrongFirstMove_endsWithItsMistakeWhenTakenUp() {
         board.connected = false;
         flow.start(SHORT, Side.WHITE, false);
         flow.advance();
@@ -1065,8 +1065,9 @@ public class TrainingFlowTest {
         assertTrue(flow.onUserMove("e2e4"));
         host.scheduled.run(); // 1... e5
 
-        assertEquals(TrainingFlow.Result.UNRATED, flow.result());
-        assertEquals(afterMistake, flow.progress()); // no clean run counted
+        // It ends as a drill with a mistake, which it was; the count started again back then.
+        assertEquals(TrainingFlow.Result.MISTAKES, flow.result());
+        assertEquals(afterMistake, flow.progress()); // no clean run counted, nothing counted twice
     }
 
     @Test

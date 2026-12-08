@@ -300,7 +300,7 @@
     <string name="progress_status_new">neu</string>
     <string name="progress_status_shaky">wackelt</string>
     <string name="progress_status_solid">sitzt</string>
-    <string name="progress_status_some_format">%1$d von %2$d</string>
+    <string name="progress_status_some_format">%1$d von %2$d sitzen</string>
     <string name="progress_reset_puzzles">Puzzle-Wertung zurücksetzen</string>
     <string name="progress_reset_openings">Eröffnungsfortschritt zurücksetzen</string>
     <string name="progress_reset_confirm">Das lässt sich nicht rückgängig machen.</string>

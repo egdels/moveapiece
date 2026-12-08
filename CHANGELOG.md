@@ -90,7 +90,12 @@ candidates (`-rc`) and test tags are not listed.
 - Opening Trainer, in both apps: the dialog at the end of a drill that does
   not count (taken up again after a restart, or played again) says so. A
   drill saved before your first move, with no wrong move made, counts when
-  taken up again.
+  taken up again; one saved after a wrong first move ends as a drill with
+  a mistake. Progress writes a count of variations as "1 of 3 solid".
+
+- Android: turning the Opening Library preview from landscape to portrait
+  no longer closes the app; the Continue Freely dialog keeps the chosen
+  opponent and strength when the device is turned.
 
 - PGN import, in both apps: games without tags that follow a tagged game in
   the same file are read as games of their own; a comment of several

@@ -301,7 +301,7 @@
     <string name="progress_status_new">nueva</string>
     <string name="progress_status_shaky">insegura</string>
     <string name="progress_status_solid">dominada</string>
-    <string name="progress_status_some_format">%1$d de %2$d</string>
+    <string name="progress_status_some_format">%1$d de %2$d dominadas</string>
     <string name="progress_reset_puzzles">Restablecer la puntuación de ejercicios</string>
     <string name="progress_reset_openings">Restablecer el progreso</string>
     <string name="progress_reset_confirm">Esto no se puede deshacer.</string>
