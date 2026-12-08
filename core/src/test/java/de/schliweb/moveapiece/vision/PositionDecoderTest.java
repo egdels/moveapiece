@@ -9,6 +9,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import de.schliweb.chessnut.core.game.InvalidPositionException;
+import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.vision.PositionDecoder.WhiteSide;
 import java.util.Random;
 import org.junit.Test;
@@ -85,6 +87,32 @@ public class PositionDecoderTest {
         assertEquals(
                 "4k3/8/8/8/8/8/8/4K2R b K - 0 1",
                 BoardPhotoRecognizer.fen("4k3/8/8/8/8/8/8/4K2R", false));
+
+        String afterE4Placement = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR";
+        String afterE4 = BoardPhotoRecognizer.fen(afterE4Placement, false);
+        assertEquals(afterE4Placement + " b KQkq - 0 1", afterE4);
+        ChessGame game = new ChessGame();
+        game.loadFen(afterE4);
+        assertEquals(afterE4, game.toFen());
+
+        String legalCheck = "4k3/8/5N2/8/8/8/8/K3R3";
+        String legalCheckFen = BoardPhotoRecognizer.fen(legalCheck, false);
+        new ChessGame().loadFen(legalCheckFen);
+    }
+
+    @Test
+    public void aConfirmedPlacementTheGameCannotPlayIsRefused() {
+        assertUnplayablePlacement("4k3/8/8/8/8/8/PPPPPPPP/B1B1K3", true);
+        assertUnplayablePlacement("4k3/8/3N1N2/8/8/8/8/4K3", false);
+    }
+
+    private static void assertUnplayablePlacement(String placement, boolean whiteToMove) {
+        try {
+            BoardPhotoRecognizer.fen(placement, whiteToMove);
+            org.junit.Assert.fail("accepted an unplayable position: " + placement);
+        } catch (InvalidPositionException e) {
+            assertEquals(InvalidPositionException.Reason.UNPLAYABLE, e.reason());
+        }
     }
 
     @Test

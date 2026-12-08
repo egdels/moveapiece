@@ -11,6 +11,7 @@ import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
 import de.schliweb.chessnut.core.game.InvalidPositionException;
 import de.schliweb.chessnut.core.game.PhysicalPosition;
+import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.pegasus.core.chess.PieceColor;
 import de.schliweb.pegasus.core.protocol.BoardState;
 import de.schliweb.pegasus.core.protocol.PieceCodes;
@@ -305,7 +306,12 @@ public final class BoardPhotoRecognizer implements AutoCloseable {
                 file++;
             }
         }
-        return PhysicalPosition.fenOf(board, whiteToMove ? PieceColor.WHITE : PieceColor.BLACK);
+        String fen =
+                PhysicalPosition.fenOf(board, whiteToMove ? PieceColor.WHITE : PieceColor.BLACK);
+        if (!ChessGame.isPlayable(fen)) {
+            throw new InvalidPositionException(InvalidPositionException.Reason.UNPLAYABLE);
+        }
+        return fen;
     }
 
     private static int pieceCode(char symbol) {
