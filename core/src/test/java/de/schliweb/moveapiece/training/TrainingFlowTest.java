@@ -1053,11 +1053,11 @@ public class TrainingFlowTest {
         board.connected = false;
         flow.start(SHORT, Side.WHITE, false);
         flow.advance();
-        assertTrue(flow.countsIfTakenUp());
+        assertEquals(Boolean.TRUE, flow.countsIfTakenUp());
         assertFalse(flow.onUserMove("d2d4"));
         host.scheduled.run(); // the wrong move is taken back: still at ply 0
         assertEquals(0, flow.session().plyIndex());
-        assertFalse(flow.countsIfTakenUp());
+        assertEquals(Boolean.FALSE, flow.countsIfTakenUp());
         TrainingProgress afterMistake = flow.progress();
 
         assertTrue(flow.resume(SHORT, Side.WHITE, false, false, false, false, 0));
@@ -1080,6 +1080,15 @@ public class TrainingFlowTest {
 
         assertEquals(TrainingFlow.Result.UNRATED, flow.result());
         assertTrue(flow.progress().isEmpty());
+    }
+
+    @Test
+    public void drillThatDoesNotCount_isKeptAsNotKnown_soItStaysUncounted() {
+        board.connected = false;
+        assertTrue(flow.resume(SHORT, Side.WHITE, false, false, false, null, 0));
+        flow.advance();
+
+        assertNull(flow.countsIfTakenUp()); // saved again before any move: still not counted
     }
 
     @Test

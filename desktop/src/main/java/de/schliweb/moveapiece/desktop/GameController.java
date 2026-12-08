@@ -4683,7 +4683,7 @@ final class GameController
         if (!engineFailed) {
             return;
         }
-        searchFlow.abandonPendingSearches();
+        searchFlow.abandonPendingSearchesForRestart();
         engineFailed = false;
         engineReady = false;
         if (engine != null) {

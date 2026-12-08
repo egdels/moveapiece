@@ -388,8 +388,11 @@ public final class TrainingFlow {
      * the trainee's first move: it counts, has no mistake and is not over. Kept with a saved drill
      * for {@link #resume(OpeningLine, Side, boolean, boolean, boolean, boolean, int)}.
      */
-    public boolean countsIfTakenUp() {
-        return session != null && rated && !spoiled && result == null;
+    public Boolean countsIfTakenUp() {
+        if (session == null || !rated || result != null) {
+            return null; // does not count either way: kept as not known, so it stays so
+        }
+        return !spoiled;
     }
 
     /** What the trainee has learnt so far; {@link TrainingProgress#EMPTY} until set. */

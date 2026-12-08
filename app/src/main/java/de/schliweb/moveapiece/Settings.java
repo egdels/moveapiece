@@ -255,9 +255,6 @@ final class Settings {
                         .putInt(KEY_GAME_MAIA_RATING, game.maiaRating())
                         .putBoolean(KEY_GAME_TRAINING_HINTS, game.trainingHints())
                         .putInt(KEY_GAME_TRAINING_PLY, game.trainingPly())
-                        .putBoolean(
-                                KEY_GAME_TRAINING_COUNTS,
-                                Boolean.TRUE.equals(game.trainingCounts()))
                         .putInt(KEY_GAME_PUZZLE_PLY, game.puzzlePly())
                         .putBoolean(KEY_GAME_PUZZLE_FAILED, game.puzzleFailed());
         ChessGame.Snapshot snapshot = game.snapshot();
@@ -272,6 +269,10 @@ final class Settings {
         }
         if (game.trainingLine() != null) {
             editor.putString(KEY_GAME_TRAINING_LINE, game.trainingLine());
+        }
+        if (game.trainingCounts() != null) {
+            // Absent (cleared above) for a drill that does not count anyway.
+            editor.putBoolean(KEY_GAME_TRAINING_COUNTS, game.trainingCounts());
         }
         if (game.puzzleId() != null) {
             editor.putString(KEY_GAME_PUZZLE_ID, game.puzzleId());

@@ -41,6 +41,7 @@
     <string name="pgn_position_invalid">The game\'s starting position cannot be played (kings, pawns or check)</string>
     <string name="pgn_fen_unreadable">The game\'s starting position (FEN) cannot be read</string>
     <string name="status_engine_unavailable_extras">Stockfish is not available, so there is no evaluation, hint or analysis. Your next move, Undo Move or Analyze Game tries again.</string>
+    <string name="status_engine_unavailable_retry">Stockfish is not available. Undo Move or New Game tries again.</string>
     <string name="status_with_note_format" translatable="false">%1$s · %2$s</string>
     <string name="board_location_permission_required">Location access is needed for Bluetooth</string>
     <string name="board_location_permission_settings_message">Up to Android 11, Android only lets an app look for Bluetooth boards with location access. The app does not use your location. You can allow it in the app settings.</string>

@@ -892,7 +892,13 @@ public class MainActivity extends AppCompatActivity
         binding.getRoot().addOnLayoutChangeListener(fitBoard);
         // A status growing to two lines after the first layout leaves the root as it is; the
         // room for the board shrinks all the same.
-        binding.statusText.addOnLayoutChangeListener(fitBoard);
+        binding.statusText.addOnLayoutChangeListener(
+                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                    if (bottom - top != oldBottom - oldTop) {
+                        // Once the same pass has placed the board and the list below it.
+                        binding.getRoot().post(this::limitBoardToFit);
+                    }
+                });
 
         binding.newGameButton.setOnClickListener(v -> showNewGameDialog());
         binding.undoButton.setOnClickListener(v -> undo());
@@ -3324,6 +3330,12 @@ public class MainActivity extends AppCompatActivity
         TextView status = binding.statusText;
         if (mode == GameMode.PUZZLE && puzzleFlow.isActive()) {
             status.setText(puzzleStatusText());
+        } else if (engineFailed
+                && mode == GameMode.ENGINE
+                && !game.isGameOver()
+                && game.sideToMove() == engineSide) {
+            // Stockfish's own turn: the player cannot move, so only Undo or New Game helps.
+            status.setText(R.string.status_engine_unavailable_retry);
         } else if (engineFailed && !isDrillMode() && mode != GameMode.PUZZLE) {
             // Without Stockfish a game goes on (against Stockfish only once it is back), and a
             // finished one stays, but evaluation, Hint and Analyze Game are gone: say why, and

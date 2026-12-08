@@ -441,6 +441,19 @@ public final class EngineSearchFlow {
      * under a possibly in-flight search (new game, undo, PGN import).
      */
     public void abandonPendingSearches() {
+        abandonPendingSearches(false);
+    }
+
+    /**
+     * {@link #abandonPendingSearches()} for a Stockfish started again in the same position: the
+     * move waiting for its grade keeps its baseline, and is graded once the new Stockfish has
+     * evaluated the position it left.
+     */
+    public void abandonPendingSearchesForRestart() {
+        abandonPendingSearches(true);
+    }
+
+    private void abandonPendingSearches(boolean keepGrade) {
         if (engine != null) {
             engine.stop();
         }
@@ -454,7 +467,9 @@ public final class EngineSearchFlow {
             }
         }
         lastPositionEvalMoveCount = -1;
-        moveQualityBaselineMoveCount = -1;
+        if (!keepGrade) {
+            moveQualityBaselineMoveCount = -1;
+        }
         if (postGameRefinePositions != null && engine != null) {
             engine.setMultiPv(1); // an analysis was interrupted; see POST_GAME_MULTI_PV_LINES
         }

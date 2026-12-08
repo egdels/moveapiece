@@ -41,6 +41,7 @@
     <string name="pgn_position_invalid">De beginstelling van de partij is niet speelbaar (koningen, pionnen of schaak)</string>
     <string name="pgn_fen_unreadable">De beginstelling van de partij (FEN) is niet leesbaar</string>
     <string name="status_engine_unavailable_extras">Stockfish is niet beschikbaar, dus er is geen evaluatie, hint of analyse. Je volgende zet, ‘Zet terugnemen’ of ‘Partij analyseren’ probeert het opnieuw.</string>
+    <string name="status_engine_unavailable_retry">Stockfish is niet beschikbaar. ‘Zet terugnemen’ of ‘Nieuwe partij’ probeert het opnieuw.</string>
     <string name="board_location_permission_required">Locatietoegang nodig voor Bluetooth</string>
     <string name="board_location_permission_settings_message">Tot en met Android 11 laat Android een app alleen met locatietoegang naar Bluetooth-borden zoeken. De app gebruikt je locatie niet. Je kunt het toestaan in de app-instellingen.</string>
 </resources>

@@ -850,6 +850,23 @@ public class EngineSearchFlowTest {
     }
 
     @Test
+    public void moveQuality_aMoveMadeWhileStockfishHung_isGradedByTheRestartedOne() {
+        flow.maybeStartAnalysis();
+        flow.onInfo("info depth 10 score cp 30 pv e2e4");
+        flow.onBestMove("e2e4");
+        flow.recordMoveQualityBaseline();
+        game.applyUciMove("f2f3");
+        flow.onEngineError();
+        flow.abandonPendingSearchesForRestart();
+
+        flow.maybeStartAnalysis();
+        flow.onInfo("info depth 10 score cp 130 pv e7e5");
+        flow.onBestMove("e7e5");
+
+        assertEquals("quality:MISTAKE:160", host.events.get(host.events.size() - 1));
+    }
+
+    @Test
     public void moveQuality_aSlowerMateIsNoLoss() {
         // White mates in 3, then Black is mated in 5: still mating.
         flow.maybeStartAnalysis();
