@@ -385,8 +385,9 @@ public final class TrainingFlow {
 
     /**
      * Whether the drill under way would still count if it were saved now and taken up again before
-     * the trainee's first move: it counts, has no mistake and is not over. Kept with a saved drill
-     * for {@link #resume(OpeningLine, Side, boolean, boolean, boolean, boolean, int)}.
+     * the trainee's first move: true while it counts, has no mistake and is not over; false once a
+     * mistake spoiled it; null when it does not count anyway (so it stays so). Kept with a saved
+     * drill for {@link #resume(OpeningLine, Side, boolean, boolean, boolean, Boolean, int)}.
      */
     public Boolean countsIfTakenUp() {
         if (session == null || !rated || result != null) {

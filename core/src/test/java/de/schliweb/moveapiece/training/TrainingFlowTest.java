@@ -1053,11 +1053,11 @@ public class TrainingFlowTest {
         board.connected = false;
         flow.start(SHORT, Side.WHITE, false);
         flow.advance();
-        assertEquals(Boolean.TRUE, flow.countsIfTakenUp());
+        assertEquals(true, flow.countsIfTakenUp());
         assertFalse(flow.onUserMove("d2d4"));
         host.scheduled.run(); // the wrong move is taken back: still at ply 0
         assertEquals(0, flow.session().plyIndex());
-        assertEquals(Boolean.FALSE, flow.countsIfTakenUp());
+        assertEquals(false, flow.countsIfTakenUp());
         TrainingProgress afterMistake = flow.progress();
 
         assertTrue(flow.resume(SHORT, Side.WHITE, false, false, false, false, 0));
