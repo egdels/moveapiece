@@ -565,6 +565,7 @@ public class MainActivity extends AppCompatActivity
                             null,
                             true,
                             0,
+                            false,
                             null,
                             0,
                             false));
@@ -587,6 +588,7 @@ public class MainActivity extends AppCompatActivity
                             null,
                             true,
                             0,
+                            false,
                             progress.puzzleId(),
                             progress.ply(),
                             progress.failed()));
@@ -611,6 +613,7 @@ public class MainActivity extends AppCompatActivity
                                 session.line().id(),
                                 session.hintsEnabled(),
                                 session.plyIndex(),
+                                trainingFlow.countsIfTakenUp(),
                                 null,
                                 0,
                                 false)
@@ -623,6 +626,7 @@ public class MainActivity extends AppCompatActivity
                                 null,
                                 true,
                                 0,
+                                false,
                                 null,
                                 0,
                                 false);
@@ -704,6 +708,7 @@ public class MainActivity extends AppCompatActivity
                             lastSetup.opponent() == Opponent.TRAINER
                                     && lastSetup.variations()
                                     && !settings.isTrainingLineOpen(),
+                            saved.trainingCounts(),
                             saved.trainingPly())) {
                 return false;
             }

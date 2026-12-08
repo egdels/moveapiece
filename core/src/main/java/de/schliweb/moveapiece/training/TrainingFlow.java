@@ -300,13 +300,33 @@ public final class TrainingFlow {
             boolean opponentDeviates,
             boolean variations,
             int plyIndex) {
+        return resume(line, humanSide, hintsEnabled, opponentDeviates, variations, false, plyIndex);
+    }
+
+    /**
+     * {@link #resume(OpeningLine, Side, boolean, boolean, boolean, int)} that knows whether the
+     * drill still counted when it was saved ({@code countedSoFar}, from {@link
+     * #countsIfTakenUp()}): a drill saved before the trainee's first move, with no mistake made,
+     * counts again, as every move that counts is then played from here.
+     */
+    public boolean resume(
+            OpeningLine line,
+            Side humanSide,
+            boolean hintsEnabled,
+            boolean opponentDeviates,
+            boolean variations,
+            boolean countedSoFar,
+            int plyIndex) {
         boolean concealed =
                 variations
                         && OpeningVariations.of(OpeningVariations.openingOf(line), humanSide).size()
                                 > 1;
         begin(line, humanSide, hintsEnabled, opponentDeviates, concealed);
-        // What happened in the drill before it was saved is not known: it does not count.
-        rated = false;
+        // What happened in the drill before it was saved is not known: it does not count, unless
+        // it still counted when it was saved before the trainee's first move (a wrong first move is
+        // taken back, so the ply alone does not tell).
+        int firstTraineePly = humanSide == Side.WHITE ? 0 : 1;
+        rated = countedSoFar && plyIndex <= firstTraineePly;
         if (plyIndex < 0 || plyIndex > session.totalPlies()) {
             stop();
             return false;
@@ -337,6 +357,15 @@ public final class TrainingFlow {
     }
 
     // ------------------------------------------------------------------ queries
+
+    /**
+     * Whether the drill under way would still count if it were saved now and taken up again before
+     * the trainee's first move: it counts, has no mistake and is not over. Kept with a saved drill
+     * for {@link #resume(OpeningLine, Side, boolean, boolean, boolean, boolean, int)}.
+     */
+    public boolean countsIfTakenUp() {
+        return session != null && rated && !spoiled && result == null;
+    }
 
     /** What the trainee has learnt so far; {@link TrainingProgress#EMPTY} until set. */
     public TrainingProgress progress() {

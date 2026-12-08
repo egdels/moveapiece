@@ -1027,16 +1027,46 @@ public class TrainingFlowTest {
     @Test
     public void drillTakenUpFromASavedOne_doesNotCount() {
         board.connected = false;
-        assertTrue(flow.resume(SHORT, Side.WHITE, false, 0));
+        assertTrue(flow.resume(SHORT, Side.WHITE, false, 1)); // 1. e4 was played before
         flow.advance();
-        assertFalse(flow.onUserMove("d2d4"));
-        host.scheduled.run();
-        assertTrue(flow.onUserMove("e2e4"));
-        host.scheduled.run();
+        host.scheduled.run(); // 1... e5
 
         assertEquals(TrainingFlow.Result.UNRATED, flow.result());
         assertTrue(flow.progress().isEmpty());
         assertTrue(host.progressReports.isEmpty());
+    }
+
+    @Test
+    public void drillSavedBeforeTheTraineesFirstMove_countsWhenTakenUp() {
+        board.connected = false;
+        assertTrue(flow.resume(SHORT, Side.WHITE, false, false, false, true, 0));
+        flow.advance();
+        assertTrue(flow.onUserMove("e2e4"));
+        host.scheduled.run(); // 1... e5
+
+        assertEquals(TrainingFlow.Result.CLEAN, flow.result());
+        assertEquals(1, flow.progress().cleanRuns(SHORT, Side.WHITE));
+    }
+
+    @Test
+    public void drillSavedAfterAWrongFirstMove_doesNotCountWhenTakenUp() {
+        board.connected = false;
+        flow.start(SHORT, Side.WHITE, false);
+        flow.advance();
+        assertTrue(flow.countsIfTakenUp());
+        assertFalse(flow.onUserMove("d2d4"));
+        host.scheduled.run(); // the wrong move is taken back: still at ply 0
+        assertEquals(0, flow.session().plyIndex());
+        assertFalse(flow.countsIfTakenUp());
+        TrainingProgress afterMistake = flow.progress();
+
+        assertTrue(flow.resume(SHORT, Side.WHITE, false, false, false, false, 0));
+        flow.advance();
+        assertTrue(flow.onUserMove("e2e4"));
+        host.scheduled.run(); // 1... e5
+
+        assertEquals(TrainingFlow.Result.UNRATED, flow.result());
+        assertEquals(afterMistake, flow.progress()); // no clean run counted
     }
 
     @Test
