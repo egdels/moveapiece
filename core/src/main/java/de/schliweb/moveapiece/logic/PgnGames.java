@@ -79,10 +79,67 @@ public final class PgnGames {
             current.append(line).append('\n');
         }
         if (current.toString().isBlank()) {
-            return blocks.isEmpty() ? List.of(current.toString()) : blocks;
+            return blocks.isEmpty() ? List.of(current.toString()) : splitUntagged(blocks);
         }
         blocks.add(current.toString());
-        return blocks;
+        return splitUntagged(blocks);
+    }
+
+    /**
+     * Games of moves only that follow a tagged game in the same file: each block's movetext is
+     * split after its result token as in a file of moves only, the first part staying with the
+     * block's header.
+     */
+    private static List<String> splitUntagged(List<String> blocks) {
+        List<String> games = new ArrayList<>();
+        for (String block : blocks) {
+            String[] lines = block.split("\n", -1);
+            int firstTag = -1;
+            for (int i = 0; i < lines.length; i++) {
+                if (PgnText.isTagLine(lines[i])) {
+                    firstTag = i;
+                    break;
+                }
+            }
+            if (firstTag < 0) {
+                games.add(block);
+                continue;
+            }
+            int movetext = firstTag;
+            while (movetext < lines.length
+                    && (PgnText.isTagLine(lines[movetext]) || lines[movetext].isBlank())) {
+                movetext++;
+            }
+            StringBuilder header = new StringBuilder();
+            for (int i = 0; i < movetext; i++) {
+                header.append(lines[i]).append('\n');
+            }
+            String[] rest = java.util.Arrays.copyOfRange(lines, movetext, lines.length);
+            List<String> parts = splitAtResults(rest);
+            games.add(header + parts.get(0));
+            for (int i = 1; i < parts.size(); i++) {
+                String part = parts.get(i);
+                if (hasMoves(part)) {
+                    games.add(part);
+                } else {
+                    // A comment or blank lines after the result stay with the game before.
+                    int last = games.size() - 1;
+                    games.set(last, games.get(last) + part);
+                }
+            }
+        }
+        return games;
+    }
+
+    /** Whether {@code text} holds a token outside comments, such as a move. */
+    private static boolean hasMoves(String text) {
+        Lexer lexer = new Lexer();
+        for (String line : text.split("\n", -1)) {
+            if (!line.startsWith("%") && lexer.hasToken(line)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
