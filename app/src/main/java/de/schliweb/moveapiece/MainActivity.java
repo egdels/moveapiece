@@ -883,22 +883,11 @@ public class MainActivity extends AppCompatActivity
         binding.boardView.setFlipped(boardFlipped);
         binding.boardView.setLastMove(lastMoveFrom, lastMoveTo);
         takeTapsOnMoveTable();
-        android.view.View.OnLayoutChangeListener fitBoard =
-                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-                    if (bottom - top != oldBottom - oldTop || right - left != oldRight - oldLeft) {
-                        limitBoardToFit();
-                    }
-                };
-        binding.getRoot().addOnLayoutChangeListener(fitBoard);
-        // A status growing to two lines after the first layout leaves the root as it is; the
-        // room for the board shrinks all the same.
-        binding.statusText.addOnLayoutChangeListener(
-                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-                    if (bottom - top != oldBottom - oldTop) {
-                        // Once the same pass has placed the board and the list below it.
-                        binding.getRoot().post(this::limitBoardToFit);
-                    }
-                });
+        // After every layout pass, with everything placed: the room for the board changes with
+        // the status, the info row, the buttons wrapping and the window, not only with the root's
+        // size. limitBoardToFit is stable (it does not depend on the board's own size), so a pass
+        // it causes itself changes nothing more.
+        binding.getRoot().getViewTreeObserver().addOnGlobalLayoutListener(this::limitBoardToFit);
 
         binding.newGameButton.setOnClickListener(v -> showNewGameDialog());
         binding.undoButton.setOnClickListener(v -> undo());
@@ -994,16 +983,29 @@ public class MainActivity extends AppCompatActivity
     private void limitBoardToFit() {
         View root = binding.getRoot();
         View board = binding.boardView;
-        View list = binding.moveListScroll;
-        if (list.getTop() < board.getBottom() || root.getHeight() == 0) {
+        // The heading above the list, not the list: a list squeezed to nothing is laid out
+        // anywhere, the heading always right below the buttons.
+        View heading = binding.moveHistoryLabel;
+        if (getResources().getConfiguration().orientation
+                        == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                || heading.getParent() != board.getParent()
+                || heading.getTop() < board.getBottom()
+                || root.getHeight() == 0) {
             return; // landscape: the moves stand beside the board
         }
         float density = getResources().getDisplayMetrics().density;
-        int below = list.getTop() - board.getBottom();
+        int below = heading.getBottom() - board.getBottom();
         int minList = Math.round(72 * density);
         int max = root.getHeight() - root.getPaddingBottom() - board.getTop() - below - minList;
-        // No limit while there is room to spare: the board takes its full width as before.
-        int wanted = max >= board.getWidth() + Math.round(24 * density) ? 0 : Math.max(max, 0);
+        // No limit while the board fits at the full width it would take without one: measured
+        // from its parent, not from the board, which a limit set before has made narrower (that
+        // dropped the limit every other layout, the board too large one time, too small the next).
+        View parent = (View) board.getParent();
+        int fullWidth = parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight();
+        if (board.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams margins) {
+            fullWidth -= margins.leftMargin + margins.rightMargin;
+        }
+        int wanted = max >= fullWidth ? 0 : Math.max(max, 0);
         root.post(
                 () -> {
                     if (binding != null && binding.boardView == board) {
