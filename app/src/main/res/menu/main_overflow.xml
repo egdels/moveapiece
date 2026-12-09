@@ -24,6 +24,10 @@
     <item
         android:id="@+id/menuLoadPositionFromBoard"
         android:title="@string/dialog_load_position_title" />
+    <!-- Test builds only (developer_records): the log a tester sends for a board problem. -->
+    <item
+        android:id="@+id/menuSaveBoardLog"
+        android:title="@string/menu_save_board_log" />
     <item
         android:id="@+id/menuProgress"
         android:title="@string/menu_progress" />

@@ -4,4 +4,8 @@
          board (MainActivity.maybeStartPegasusRecording) in its files directory. Never in a
          release; debug builds overwrite this in src/debug/res/values/developer.xml. -->
     <bool name="developer_records">false</bool>
+    <!-- Test builds only, so not translated. -->
+    <string name="menu_save_board_log" translatable="false">Save board log (test build)</string>
+    <string name="board_log_saved" translatable="false">Board log saved</string>
+    <string name="board_log_failed" translatable="false">Could not save the board log</string>
 </resources>

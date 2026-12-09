@@ -266,6 +266,8 @@ public class MainActivity extends AppCompatActivity
     private ActivityResultLauncher<Intent> bluetoothEnableLauncher;
     private ActivityResultLauncher<String> pgnImportLauncher;
     private ActivityResultLauncher<String> pgnSaveLauncher;
+    // Test builds only (developer_records): the board log for a tester to send.
+    private ActivityResultLauncher<String> boardLogLauncher;
 
     /** The file a PGN import reads, until it is done; kept for an Activity rebuilt meanwhile. */
     private Uri pgnImportUri;
@@ -473,6 +475,10 @@ public class MainActivity extends AppCompatActivity
                 registerForActivityResult(
                         new ActivityResultContracts.CreateDocument("application/x-chess-pgn"),
                         this::onPgnSaveTargetChosen);
+        boardLogLauncher =
+                registerForActivityResult(
+                        new ActivityResultContracts.CreateDocument("text/plain"),
+                        this::onBoardLogTargetChosen);
         boardPhotoFlow =
                 new BoardPhotoFlow(
                         this,
@@ -1343,6 +1349,9 @@ public class MainActivity extends AppCompatActivity
         popup.getMenu()
                 .findItem(R.id.menuLoadPositionFromBoard)
                 .setVisible(canPhotographBoard() && canLoadPositionFromBoard());
+        popup.getMenu()
+                .findItem(R.id.menuSaveBoardLog)
+                .setVisible(getResources().getBoolean(R.bool.developer_records));
         popup.setOnMenuItemClickListener(
                 item -> {
                     int id = item.getItemId();
@@ -1364,6 +1373,9 @@ public class MainActivity extends AppCompatActivity
                         } else {
                             startGameAnalysis();
                         }
+                    } else if (id == R.id.menuSaveBoardLog) {
+                        boardLogLauncher.launch(
+                                boardType.key() + "-log-" + System.currentTimeMillis() + ".txt");
                     } else if (id == R.id.menuProgress) {
                         startActivity(new Intent(this, ProgressActivity.class));
                     } else if (id == R.id.menuHelp) {
@@ -3641,6 +3653,101 @@ public class MainActivity extends AppCompatActivity
                                     });
                         },
                         "pgn-save")
+                .start();
+    }
+
+    /**
+     * Test builds only: writes what is needed to find a board problem from afar into the file the
+     * tester just created - the device and app, this app's own log, and the newest recording of the
+     * traffic with the board (flushed by ending it; a new one starts right after). Nothing leaves
+     * the device unless the tester sends the file.
+     */
+    private void onBoardLogTargetChosen(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        board.stopRecording();
+        File dir = new File(getExternalFilesDir(null), "pegasus-sessions");
+        File[] sessions = dir.listFiles((d, name) -> name.endsWith(".ndjson"));
+        File newest = null;
+        if (sessions != null) {
+            for (File f : sessions) {
+                if (newest == null || f.lastModified() > newest.lastModified()) {
+                    newest = f;
+                }
+            }
+        }
+        maybeStartPegasusRecording();
+        StringBuilder header = new StringBuilder();
+        try {
+            header.append(getPackageName())
+                    .append(' ')
+                    .append(getPackageManager().getPackageInfo(getPackageName(), 0).versionName)
+                    .append('\n');
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            header.append(getPackageName()).append('\n');
+        }
+        header.append("Android ")
+                .append(android.os.Build.VERSION.RELEASE)
+                .append(" (API ")
+                .append(android.os.Build.VERSION.SDK_INT)
+                .append(")\nboard: ")
+                .append(boardType)
+                .append(' ')
+                .append(board.getConnectionState())
+                .append('\n');
+        File traffic = newest;
+        new Thread(
+                        () -> {
+                            boolean saved;
+                            try (java.io.OutputStream out =
+                                    getContentResolver().openOutputStream(uri, "wt")) {
+                                if (out == null) {
+                                    throw new IOException("openOutputStream returned null");
+                                }
+                                out.write(header.toString().getBytes(StandardCharsets.UTF_8));
+                                out.write("\n== log ==\n".getBytes(StandardCharsets.UTF_8));
+                                Process logcat =
+                                        new ProcessBuilder(
+                                                        "logcat",
+                                                        "-d",
+                                                        "-v",
+                                                        "time",
+                                                        "--pid=" + android.os.Process.myPid())
+                                                .redirectErrorStream(true)
+                                                .start();
+                                try (java.io.InputStream in = logcat.getInputStream()) {
+                                    byte[] buffer = new byte[8192];
+                                    int n;
+                                    while ((n = in.read(buffer)) > 0) {
+                                        out.write(buffer, 0, n);
+                                    }
+                                }
+                                out.write(
+                                        "\n== board traffic ==\n".getBytes(StandardCharsets.UTF_8));
+                                if (traffic != null) {
+                                    java.nio.file.Files.copy(traffic.toPath(), out);
+                                }
+                                saved = true;
+                            } catch (IOException | RuntimeException e) {
+                                Log.w(TAG, "Could not save the board log", e);
+                                saved = false;
+                            }
+                            boolean done = saved;
+                            runOnUiThread(
+                                    () -> {
+                                        if (!destroyed) {
+                                            Toast.makeText(
+                                                            this,
+                                                            done
+                                                                    ? R.string.board_log_saved
+                                                                    : R.string.board_log_failed,
+                                                            Toast.LENGTH_SHORT)
+                                                    .show();
+                                        }
+                                    });
+                        },
+                        "board-log")
                 .start();
     }
 
