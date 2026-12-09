@@ -18,6 +18,9 @@ import java.util.List;
 public final class PegasusBoardAdapter implements PhysicalBoardBridge {
 
     private final PegasusGameBridge bridge;
+    // Lights kept dark for a photo of the board, and while the board rests (puzzles).
+    private boolean photoDark;
+    private boolean resting;
 
     public PegasusBoardAdapter(PegasusGameBridge bridge) {
         this.bridge = bridge;
@@ -160,7 +163,22 @@ public final class PegasusBoardAdapter implements PhysicalBoardBridge {
 
     @Override
     public void setLedsDark(boolean dark) {
-        bridge.setLedsDark(dark);
+        photoDark = dark;
+        bridge.setLedsDark(photoDark || resting);
+    }
+
+    /**
+     * Dark while resting too, but kept apart from a photo's darkness: a refresh during a photo (not
+     * resting) must not light the board in the picture, and the end of a photo during puzzles must
+     * not light it either.
+     */
+    @Override
+    public void setResting(boolean rest) {
+        if (rest == resting) {
+            return;
+        }
+        resting = rest;
+        bridge.setLedsDark(photoDark || resting);
     }
 
     @Override
