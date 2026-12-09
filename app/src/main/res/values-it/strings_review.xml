@@ -42,6 +42,7 @@
     <string name="pgn_fen_unreadable">La posizione iniziale della partita (FEN) non è leggibile</string>
     <string name="status_engine_unavailable_extras">Stockfish non è disponibile, quindi niente valutazione, suggerimento né analisi. La tua prossima mossa, «Annulla mossa» o «Analizza partita» riprova.</string>
     <string name="status_engine_unavailable_retry">Stockfish non è disponibile. «Annulla mossa» o «Nuova partita» riprova.</string>
+    <string name="board_resting_puzzles">I problemi ed Esercitarsi sugli errori si giocano sullo schermo; nel frattempo la scacchiera resta inattiva.</string>
     <string name="board_location_permission_required">Serve l’accesso alla posizione per il Bluetooth</string>
     <string name="board_location_permission_settings_message">Fino ad Android 11, Android lascia cercare scacchiere Bluetooth a un’app solo con l’accesso alla posizione. L’app non usa la tua posizione. Puoi consentirlo nelle impostazioni dell’app.</string>
 </resources>

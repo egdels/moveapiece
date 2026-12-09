@@ -153,6 +153,11 @@ public final class ChessnutBoardAdapter implements PhysicalBoardBridge {
         bridge.syncBoardToPosition(fen);
     }
 
+    @Override
+    public void setResting(boolean resting) {
+        bridge.setResting(resting);
+    }
+
     /**
      * A connected board speaks for itself, see {@link ChessnutTones}: a tone for check, two for
      * checkmate, nothing for an ordinary move or capture - the LEDs show those.

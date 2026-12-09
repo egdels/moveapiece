@@ -74,7 +74,9 @@ nächste Mal.
   von selbst; **Nächster Fehler** geht jederzeit weiter, und beim letzten
   stellt **Zurück zur Partie** die Partie wieder her, wie sie war. Neue
   Partie und PGN importieren beenden das Üben. Auch das Schließen der App
-  beendet es; eine noch laufende Partie bleibt erhalten.
+  beendet es; eine noch laufende Partie bleibt erhalten. Ein elektronisches
+  Brett wird dabei nicht genutzt: Du spielst auf dem Bildschirm, das Brett
+  ruht so lange.
 
 ## Eröffnungen
 

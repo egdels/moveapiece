@@ -109,6 +109,16 @@ public interface PhysicalBoardBridge {
      */
     default void setLedsDark(boolean dark) {}
 
+    /**
+     * Lets the board rest while the app does not use it (puzzles, practising mistakes): its lights
+     * stay dark and it asks for no position, whatever stands on it. Moves made on it meanwhile are
+     * not reported as such; at the end the board is checked against the position it is then reset
+     * or synced to, as after a reconnect. Called again with the same value it does nothing.
+     */
+    default void setResting(boolean resting) {
+        setLedsDark(resting);
+    }
+
     /** Whether {@link #physicalPositionFen} can work at all: only boards that identify pieces. */
     boolean canLoadPhysicalPosition();
 

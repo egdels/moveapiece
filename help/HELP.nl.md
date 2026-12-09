@@ -72,7 +72,9 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   **Volgende fout** gaat op elk moment verder, en bij de laatste zet
   **Terug naar de partij** de partij terug zoals hij was. Nieuwe partij en
   PGN importeren beëindigen het oefenen. Ook het sluiten van de app
-  beëindigt het; een partij die nog loopt blijft bewaard.
+  beëindigt het; een partij die nog loopt blijft bewaard. Een elektronisch
+  bord wordt hierbij niet gebruikt: je speelt op het scherm, het bord rust
+  zolang.
 
 ## Openingen
 

@@ -72,7 +72,9 @@ la próxima vez.
   siguiente error llega solo; **Siguiente error** avanza en cualquier
   momento, y en el último, **Volver a la partida** deja la partida como
   estaba. Partida nueva e Importar PGN terminan la práctica. Cerrar la
-  aplicación también la termina; una partida aún en curso se conserva.
+  aplicación también la termina; una partida aún en curso se conserva. Un
+  tablero electrónico no se usa aquí: se juega en la pantalla y, mientras
+  tanto, el tablero descansa.
 
 ## Aperturas
 

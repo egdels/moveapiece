@@ -783,6 +783,7 @@ public class MainActivity extends AppCompatActivity
      */
     private void resumeRestoredGame() {
         if (mode == GameMode.PUZZLE) {
+            board.setResting(true);
             board.resetForNewGame(); // puzzles leave the board alone; clears any old guide
             return;
         }
@@ -1642,13 +1643,22 @@ public class MainActivity extends AppCompatActivity
 
     /** Banner + board highlight while the physical board disagrees with the position on screen. */
     private void updatePegasusMismatchText() {
+        // Puzzles and practice do not use the board: it rests, lights dark; back in a game it is
+        // checked against the position again.
+        board.setResting(mode == GameMode.PUZZLE);
         if (binding == null) {
             return;
         }
         if (mode == GameMode.PUZZLE) {
-            // Puzzles do not use the board yet, so it differing from the screen means nothing.
+            // Puzzles do not use the board yet, so it differing from the screen means nothing;
+            // a connected board is told so instead.
             binding.boardView.setMismatchSquares(java.util.Collections.emptyList());
-            binding.pegasusMismatchText.setVisibility(View.GONE);
+            if (board.getConnectionState() == ConnectionState.CONNECTED) {
+                binding.pegasusMismatchText.setText(R.string.board_resting_puzzles);
+                binding.pegasusMismatchText.setVisibility(View.VISIBLE);
+            } else {
+                binding.pegasusMismatchText.setVisibility(View.GONE);
+            }
             return;
         }
         boolean mismatched =
@@ -4247,6 +4257,7 @@ public class MainActivity extends AppCompatActivity
         trainingSession = null;
         newGameStarted = false;
         mode = GameMode.PUZZLE;
+        board.setResting(true); // puzzles do not use the board: it asks for nothing
         board.resetForNewGame(); // clears a guide left over from the last game
         if (engineReady) {
             engine.newGame();
@@ -4374,6 +4385,7 @@ public class MainActivity extends AppCompatActivity
         trainingFlow.stop();
         trainingSession = null;
         mode = GameMode.PUZZLE;
+        board.setResting(true); // practice does not use the board: it asks for nothing
         board.resetForNewGame(); // puzzles leave the board alone
         nextPuzzle();
     }

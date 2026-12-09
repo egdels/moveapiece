@@ -76,7 +76,8 @@ successiva.
   qualsiasi momento, e sull’ultimo **Torna alla partita** rimette la
   partita com’era. Nuova partita e Importa PGN terminano l’esercizio.
   Anche chiudere l’app lo termina; una partita ancora in corso viene
-  conservata.
+  conservata. Una scacchiera elettronica qui non viene usata: si gioca
+  sullo schermo, e nel frattempo la scacchiera resta inattiva.
 
 ## Aperture
 

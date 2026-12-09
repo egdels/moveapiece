@@ -42,6 +42,7 @@
     <string name="pgn_fen_unreadable">Die Startstellung der Partie (FEN) ist nicht lesbar</string>
     <string name="status_engine_unavailable_extras">Stockfish ist nicht verfügbar, daher gibt es keine Bewertung, keinen Tipp und keine Analyse. Dein nächster Zug, „Zug zurücknehmen“ oder „Partie analysieren“ versucht es erneut.</string>
     <string name="status_engine_unavailable_retry">Stockfish ist nicht verfügbar. „Zug zurücknehmen“ oder „Neue Partie“ versucht es erneut.</string>
+    <string name="board_resting_puzzles">Puzzles und Fehler üben spielst du auf dem Bildschirm; das Brett ruht so lange.</string>
     <string name="board_location_permission_required">Standortzugriff für Bluetooth nötig</string>
     <string name="board_location_permission_settings_message">Bis Android 11 lässt Android eine App nur mit Standortzugriff nach Bluetooth-Brettern suchen. Die App nutzt deinen Standort nicht. Du kannst den Zugriff in den App-Einstellungen erlauben.</string>
 </resources>

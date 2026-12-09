@@ -76,7 +76,9 @@ souvient pour la prochaine fois.
   suivante** passe à la suite à tout moment, et sur la dernière, **Retour
   à la partie** remet la partie telle qu’elle était. Nouvelle partie et
   Importer un PGN mettent fin à l’entraînement. Fermer l’application y
-  met fin aussi ; une partie encore en cours est conservée.
+  met fin aussi ; une partie encore en cours est conservée. Un échiquier
+  électronique n’est pas utilisé ici : on joue à l’écran, et l’échiquier
+  reste en veille pendant ce temps.
 
 ## Ouvertures
 

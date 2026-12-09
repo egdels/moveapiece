@@ -42,6 +42,7 @@
     <string name="pgn_fen_unreadable">La position de départ de la partie (FEN) est illisible</string>
     <string name="status_engine_unavailable_extras">Stockfish n’est pas disponible : pas d’évaluation, d’indice ni d’analyse. Votre prochain coup, « Annuler le coup » ou « Analyser la partie » réessaie.</string>
     <string name="status_engine_unavailable_retry">Stockfish n’est pas disponible. « Annuler le coup » ou « Nouvelle partie » réessaie.</string>
+    <string name="board_resting_puzzles">Les problèmes et S’entraîner sur les erreurs se jouent à l’écran ; l’échiquier reste en veille pendant ce temps.</string>
     <string name="board_location_permission_required">Accès à la position requis pour le Bluetooth</string>
     <string name="board_location_permission_settings_message">Jusqu’à Android 11, Android ne laisse une app chercher des échiquiers Bluetooth qu’avec l’accès à la position. L’app n’utilise pas votre position. Vous pouvez l’autoriser dans les paramètres de l’app.</string>
 </resources>

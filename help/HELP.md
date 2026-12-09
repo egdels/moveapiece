@@ -69,7 +69,8 @@ the New Game dialog, and the app remembers it for next time.
   the next mistake follows by itself; **Next Mistake** moves on at any
   time, and on the last one **Back to the Game** puts the game back as it
   was. New Game and Import PGN end the practice. Closing the app ends it
-  too; a game still in progress is kept.
+  too; a game still in progress is kept. An electronic board is not used
+  for it: play on the screen; the board rests meanwhile.
 
 ## Openings
 

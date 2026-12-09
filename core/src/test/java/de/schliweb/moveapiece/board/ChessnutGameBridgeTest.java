@@ -202,6 +202,22 @@ public class ChessnutGameBridgeTest {
     }
 
     @Test
+    public void aRestingBoard_asksForNothingUntilItIsInUseAgain() throws InterruptedException {
+        ChessnutGameBridge bridge = connectedBridge();
+        main.runSync(() -> bridge.setResting(true)); // puzzles
+        transport.feed(BOARD, AFTER_E4); // not the starting position the bridge expects
+        main.runSync(bridge::resetForNewGame);
+        boolean[] mismatched = new boolean[1];
+        main.runSync(() -> mismatched[0] = bridge.isBoardMismatched());
+        assertFalse(mismatched[0]);
+        assertNull(listener.events.poll(300, TimeUnit.MILLISECONDS));
+
+        main.runSync(() -> bridge.setResting(false)); // back in a game
+
+        assertEquals("mismatch:true", nextEvent());
+    }
+
+    @Test
     public void playTones_sendsTheTonesOneAfterTheOther() throws InterruptedException {
         ChessnutGameBridge bridge = connectedBridge();
         nextWrite();

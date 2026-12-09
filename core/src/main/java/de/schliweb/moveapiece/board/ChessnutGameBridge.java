@@ -76,6 +76,10 @@ public class ChessnutGameBridge {
     private boolean lastBatteryLow;
     private volatile Listener listener;
     private SessionRecorder sessionRecorder;
+    // Not in use (puzzles): lights dark, no position asked for; the newest report is checked
+    // once the board is in use again. Main thread only, like the flow.
+    private boolean resting;
+    private BoardState lastBoard;
 
     public ChessnutGameBridge(
             PegasusTransport transport, BoardScheduler scheduler, Listener listener) {
@@ -127,6 +131,9 @@ public class ChessnutGameBridge {
 
                             @Override
                             public void onIllegalPlacement() {
+                                if (resting) {
+                                    return;
+                                }
                                 playTones(ChessnutTones.ILLEGAL_PLACEMENT);
                             }
                         });
@@ -137,6 +144,10 @@ public class ChessnutGameBridge {
                             @Override
                             public void onBoardState(BoardState state, long uptimeSeconds) {
                                 LOG.info("board (uptime " + uptimeSeconds + "s):\n" + state);
+                                lastBoard = state;
+                                if (resting) {
+                                    return;
+                                }
                                 flow.onPhysicalBoard(state);
                             }
 
@@ -202,6 +213,7 @@ public class ChessnutGameBridge {
             // state, keep the logical position; the first report re-syncs it.
             device.reset();
             flow.onConnected();
+            lastBoard = null;
             batteryReportPending = true;
             lastBatteryLow = false;
             device.initialize();
@@ -378,13 +390,41 @@ public class ChessnutGameBridge {
 
     public void resetForNewGame() {
         flow.resetForNewGame();
+        darkWhileResting();
     }
 
     public void resetForNewGame(String startFen) {
         flow.resetForNewGame(startFen);
+        darkWhileResting();
     }
 
     public void syncBoardToPosition(String fen) {
         flow.syncBoardToPosition(fen);
+        darkWhileResting();
+    }
+
+    /** See {@link PhysicalBoardBridge#setResting}. */
+    public void setResting(boolean rest) {
+        if (rest == resting) {
+            return;
+        }
+        resting = rest;
+        if (rest) {
+            ledController.forceOff();
+            return;
+        }
+        // In use again: what stands on the board now is checked against the position it was
+        // reset or synced to meantime, its differences lit.
+        ledController.resetTracking();
+        if (lastBoard != null) {
+            flow.onPhysicalBoard(lastBoard);
+        }
+    }
+
+    /** A reset while resting may have lit the squares it disagrees on: dark again. */
+    private void darkWhileResting() {
+        if (resting) {
+            ledController.forceOff();
+        }
     }
 }

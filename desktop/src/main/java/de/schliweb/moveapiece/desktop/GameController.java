@@ -1522,10 +1522,22 @@ final class GameController
 
     /** Sidebar banner while the physical board disagrees with the position on screen. */
     private void updatePegasusMismatchLabel() {
+        if (pegasusBridge != null) {
+            // Puzzles and practice do not use the board: it rests, lights dark; back in a game it
+            // is checked against the position again.
+            pegasusBridge.setResting(mode == Mode.PUZZLE);
+        }
         if (mode == Mode.PUZZLE) {
-            // Puzzles do not use the board yet, so it differing from the screen means nothing.
+            // Puzzles do not use the board yet, so it differing from the screen means nothing;
+            // a connected board is told so instead.
             boardCanvas.setMismatchSquares(List.of());
-            pegasusMismatchLabel.setVisible(false);
+            boolean connected =
+                    pegasusBridge != null
+                            && pegasusBridge.getConnectionState() == ConnectionState.CONNECTED;
+            if (connected) {
+                pegasusMismatchLabel.setText(Messages.get("board_resting_puzzles"));
+            }
+            pegasusMismatchLabel.setVisible(connected);
             return;
         }
         boolean mismatched =
@@ -3573,6 +3585,7 @@ final class GameController
         strengthSlider.setDisable(true);
         updateStrengthControlsVisibility();
         if (pegasusBridge != null) {
+            pegasusBridge.setResting(true); // puzzles do not use the board: it asks for nothing
             pegasusBridge.resetForNewGame(); // clears a guide left over from the last game
         }
         if (!resumeWaitingPuzzle()) {
@@ -3697,6 +3710,7 @@ final class GameController
         strengthSlider.setDisable(true);
         updateStrengthControlsVisibility();
         if (pegasusBridge != null) {
+            pegasusBridge.setResting(true); // practice does not use the board
             pegasusBridge.resetForNewGame(); // puzzles leave the board alone
         }
         nextPuzzle();

@@ -259,6 +259,10 @@ candidates (`-rc`) and test tags are not listed.
   at once; an imported game without a date is exported with the date
   unknown instead of today's.
 
+- Puzzles and Practice Mistakes, in both apps: a connected electronic board
+  rests while they are played on the screen - its lights stay dark and it
+  no longer asks for the starting position; a line on the screen says so.
+
 - PGN import, in both apps: games without tags that follow a tagged game in
   the same file are read as games of their own; a comment of several
   paragraphs after a game's result stays with that game.
