@@ -1,0 +1,66 @@
+name: Test build
+
+# A build for testers, started by hand for a branch (Actions > Test build > Run workflow): the
+# side-by-side, non-debuggable debug build ("MoveAPiece Test", application id
+# de.schliweb.moveapiece.dev, see app/build.gradle), so it installs next to the regular app with its
+# own data and runs at full speed. Signed with the committed app/debug.keystore, like every debug
+# build here and on a developer's machine, so each test build installs over the one before it.
+#
+# The APKs go into a prerelease of their own per branch, tag "test-<branch>", which every run
+# replaces: one link for the tester that needs no GitHub login. The tag does not start with "v", so
+# release.yml is not started; a tag made with the workflow's own token starts no other workflow
+# either.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-build-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  test-build:
+    name: Build and publish the test APKs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: ./.github/actions/setup-android-build
+
+      - name: Build the side-by-side test APKs
+        run: ./gradlew --no-daemon :app:assembleDebug -PsideBySide -PnotDebuggable
+
+      - name: Publish them as the branch's test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # The branch name as a tag: anything but letters, digits, dot and dash becomes a dash.
+          tag="test-$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9.-' '-')"
+          short="$(git rev-parse --short HEAD)"
+          dir="$RUNNER_TEMP/apks"
+          mkdir -p "$dir"
+          for apk in app/build/outputs/apk/debug/app-*-debug.apk; do
+            abi="$(basename "$apk" | sed -e 's/^app-//' -e 's/-debug\.apk$//')"
+            cp "$apk" "$dir/MoveAPiece-Test-$abi.apk"
+          done
+          notes="Test build of the branch \`$BRANCH\` at $short, not a release.
+
+          Installs next to the regular app as \"MoveAPiece Test\" (its own data, nothing of the regular app is touched). Most phones and tablets need the arm64-v8a file; universal works everywhere but is larger.
+
+          Each new test build of this branch replaces these files and installs over the one before."
+          # Replaced as a whole, so the tag follows the branch.
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" "$dir"/*.apk \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --latest=false \
+            --title "Test build: $BRANCH ($short)" \
+            --notes "$notes"
+          echo "Published: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
