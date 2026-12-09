@@ -112,6 +112,7 @@
     <string name="pegasus_battery_critical_format">Batterie de l’échiquier Pegasus critique (%1$d %%) – extinction imminente</string>
     <string name="board_battery_low_format">Batterie %1$s faible (%2$d %%)</string>
     <string name="pegasus_board_mismatch">L’échiquier ne correspond pas à la position – corrigez les pièces selon les LED</string>
+    <string name="board_mismatch_on_screen">L’échiquier ne correspond pas à la position – corrigez les pièces marquées à l’écran</string>
     <string name="pegasus_auto_move_held">Le coup de l’application attend que l’échiquier corresponde</string>
     <string name="pegasus_mismatch_squares_format">Cases : %1$s</string>
     <string name="board_promotion_piece_needed_format">Pion en %1$s : remplacez-le par la pièce de promotion</string>

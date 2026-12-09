@@ -1757,7 +1757,11 @@ public class MainActivity extends AppCompatActivity
                                 ? getString(
                                         R.string.board_promotion_piece_needed_format,
                                         BoardState.squareName(promotionSquare))
-                                : getString(R.string.pegasus_board_mismatch));
+                                : getString(
+                                        // A board without lights: the screen marks the squares.
+                                        board.type() == BoardType.DGT_USB
+                                                ? R.string.board_mismatch_on_screen
+                                                : R.string.pegasus_board_mismatch));
         if (!names.isEmpty() && promotionSquare < 0) {
             text.append('\n')
                     .append(
