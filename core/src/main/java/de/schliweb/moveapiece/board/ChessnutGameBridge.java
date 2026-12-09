@@ -409,6 +409,7 @@ public class ChessnutGameBridge {
             return;
         }
         resting = rest;
+        LOG.info("resting " + rest);
         if (rest) {
             ledController.forceOff();
             return;

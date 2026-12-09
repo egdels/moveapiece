@@ -4424,11 +4424,9 @@ public class MainActivity extends AppCompatActivity
         binding.boardView.setTrainingHint(null, null);
         binding.boardView.clearSelection();
         newGameStarted = session.newGameStarted();
-        if (game.isChess960()) {
-            board.resetForNewGame(game.startFen());
-        } else {
-            board.resetForNewGame();
-        }
+        // Straight to the game's position, never through the starting one: the board wakes up
+        // (refreshBoard) checked against what is on the screen, and lights nothing else.
+        board.syncBoardToPosition(game.toFen());
         if (engineReady) {
             if (mode == GameMode.ENGINE) {
                 engine.setStrength(engineElo);
@@ -4437,8 +4435,10 @@ public class MainActivity extends AppCompatActivity
             }
         }
         scrollMoveHistoryToEnd = true;
-        refreshBoard();
+        // The game's position first, while the board still rests: waking up in refreshBoard it
+        // is checked against that, never for a moment against the starting position.
         syncPegasusPosition();
+        refreshBoard();
         if (isPairedEngineMode()) {
             maybeTriggerEngineMove();
         }

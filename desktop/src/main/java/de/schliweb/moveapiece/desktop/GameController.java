@@ -3754,13 +3754,17 @@ final class GameController
         strengthSlider.setDisable(mode != Mode.HUMAN_VS_STOCKFISH);
         updateStrengthControlsVisibility();
         if (pegasusBridge != null) {
-            pegasusBridge.resetForNewGame(game.startFen());
+            // Straight to the game's position, never through the starting one: the board wakes
+            // up (refresh) checked against what is on the screen, and lights nothing else.
+            pegasusBridge.syncBoardToPosition(game.toFen());
         }
         scrollMoveHistoryToEnd = true;
         // Its game-over dialog was already seen.
         markGameOverAlertSeen();
-        refresh();
+        // The game's position first, while the board still rests: waking up in refresh it is
+        // checked against that, never for a moment against the starting position.
         syncPegasusPosition();
+        refresh();
         maybeStartEngineMove();
     }
 

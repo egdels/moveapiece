@@ -218,6 +218,51 @@ public class ChessnutGameBridgeTest {
     }
 
     @Test
+    public void backFromPractice_theBoardIsCheckedAgainstTheGameNotTheStart()
+            throws InterruptedException {
+        ChessnutGameBridge bridge = connectedBridge();
+        transport.feed(BOARD, START_POSITION);
+        transport.feed(BOARD, E2_LIFTED);
+        transport.feed(BOARD, AFTER_E4);
+        String event = nextEvent();
+        while (event != null && !event.startsWith("move:")) {
+            event = nextEvent();
+        }
+        String afterE4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+        main.runSync(() -> bridge.syncBoardToPosition(afterE4));
+        // Practice: the board rests, the app resets it as it leaves the game.
+        main.runSync(
+                () -> {
+                    bridge.setResting(true);
+                    bridge.resetForNewGame();
+                });
+        listener.events.clear();
+        // Back to the game: as returnToGame does it.
+        main.runSync(
+                () -> {
+                    bridge.resetForNewGame();
+                    bridge.setResting(false);
+                    bridge.syncBoardToPosition(afterE4);
+                });
+
+        boolean[] state = new boolean[2];
+        main.runSync(
+                () -> {
+                    state[0] = bridge.isBoardMismatched();
+                    state[1] = bridge.isBoardInSync();
+                });
+        assertFalse("mismatched", state[0]);
+        assertTrue("in sync", state[1]);
+        byte[] lastLeds = null;
+        for (byte[] w = transport.written.poll(); w != null; w = transport.written.poll()) {
+            if (w.length > 0 && w[0] == ChessnutCommands.encodeLedsOff()[0]) {
+                lastLeds = w;
+            }
+        }
+        assertArrayEquals("the lights end dark", ChessnutCommands.encodeLedsOff(), lastLeds);
+    }
+
+    @Test
     public void playTones_sendsTheTonesOneAfterTheOther() throws InterruptedException {
         ChessnutGameBridge bridge = connectedBridge();
         nextWrite();
