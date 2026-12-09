@@ -10,7 +10,7 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
-## [1.12.0] - 2026-11-29
+## [1.12.0] - 2026-12-09
 
 ### Added
 
