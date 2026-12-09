@@ -15,7 +15,13 @@ package de.schliweb.moveapiece.logic;
  */
 public enum BoardType {
     PEGASUS("DGT Pegasus", "pegasus"),
-    CHESSNUT("Chessnut", "chessnut");
+    CHESSNUT("Chessnut", "chessnut"),
+    /**
+     * A DGT e-Board on USB (serial emulation through an FTDI chip): the classic DGT protocol, with
+     * piece recognition but without LEDs, battery or a developer key. Found by its USB ids, never
+     * by a Bluetooth scan.
+     */
+    DGT_USB("DGT e-Board", "dgt-usb");
 
     private final String displayName;
     private final String key;
@@ -45,6 +51,11 @@ public enum BoardType {
             }
         }
         return displayName;
+    }
+
+    /** Whether the board is found by a Bluetooth scan (and so a candidate of a detection). */
+    public boolean isBluetooth() {
+        return this != DGT_USB;
     }
 
     /** Stable identifier for persistence. */

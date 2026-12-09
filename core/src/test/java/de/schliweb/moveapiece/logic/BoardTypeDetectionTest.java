@@ -97,13 +97,24 @@ public class BoardTypeDetectionTest {
     }
 
     @Test
-    public void everyTypeIsTriedExactlyOnce() {
+    public void everyBluetoothTypeIsTriedExactlyOnce() {
         BoardTypeDetection d = BoardTypeDetection.start("AA:BB", null, BoardType.PEGASUS);
         int tried = 1;
         while (d.next() != null) {
+            assertTrue(d.current().isBluetooth());
             tried++;
         }
-        assertEquals(BoardType.values().length, tried);
+        assertEquals(
+                java.util.Arrays.stream(BoardType.values()).filter(BoardType::isBluetooth).count(),
+                tried);
+    }
+
+    @Test
+    public void aUsbBoardLastTime_isNeverTriedForADeviceFoundByBluetooth() {
+        BoardTypeDetection d = BoardTypeDetection.start("AA:BB", null, BoardType.DGT_USB);
+        assertEquals(BoardType.PEGASUS, d.current());
+        assertEquals(BoardType.CHESSNUT, d.next());
+        assertEquals(null, d.next());
     }
 
     @Test(expected = IllegalArgumentException.class)

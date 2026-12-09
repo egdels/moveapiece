@@ -35,7 +35,7 @@ public final class BoardTypeDetection {
         this.configured = configured;
         candidates.add(first);
         for (BoardType type : BoardType.values()) {
-            if (type != first) {
+            if (type != first && type.isBluetooth()) {
                 candidates.add(type);
             }
         }
@@ -66,7 +66,9 @@ public final class BoardTypeDetection {
             throw new IllegalArgumentException("address and configured type must not be null");
         }
         BoardType guess = BoardType.guessFromAdvertisement(deviceName, advertisedServiceUuids);
-        return new BoardTypeDetection(address, configured, guess == null ? configured : guess);
+        // A USB board last time says nothing about a device found by a Bluetooth scan.
+        BoardType likely = configured.isBluetooth() ? configured : BoardType.PEGASUS;
+        return new BoardTypeDetection(address, configured, guess == null ? likely : guess);
     }
 
     /**

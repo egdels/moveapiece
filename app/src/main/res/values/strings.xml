@@ -110,6 +110,7 @@
     <string name="board_connected_format">%1$s connected</string>
     <string name="board_disconnected_format">%1$s disconnected</string>
     <string name="pegasus_permission_required">Bluetooth permission required</string>
+    <string name="board_usb_permission_denied">USB access refused: the board cannot be used</string>
     <string name="pegasus_location_required">Turn on device location to scan for Bluetooth devices</string>
     <string name="board_battery_format">%1$s battery: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Pegasus board battery critically low (%1$d %%) – it will shut down soon</string>

@@ -58,9 +58,12 @@ import de.schliweb.moveapiece.analysis.MultiPvCandidates;
 import de.schliweb.moveapiece.analysis.OpeningDebrief;
 import de.schliweb.moveapiece.analysis.PostGameReport;
 import de.schliweb.moveapiece.board.AndroidBoardScheduler;
+import de.schliweb.moveapiece.board.AndroidDgtUsbTransport;
 import de.schliweb.moveapiece.board.BatteryLevel;
 import de.schliweb.moveapiece.board.ChessnutBoardAdapter;
 import de.schliweb.moveapiece.board.ChessnutGameBridge;
+import de.schliweb.moveapiece.board.DgtBoardAdapter;
+import de.schliweb.moveapiece.board.DgtGameBridge;
 import de.schliweb.moveapiece.board.PegasusBoardAdapter;
 import de.schliweb.moveapiece.board.PegasusGameBridge;
 import de.schliweb.moveapiece.board.PhysicalBoardBridge;
@@ -426,6 +429,7 @@ public class MainActivity extends AppCompatActivity
                         });
         board = createBoardBridge(boardType);
         maybeStartPegasusRecording();
+        connectUsbBoardIfPluggedIn(getIntent());
         blePermissionLauncher =
                 registerForActivityResult(
                         new ActivityResultContracts.RequestMultiplePermissions(),
@@ -1109,6 +1113,12 @@ public class MainActivity extends AppCompatActivity
             board.disconnect();
             return;
         }
+        // A board on USB needs neither Bluetooth nor a list to pick from.
+        android.hardware.usb.UsbDevice usbBoard = AndroidDgtUsbTransport.attachedBoard(this);
+        if (usbBoard != null) {
+            connectUsbBoard(usbBoard);
+            return;
+        }
         if (!BlePermissions.allGranted(this)) {
             blePermissionLauncher.launch(BlePermissions.required());
             return;
@@ -1378,6 +1388,11 @@ public class MainActivity extends AppCompatActivity
      */
     private PhysicalBoardBridge createBoardBridge(BoardType type) {
         Context app = getApplicationContext();
+        if (type == BoardType.DGT_USB) {
+            return new DgtBoardAdapter(
+                    new DgtGameBridge(
+                            new AndroidDgtUsbTransport(app), new AndroidBoardScheduler(), this));
+        }
         if (type == BoardType.CHESSNUT) {
             return new ChessnutBoardAdapter(
                     new ChessnutGameBridge(
@@ -1437,6 +1452,38 @@ public class MainActivity extends AppCompatActivity
                         + ")");
         applyBoardType(detection.current());
         board.connect(device.getAddress());
+    }
+
+    /**
+     * A DGT e-Board plugged in starts the app (once the player has let it open for the device) or
+     * reaches it while it runs: it connects right away, as if the board button had been tapped.
+     */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        connectUsbBoardIfPluggedIn(intent);
+    }
+
+    private void connectUsbBoardIfPluggedIn(Intent intent) {
+        if (intent == null
+                || !android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(
+                        intent.getAction())
+                || board.getConnectionState() != ConnectionState.DISCONNECTED) {
+            return;
+        }
+        android.hardware.usb.UsbDevice usbBoard = AndroidDgtUsbTransport.attachedBoard(this);
+        if (usbBoard != null) {
+            connectUsbBoard(usbBoard);
+        }
+    }
+
+    /** Connects to the DGT e-Board on USB: no type to work out, no scan. */
+    private void connectUsbBoard(android.hardware.usb.UsbDevice device) {
+        detection = null;
+        boardDeviceName = null;
+        Log.i(TAG, "DGT e-Board on USB: " + device.getDeviceName());
+        applyBoardType(BoardType.DGT_USB);
+        board.connect(device.getDeviceName());
     }
 
     /** The board's name for messages: "Chessnut Air", "DGT Pegasus", ... */
@@ -1882,7 +1929,10 @@ public class MainActivity extends AppCompatActivity
         return switch (error) {
             case BLUETOOTH_DISABLED -> R.string.board_bluetooth_off;
             case LOCATION_DISABLED -> R.string.pegasus_location_required;
-            case PERMISSION_DENIED -> R.string.pegasus_permission_required;
+            case PERMISSION_DENIED ->
+                    boardType == BoardType.DGT_USB
+                            ? R.string.board_usb_permission_denied
+                            : R.string.pegasus_permission_required;
             case SCAN_FAILED -> R.string.pegasus_scan_failed;
             case CONNECT_FAILED, CONNECT_TIMEOUT -> R.string.board_error_connect;
             case DISCONNECTED_UNEXPECTEDLY, RECONNECT_GIVEN_UP -> R.string.board_error_lost;

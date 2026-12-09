@@ -106,6 +106,7 @@
     <string name="board_connected_format">%1$s connessa</string>
     <string name="board_disconnected_format">%1$s disconnessa</string>
     <string name="pegasus_permission_required">Autorizzazione Bluetooth necessaria</string>
+    <string name="board_usb_permission_denied">Accesso USB negato: la scacchiera non può essere usata</string>
     <string name="pegasus_location_required">Attiva la posizione per cercare dispositivi Bluetooth</string>
     <string name="board_battery_format">Batteria %1$s: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Batteria scacchiera Pegasus critica (%1$d %%): si spegnerà a breve</string>

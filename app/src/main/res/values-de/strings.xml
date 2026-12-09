@@ -106,6 +106,7 @@
     <string name="board_connected_format">%1$s verbunden</string>
     <string name="board_disconnected_format">%1$s getrennt</string>
     <string name="pegasus_permission_required">Bluetooth-Berechtigung erforderlich</string>
+    <string name="board_usb_permission_denied">USB-Zugriff abgelehnt: Das Brett kann nicht verwendet werden</string>
     <string name="pegasus_location_required">Bitte Standort aktivieren, um nach Bluetooth-Geräten zu suchen</string>
     <string name="board_battery_format">Akku %1$s: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Pegasus-Brett Akku kritisch niedrig (%1$d %%) – schaltet sich bald ab</string>

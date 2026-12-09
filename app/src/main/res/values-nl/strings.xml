@@ -106,6 +106,7 @@
     <string name="board_connected_format">%1$s verbonden</string>
     <string name="board_disconnected_format">%1$s losgekoppeld</string>
     <string name="pegasus_permission_required">Bluetooth-toestemming vereist</string>
+    <string name="board_usb_permission_denied">USB-toegang geweigerd: het bord kan niet worden gebruikt</string>
     <string name="pegasus_location_required">Zet locatie aan om naar Bluetooth-apparaten te zoeken</string>
     <string name="board_battery_format">Accu %1$s: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Accu Pegasus-bord kritiek laag (%1$d %%) – schakelt binnenkort uit</string>
