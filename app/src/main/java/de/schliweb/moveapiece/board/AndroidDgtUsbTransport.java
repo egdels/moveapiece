@@ -77,6 +77,54 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
         this.permissionAction = this.context.getPackageName() + ".USB_PERMISSION";
     }
 
+    /**
+     * Every USB device plugged in, one per line (ids, names, interfaces), for a tester's log: a
+     * board with other ids than the ones looked for shows up here.
+     */
+    public static String describeAttachedDevices(Context context) {
+        UsbManager manager = (UsbManager) context.getSystemService(Context.USB_SERVICE);
+        if (manager == null) {
+            return "no USB host support\n";
+        }
+        StringBuilder text = new StringBuilder();
+        for (UsbDevice device : manager.getDeviceList().values()) {
+            text.append(describe(device)).append('\n');
+        }
+        return text.length() == 0 ? "no USB device\n" : text.toString();
+    }
+
+    private static String describe(UsbDevice device) {
+        StringBuilder text =
+                new StringBuilder(
+                        String.format(
+                                java.util.Locale.ROOT,
+                                "%04x:%04x %s, %s %s, %d interface(s)",
+                                device.getVendorId(),
+                                device.getProductId(),
+                                device.getDeviceName(),
+                                device.getManufacturerName(),
+                                device.getProductName(),
+                                device.getInterfaceCount()));
+        for (int i = 0; i < device.getInterfaceCount(); i++) {
+            UsbInterface usbInterface = device.getInterface(i);
+            text.append(" | if")
+                    .append(i)
+                    .append(" class ")
+                    .append(usbInterface.getInterfaceClass());
+            for (int e = 0; e < usbInterface.getEndpointCount(); e++) {
+                UsbEndpoint endpoint = usbInterface.getEndpoint(e);
+                text.append(
+                        String.format(
+                                java.util.Locale.ROOT,
+                                " ep%02x type %d max %d",
+                                endpoint.getAddress(),
+                                endpoint.getType(),
+                                endpoint.getMaxPacketSize()));
+            }
+        }
+        return text.toString();
+    }
+
     /** The first DGT USB board plugged in, or null. */
     public static UsbDevice attachedBoard(Context context) {
         UsbManager manager = (UsbManager) context.getSystemService(Context.USB_SERVICE);
@@ -120,10 +168,12 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
             return;
         }
         setState(ConnectionState.CONNECTING);
+        Log.i(TAG, "connecting: " + describe(device));
         if (usbManager.hasPermission(device)) {
             open(device);
             return;
         }
+        Log.i(TAG, "asking for USB permission");
         askPermission(device);
     }
 
@@ -136,6 +186,7 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
                         unregisterPermissionReceiver();
                         boolean granted =
                                 intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false);
+                        Log.i(TAG, "USB permission " + (granted ? "granted" : "refused"));
                         synchronized (AndroidDgtUsbTransport.this) {
                             if (state != ConnectionState.CONNECTING) {
                                 return;
@@ -255,6 +306,14 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
             Log.w(TAG, "control request " + request + " failed");
             return false;
         }
+        Log.i(
+                TAG,
+                String.format(
+                        java.util.Locale.ROOT,
+                        "control %d value 0x%04x index %d ok",
+                        request,
+                        value,
+                        index));
         return true;
     }
 

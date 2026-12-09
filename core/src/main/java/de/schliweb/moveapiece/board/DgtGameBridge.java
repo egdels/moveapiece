@@ -241,6 +241,7 @@ public class DgtGameBridge {
             }
         }
         rawBoard = board;
+        LOG.info("board dump: " + board.occupiedCount() + " pieces");
         if (!orientationKnown) {
             if (DgtBoardOrientation.isStart(state)) {
                 orientationKnown = true;

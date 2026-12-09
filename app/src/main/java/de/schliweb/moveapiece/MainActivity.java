@@ -3695,7 +3695,8 @@ public class MainActivity extends AppCompatActivity
                 .append(boardType)
                 .append(' ')
                 .append(board.getConnectionState())
-                .append('\n');
+                .append("\nUSB:\n")
+                .append(AndroidDgtUsbTransport.describeAttachedDevices(this));
         File traffic = newest;
         new Thread(
                         () -> {
