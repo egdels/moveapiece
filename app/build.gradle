@@ -42,6 +42,8 @@ android {
     }
 
     defaultConfig {
+        // The launcher's name; a side-by-side debug build has its own (see below).
+        manifestPlaceholders = [appLabel: '@string/app_name']
         applicationId "de.schliweb.moveapiece"
         // Kept at 26 (not lowered to 24) in anticipation of re-adding physical
         // DGT Pegasus board support (BLE) once the manufacturer has responded;
@@ -131,8 +133,10 @@ android {
         debug {
             // -PsideBySide installs the debug build next to a release-signed MoveAPiece instead
             // of having to replace it (and its data): the two differ in their application id.
+            // It is called "MoveAPiece Test" in the launcher, so the two are not mixed up.
             if (project.hasProperty('sideBySide')) {
                 applicationIdSuffix '.dev'
+                manifestPlaceholders = [appLabel: 'MoveAPiece Test']
             }
             // -PnotDebuggable: a debug build that runs as fast as a release build. A debuggable
             // app's own code runs many times slower on the device (the frame search of the board
