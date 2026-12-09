@@ -10,162 +10,6 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
-### Added
-
-- Puzzles, in both apps: a puzzle left unsolved for a game or the trainer
-  waits, unrated, and comes back when you start puzzles again, also after
-  a restart.
-
-- Desktop: in the promotion dialog a key chooses the piece - its letter in
-  the app's language or in English - and Enter takes a queen.
-
-- Desktop: the Opening Library's search finds the variations too, by their
-  names in the app's language or in English, and opens the opening on the
-  variation found.
-
-- Desktop: screen readers describe the board (pieces, last move, a marked
-  move and a king in check), say which move of the history is the current
-  one, and name the strength sliders; the Stockfish slider steps by 50 Elo.
-
-- Desktop: a piece can also be dragged to its square. Esc stops the game
-  analysis; Esc and Cmd+W (Ctrl+W) close the Progress page and an opening's
-  preview too.
-
-- Desktop: screen readers say the grade of a move in the history in words
-  ("blunder"), what a score beside it is, and which opening and colour a
-  status on the Progress page belongs to.
-
-### Changed
-
-- Android: the board's file and rank labels are drawn in the other square's
-  colour again, as in the desktop app, in the larger bold type.
-
-- PGN import, in both apps: moves in long notation (e2-e4), files with
-  moves only and comments that begin with a semicolon are read. A comment
-  or variation that is never closed no longer hides the rest of the file:
-  the game is read up to there, and the app says so.
-
-- Practice Mistakes, in both apps: a mistake on the game's very first move
-  is practised too, from the starting position.
-
-- Puzzles, in both apps: skipping a puzzle keeps the change of your rating
-  in sight on the next puzzle.
-
-- Desktop: when Stockfish stops, it is started again by itself; Undo now
-  tries again too, not only New Game.
-
-- Desktop: export suggests a file name in the app's language; the window
-  no longer shrinks below the size its controls need; the Privacy Policy
-  and the Licenses open side by side; long move numbers fit in the move
-  list; the Opening Library's board gives way in a low window; long options
-  in the New Game dialog wrap.
-
-### Fixed
-
-- Positions, in both apps: a position with more pieces than a game can
-  bring about, or with a check no move can give, is refused; very large
-  move counters in a FEN no longer stop Stockfish.
-
-- PGN import, in both apps: a header line inside a comment no longer starts
-  a new game, and the Result header is taken from the moves when it is
-  missing or invalid.
-
-- Engine lines, in both apps: the best moves of a search are handed out
-  only as a whole round of one depth, so hints and the analysis no longer
-  mix scores of different depths.
-
-- Scores that round to zero are written without a sign (0.0, not -0.0).
-
-- Desktop: setting up a position from the board refuses one that cannot be
-  played instead of starting from it.
-
-- PGN import, in both apps: the game list of a file with moves only shows
-  each game's first moves and result instead of "? – ?", and two entries
-  that would read the same are numbered; a player's name quoted in a
-  comment no longer names the game. In such a file a second game on the
-  same line, or after a comment never closed, is no longer lost. A FEN
-  that is no FEN at all is reported as unreadable, and an en-passant
-  square no pawn can have left is dropped.
-
-- Opening Trainer, in both apps: the dialog at the end of a drill that does
-  not count (taken up again after a restart, or played again) says so. A
-  drill saved before your first move, with no wrong move made, counts when
-  taken up again; one saved after a wrong first move ends as a drill with
-  a mistake. Progress writes a count of variations as "1 of 3 solid".
-
-- Android: turning the Opening Library preview from landscape to portrait
-  no longer closes the app; the Continue Freely dialog keeps the chosen
-  opponent and strength when the device is turned.
-
-- Android: Maia loads on phones with little memory per app, where it
-  closed the app before (also at every start after it); when Stockfish
-  stops answering it is started again by itself, an analysis or hint it
-  broke off is taken up again, and the status line says when it is not
-  available; the puzzle difficulty choices stand under each other when
-  they do not fit side by side; the game list of a PGN file keeps its place
-  when the device is turned; a second quick tap on New Game opens no second
-  dialog; up to Android 11 the app says why it asks for location access; a
-  board made smaller is centred, also when the status takes two lines at
-  the start; changing language and font size quickly one after the other
-  no longer closes the app.
-
-- Both apps: with nothing to take up, the app starts with the last New Game
-  setup, a drill or puzzles included; a puzzle's hint stays marked after a
-  wrong move; the analysis no longer grades the best move as an
-  inaccuracy when two searches disagree a little; the last move of a
-  finished game shows the final position's score (mate, or 0.0 for a
-  draw), and a move that stalemates instead of mating is named a blunder
-  at once; an imported game without a date is exported with the date
-  unknown instead of today's.
-
-- PGN import, in both apps: games without tags that follow a tagged game in
-  the same file are read as games of their own; a comment of several
-  paragraphs after a game's result stays with that game.
-
-- Puzzles, in both apps: a lost puzzle that comes back after a rating reset
-  (waiting, or after a restart) no longer claims to count as lost.
-
-- Puzzles, in both apps: after resetting the puzzle rating, the puzzle on
-  the board no longer claims to count as lost.
-
-- Analyze Game, in both apps: a move that turns a won game into a lost one
-  counts as the decisive loss of ten pawns, not twenty.
-
-- Stockfish, in both apps: an engine that hangs or sends a move that is not
-  legal is treated as failed and started again, instead of leaving the game
-  stuck.
-
-- Desktop: Import PGN asks before replacing a game that was stepped back to
-  an earlier position; a game of more than about 800 moves is kept across a
-  restart; if Stockfish stops during the game analysis, the analysis starts
-  over once it is back, and Hint or Analyze Game counts as your action for
-  its automatic restart; without Stockfish the status says why there is no
-  evaluation or hint.
-
-- Desktop: a file that cannot be read or written is reported with a reason
-  in the app's language; OK, Cancel and Close are in Dutch too; the New
-  Game dialog no longer cuts off the move hint option; the trainer's
-  opening search finds English names and variations as the Opening Library
-  does, and a variation found by its name is drilled itself, shown openly
-  also after a restart; after Hint, the
-  keyboard focus goes to the board, not to Connect Board; after a finished
-  game the next start follows the last New Game setup; the game list for a
-  file of several games keeps its width with long names; a Progress page
-  left open shows a finished drill at once and keeps its place after a
-  reset; Practice Mistakes sits at the left of the analysis report's
-  buttons; screen readers say mate scores in words; a variation of the
-  other side found by name leads to its opening; the game list numbers each
-  game once and its prompt wraps; a drag starts only from the piece pressed;
-  a hint broken off by a hung Stockfish is asked again after its restart; a
-  finished game says when Stockfish is not available; a very long imported
-  game keeps its result after a restart; Help, Privacy Policy and Licenses
-  scroll with the keyboard; an export into a missing folder says so.
-
-- Desktop: the Progress page shows a solved puzzle or a finished drill at
-  once, opens at its top, and keeps its status words readable; it, the
-  Opening Library and the help pages have a minimum size, and the main
-  window grows its minimum with longer texts.
-
 ## [1.12.0] - 2026-11-29
 
 ### Added
@@ -208,6 +52,29 @@ candidates (`-rc`) and test tags are not listed.
   again. Off by default: without the tick the trainer plays the line as
   before. On an electronic board the move Maia plays instead is shown like
   any engine move.
+
+- Puzzles, in both apps: a puzzle left unsolved for a game or the trainer
+  waits, unrated, and comes back when you start puzzles again, also after
+  a restart.
+
+- Desktop: in the promotion dialog a key chooses the piece - its letter in
+  the app's language or in English - and Enter takes a queen.
+
+- Desktop: the Opening Library's search finds the variations too, by their
+  names in the app's language or in English, and opens the opening on the
+  variation found.
+
+- Desktop: screen readers describe the board (pieces, last move, a marked
+  move and a king in check), say which move of the history is the current
+  one, and name the strength sliders; the Stockfish slider steps by 50 Elo.
+
+- Desktop: a piece can also be dragged to its square. Esc stops the game
+  analysis; Esc and Cmd+W (Ctrl+W) close the Progress page and an opening's
+  preview too.
+
+- Desktop: screen readers say the grade of a move in the history in words
+  ("blunder"), what a score beside it is, and which opening and colour a
+  status on the Progress page belongs to.
 
 ### Changed
 
@@ -279,6 +146,31 @@ candidates (`-rc`) and test tags are not listed.
 - Terms are the same in every language across the apps and the help (for
   example "Neue Partie" in German).
 
+- Android: the board's file and rank labels are drawn in the other square's
+  colour again, as in the desktop app, in the larger bold type.
+
+- PGN import, in both apps: moves in long notation (e2-e4), files with
+  moves only and comments that begin with a semicolon are read. A comment
+  or variation that is never closed no longer hides the rest of the file:
+  the game is read up to there, and the app says so.
+
+- Practice Mistakes, in both apps: a mistake on the game's very first move
+  is practised too, from the starting position.
+
+- Puzzles, in both apps: skipping a puzzle keeps the change of your rating
+  in sight on the next puzzle.
+
+- Stockfish, in both apps: when it stops, it is started again by itself,
+  and an analysis or hint it broke off is taken up again; if it stops once
+  more, your next move or Undo tries again too, not only New Game, and the
+  status line says why evaluation, hint and analysis are missing.
+
+- Desktop: export suggests a file name in the app's language; the window
+  no longer shrinks below the size its controls need; the Privacy Policy
+  and the Licenses open side by side; long move numbers fit in the move
+  list; the Opening Library's board gives way in a low window; long options
+  in the New Game dialog wrap.
+
 ### Fixed
 
 - Opening Trainer: Redo that plays the last move of a line now ends the
@@ -312,6 +204,102 @@ candidates (`-rc`) and test tags are not listed.
   Redo while the engine is thinking no longer leaves it silent. An engine
   that cannot start says so until New Game tries again. Board errors are
   described in words, and the board search says when it found nothing.
+
+- Positions, in both apps: a position with more pieces than a game can
+  bring about, or with a check no move can give, is refused; very large
+  move counters in a FEN no longer stop Stockfish.
+
+- PGN import, in both apps: a header line inside a comment no longer starts
+  a new game, and the Result header is taken from the moves when it is
+  missing or invalid.
+
+- Engine lines, in both apps: the best moves of a search are handed out
+  only as a whole round of one depth, so hints and the analysis no longer
+  mix scores of different depths.
+
+- Scores that round to zero are written without a sign (0.0, not -0.0).
+
+- Desktop: setting up a position from the board refuses one that cannot be
+  played instead of starting from it.
+
+- PGN import, in both apps: the game list of a file with moves only shows
+  each game's first moves and result instead of "? – ?", and two entries
+  that would read the same are numbered; a player's name quoted in a
+  comment no longer names the game. In such a file a second game on the
+  same line, or after a comment never closed, is no longer lost. A FEN
+  that is no FEN at all is reported as unreadable, and an en-passant
+  square no pawn can have left is dropped.
+
+- Opening Trainer, in both apps: the dialog at the end of a drill that does
+  not count (taken up again after a restart, or played again) says so. A
+  drill saved before your first move, with no wrong move made, counts when
+  taken up again; one saved after a wrong first move ends as a drill with
+  a mistake. Progress writes a count of variations as "1 of 3 solid".
+
+- Android: turning the Opening Library preview from landscape to portrait
+  no longer closes the app; the Continue Freely dialog keeps the chosen
+  opponent and strength when the device is turned.
+
+- Android: Maia loads on phones with little memory per app, where it
+  closed the app before (also at every start after it); the puzzle
+  difficulty choices stand under each other when
+  they do not fit side by side; the game list of a PGN file keeps its place
+  when the device is turned; a second quick tap on New Game opens no second
+  dialog; up to Android 11 the app says why it asks for location access; a
+  board made smaller is centred, also when the status takes two lines at
+  the start; changing language and font size quickly one after the other
+  no longer closes the app.
+
+- Both apps: with nothing to take up, the app starts with the last New Game
+  setup, a drill or puzzles included; a puzzle's hint stays marked after a
+  wrong move; the analysis no longer grades the best move as an
+  inaccuracy when two searches disagree a little; the last move of a
+  finished game shows the final position's score (mate, or 0.0 for a
+  draw), and a move that stalemates instead of mating is named a blunder
+  at once; an imported game without a date is exported with the date
+  unknown instead of today's.
+
+- PGN import, in both apps: games without tags that follow a tagged game in
+  the same file are read as games of their own; a comment of several
+  paragraphs after a game's result stays with that game.
+
+- Puzzles, in both apps: after resetting the puzzle rating, a puzzle on the
+  board, waiting or taken up after a restart no longer claims to count as
+  lost.
+
+- Analyze Game, in both apps: a move that turns a won game into a lost one
+  counts as the decisive loss of ten pawns, not twenty.
+
+- Stockfish, in both apps: an engine that hangs or sends a move that is not
+  legal is treated as failed and started again, instead of leaving the game
+  stuck.
+
+- Desktop: Import PGN asks before replacing a game that was stepped back to
+  an earlier position; a game of more than about 800 moves is kept across a
+  restart; Hint or Analyze Game counts as your action for Stockfish's
+  restart.
+
+- Desktop: a file that cannot be read or written is reported with a reason
+  in the app's language; OK, Cancel and Close are in Dutch too; the New
+  Game dialog no longer cuts off the move hint option; the trainer's
+  opening search finds English names and variations as the Opening Library
+  does, and a variation found by its name is drilled itself, shown openly
+  also after a restart; after Hint, the
+  keyboard focus goes to the board, not to Connect Board; the game list for a
+  file of several games keeps its width with long names; a Progress page
+  left open shows a finished drill at once and keeps its place after a
+  reset; Practice Mistakes sits at the left of the analysis report's
+  buttons; screen readers say mate scores in words; a variation of the
+  other side found by name leads to its opening; the game list numbers each
+  game once and its prompt wraps; a drag starts only from the piece pressed;
+  a very long imported
+  game keeps its result after a restart; Help, Privacy Policy and Licenses
+  scroll with the keyboard; an export into a missing folder says so.
+
+- Desktop: the Progress page shows a solved puzzle or a finished drill at
+  once, opens at its top, and keeps its status words readable; it, the
+  Opening Library and the help pages have a minimum size, and the main
+  window grows its minimum with longer texts.
 
 ## [1.11.0] - 2026-11-26
 

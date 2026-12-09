@@ -226,9 +226,12 @@ via Bluetooth.
 
 - MoveAPiece werkt volledig offline en verzamelt geen gegevens; het
   privacybeleid staat in het menu.
-- Stopt Stockfish in de desktop-app, dan wordt hij vanzelf opnieuw
-  gestart; stopt hij nog eens, dan probeert Zet terugnemen of Nieuwe
-  partij het opnieuw.
+- Stopt Stockfish, dan wordt hij vanzelf opnieuw gestart; stopt hij nog
+  eens, dan zegt de statusregel dat, en probeert je volgende zet, Zet
+  terugnemen of Nieuwe partij het opnieuw.
+- Als de app wordt gesloten, blijft een begonnen partij, training of
+  puzzel bewaard; na een afgeronde begint de volgende start met wat je
+  het laatst in Nieuwe partij hebt gekozen.
 - De app is vrije software onder de GPL. Broncode, releases en de
   issuetracker voor vragen en foutmeldingen staan op
   github.com/egdels/moveapiece.

@@ -232,8 +232,12 @@ tramite Bluetooth.
 
 - MoveAPiece funziona completamente offline e non raccoglie dati;
   l’informativa sulla privacy è nel menu.
-- Se Stockfish si ferma nell’app desktop, viene riavviato da solo; se
-  si ferma di nuovo, Annulla mossa o Nuova partita riprova.
+- Se Stockfish si ferma, viene riavviato da solo; se si ferma di
+  nuovo, la riga di stato lo dice, e la tua prossima mossa, Annulla
+  mossa o Nuova partita riprova.
+- Quando l’app viene chiusa, una partita, un allenamento o un problema
+  iniziato viene conservato; dopo uno concluso, l’avvio successivo
+  comincia con l’ultima scelta fatta in Nuova partita.
 - L’app è software libero sotto licenza GPL. Codice sorgente, versioni e
   il tracker delle segnalazioni per domande e bug sono su
   github.com/egdels/moveapiece.

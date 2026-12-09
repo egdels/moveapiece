@@ -244,9 +244,12 @@ et Go via Bluetooth.
 
 - MoveAPiece fonctionne entièrement hors ligne et ne collecte aucune
   donnée ; la politique de confidentialité se trouve dans le menu.
-- Si Stockfish s’arrête dans l’application de bureau, il est relancé
-  de lui-même ; s’il s’arrête encore, Annuler le coup ou Nouvelle
-  partie réessaie.
+- Si Stockfish s’arrête, il est relancé de lui-même ; s’il s’arrête
+  encore, la ligne d’état le dit, et votre prochain coup, Annuler le
+  coup ou Nouvelle partie réessaie.
+- Quand l’application est fermée, une partie, un entraînement ou un
+  problème en cours est conservé ; après un terminé, le prochain
+  démarrage commence avec votre dernier choix dans Nouvelle partie.
 - L’application est un logiciel libre sous licence GPL. Le code source,
   les versions et le suivi des tickets pour les questions et les
   rapports de bogues se trouvent sur github.com/egdels/moveapiece.

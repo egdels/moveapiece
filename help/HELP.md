@@ -213,8 +213,12 @@ Go over Bluetooth.
 
 - MoveAPiece works fully offline and collects no data; the privacy
   policy is in the menu.
-- If Stockfish stops in the desktop app, it is started again by itself;
-  if it stops once more, Undo or New Game tries again.
+- If Stockfish stops, it is started again by itself; if it stops once
+  more, the status line says so, and your next move, Undo or New Game
+  tries again.
+- When the app is closed, a game, drill or puzzle in progress is kept;
+  after a finished one, the next start begins with what you last chose
+  in New Game.
 - The app is free software under the GPL. Source code, releases and the
   issue tracker for questions and bug reports are at
   github.com/egdels/moveapiece.

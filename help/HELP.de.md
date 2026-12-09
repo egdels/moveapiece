@@ -233,9 +233,13 @@ Pro und Go über Bluetooth.
 
 - MoveAPiece arbeitet komplett offline und sammelt keine Daten; die
   Datenschutzerklärung steht im Menü.
-- Hält Stockfish in der Desktop-App an, wird es von selbst neu
-  gestartet; hält es noch einmal an, versuchen Zug zurücknehmen oder
-  Neue Partie es erneut.
+- Hält Stockfish an, wird es von selbst neu gestartet; hält es noch
+  einmal an, sagt die Statuszeile das, und dein nächster Zug, Zug
+  zurücknehmen oder Neue Partie versuchen es erneut.
+- Wird die App geschlossen, bleibt eine angefangene Partie, ein
+  angefangener Durchlauf oder ein angefangenes Puzzle erhalten; nach
+  einem beendeten beginnt der nächste Start mit dem, was du zuletzt in
+  Neue Partie gewählt hast.
 - Die App ist freie Software unter der GPL. Quellcode, Releases und der
   Issue-Tracker für Fragen und Fehlermeldungen sind unter
   github.com/egdels/moveapiece.

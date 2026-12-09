@@ -231,9 +231,12 @@ por Bluetooth.
 
 - MoveAPiece funciona totalmente sin conexión y no recoge datos; la
   política de privacidad está en el menú.
-- Si Stockfish se detiene en la aplicación de escritorio, se vuelve a
-  iniciar solo; si se detiene otra vez, Deshacer jugada o Partida
-  nueva lo intentan de nuevo.
+- Si Stockfish se detiene, se vuelve a iniciar solo; si se detiene otra
+  vez, la línea de estado lo dice, y tu próxima jugada, Deshacer jugada
+  o Partida nueva lo intentan de nuevo.
+- Al cerrar la aplicación, una partida, un entrenamiento o un ejercicio
+  empezado se conserva; tras uno terminado, el próximo inicio empieza
+  con lo último que elegiste en Partida nueva.
 - La aplicación es software libre bajo la GPL. El código fuente, las
   versiones y el gestor de incidencias para preguntas y errores están en
   github.com/egdels/moveapiece.
