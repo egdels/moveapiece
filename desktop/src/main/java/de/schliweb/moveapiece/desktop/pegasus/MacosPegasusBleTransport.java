@@ -54,7 +54,12 @@ public final class MacosPegasusBleTransport implements PegasusTransport {
         }
     }
 
-    private final long handle;
+    // The native side's CoreBluetooth central, made on the first scan or connect: creating it
+    // makes macOS ask for the Bluetooth permission, which must not happen at the app's start for
+    // someone who never connects a board. 0 until then; JavaFX Application Thread only.
+    private long handle;
+    private final String[] notifyServices;
+    private final String[] notifyChars;
     private final ScheduledExecutorService scheduler =
             Executors.newSingleThreadScheduledExecutor(
                     r -> {
@@ -85,18 +90,25 @@ public final class MacosPegasusBleTransport implements PegasusTransport {
             throw new IllegalArgumentException("profile must not be null");
         }
         this.profile = profile;
-        String[] notifyServices = new String[profile.subscriptions().size()];
-        String[] notifyChars = new String[profile.subscriptions().size()];
+        notifyServices = new String[profile.subscriptions().size()];
+        notifyChars = new String[profile.subscriptions().size()];
         for (int i = 0; i < notifyServices.length; i++) {
             notifyServices[i] = profile.subscriptions().get(i).serviceUuid();
             notifyChars[i] = profile.subscriptions().get(i).characteristicUuid();
         }
-        handle =
-                nativeCreate(
-                        profile.writeServiceUuid(),
-                        profile.writeCharacteristicUuid(),
-                        notifyServices,
-                        notifyChars);
+    }
+
+    /** The native central, made now if it is not there yet (the permission prompt comes here). */
+    private long central() {
+        if (handle == 0) {
+            handle =
+                    nativeCreate(
+                            profile.writeServiceUuid(),
+                            profile.writeCharacteristicUuid(),
+                            notifyServices,
+                            notifyChars);
+        }
+        return handle;
     }
 
     @Override
@@ -108,7 +120,7 @@ public final class MacosPegasusBleTransport implements PegasusTransport {
     public void startScan(ScanListener listener, long timeoutMs) {
         this.scanListener = listener;
         cancelScanTimeout();
-        nativeStartScan(handle);
+        nativeStartScan(central());
         scanTimeoutTask =
                 scheduler.schedule(
                         () -> Platform.runLater(() -> stopScanInternal(true)),
@@ -123,7 +135,9 @@ public final class MacosPegasusBleTransport implements PegasusTransport {
 
     private void stopScanInternal(boolean notifyFinished) {
         cancelScanTimeout();
-        nativeStopScan(handle);
+        if (handle != 0) {
+            nativeStopScan(handle);
+        }
         if (notifyFinished) {
             ScanListener l = scanListener;
             if (l != null) {
@@ -149,7 +163,7 @@ public final class MacosPegasusBleTransport implements PegasusTransport {
         cancelScanTimeout();
         cancelConnectTimeout();
         currentAddress = deviceAddress;
-        nativeConnect(handle, deviceAddress);
+        nativeConnect(central(), deviceAddress);
         connectTimeoutTask =
                 scheduler.schedule(
                         () -> Platform.runLater(this::onConnectTimeout),
@@ -170,7 +184,9 @@ public final class MacosPegasusBleTransport implements PegasusTransport {
             // finds state != DISCONNECTED and runs handleUnexpectedDisconnect()
             // itself, exactly like AndroidPegasusBleTransport's own
             // connectTimeoutRunnable.
-            nativeDisconnect(handle);
+            if (handle != 0) {
+                nativeDisconnect(handle);
+            }
         }
     }
 
@@ -179,7 +195,9 @@ public final class MacosPegasusBleTransport implements PegasusTransport {
         reconnectPolicy.onManualDisconnect();
         cancelConnectTimeout();
         cancelReconnectTask();
-        nativeDisconnect(handle);
+        if (handle != 0) {
+            nativeDisconnect(handle);
+        }
         setState(ConnectionState.DISCONNECTED);
     }
 
@@ -188,7 +206,10 @@ public final class MacosPegasusBleTransport implements PegasusTransport {
         disconnect();
         stopScanInternal(false);
         scheduler.shutdownNow();
-        nativeDestroy(handle);
+        if (handle != 0) {
+            nativeDestroy(handle);
+            handle = 0;
+        }
     }
 
     @Override
