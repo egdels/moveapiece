@@ -32,9 +32,10 @@ public class FtdiSerialTest {
     }
 
     @Test
-    public void onlyTheFtdiChipOfTheBoardsIsOpened() {
+    public void onlyFtdiChipsWithTheBoardsBaudGeneratorAreOpened() {
         assertTrue(FtdiSerial.isSupported(0x0403, 0x6001));
-        assertFalse(FtdiSerial.isSupported(0x0403, 0x6015));
+        assertTrue(FtdiSerial.isSupported(0x0403, 0x6015));
+        assertFalse(FtdiSerial.isSupported(0x0403, 0x6014)); // FT232H: another baud generator
         assertFalse(FtdiSerial.isSupported(0x2341, 0x6001));
     }
 }

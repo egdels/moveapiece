@@ -22,6 +22,9 @@ public final class FtdiSerial {
     /** The FT232R/FT232BM single-port chip, the one DGT puts into its USB boards. */
     public static final int PRODUCT_ID_FT232 = 0x6001;
 
+    /** The FT-X series (FT230X, FT231X), with the same baud rate generator as the FT232R. */
+    public static final int PRODUCT_ID_FT_X = 0x6015;
+
     /** bmRequestType of every request: vendor, to the device. */
     public static final int REQUEST_TYPE_OUT = 0x40;
 
@@ -102,8 +105,9 @@ public final class FtdiSerial {
         return out.toByteArray();
     }
 
-    /** Whether a USB device with these ids is a board this transport can open. */
+    /** Whether a USB device with these ids is an FTDI chip this class can set up. */
     public static boolean isSupported(int vendorId, int productId) {
-        return vendorId == VENDOR_ID && productId == PRODUCT_ID_FT232;
+        return vendorId == VENDOR_ID
+                && (productId == PRODUCT_ID_FT232 || productId == PRODUCT_ID_FT_X);
     }
 }

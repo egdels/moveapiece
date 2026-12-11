@@ -29,13 +29,13 @@ import de.schliweb.pegasus.core.transport.TransportListener;
 import java.util.Arrays;
 
 /**
- * A DGT e-Board on USB (an FTDI USB-serial chip) as a {@link PegasusTransport}: the "scan" lists
- * the boards plugged in, {@code connect} takes a device name ({@link UsbDevice#getDeviceName()}),
- * asks the system for permission if need be, sets the chip up for 9600 baud 8N1 ({@link
- * FtdiSerial}) and reads in a thread of its own. Bytes go to the listener under {@link
- * DgtGameBridge#SERIAL}.
+ * A DGT e-Board on USB as a {@link PegasusTransport}: the "scan" lists the boards plugged in,
+ * {@code connect} takes a device name ({@link UsbDevice#getDeviceName()}), asks the system for
+ * permission if need be, sets the board's USB-serial chip up for 9600 baud 8N1 ({@link
+ * UsbSerialChip}: FTDI, the standard serial class, CH34x or CP210x) and reads in a thread of its
+ * own. Bytes go to the listener under {@link DgtGameBridge#SERIAL}.
  *
- * <p>No driver library: the chip's few vendor requests are sent directly.
+ * <p>No driver library: each chip's few setup requests are sent directly.
  */
 public final class AndroidDgtUsbTransport implements PegasusTransport {
 
@@ -51,6 +51,8 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
     private volatile ConnectionState state = ConnectionState.DISCONNECTED;
     private UsbDeviceConnection connection;
     private UsbInterface claimed;
+    // A CDC device's communication interface, claimed besides the data interface; else null.
+    private UsbInterface claimedControl;
     private UsbEndpoint out;
     private Thread reader;
     private BroadcastReceiver permissionReceiver;
@@ -94,17 +96,19 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
     }
 
     private static String describe(UsbDevice device) {
+        UsbSerialChip chip = chipOf(device);
         StringBuilder text =
                 new StringBuilder(
                         String.format(
                                 java.util.Locale.ROOT,
-                                "%04x:%04x %s, %s %s, %d interface(s)",
+                                "%04x:%04x %s, %s %s, %d interface(s), %s",
                                 device.getVendorId(),
                                 device.getProductId(),
                                 device.getDeviceName(),
                                 device.getManufacturerName(),
                                 device.getProductName(),
-                                device.getInterfaceCount()));
+                                device.getInterfaceCount(),
+                                chip == null ? "no serial port" : chip));
         for (int i = 0; i < device.getInterfaceCount(); i++) {
             UsbInterface usbInterface = device.getInterface(i);
             text.append(" | if")
@@ -125,18 +129,37 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
         return text.toString();
     }
 
-    /** The first DGT USB board plugged in, or null. */
+    /** The USB-serial chip of a device, or null for a device that is no serial port. */
+    static UsbSerialChip chipOf(UsbDevice device) {
+        int[] classes = new int[device.getInterfaceCount()];
+        for (int i = 0; i < classes.length; i++) {
+            classes[i] = device.getInterface(i).getInterfaceClass();
+        }
+        return UsbSerialChip.of(device.getVendorId(), device.getProductId(), classes);
+    }
+
+    /**
+     * The first DGT USB board plugged in, or null: a device with a USB-serial chip the app can set
+     * up. The board does not tell itself apart from another serial device by its ids; one with a
+     * known chip goes first.
+     */
     public static UsbDevice attachedBoard(Context context) {
         UsbManager manager = (UsbManager) context.getSystemService(Context.USB_SERVICE);
         if (manager == null) {
             return null;
         }
+        UsbDevice classDevice = null;
         for (UsbDevice device : manager.getDeviceList().values()) {
-            if (FtdiSerial.isSupported(device.getVendorId(), device.getProductId())) {
+            UsbSerialChip chip = chipOf(device);
+            if (chip == UsbSerialChip.CDC_ACM) {
+                if (classDevice == null) {
+                    classDevice = device;
+                }
+            } else if (chip != null) {
                 return device;
             }
         }
-        return null;
+        return classDevice;
     }
 
     @Override
@@ -224,8 +247,9 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
 
     /** Opens the chip and sets the line up; CONNECTED once the reader runs. */
     private void open(UsbDevice device) {
+        UsbSerialChip chip = chipOf(device);
         UsbDeviceConnection opened = usbManager.openDevice(device);
-        if (opened == null || device.getInterfaceCount() == 0) {
+        if (opened == null || chip == null) {
             if (opened != null) {
                 opened.close();
             }
@@ -233,59 +257,53 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
             error(TransportError.CONNECT_FAILED, "could not open the USB device");
             return;
         }
-        UsbInterface usbInterface = device.getInterface(0);
-        UsbEndpoint bulkIn = null;
-        UsbEndpoint bulkOut = null;
-        for (int i = 0; i < usbInterface.getEndpointCount(); i++) {
-            UsbEndpoint endpoint = usbInterface.getEndpoint(i);
-            if (endpoint.getType() != UsbConstants.USB_ENDPOINT_XFER_BULK) {
-                continue;
+        // The serial interface: the CDC data interface, else the first one with bulk endpoints.
+        UsbInterface serial = null;
+        UsbInterface control = null;
+        for (int i = 0; i < device.getInterfaceCount(); i++) {
+            UsbInterface candidate = device.getInterface(i);
+            int c = candidate.getInterfaceClass();
+            if (chip == UsbSerialChip.CDC_ACM && c == UsbSerialChip.CLASS_COMM && control == null) {
+                control = candidate;
             }
-            if (endpoint.getDirection() == UsbConstants.USB_DIR_IN) {
-                bulkIn = endpoint;
-            } else {
-                bulkOut = endpoint;
+            boolean wanted = chip != UsbSerialChip.CDC_ACM || c == UsbSerialChip.CLASS_CDC_DATA;
+            if (wanted && serial == null && bulk(candidate, UsbConstants.USB_DIR_IN) != null) {
+                serial = candidate;
             }
         }
-        if (bulkIn == null || bulkOut == null || !opened.claimInterface(usbInterface, true)) {
+        UsbEndpoint bulkIn = serial == null ? null : bulk(serial, UsbConstants.USB_DIR_IN);
+        UsbEndpoint bulkOut = serial == null ? null : bulk(serial, UsbConstants.USB_DIR_OUT);
+        if (bulkIn == null || bulkOut == null || !opened.claimInterface(serial, true)) {
             opened.close();
             setState(ConnectionState.DISCONNECTED);
             error(TransportError.CONNECT_FAILED, "no serial endpoints");
             return;
         }
-        int[] baud = FtdiSerial.baudRateValueAndIndex(FtdiSerial.DGT_BAUD);
-        boolean ok =
-                control(opened, FtdiSerial.SIO_RESET, FtdiSerial.RESET_SIO, FtdiSerial.PORT_A)
-                        && control(opened, FtdiSerial.SIO_SET_BAUD_RATE, baud[0], baud[1])
-                        && control(
-                                opened,
-                                FtdiSerial.SIO_SET_DATA,
-                                FtdiSerial.DATA_8N1,
-                                FtdiSerial.PORT_A)
-                        && control(
-                                opened,
-                                FtdiSerial.SIO_SET_FLOW_CTRL,
-                                FtdiSerial.FLOW_NONE,
-                                FtdiSerial.PORT_A)
-                        && control(
-                                opened,
-                                FtdiSerial.SIO_MODEM_CTRL,
-                                FtdiSerial.MODEM_DTR_RTS_ON,
-                                FtdiSerial.PORT_A)
-                        && control(
-                                opened,
-                                FtdiSerial.SIO_SET_LATENCY_TIMER,
-                                FtdiSerial.LATENCY_MS,
-                                FtdiSerial.PORT_A);
+        if (control != null && !opened.claimInterface(control, true)) {
+            Log.w(TAG, "could not claim the communication interface; going on without");
+            control = null;
+        }
+        int controlIndex = (control != null ? control : serial).getId();
+        boolean ok = true;
+        for (UsbSerialChip.ControlRequest request : chip.setup(FtdiSerial.DGT_BAUD, controlIndex)) {
+            if (!control(opened, request)) {
+                ok = false;
+                break;
+            }
+        }
         if (!ok) {
-            opened.releaseInterface(usbInterface);
+            if (control != null) {
+                opened.releaseInterface(control);
+            }
+            opened.releaseInterface(serial);
             opened.close();
             setState(ConnectionState.DISCONNECTED);
             error(TransportError.CONNECT_FAILED, "the USB-serial chip did not take its settings");
             return;
         }
         connection = opened;
-        claimed = usbInterface;
+        claimed = serial;
+        claimedControl = control;
         out = bulkOut;
         openDeviceName = device.getDeviceName();
         ContextCompat.registerReceiver(
@@ -293,31 +311,51 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
                 detachReceiver,
                 new IntentFilter(UsbManager.ACTION_USB_DEVICE_DETACHED),
                 ContextCompat.RECEIVER_NOT_EXPORTED);
-        startReader(opened, bulkIn);
-        Log.i(TAG, "board open: " + device.getDeviceName());
+        startReader(opened, bulkIn, chip);
+        Log.i(TAG, "board open: " + device.getDeviceName() + " (" + chip + ")");
         setState(ConnectionState.CONNECTED);
     }
 
-    private static boolean control(UsbDeviceConnection c, int request, int value, int index) {
+    /** The interface's bulk endpoint in the given direction, or null. */
+    private static UsbEndpoint bulk(UsbInterface usbInterface, int direction) {
+        for (int i = 0; i < usbInterface.getEndpointCount(); i++) {
+            UsbEndpoint endpoint = usbInterface.getEndpoint(i);
+            if (endpoint.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK
+                    && endpoint.getDirection() == direction) {
+                return endpoint;
+            }
+        }
+        return null;
+    }
+
+    private static boolean control(UsbDeviceConnection c, UsbSerialChip.ControlRequest r) {
+        byte[] data = r.data();
         int result =
                 c.controlTransfer(
-                        FtdiSerial.REQUEST_TYPE_OUT, request, value, index, null, 0, TIMEOUT_MS);
-        if (result < 0) {
-            Log.w(TAG, "control request " + request + " failed");
-            return false;
-        }
-        Log.i(
-                TAG,
+                        r.requestType(),
+                        r.request(),
+                        r.value(),
+                        r.index(),
+                        data,
+                        data == null ? 0 : data.length,
+                        TIMEOUT_MS);
+        String what =
                 String.format(
                         java.util.Locale.ROOT,
-                        "control %d value 0x%04x index %d ok",
-                        request,
-                        value,
-                        index));
+                        "control type 0x%02x request 0x%02x value 0x%04x index %d",
+                        r.requestType(),
+                        r.request(),
+                        r.value(),
+                        r.index());
+        if (result < 0) {
+            Log.w(TAG, what + " failed");
+            return false;
+        }
+        Log.i(TAG, what + " ok");
         return true;
     }
 
-    private void startReader(UsbDeviceConnection c, UsbEndpoint endpoint) {
+    private void startReader(UsbDeviceConnection c, UsbEndpoint endpoint, UsbSerialChip chip) {
         Thread thread =
                 new Thread(
                         () -> {
@@ -332,7 +370,7 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
                                     // board is reported by the detach broadcast.
                                     continue;
                                 }
-                                byte[] data = FtdiSerial.payload(buffer, n, packet);
+                                byte[] data = chip.payload(buffer, n, packet);
                                 TransportListener l = listener;
                                 if (data.length > 0 && l != null) {
                                     l.onDataReceived(DgtGameBridge.SERIAL, data);
@@ -375,6 +413,9 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
         }
         openDeviceName = null;
         if (connection != null) {
+            if (claimedControl != null) {
+                connection.releaseInterface(claimedControl);
+            }
             if (claimed != null) {
                 connection.releaseInterface(claimed);
             }
@@ -382,6 +423,7 @@ public final class AndroidDgtUsbTransport implements PegasusTransport {
         }
         connection = null;
         claimed = null;
+        claimedControl = null;
         out = null;
     }
 
