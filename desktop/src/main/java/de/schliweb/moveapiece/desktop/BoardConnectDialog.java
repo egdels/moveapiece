@@ -10,6 +10,7 @@ import de.schliweb.moveapiece.logic.BoardType;
 import de.schliweb.pegasus.core.transport.DiscoveredDevice;
 import de.schliweb.pegasus.core.transport.ScanListener;
 import de.schliweb.pegasus.core.transport.TransportError;
+import java.util.List;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -47,10 +48,15 @@ final class BoardConnectDialog {
 
     private BoardConnectDialog() {}
 
-    static Optional<DiscoveredDevice> show(Stage owner, PhysicalBoardBridge bridge) {
-        ObservableList<DiscoveredDevice> items = FXCollections.observableArrayList();
-        // How many entries at the top of the list are recognised boards (by name).
-        int[] boardCount = {0};
+    /**
+     * @param serialBoards DGT e-Boards on a serial port of the computer, listed first; the scan
+     *     adds the Bluetooth LE devices after them
+     */
+    static Optional<DiscoveredDevice> show(
+            Stage owner, PhysicalBoardBridge bridge, List<DiscoveredDevice> serialBoards) {
+        ObservableList<DiscoveredDevice> items = FXCollections.observableArrayList(serialBoards);
+        // How many entries at the top of the list are recognised boards (by name or port).
+        int[] boardCount = {serialBoards.size()};
         ListView<DiscoveredDevice> listView = new ListView<>(items);
         Label placeholder = new Label(Messages.get("pegasus_scan_empty"));
         placeholder.setWrapText(true);
@@ -134,6 +140,16 @@ final class BoardConnectDialog {
                     public void onScanFailed(TransportError error, String detail) {
                         Platform.runLater(
                                 () -> {
+                                    if (!serialBoards.isEmpty()) {
+                                        // Bluetooth is off or not allowed, but a board on a
+                                        // serial port can still be picked.
+                                        LOG.log(
+                                                Level.WARNING,
+                                                "Bluetooth scan failed: {0} {1}",
+                                                new Object[] {error, detail});
+                                        placeholder.setText(Messages.get("board_no_board_found"));
+                                        return;
+                                    }
                                     dialog.setResult(null);
                                     dialog.close();
                                     showScanError(owner, error, detail);

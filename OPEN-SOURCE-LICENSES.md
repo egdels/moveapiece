@@ -100,6 +100,10 @@ is. The full license texts and notices follow at the end.
   https://github.com/hypfvieh/dbus-java
 - **SLF4J**, used by dbus-java. Copyright (c) 2004-2022 QOS.ch Sarl
   (Switzerland). MIT License. https://www.slf4j.org
+- **jSerialComm**, the serial ports for DGT e-Boards on USB or classic
+  Bluetooth. Copyright (C) 2012-2025 Fazecast, Inc. Apache License 2.0
+  (also offered under the GNU Lesser General Public License, version 3).
+  https://github.com/Fazecast/jSerialComm
 
 ## Notice: Apache Commons Lang
 
