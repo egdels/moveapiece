@@ -21,7 +21,13 @@ public enum BoardType {
      * piece recognition but without LEDs, battery or a developer key. Found by its USB ids, never
      * by a Bluetooth scan.
      */
-    DGT_USB("DGT e-Board", "dgt-usb");
+    DGT_USB("DGT e-Board", "dgt-usb"),
+    /**
+     * A DGT e-Board on classic Bluetooth (a serial port profile link): the same protocol and
+     * abilities as {@link #DGT_USB}, plus a battery. Paired once in the system's settings and found
+     * among the paired devices by its name, never by a Bluetooth LE scan.
+     */
+    DGT_BLUETOOTH("DGT e-Board", "dgt-bluetooth");
 
     private final String displayName;
     private final String key;
@@ -53,9 +59,18 @@ public enum BoardType {
         return displayName;
     }
 
-    /** Whether the board is found by a Bluetooth scan (and so a candidate of a detection). */
+    /**
+     * Whether the board is found by a Bluetooth LE scan (and so a candidate of a detection). The
+     * classic DGT e-Boards are not: one on USB is found by its ids, one on classic Bluetooth among
+     * the paired devices.
+     */
     public boolean isBluetooth() {
-        return this != DGT_USB;
+        return this == PEGASUS || this == CHESSNUT;
+    }
+
+    /** Whether the board speaks the classic DGT serial protocol (USB or classic Bluetooth). */
+    public boolean isDgtSerial() {
+        return this == DGT_USB || this == DGT_BLUETOOTH;
     }
 
     /** Stable identifier for persistence. */

@@ -58,6 +58,7 @@ import de.schliweb.moveapiece.analysis.MultiPvCandidates;
 import de.schliweb.moveapiece.analysis.OpeningDebrief;
 import de.schliweb.moveapiece.analysis.PostGameReport;
 import de.schliweb.moveapiece.board.AndroidBoardScheduler;
+import de.schliweb.moveapiece.board.AndroidDgtBluetoothTransport;
 import de.schliweb.moveapiece.board.AndroidDgtUsbTransport;
 import de.schliweb.moveapiece.board.BatteryLevel;
 import de.schliweb.moveapiece.board.ChessnutBoardAdapter;
@@ -121,8 +122,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class MainActivity extends AppCompatActivity
@@ -1189,11 +1192,27 @@ public class MainActivity extends AppCompatActivity
 
     private void showPegasusScanDialog() {
         detection = null;
+        // The scan is a Bluetooth LE one: a DGT e-Board's bridge (USB or classic Bluetooth) used
+        // last time cannot make it. The device picked decides the type again.
+        if (!boardType.isBluetooth()) {
+            applyBoardType(BoardType.PEGASUS);
+        }
         List<DiscoveredDevice> found = new ArrayList<>();
         // How many entries at the top of the list are recognised boards (by name).
         int[] boardCount = {0};
         ArrayAdapter<String> adapter =
                 new ArrayAdapter<>(this, android.R.layout.simple_list_item_1);
+        // DGT e-Boards on classic Bluetooth are paired in the system's settings, not found by the
+        // scan: they head the list at once.
+        Set<DiscoveredDevice> classicBoards = new HashSet<>();
+        for (android.bluetooth.BluetoothDevice paired :
+                AndroidDgtBluetoothTransport.pairedBoards(this)) {
+            String name = pairedName(paired);
+            DiscoveredDevice device = new DiscoveredDevice(name, paired.getAddress(), 0, null);
+            classicBoards.add(device);
+            found.add(boardCount[0], device);
+            adapter.insert(name, boardCount[0]++);
+        }
 
         // No board type to choose: connectWithDetection works it out from the device picked.
         currentDialog =
@@ -1203,7 +1222,12 @@ public class MainActivity extends AppCompatActivity
                                 adapter,
                                 (dialog, which) -> {
                                     board.stopScan();
-                                    connectWithDetection(found.get(which));
+                                    DiscoveredDevice picked = found.get(which);
+                                    if (classicBoards.contains(picked)) {
+                                        connectDgtBluetoothBoard(picked);
+                                    } else {
+                                        connectWithDetection(picked);
+                                    }
                                 })
                         .setNegativeButton(
                                 R.string.action_cancel, (dialog, which) -> board.stopScan())
@@ -1405,6 +1429,14 @@ public class MainActivity extends AppCompatActivity
                     new DgtGameBridge(
                             new AndroidDgtUsbTransport(app), new AndroidBoardScheduler(), this));
         }
+        if (type == BoardType.DGT_BLUETOOTH) {
+            return new DgtBoardAdapter(
+                    new DgtGameBridge(
+                            new AndroidDgtBluetoothTransport(app),
+                            new AndroidBoardScheduler(),
+                            this),
+                    BoardType.DGT_BLUETOOTH);
+        }
         if (type == BoardType.CHESSNUT) {
             return new ChessnutBoardAdapter(
                     new ChessnutGameBridge(
@@ -1496,6 +1528,26 @@ public class MainActivity extends AppCompatActivity
         Log.i(TAG, "DGT e-Board on USB: " + device.getDeviceName());
         applyBoardType(BoardType.DGT_USB);
         board.connect(device.getDeviceName());
+    }
+
+    /** Connects to a DGT e-Board paired over classic Bluetooth: no type to work out. */
+    private void connectDgtBluetoothBoard(DiscoveredDevice device) {
+        detection = null;
+        boardDeviceName = device.getName();
+        Log.i(TAG, "DGT e-Board on Bluetooth: " + device.getName());
+        applyBoardType(BoardType.DGT_BLUETOOTH);
+        board.connect(device.getAddress());
+    }
+
+    /** A paired device's name, or its address where the name cannot be read. */
+    @android.annotation.SuppressLint("MissingPermission") // granted before the dialog opens
+    private static String pairedName(android.bluetooth.BluetoothDevice device) {
+        try {
+            String name = device.getName();
+            return name == null ? device.getAddress() : name;
+        } catch (SecurityException e) {
+            return device.getAddress();
+        }
     }
 
     /** The board's name for messages: "Chessnut Air", "DGT Pegasus", ... */
@@ -1771,7 +1823,7 @@ public class MainActivity extends AppCompatActivity
                                         BoardState.squareName(promotionSquare))
                                 : getString(
                                         // A board without lights: the screen marks the squares.
-                                        board.type() == BoardType.DGT_USB
+                                        board.type().isDgtSerial()
                                                 ? R.string.board_mismatch_on_screen
                                                 : R.string.pegasus_board_mismatch));
         if (!names.isEmpty() && promotionSquare < 0) {
@@ -3696,7 +3748,9 @@ public class MainActivity extends AppCompatActivity
                 .append(' ')
                 .append(board.getConnectionState())
                 .append("\nUSB:\n")
-                .append(AndroidDgtUsbTransport.describeAttachedDevices(this));
+                .append(AndroidDgtUsbTransport.describeAttachedDevices(this))
+                .append("paired Bluetooth devices:\n")
+                .append(AndroidDgtBluetoothTransport.describePairedDevices(this));
         File traffic = newest;
         new Thread(
                         () -> {

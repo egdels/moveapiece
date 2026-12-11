@@ -16,21 +16,33 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * {@link PhysicalBoardBridge} over the {@link DgtGameBridge} (a DGT e-Board on USB). As with the
- * Chessnut, the board knows each piece, so promotion and ambiguity never arise; it has no LEDs and
- * no speaker, so an engine move and the move sounds are the screen's and the device's.
+ * {@link PhysicalBoardBridge} over the {@link DgtGameBridge} (a DGT e-Board on USB or classic
+ * Bluetooth). As with the Chessnut, the board knows each piece, so promotion and ambiguity never
+ * arise; it has no LEDs and no speaker, so an engine move and the move sounds are the screen's and
+ * the device's.
  */
 public final class DgtBoardAdapter implements PhysicalBoardBridge {
 
     private final DgtGameBridge bridge;
+    private final BoardType type;
 
+    /** A board on USB. */
     public DgtBoardAdapter(DgtGameBridge bridge) {
+        this(bridge, BoardType.DGT_USB);
+    }
+
+    /** A board on the given link: {@link BoardType#DGT_USB} or {@link BoardType#DGT_BLUETOOTH}. */
+    public DgtBoardAdapter(DgtGameBridge bridge, BoardType type) {
+        if (!type.isDgtSerial()) {
+            throw new IllegalArgumentException("not a DGT e-Board: " + type);
+        }
         this.bridge = bridge;
+        this.type = type;
     }
 
     @Override
     public BoardType type() {
-        return BoardType.DGT_USB;
+        return type;
     }
 
     @Override

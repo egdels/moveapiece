@@ -117,6 +117,24 @@ public class BoardTypeDetectionTest {
         assertEquals(null, d.next());
     }
 
+    @Test
+    public void aClassicBluetoothBoardLastTime_isNeverTriedForADeviceFoundByTheScan() {
+        BoardTypeDetection d = BoardTypeDetection.start("AA:BB", null, BoardType.DGT_BLUETOOTH);
+        assertEquals(BoardType.PEGASUS, d.current());
+        assertEquals(BoardType.CHESSNUT, d.next());
+        assertEquals(null, d.next());
+    }
+
+    @Test
+    public void theDgtSerialBoards_areUsbAndClassicBluetooth() {
+        assertTrue(BoardType.DGT_USB.isDgtSerial());
+        assertTrue(BoardType.DGT_BLUETOOTH.isDgtSerial());
+        assertTrue(!BoardType.PEGASUS.isDgtSerial());
+        assertTrue(!BoardType.CHESSNUT.isDgtSerial());
+        assertTrue(!BoardType.DGT_BLUETOOTH.isBluetooth());
+        assertEquals(BoardType.DGT_BLUETOOTH, BoardType.fromKey(BoardType.DGT_BLUETOOTH.key()));
+    }
+
     @Test(expected = IllegalArgumentException.class)
     public void start_rejectsMissingAddress() {
         BoardTypeDetection.start(null, "Chessnut Air", BoardType.PEGASUS);
