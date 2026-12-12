@@ -92,20 +92,22 @@ public class DesktopPortTest {
         OpeningLine berlin = OpeningRepository.byId("ruy_lopez:berlin");
         GameSetup setup = GameSetup.training(berlin, Side.WHITE, false).withVariations(true);
 
-        GameSetupDialog.Selection selectedVariation = new GameSetupDialog.Selection(setup, berlin);
+        GameSetupDialog.Selection selectedVariation =
+                new GameSetupDialog.Selection(setup, berlin, null);
         assertSame(opening, setup.opening());
         assertSame(berlin, selectedVariation.lineToDrill());
         assertTrue(selectedVariation.drillsExactLine());
 
-        GameSetupDialog.Selection selectedOpening = new GameSetupDialog.Selection(setup, opening);
+        GameSetupDialog.Selection selectedOpening =
+                new GameSetupDialog.Selection(setup, opening, null);
         assertSame(opening, selectedOpening.lineToDrill());
         assertFalse(selectedOpening.drillsExactLine());
 
-        GameSetupDialog.Selection restoredSetup = new GameSetupDialog.Selection(setup, null);
+        GameSetupDialog.Selection restoredSetup = new GameSetupDialog.Selection(setup, null, null);
         assertSame(opening, restoredSetup.lineToDrill());
         assertFalse(restoredSetup.drillsExactLine());
         assertTrue(
-                new GameSetupDialog.Selection(setup.withVariations(false), opening)
+                new GameSetupDialog.Selection(setup.withVariations(false), opening, null)
                         .drillsExactLine());
     }
 }

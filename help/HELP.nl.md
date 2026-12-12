@@ -13,14 +13,14 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   speelt als een menselijke speler met de gekozen rating, van 800 tot
   2400, fouten inbegrepen. In de desktop-app stel je de sterkte in met de
   schuifregelaar naast het bord, ook tijdens de partij.
-- In de Android-app biedt Nieuwe partij tegen Stockfish of Maia ook een
-  **klok** aan: 5, 10 of 30 minuten, of 15 minuten plus 10 seconden per
-  zet. Je tijd loopt vanaf je eerste zet; hij staat stil zolang een
-  eerdere stelling getoond wordt en zolang de app niet op de voorgrond
-  is. De klok van de tegenstander loopt terwijl hij nadenkt. Wie door
-  zijn tijd heen is, verliest, tenzij de andere kant geen materiaal meer
-  heeft om mat te zetten: dan is het remise. „Zonder klok”, de
-  standaardinstelling, speelt zoals voorheen.
+- Tegen Stockfish of Maia biedt Nieuwe partij ook een **klok** aan: 5,
+  10 of 30 minuten, of 15 minuten plus 10 seconden per zet. Je tijd loopt
+  vanaf je eerste zet zodra je aan zet bent, ook in een eerdere stelling;
+  hij staat stil zolang de app niet op de voorgrond is (in de desktop-app:
+  zolang het venster geminimaliseerd is). De klok van de tegenstander
+  loopt terwijl hij nadenkt. Wie door zijn tijd heen is, verliest, tenzij
+  de andere kant geen materiaal meer heeft om mat te zetten: dan is het
+  remise. „Zonder klok”, de standaardinstelling, speelt zoals voorheen.
 - Om te zetten tik of klik je op een stuk en daarna op het doelveld; in
   de desktop-app kun je het stuk er ook heen slepen. Een
   pion die de laatste rij bereikt, vraagt in welk stuk hij promoveert; in de desktop-app kiest ook een

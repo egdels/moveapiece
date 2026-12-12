@@ -32,6 +32,17 @@ public class GameClockTest {
     }
 
     @Test
+    public void timeControl_choicesStartWithNoClock() {
+        assertEquals(0, TimeControl.choiceIndex(null));
+        assertEquals(0, TimeControl.choiceIndex(new TimeControl(7, 0)));
+        assertEquals(2, TimeControl.choiceIndex(TEN));
+        assertNull(TimeControl.ofChoice(0));
+        assertEquals(TEN, TimeControl.ofChoice(2));
+        assertNull(TimeControl.ofChoice(TimeControl.PRESETS.size() + 1));
+        assertNull(TimeControl.ofChoice(-1));
+    }
+
+    @Test
     public void chessClock_runsForOneSideAndAddsIncrementOnItsMove() {
         ChessClock clock = new ChessClock(WITH_INCREMENT);
         clock.start(Side.WHITE, 0);
@@ -133,6 +144,72 @@ public class GameClockTest {
         clock.update(game, false, 11_000);
         assertNull(clock.running());
         assertEquals(600_000 - 3_000, clock.remaining(Side.WHITE, 60_000));
+    }
+
+    @Test
+    public void gameClock_runsForThePlayerAtAnEarlierPositionToo() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        clock.update(game, true, 0);
+        for (String uci : new String[] {"e2e4", "e7e5", "g1f3", "b8c6"}) {
+            game.applyUciMove(uci);
+            clock.update(game, true, 0);
+        }
+        long before = clock.remaining(Side.WHITE, 0);
+        game.undoLastMove();
+        game.undoLastMove(); // back to White to move after 1. e4 e5, as Undo against an engine
+        clock.update(game, true, 1_000);
+        assertEquals(Side.WHITE, clock.running());
+        clock.update(game, true, 4_000);
+        // It never stopped: White was to move before Undo and after it.
+        assertEquals(before - 4_000, clock.remaining(Side.WHITE, 4_000));
+        // Redoing the player's own move is no move made: no increment for it.
+        game.redoMove();
+        clock.update(game, true, 4_000);
+        assertNull(clock.running()); // the opponent to move at an earlier position
+        game.redoMove();
+        clock.update(game, true, 4_000);
+        assertEquals(before - 4_000, clock.remaining(Side.WHITE, 4_000));
+        assertEquals(Side.WHITE, clock.running());
+    }
+
+    @Test
+    public void gameClock_aMoveAtAnEarlierPositionCountsWithItsIncrement() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        clock.update(game, true, 0);
+        for (String uci : new String[] {"e2e4", "e7e5", "g1f3", "b8c6"}) {
+            game.applyUciMove(uci);
+            clock.update(game, true, 0);
+        }
+        long before = clock.remaining(Side.WHITE, 0);
+        game.undoLastMove();
+        game.undoLastMove();
+        clock.update(game, true, 0);
+        game.applyUciMove("d2d4"); // another move: the line after it is dropped
+        clock.update(game, true, 2_000);
+        assertEquals(before - 2_000 + 10_000, clock.remaining(Side.WHITE, 2_000));
+        assertEquals(Side.BLACK, clock.running());
+    }
+
+    @Test
+    public void gameClock_redoneMoveAtTheEndGetsNoIncrement() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        clock.update(game, true, 0);
+        game.applyUciMove("e2e4");
+        clock.update(game, true, 0);
+        game.applyUciMove("e7e5");
+        clock.update(game, true, 0);
+        game.applyUciMove("g1f3"); // Black to move at the end, the engine thinking
+        clock.update(game, true, 1_000);
+        long white = clock.remaining(Side.WHITE, 1_000);
+        game.undoLastMove();
+        clock.update(game, true, 1_000);
+        game.redoMove();
+        clock.update(game, true, 1_000);
+        assertEquals(white, clock.remaining(Side.WHITE, 1_000));
+        assertEquals(Side.BLACK, clock.running());
     }
 
     @Test

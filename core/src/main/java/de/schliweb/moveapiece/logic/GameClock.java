@@ -9,14 +9,17 @@ import com.github.bhlangonijr.chesslib.Side;
 
 /**
  * The clock of a game against Stockfish or Maia, as in the Mac app. It runs for the side to move
- * once the player has made a first move, and stands while an earlier position is shown, while the
- * app is not in front and once the game is over. The opponent takes the time it takes anyway; the
- * clock is there to put the player's own thinking under time. Who runs out of time has lost, unless
- * the other side cannot mate by any series of moves: then it is a draw (FIDE 6.9).
+ * once the player has made a first move: the player's whenever the player can move, also at an
+ * earlier position of the game (after Undo, or a move clicked in the history) - thinking time is
+ * never free. It stands at an earlier position with the opponent to move, while the app is not in
+ * front and once the game is over. The opponent takes the time it takes anyway; the clock is there
+ * to put the player's own thinking under time. Who runs out of time has lost, unless the other side
+ * cannot mate by any series of moves: then it is a draw (FIDE 6.9).
  *
  * <p>It learns of moves by looking at the game ({@link #update}): one move more than last time, at
- * the end of the game, is a move made, and gets the increment. Anything else (a move taken back, a
- * jump through the moves) only brings it up to date; no time is given back.
+ * the end of a line that changed with it, is a move made, and gets the increment. Anything else (a
+ * move taken back or redone, a jump through the moves) only brings it up to date; no time is given
+ * back, and none is won by going back and forth.
  */
 public final class GameClock {
 
@@ -25,6 +28,9 @@ public final class GameClock {
 
     /** The game's {@link ChessGame#moveCount()} at the last update; -1 before the first. */
     private int seenPly = -1;
+
+    /** The game's whole line ({@link ChessGame#toFullUciMoveList()}) at the last update. */
+    private String seenLine;
 
     /** Whether the flag fell with the other side unable to mate, see {@link #drawnOnTime}. */
     private boolean drawn;
@@ -103,15 +109,21 @@ public final class GameClock {
         }
         int ply = game.moveCount();
         boolean atEnd = !game.canRedo();
-        if (seenPly >= 0 && ply == seenPly + 1 && atEnd) {
+        String line = game.toFullUciMoveList();
+        // A move redone leaves the line as it was: no move made.
+        if (seenPly >= 0 && ply == seenPly + 1 && atEnd && !line.equals(seenLine)) {
             clock.moved(game.sideToMove().flip(), now);
         }
         seenPly = ply;
+        seenLine = line;
         if (clock.flagged() != null) {
             return flagFell(game);
         }
         Side wanted =
-                going && atEnd && !game.isGameOver() && begun(game, player)
+                going
+                                && (atEnd || game.sideToMove() == player)
+                                && !game.isGameOver()
+                                && begun(game, player)
                         ? game.sideToMove()
                         : null;
         if (wanted == null) {

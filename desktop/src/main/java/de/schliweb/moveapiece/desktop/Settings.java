@@ -9,6 +9,7 @@ import de.schliweb.moveapiece.engine.MaiaRatings;
 import de.schliweb.moveapiece.logic.BoardType;
 import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.logic.GameSetup;
+import de.schliweb.moveapiece.logic.TimeControl;
 import de.schliweb.moveapiece.puzzle.PuzzleFlow;
 import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.puzzle.RecentPuzzles;
@@ -41,6 +42,7 @@ final class Settings {
     private static final String KEY_PUZZLE_RATING = "puzzleRating";
     private static final String KEY_RECENT_PUZZLES = "recentPuzzles";
     private static final String KEY_TRAINING_PROGRESS = "trainingProgress";
+    private static final String KEY_TIME_CONTROL = "timeControl";
     private static final int DEFAULT_ENGINE_ELO = 2200;
     private static final boolean DEFAULT_EVALUATION_ENABLED = false;
     private static final int DEFAULT_MAIA_RATING = 1500;
@@ -67,6 +69,22 @@ final class Settings {
 
     static void setMaiaRating(int rating) {
         PREFS.putInt(KEY_MAIA_RATING, rating);
+    }
+
+    /**
+     * The time for a game against Stockfish or Maia, as last chosen in the New Game dialog; null
+     * for no clock, which is also where it starts. The same in the Android app.
+     */
+    static TimeControl getTimeControl() {
+        return TimeControl.fromKey(PREFS.get(KEY_TIME_CONTROL, null));
+    }
+
+    static void setTimeControl(TimeControl control) {
+        if (control == null) {
+            PREFS.remove(KEY_TIME_CONTROL);
+        } else {
+            PREFS.put(KEY_TIME_CONTROL, control.key());
+        }
     }
 
     private static final String KEY_TRAINING_LINE_OPEN = "trainingLineOpen";
@@ -191,7 +209,9 @@ final class Settings {
     /**
      * The game in progress, kept across a restart of the app (see {@code GameController#saveGame}).
      * In training only the training fields are set and {@code snapshot} is null, in a puzzle only
-     * the puzzle fields; otherwise the game is the snapshot and the other fields are unused.
+     * the puzzle fields; otherwise the game is the snapshot and the other fields are unused. {@code
+     * clock} is the game's clock ({@link de.schliweb.moveapiece.logic.GameClock#toKey}), null for a
+     * game without one.
      */
     record SavedGame(
             String mode,
@@ -205,7 +225,8 @@ final class Settings {
             Boolean trainingCounts,
             String puzzleId,
             int puzzlePly,
-            boolean puzzleFailed) {}
+            boolean puzzleFailed,
+            String clock) {}
 
     private static final String NODE_SAVED_GAME = "savedGame";
     private static final String KEY_GAME_MODE = "mode";
@@ -223,6 +244,7 @@ final class Settings {
     private static final String KEY_GAME_PUZZLE_ID = "puzzleId";
     private static final String KEY_GAME_PUZZLE_PLY = "puzzlePly";
     private static final String KEY_GAME_PUZZLE_FAILED = "puzzleFailed";
+    private static final String KEY_GAME_CLOCK = "clock";
 
     /** Null when no game was kept, see {@link #setSavedGame}. */
     static SavedGame getSavedGame() {
@@ -256,7 +278,8 @@ final class Settings {
                         : node.getBoolean(KEY_GAME_TRAINING_COUNTS, false),
                 node.get(KEY_GAME_PUZZLE_ID, null),
                 node.getInt(KEY_GAME_PUZZLE_PLY, 0),
-                node.getBoolean(KEY_GAME_PUZZLE_FAILED, false));
+                node.getBoolean(KEY_GAME_PUZZLE_FAILED, false),
+                node.get(KEY_GAME_CLOCK, null));
     }
 
     /**
@@ -307,6 +330,11 @@ final class Settings {
         }
         node.putInt(KEY_GAME_PUZZLE_PLY, game.puzzlePly());
         node.putBoolean(KEY_GAME_PUZZLE_FAILED, game.puzzleFailed());
+        if (game.clock() == null) {
+            node.remove(KEY_GAME_CLOCK);
+        } else {
+            node.put(KEY_GAME_CLOCK, game.clock());
+        }
     }
 
     /**

@@ -14,14 +14,15 @@ nächste Mal.
   spielt wie ein menschlicher Spieler mit der gewählten Wertung, von 800
   bis 2400, Fehler inklusive. In der Desktop-App stellst du die Stärke
   mit dem Schieberegler neben dem Brett ein, auch während der Partie.
-- In der Android-App bietet Neue Partie gegen Stockfish oder Maia auch
-  eine **Uhr** an: 5, 10 oder 30 Minuten, oder 15 Minuten plus 10
-  Sekunden pro Zug. Deine Zeit läuft ab deinem ersten Zug; sie steht,
-  solange eine frühere Stellung gezeigt wird und solange die App nicht
-  im Vordergrund ist. Die Uhr des Gegners läuft, während er rechnet. Wem
-  die Zeit ausgeht, der verliert, außer der Gegenseite fehlt das
-  Material zum Mattsetzen: dann ist es remis. „Ohne Uhr“, die
-  Voreinstellung, spielt wie bisher.
+- Gegen Stockfish oder Maia bietet Neue Partie auch eine **Uhr** an: 5,
+  10 oder 30 Minuten, oder 15 Minuten plus 10 Sekunden pro Zug. Deine
+  Zeit läuft ab deinem ersten Zug, wann immer du am Zug bist, auch in
+  einer früheren Stellung; sie steht, solange die App nicht im
+  Vordergrund ist (in der Desktop-App: solange ihr Fenster minimiert
+  ist). Die Uhr des Gegners läuft, während er rechnet. Wem die Zeit
+  ausgeht, der verliert, außer der Gegenseite fehlt das Material zum
+  Mattsetzen: dann ist es remis. „Ohne Uhr“, die Voreinstellung, spielt
+  wie bisher.
 - Zum Ziehen tippst oder klickst du eine Figur an und dann ihr Zielfeld;
   in der Desktop-App kannst du die Figur auch dorthin ziehen.
   Erreicht ein Bauer die letzte Reihe, fragt die App, welche Figur er wird; in der Desktop-App wählt auch

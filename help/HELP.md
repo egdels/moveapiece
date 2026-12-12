@@ -12,13 +12,13 @@ the New Game dialog, and the app remembers it for next time.
   plays like a human player of the chosen rating, from 800 to 2400,
   mistakes included. In the desktop app the strength is set with the
   slider next to the board, also during a game.
-- In the Android app, New Game also offers a **clock** against Stockfish
-  or Maia: 5, 10 or 30 minutes, or 15 minutes plus 10 seconds a move.
-  Your time runs from your first move; it stands while an earlier
-  position is shown and while the app is not in front. The opponent's
-  clock runs while it thinks. Who runs out of time loses, unless the
-  other side has nothing left to mate with: then it is a draw. "No
-  clock", the default, plays as before.
+- New Game also offers a **clock** against Stockfish or Maia: 5, 10 or
+  30 minutes, or 15 minutes plus 10 seconds a move. Your time runs from
+  your first move whenever it is your turn, also at an earlier position;
+  it stands while the app is not in front (in the desktop app: while its
+  window is minimized). The opponent's clock runs while it thinks. Who
+  runs out of time loses, unless the other side has nothing left to mate
+  with: then it is a draw. "No clock", the default, plays as before.
 - To move, tap or click a piece and then its target square; in the
   desktop app you can also drag the piece there. A pawn that
   reaches the last rank asks which piece it becomes; in the desktop app a

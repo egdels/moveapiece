@@ -27,6 +27,19 @@ public record TimeControl(int minutes, int increment) {
                     new TimeControl(15, 10),
                     new TimeControl(30, 0));
 
+    /**
+     * Where {@code control} stands in a list of the choices that starts with "No clock": 0 for none
+     * (null) or one that is not a preset, otherwise 1 + its place in {@link #PRESETS}.
+     */
+    public static int choiceIndex(TimeControl control) {
+        return control == null ? 0 : PRESETS.indexOf(control) + 1;
+    }
+
+    /** The time control at {@code index} of such a list; null for "No clock" or out of range. */
+    public static TimeControl ofChoice(int index) {
+        return index >= 1 && index <= PRESETS.size() ? PRESETS.get(index - 1) : null;
+    }
+
     /** The form it is kept in: "15+10". */
     public String key() {
         return minutes + "+" + increment;

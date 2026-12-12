@@ -14,10 +14,11 @@ successiva.
   come un giocatore umano con il punteggio scelto, da 800 a 2400, errori
   compresi. Nell’applicazione desktop la forza si imposta con il cursore
   accanto alla scacchiera, anche durante la partita.
-- Nell'app Android, Nuova partita offre anche un **orologio** contro
-  Stockfish o Maia: 5, 10 o 30 minuti, oppure 15 minuti più 10 secondi a
-  mossa. Il tuo tempo scorre dalla tua prima mossa; si ferma mentre è
-  mostrata una posizione precedente e mentre l'app non è in primo piano.
+- Nuova partita offre anche un **orologio** contro Stockfish o Maia: 5,
+  10 o 30 minuti, oppure 15 minuti più 10 secondi a mossa. Il tuo tempo
+  scorre dalla tua prima mossa ogni volta che tocca a te, anche in una
+  posizione precedente; si ferma mentre l'app non è in primo piano
+  (nell'app desktop: mentre la sua finestra è ridotta a icona).
   L'orologio dell'avversario scorre mentre pensa. Chi finisce il tempo
   perde, a meno che l'altra parte non abbia più materiale per dare
   matto: allora è patta. «Senza orologio», l'impostazione predefinita,

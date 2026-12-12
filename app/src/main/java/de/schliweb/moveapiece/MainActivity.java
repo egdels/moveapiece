@@ -2291,7 +2291,7 @@ public class MainActivity extends AppCompatActivity
                 new ArrayAdapter<>(this, R.layout.spinner_item_wrapping, clockNames);
         clockAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         dialogBinding.clockSpinner.setAdapter(clockAdapter);
-        dialogBinding.clockSpinner.setSelection(TimeControl.PRESETS.indexOf(prefillClock) + 1);
+        dialogBinding.clockSpinner.setSelection(TimeControl.choiceIndex(prefillClock));
 
         // Pre-fill with what was last started; nothing runs until the user confirms.
         dialogBinding.opponentGroup.check(radioIdFor(dialogBinding, prefill.opponent()));
@@ -2725,10 +2725,7 @@ public class MainActivity extends AppCompatActivity
 
     /** The time chosen in the New Game dialog's clock list; null for "No clock". */
     private static TimeControl chosenClock(DialogNewGameBinding dialogBinding) {
-        int index = dialogBinding.clockSpinner.getSelectedItemPosition() - 1;
-        return index >= 0 && index < TimeControl.PRESETS.size()
-                ? TimeControl.PRESETS.get(index)
-                : null;
+        return TimeControl.ofChoice(dialogBinding.clockSpinner.getSelectedItemPosition());
     }
 
     /** "10 min", "15 min + 10 s". */
