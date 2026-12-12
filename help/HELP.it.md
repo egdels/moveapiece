@@ -202,7 +202,7 @@ successiva.
 ## Scacchiere elettroniche
 
 MoveAPiece funziona con la DGT Pegasus e le Chessnut Air, Air+, Pro e Go
-tramite Bluetooth.
+tramite Bluetooth, e con le classiche DGT e-Board tramite USB o Bluetooth.
 
 - Accendi la scacchiera e premi il pulsante della scacchiera (accanto a
   Suggerimento). Scegli la tua scacchiera dall’elenco; l’app ne riconosce
@@ -227,6 +227,17 @@ tramite Bluetooth.
   disposta sulla scacchiera può essere ripresa: tocca o fai clic sulla
   nota che compare. Il pulsante NEW GAME della scacchiera avvia una nuova
   partita; durante una partita, premilo due volte.
+- **DGT e-Board** (USB o Bluetooth): la scacchiera riconosce ogni pezzo;
+  una posizione disposta su di essa può essere ripresa come su una
+  Chessnut. Non ha LED: la risposta dell’avversario e le case da sistemare
+  compaiono solo sullo schermo. Su Android, collega una scacchiera USB
+  (con un adattatore OTG) e consenti a MoveAPiece di usarla; il pulsante
+  della scacchiera si collega poi direttamente. Una scacchiera Bluetooth
+  si associa una volta nelle impostazioni Bluetooth di Android e poi
+  compare in cima all’elenco. Sul computer, entrambi i tipi compaiono in
+  cima all’elenco. Su Linux, il tuo utente deve far parte del gruppo
+  `dialout`, e una scacchiera Bluetooth ha bisogno di un collegamento
+  `rfcomm`.
 - Premi di nuovo il pulsante della scacchiera per disconnetterla.
 
 ## Buono a sapersi

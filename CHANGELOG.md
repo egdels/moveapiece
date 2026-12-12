@@ -10,6 +10,22 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+### Added
+
+- DGT e-Boards, in both apps: the classic DGT boards connect over USB or,
+  once paired, over classic Bluetooth. The board recognizes every piece, so
+  a position set up on it can be taken over; it has no lights, so the
+  opponent's reply and the squares to put right are shown on the screen.
+  On Android, plug the board in (with an OTG adapter) and allow the app to
+  use it; boards with an FTDI, CH340/CH341 or CP210x chip and standard USB
+  serial devices are recognized. On the desktop, such boards appear at the
+  top of the connect list.
+
+### Changed
+
+- Desktop, macOS: the app asks for the Bluetooth permission only when you
+  look for a board, no longer at start.
+
 ## [1.12.0] - 2026-12-09
 
 ### Added

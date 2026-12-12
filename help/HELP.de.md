@@ -204,7 +204,8 @@ nächste Mal.
 ## Elektronische Bretter
 
 MoveAPiece funktioniert mit dem DGT Pegasus und dem Chessnut Air, Air+,
-Pro und Go über Bluetooth.
+Pro und Go über Bluetooth sowie mit den klassischen DGT e-Boards über USB
+oder Bluetooth.
 
 - Schalte das Brett ein und drücke den Brett-Knopf (neben Tipp). Wähle
   dein Brett aus der Liste; den Typ erkennt die App selbst. Unter Android
@@ -229,6 +230,16 @@ Pro und Go über Bluetooth.
   aufgebaute Stellung lässt sich übernehmen: Tippe oder klicke auf den
   Hinweis, der dann erscheint. Der NEW-GAME-Knopf am Brett startet eine
   neue Partie; während einer Partie drückst du ihn zweimal.
+- **DGT e-Board** (USB oder Bluetooth): Das Brett erkennt jede Figur; eine
+  darauf aufgebaute Stellung lässt sich wie beim Chessnut übernehmen. Es
+  hat keine LEDs: Die Antwort des Gegners und die zu korrigierenden Felder
+  zeigt nur der Bildschirm. Unter Android steckst du ein USB-Brett an (mit
+  OTG-Adapter) und erlaubst MoveAPiece den Zugriff; der Brett-Knopf
+  verbindet dann direkt. Ein Bluetooth-Brett koppelst du einmal in den
+  Bluetooth-Einstellungen von Android; danach steht es oben in der Liste.
+  Am Computer stehen beide Arten oben in der Liste. Unter Linux muss dein
+  Benutzer in der Gruppe `dialout` sein, und ein Bluetooth-Brett braucht
+  eine `rfcomm`-Bindung.
 - Ein erneuter Druck auf den Brett-Knopf trennt die Verbindung.
 
 ## Gut zu wissen

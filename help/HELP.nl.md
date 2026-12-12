@@ -198,7 +198,7 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 ## Elektronische borden
 
 MoveAPiece werkt met het DGT Pegasus en de Chessnut Air, Air+, Pro en Go
-via Bluetooth.
+via Bluetooth, en met de klassieke DGT e-Boards via USB of Bluetooth.
 
 - Zet het bord aan en druk op de bordknop (naast Hint). Kies je bord uit
   de lijst; de app herkent het type zelf. Sta op Android
@@ -222,6 +222,17 @@ via Bluetooth.
   is opgezet kan worden overgenomen: tik of klik op de melding die
   verschijnt. De NEW GAME-knop op het bord start een nieuwe partij; tijdens
   een partij druk je er twee keer op.
+- **DGT e-Board** (USB of Bluetooth): het bord herkent elk stuk; een
+  stelling die erop is opgezet kan worden overgenomen zoals bij een
+  Chessnut. Het heeft geen leds: het antwoord van de tegenstander en de
+  velden die moeten worden rechtgezet staan alleen op het scherm. Sluit op
+  Android een USB-bord aan (met een OTG-adapter) en sta MoveAPiece toe het
+  te gebruiken; de bordknop maakt dan direct verbinding. Een
+  Bluetooth-bord koppel je één keer in de Bluetooth-instellingen van
+  Android; daarna staat het bovenaan de lijst. Op de computer staan beide
+  soorten bovenaan de lijst. Op Linux moet je gebruiker in de groep
+  `dialout` zitten, en een Bluetooth-bord heeft een `rfcomm`-koppeling
+  nodig.
 - Druk nogmaals op de bordknop om de verbinding te verbreken.
 
 ## Goed om te weten

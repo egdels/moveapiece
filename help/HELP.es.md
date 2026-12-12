@@ -202,7 +202,7 @@ la próxima vez.
 ## Tableros electrónicos
 
 MoveAPiece funciona con el DGT Pegasus y los Chessnut Air, Air+, Pro y Go
-por Bluetooth.
+por Bluetooth, y con los DGT e-Board clásicos por USB o Bluetooth.
 
 - Enciende el tablero y pulsa el botón del tablero (junto a Pista). Elige
   tu tablero de la lista; la aplicación reconoce el tipo por sí sola. En
@@ -227,6 +227,16 @@ por Bluetooth.
   el tablero se puede adoptar: toca o haz clic en la nota que aparece. El
   botón NEW GAME del tablero empieza una partida nueva; durante una
   partida, púlsalo dos veces.
+- **DGT e-Board** (USB o Bluetooth): el tablero reconoce cada pieza; una
+  posición colocada en él se puede adoptar como en un Chessnut. No tiene
+  LED: la respuesta del rival y las casillas que hay que corregir solo se
+  muestran en la pantalla. En Android, conecta un tablero USB (con un
+  adaptador OTG) y permite que MoveAPiece lo use; el botón del tablero se
+  conecta entonces directamente. Un tablero Bluetooth se empareja una vez
+  en los ajustes de Bluetooth de Android y después aparece arriba en la
+  lista. En el ordenador, ambos tipos aparecen arriba en la lista. En
+  Linux, tu usuario debe estar en el grupo `dialout`, y un tablero
+  Bluetooth necesita un enlace `rfcomm`.
 - Pulsa de nuevo el botón del tablero para desconectarlo.
 
 ## Conviene saber

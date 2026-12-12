@@ -212,7 +212,8 @@ souvient pour la prochaine fois.
 ## Échiquiers électroniques
 
 MoveAPiece fonctionne avec le DGT Pegasus et les Chessnut Air, Air+, Pro
-et Go via Bluetooth.
+et Go via Bluetooth, ainsi qu’avec les DGT e-Board classiques via USB ou
+Bluetooth.
 
 - Allumez l’échiquier et appuyez sur le bouton de l’échiquier (à côté
   d’Indice). Choisissez votre échiquier dans la liste ; l’application en
@@ -240,6 +241,17 @@ et Go via Bluetooth.
   place sur l’échiquier peut être reprise : touchez ou cliquez la note
   qui apparaît. Le bouton NEW GAME de l’échiquier lance une nouvelle
   partie ; pendant une partie, appuyez deux fois.
+- **DGT e-Board** (USB ou Bluetooth) : l’échiquier reconnaît chaque pièce
+  ; une position mise en place dessus peut être reprise comme sur un
+  Chessnut. Il n’a pas de LED : la réponse de l’adversaire et les cases à
+  corriger s’affichent seulement à l’écran. Sous Android, branchez un
+  échiquier USB (avec un adaptateur OTG) et autorisez MoveAPiece à
+  l’utiliser ; le bouton de l’échiquier s’y connecte alors directement. Un
+  échiquier Bluetooth s’appaire une fois dans les réglages Bluetooth
+  d’Android et apparaît ensuite en haut de la liste. Sur ordinateur, les
+  deux types apparaissent en haut de la liste. Sous Linux, votre
+  utilisateur doit faire partie du groupe `dialout`, et un échiquier
+  Bluetooth a besoin d’une liaison `rfcomm`.
 - Appuyez à nouveau sur le bouton de l’échiquier pour le déconnecter.
 
 ## Bon à savoir
