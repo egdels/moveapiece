@@ -1,0 +1,15 @@
+name: Use a mirror of Maven Central
+description: >-
+  Lets Gradle ask Google's mirror of Maven Central first. Maven Central turns away CI runners now
+  and then (they share their addresses with everybody else's jobs), and Gradle then says, wrongly,
+  "Plugin ... was not found" - for Spotless, the first thing the build needs from there. What the
+  mirror does not have still comes from Maven Central. Only in CI: the project itself names the
+  original repositories, as F-Droid expects.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        mkdir -p ~/.gradle/init.d
+        cp "$GITHUB_ACTION_PATH/mirror.gradle" ~/.gradle/init.d/

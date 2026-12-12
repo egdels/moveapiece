@@ -33,6 +33,8 @@ runs:
         java-version: ${{ inputs.java-version }}
         cache: ${{ inputs.cache }}
 
+    - uses: ./.github/actions/maven-central-mirror
+
     # packages: platform-tools only - the action's default ("tools
     # platform-tools") requests the legacy 'tools' package, which
     # Google removed from the SDK repository; the platform/build-tools/

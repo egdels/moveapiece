@@ -1,0 +1,10 @@
+// See action.yml. Added before the settings script runs, so it comes before its repositories.
+beforeSettings { settings ->
+    [settings.pluginManagement.repositories,
+     settings.dependencyResolutionManagement.repositories].each { repositories ->
+        repositories.maven {
+            name = 'MavenCentralMirror'
+            url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+        }
+    }
+}

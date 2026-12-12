@@ -1,6 +1,5 @@
-// No gradlePluginPortal(): on some CI runners it did not find plugins that are there, for minutes,
-// and failed the job. What the builds need is on Google's repository and Maven Central. A plugin that
-// is only on the portal must not come back in.
+// No gradlePluginPortal(): what the builds need is on Google's repository and Maven Central, and every
+// further repository is one more that can fail a build.
 pluginManagement {
     repositories {
         google()
