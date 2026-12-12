@@ -273,6 +273,23 @@ final class GameController
     /** How often a running clock is kept, in case the app is ended without a goodbye. */
     private static final long CLOCK_SAVE_MS = 2_000;
 
+    /** When the clock was last looked at ({@link #updateClock}), in milliseconds. */
+    private long clockSeenAt;
+
+    /** A running clock not looked at for longer than this: the computer slept. */
+    private static final long CLOCK_SLEEP_MS = 10_000;
+
+    /**
+     * Figures of equal width keep the time from jittering. Chosen here: a JavaFX style sheet takes
+     * only the first family of a list, whether it is installed or not.
+     */
+    private static final String CLOCK_FONT =
+            List.of("Menlo", "Consolas", "DejaVu Sans Mono", "Liberation Mono").stream()
+                    .filter(javafx.scene.text.Font.getFamilies()::contains)
+                    .findFirst()
+                    .map(family -> "-fx-font-family: \"" + family + "\";")
+                    .orElse("");
+
     /** Below this a running clock turns red. */
     private static final long CLOCK_LOW_MS = 20_000;
 
@@ -645,7 +662,7 @@ final class GameController
                             null,
                             0,
                             false,
-                            null));
+                            clockKey()));
             return;
         }
         if (mode == Mode.PUZZLE) {
@@ -1077,6 +1094,7 @@ final class GameController
         clockBox.managedProperty().bind(clockBox.visibleProperty());
         for (Label face : List.of(clockPlayer, clockOpponent)) {
             face.getStyleClass().add("clock-face");
+            face.setStyle(CLOCK_FONT);
         }
         clockTicker.setCycleCount(javafx.animation.Animation.INDEFINITE);
         // The clock stands while the window is minimized, as on Android while the app is away.
@@ -1138,6 +1156,7 @@ final class GameController
             onPuzzleMoveChosen(from, to);
             return;
         }
+        checkClock();
         if (searchFlow.isPostGameAnalysisRunning() || lostOnTime()) {
             // The board may not have heard yet that the analysis, or the end, locks it.
             refresh();
@@ -1146,7 +1165,8 @@ final class GameController
         Piece promotion = null;
         if (game.isPromotion(from, to)) {
             promotion = askPromotionPiece(game.sideToMove());
-            if (promotion == null) {
+            checkClock(); // it ran on while the dialog was open
+            if (promotion == null || lostOnTime()) {
                 refresh();
                 return;
             }
@@ -1526,8 +1546,10 @@ final class GameController
             syncPegasusPosition();
             return;
         }
+        checkClock();
         if (lostOnTime()) {
             syncPegasusPosition(); // too late: the time ran out
+            refresh();
             return;
         }
         if (isPairedEngineMode() && game.sideToMove() != humanSide && game.canRedo()) {
@@ -1590,6 +1612,7 @@ final class GameController
      * reports the board restored.
      */
     private void applyEngineReply(String uci) {
+        checkClock();
         if (lostOnTime()) {
             refresh(); // too late: a side ran out of time meanwhile
             return;
@@ -2700,15 +2723,32 @@ final class GameController
 
     /**
      * Brings the clock up to the game: its time runs while a game against Stockfish or Maia is
-     * played on in a window that is not minimized, not while it is analysed. Returns true when a
-     * side ran out of time just now.
+     * played on in a window that is not minimized, not while it is analysed or while the engine's
+     * move waits for the physical board to be put right. The time the computer slept does not count
+     * either: a running clock is looked at four times a second, so a long gap is no thinking.
+     * Returns true when a side ran out of time just now.
      */
     private boolean updateClock() {
         if (gameClock == null || !isPairedEngineMode()) {
             return false;
         }
-        boolean going = !stage.isIconified() && !searchFlow.isPostGameAnalysisRunning();
-        return gameClock.update(game, going, System.nanoTime() / 1_000_000);
+        long now = System.nanoTime() / 1_000_000;
+        if (gameClock.running() != null && now - clockSeenAt > CLOCK_SLEEP_MS) {
+            gameClock.pause(clockSeenAt);
+        }
+        clockSeenAt = now;
+        boolean going =
+                !stage.isIconified()
+                        && !searchFlow.isPostGameAnalysisRunning()
+                        && heldEngineMoveUci == null;
+        return gameClock.update(game, going, now);
+    }
+
+    /** {@link #updateClock}, with {@link #timeUp} if a side ran out of time just now. */
+    private void checkClock() {
+        if (updateClock()) {
+            timeUp();
+        }
     }
 
     /** A side ran out of time: the game is over, the opponent need not finish its thought. */
@@ -2946,8 +2986,14 @@ final class GameController
      */
     private String gameOverAlertShownFor;
 
-    /** The game up to the position on the board, as far as the game-over dialog is concerned. */
+    /**
+     * The game up to the position on the board, as far as the game-over dialog is concerned. A loss
+     * on time ends the game whatever position is shown, so there it is the whole line.
+     */
     private String gameOverKey() {
+        if (lostOnTime()) {
+            return game.startFen() + '|' + game.toFullUciMoveList() + "|time";
+        }
         return game.startFen() + '|' + game.toUciMoveList();
     }
 
@@ -3936,6 +3982,10 @@ final class GameController
      * {@link MistakePractice}); afterwards {@link #returnToGame} puts the game back as it was.
      */
     private void startMistakePractice(List<MistakePractice.Mistake> mistakes) {
+        checkClock();
+        if (gameClock != null) {
+            gameClock.pause(System.nanoTime() / 1_000_000); // practice takes no time of the game
+        }
         notesBeforePractice = moveNotes.copy();
         puzzleSession.startPractice(
                 new PuzzleSession.Practice<>(

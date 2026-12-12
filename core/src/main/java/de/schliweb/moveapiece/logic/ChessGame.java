@@ -1068,6 +1068,20 @@ public class ChessGame {
         return snapshot.ply() >= 0 && jumpToPly(snapshot.ply()) == snapshot.ply();
     }
 
+    /**
+     * The game at the end of its known line: this game if no move was taken back, otherwise a copy
+     * with the moves still to be redone played.
+     */
+    ChessGame lineEnd() {
+        if (!canRedo()) {
+            return this;
+        }
+        ChessGame end = new ChessGame();
+        Snapshot line =
+                new Snapshot(startFen, isChess960(), toFullUciMoveList(), totalPlyCount(), pgnTags);
+        return end.restore(line) ? end : this;
+    }
+
     public int moveCount() {
         return moveHistory.size();
     }

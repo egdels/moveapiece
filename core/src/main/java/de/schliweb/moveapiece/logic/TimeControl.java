@@ -45,6 +45,9 @@ public record TimeControl(int minutes, int increment) {
         return minutes + "+" + increment;
     }
 
+    /** More minutes or seconds a move than this are no time control the app ever wrote. */
+    private static final int MAX_KEPT = 600;
+
     /** The time control kept as {@link #key()}; null for none or anything unreadable. */
     public static TimeControl fromKey(String key) {
         if (key == null) {
@@ -57,7 +60,9 @@ public record TimeControl(int minutes, int increment) {
         try {
             int minutes = Integer.parseInt(parts[0]);
             int increment = Integer.parseInt(parts[1]);
-            return minutes > 0 && increment >= 0 ? new TimeControl(minutes, increment) : null;
+            boolean plausible =
+                    minutes > 0 && minutes <= MAX_KEPT && increment >= 0 && increment <= MAX_KEPT;
+            return plausible ? new TimeControl(minutes, increment) : null;
         } catch (NumberFormatException e) {
             return null;
         }

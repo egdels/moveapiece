@@ -302,4 +302,80 @@ public class GameClockTest {
         assertTrue(pgn.contains("[Result \"*\"]"));
         assertFalse(pgn.contains("Termination"));
     }
+
+    @Test
+    public void gameClock_standsAtAnEarlierPositionOfAFinishedGame() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(TEN, Side.WHITE);
+        clock.update(game, true, 0);
+        for (String uci : "e2e4 e7e5 d1h5 b8c6 f1c4 g8f6 h5f7".split(" ")) {
+            assertTrue(game.applyUciMove(uci));
+            clock.update(game, true, 1_000);
+        }
+        assertTrue(game.isCheckmate());
+        game.jumpToPly(4); // White to move, before the mate
+        clock.update(game, true, 1_000);
+        assertNull(clock.running());
+        assertFalse(clock.update(game, true, 5_000_000));
+        // Another move leaves the finished line: the game goes on, and so does the clock.
+        assertTrue(game.applyUciMove("g1f3"));
+        clock.update(game, true, 5_000_000);
+        assertEquals(Side.BLACK, clock.running());
+    }
+
+    @Test
+    public void drawnOnTime_judgesTheEndOfTheLineNotTheEarlierPositionShown() {
+        // Black's last pawn is taken: at the end a bare king, two moves earlier not.
+        ChessGame game = new ChessGame();
+        game.loadFen("4k3/8/8/8/8/3p4/4P3/4K3 w - - 0 1");
+        GameClock clock = new GameClock(new TimeControl(5, 0), Side.WHITE);
+        clock.update(game, true, 0);
+        for (String uci : "e2d3 e8e7".split(" ")) {
+            assertTrue(game.applyUciMove(uci));
+            clock.update(game, true, 0);
+        }
+        game.jumpToPly(0);
+        clock.update(game, true, 0);
+        assertEquals(Side.WHITE, clock.running());
+        assertTrue(clock.update(game, true, 300_000));
+        assertEquals("1/2-1/2", clock.forfeitResult());
+        assertTrue(game.canRedo()); // looking back cost the game nothing
+    }
+
+    @Test
+    public void gameClock_opponentsMoveWhileStandingKeepsItsIncrement() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        clock.update(game, true, 0);
+        game.applyUciMove("e2e4");
+        clock.update(game, true, 0);
+        clock.update(game, false, 3_000); // the app goes to the background
+        game.applyUciMove("e7e5");
+        clock.update(game, false, 60_000);
+        assertNull(clock.running());
+        assertEquals(900_000 - 3_000 + 10_000, clock.remaining(Side.BLACK, 60_000));
+        assertEquals(900_000, clock.remaining(Side.WHITE, 60_000));
+    }
+
+    @Test
+    public void gameClock_timeSinceAPauseInThePastDoesNotCount() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(TEN, Side.BLACK);
+        clock.update(game, true, 0);
+        game.applyUciMove("e2e4");
+        game.applyUciMove("e7e5");
+        clock.update(game, true, 0);
+        clock.update(game, true, 2_000);
+        clock.pause(2_000);
+        assertFalse(clock.update(game, true, 3_600_000));
+        assertEquals(598_000, clock.remaining(Side.WHITE, 3_600_000));
+        assertEquals(Side.WHITE, clock.running());
+    }
+
+    @Test
+    public void keysBeyondReasonAreNotRead() {
+        assertNull(TimeControl.fromKey("40000000+0"));
+        assertNull(TimeControl.fromKey("5+40000000"));
+        assertNull(ChessClock.fromKey("5+0;" + Long.MAX_VALUE + ";1;"));
+    }
 }

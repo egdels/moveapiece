@@ -319,7 +319,7 @@
     <string name="clock_side_white">Bianco</string>
     <string name="clock_side_black">Nero</string>
     <string name="clock_running_format">%1$s, in corso</string>
-    <string name="status_lost_on_time">Hai perso per il tempo</string>
-    <string name="status_opponent_lost_on_time">%1$s ha perso per il tempo</string>
+    <string name="status_lost_on_time">Hai perso per tempo</string>
+    <string name="status_opponent_lost_on_time">%1$s ha perso per tempo</string>
     <string name="status_time_draw">Il tempo è scaduto – patta</string>
 </resources>

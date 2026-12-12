@@ -12,7 +12,8 @@ import com.github.bhlangonijr.chesslib.Side;
  * once the player has made a first move: the player's whenever the player can move, also at an
  * earlier position of the game (after Undo, or a move clicked in the history) - thinking time is
  * never free. It stands at an earlier position with the opponent to move, while the app is not in
- * front and once the game is over. The opponent takes the time it takes anyway; the clock is there
+ * front and once the game is over - also when an earlier position of a finished game is looked at,
+ * until a new move leaves its line. The opponent takes the time it takes anyway; the clock is there
  * to put the player's own thinking under time. Who runs out of time has lost, unless the other side
  * cannot mate by any series of moves: then it is a draw (FIDE 6.9).
  *
@@ -31,6 +32,11 @@ public final class GameClock {
 
     /** The game's whole line ({@link ChessGame#toFullUciMoveList()}) at the last update. */
     private String seenLine;
+
+    /** The line {@link #lineOver} was worked out for; null before the first. */
+    private String judgedLine;
+
+    private boolean lineOver;
 
     /** Whether the flag fell with the other side unable to mate, see {@link #drawnOnTime}. */
     private boolean drawn;
@@ -122,7 +128,7 @@ public final class GameClock {
         Side wanted =
                 going
                                 && (atEnd || game.sideToMove() == player)
-                                && !game.isGameOver()
+                                && !isOver(game, atEnd, line)
                                 && begun(game, player)
                         ? game.sideToMove()
                         : null;
@@ -136,9 +142,32 @@ public final class GameClock {
         return clock.flagged() != null && flagFell(game);
     }
 
-    /** Notes, at the end of {@code game} where the flag fell, whether that is a draw. */
+    /** Whether the game on the board has ended, at the end of its line if not where it stands. */
+    private boolean isOver(ChessGame game, boolean atEnd, String line) {
+        if (atEnd) {
+            return game.isGameOver();
+        }
+        if (!line.equals(judgedLine)) {
+            judgedLine = line;
+            lineOver = game.lineEnd().isGameOver();
+        }
+        return lineOver;
+    }
+
+    /**
+     * Stops the clock as of {@code at}, the last time it was looked at: the time since then does
+     * not count, such as the computer's sleep. {@link #update} lets it go on.
+     */
+    public void pause(long at) {
+        clock.pause(at);
+    }
+
+    /**
+     * Notes whether the flag fall is a draw. The material at the end of the game's line counts, not
+     * that of an earlier position just looked at: that line is the game, also in its PGN.
+     */
     private boolean flagFell(ChessGame game) {
-        drawn = game.cannotMate(clock.flagged().flip());
+        drawn = game.lineEnd().cannotMate(clock.flagged().flip());
         return true;
     }
 

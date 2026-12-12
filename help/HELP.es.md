@@ -14,7 +14,7 @@ la próxima vez.
   como un jugador humano de la puntuación elegida, de 800 a 2400, errores
   incluidos. En la aplicación de escritorio la fuerza se ajusta con el
   control deslizante junto al tablero, también durante la partida.
-- Nueva partida también ofrece un **reloj** contra Stockfish o Maia: 5,
+- Partida nueva también ofrece un **reloj** contra Stockfish o Maia: 5,
   10 o 30 minutos, o 15 minutos más 10 segundos por jugada. Tu tiempo
   corre desde tu primera jugada siempre que te toca, también en una
   posición anterior; se detiene mientras la app no está en primer plano

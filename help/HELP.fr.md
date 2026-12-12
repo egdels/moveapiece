@@ -16,12 +16,12 @@ souvient pour la prochaine fois.
   curseur à côté de l’échiquier, aussi en cours de partie.
 - Nouvelle partie propose aussi une **pendule** contre Stockfish ou
   Maia : 5, 10 ou 30 minutes, ou 15 minutes plus 10 secondes par coup.
-  Votre temps court à partir de votre premier coup chaque fois que c'est
-  à vous de jouer, aussi dans une position antérieure ; il s'arrête tant
-  que l'app n'est pas au premier plan (dans l'application de bureau :
-  tant que sa fenêtre est réduite). La pendule de l'adversaire court
-  pendant qu'il réfléchit. Qui n'a plus de temps perd, sauf si l'autre
-  camp n'a plus de quoi mater : c'est alors nulle. « Sans pendule », le
+  Votre temps court à partir de votre premier coup chaque fois que c’est
+  à vous de jouer, aussi dans une position antérieure ; il s’arrête tant
+  que l’app n’est pas au premier plan (dans l’application de bureau :
+  tant que sa fenêtre est réduite). La pendule de l’adversaire court
+  pendant qu’il réfléchit. Qui n’a plus de temps perd, sauf si l’autre
+  camp n’a plus de quoi mater : c’est alors nulle. « Sans pendule », le
   réglage par défaut, joue comme avant.
 - Pour jouer, touchez ou cliquez une pièce, puis sa case d’arrivée ;
   dans l’application de bureau, vous pouvez aussi l’y faire glisser. Un

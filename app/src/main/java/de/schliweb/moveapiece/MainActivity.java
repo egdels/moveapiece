@@ -198,6 +198,9 @@ public class MainActivity extends AppCompatActivity
      */
     private GameClock gameClock;
 
+    /** The analysis report last shown: the clock stands while it is open. */
+    private Dialog reportDialog;
+
     /** Between onStart and onStop: the clock stands while the app is not in front. */
     private boolean inFront;
 
@@ -729,9 +732,13 @@ public class MainActivity extends AppCompatActivity
         super.onStart();
         inFront = true;
         if (binding != null) {
-            // The clock goes on where it stood.
-            updateClock();
-            showClock();
+            // The clock goes on where it stood. The end shows if the time ran out on the way out.
+            checkClock();
+            if (lostOnTime()) {
+                refreshBoard();
+            } else {
+                showClock();
+            }
         }
     }
 
@@ -741,7 +748,7 @@ public class MainActivity extends AppCompatActivity
         inFront = false;
         clockHandler.removeCallbacks(clockTick);
         if (binding != null) {
-            updateClock(); // stands while the app is not in front
+            checkClock(); // stands while the app is not in front
             saveGame();
         }
     }
@@ -1615,6 +1622,7 @@ public class MainActivity extends AppCompatActivity
      * promotion choice there comes from a dialog, not a UCI move string.
      */
     private void applyConfirmedMove(String uci, boolean isEngineMove) {
+        checkClock();
         if (lostOnTime()) {
             // Too late: the time ran out. A move made on the board is put back.
             if (!isEngineMove) {
@@ -1804,7 +1812,8 @@ public class MainActivity extends AppCompatActivity
      * reports the board restored.
      */
     private void applyEngineReply(String uci) {
-        if (pegasusBlocksAutoMoves()) {
+        checkClock();
+        if (!lostOnTime() && pegasusBlocksAutoMoves()) {
             Log.i(TAG, "holding engine move " + uci + ": physical board not in sync");
             heldEngineMoveUci = uci;
             refreshBoard();
@@ -2755,15 +2764,27 @@ public class MainActivity extends AppCompatActivity
 
     /**
      * Brings the clock up to the game: its time runs for the side to move while a game against
-     * Stockfish or Maia is played on in front, not while it is analysed. Returns true when a side
-     * ran out of time just now.
+     * Stockfish or Maia is played on in front, not while it is analysed, the analysis report is
+     * open or the engine's move waits for the physical board to be put right. Returns true when a
+     * side ran out of time just now.
      */
     private boolean updateClock() {
         if (gameClock == null || !isPairedEngineMode()) {
             return false;
         }
-        boolean going = inFront && !searchFlow.isPostGameAnalysisRunning();
+        boolean going =
+                inFront
+                        && !searchFlow.isPostGameAnalysisRunning()
+                        && (reportDialog == null || !reportDialog.isShowing())
+                        && heldEngineMoveUci == null;
         return gameClock.update(game, going, SystemClock.elapsedRealtime());
+    }
+
+    /** {@link #updateClock}, with {@link #timeUp} if a side ran out of time just now. */
+    private void checkClock() {
+        if (updateClock()) {
+            timeUp();
+        }
     }
 
     /** A side ran out of time: the game is over, the opponent need not finish its thought. */
@@ -4558,6 +4579,17 @@ public class MainActivity extends AppCompatActivity
                     R.string.action_practice_mistakes, (d, w) -> startMistakePractice(mistakes));
         }
         currentDialog = builder.show();
+        reportDialog = currentDialog;
+        currentDialog.setOnDismissListener(
+                d -> {
+                    if (binding == null || destroyed) {
+                        return;
+                    }
+                    checkClock(); // goes on, see updateClock
+                    showClock();
+                });
+        checkClock();
+        showClock();
         reopenOnRotation(currentDialog, () -> showPostGameReport(uciMoves, evals));
     }
 
@@ -4838,6 +4870,10 @@ public class MainActivity extends AppCompatActivity
     private MoveNotes notesBeforePractice;
 
     private void startMistakePractice(List<MistakePractice.Mistake> mistakes) {
+        checkClock();
+        if (gameClock != null) {
+            gameClock.pause(SystemClock.elapsedRealtime()); // practice takes no time of the game
+        }
         notesBeforePractice = moveNotes.copy();
         puzzleSession.startPractice(
                 new PuzzleSession.Practice<>(
@@ -5487,6 +5523,7 @@ public class MainActivity extends AppCompatActivity
             refreshBoard();
             return;
         }
+        checkClock();
         if (lostOnTime()) {
             refreshBoard();
             return;

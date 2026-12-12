@@ -20,6 +20,10 @@ public final class ChessClock {
     private final long[] left = new long[2];
 
     private Side running;
+
+    /** The side whose time ran when the clock was paused; null once it runs again. */
+    private Side paused;
+
     private long since;
     private Side flagged;
 
@@ -77,20 +81,25 @@ public final class ChessClock {
             return;
         }
         running = side;
+        paused = null;
         since = now;
     }
 
     public void pause(long now) {
         settle(now);
+        if (running != null) {
+            paused = running;
+        }
         running = null;
     }
 
     /**
-     * {@code side} has moved: its clock stops, with the increment added if it was running, and the
-     * other side's starts.
+     * {@code side} has moved: its clock stops, with the increment added if it was running (or only
+     * paused, as when the opponent moves while the app is not in front), and the other side's
+     * starts.
      */
     public void moved(Side side, long now) {
-        boolean wasRunning = running == side;
+        boolean wasRunning = running == side || (running == null && paused == side);
         settle(now);
         if (flagged != null) {
             return;
@@ -99,6 +108,7 @@ public final class ChessClock {
             left[index(side)] += control.increment() * 1000L;
         }
         running = side.flip();
+        paused = null;
         since = now;
     }
 
@@ -117,6 +127,9 @@ public final class ChessClock {
                 + flag;
     }
 
+    /** More time than this is nothing the app ever wrote: a day. */
+    private static final long MAX_KEPT = 24 * 60 * 60_000L;
+
     /** The clock kept as {@link #toKey}, standing; null if the key cannot be read. */
     public static ChessClock fromKey(String key) {
         if (key == null) {
@@ -133,7 +146,7 @@ public final class ChessClock {
         try {
             long white = Long.parseLong(parts[1]);
             long black = Long.parseLong(parts[2]);
-            if (white < 0 || black < 0) {
+            if (white < 0 || black < 0 || white > MAX_KEPT || black > MAX_KEPT) {
                 return null;
             }
             ChessClock clock = new ChessClock(control);
