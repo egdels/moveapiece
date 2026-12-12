@@ -135,6 +135,8 @@ jobs:
           submodules: recursive
 
       - uses: ./.github/actions/setup-android-build
+        with:
+          cache: ""
 
       - name: Build debug APKs
         run: ./gradlew --no-daemon :app:assembleDebug
@@ -154,6 +156,8 @@ jobs:
           submodules: recursive
 
       - uses: ./.github/actions/setup-android-build
+        with:
+          cache: ""
 
       - name: Build debug APKs
         run: ./gradlew --no-daemon :app:assembleDebug

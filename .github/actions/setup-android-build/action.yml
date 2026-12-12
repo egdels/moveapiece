@@ -18,6 +18,11 @@ inputs:
   platform-version:
     description: Android platform
     default: "android-36"
+  cache:
+    description: >-
+      "gradle" keeps Gradle's downloads from one run to the next; empty for the builds that must
+      not depend on an earlier one (the release and the two independent builds that are compared)
+    default: "gradle"
 
 runs:
   using: composite
@@ -26,6 +31,7 @@ runs:
       with:
         distribution: temurin
         java-version: ${{ inputs.java-version }}
+        cache: ${{ inputs.cache }}
 
     # packages: platform-tools only - the action's default ("tools
     # platform-tools") requests the legacy 'tools' package, which
@@ -39,3 +45,5 @@ runs:
     - name: Install pinned SDK components
       shell: bash
       run: sdkmanager --install "platforms;${{ inputs.platform-version }}" "build-tools;${{ inputs.build-tools-version }}" "ndk;${{ inputs.ndk-version }}"
+
+    - uses: ./.github/actions/prepare-gradle

@@ -128,6 +128,8 @@ jobs:
           submodules: recursive
 
       - uses: ./.github/actions/setup-android-build
+        with:
+          cache: ""
 
       - name: Decode release keystore
         env:
@@ -213,6 +215,8 @@ jobs:
           # currently maintained release, and the same one desktop.yml
           # verifies with.
           java-version: "25"
+
+      - uses: ./.github/actions/prepare-gradle
 
       - name: Set up MinGW toolchain (Windows)
         if: runner.os == 'Windows'

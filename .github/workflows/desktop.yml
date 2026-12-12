@@ -87,6 +87,9 @@ jobs:
           # maintainers' answer is "use a JDK compiled against a newer VC
           # redist", which any currently maintained release is.
           java-version: "25"
+          cache: gradle
+
+      - uses: ./.github/actions/prepare-gradle
 
       - name: Set up MinGW toolchain (Windows)
         if: runner.os == 'Windows'
