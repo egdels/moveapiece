@@ -4539,6 +4539,24 @@ final class GameController
     }
 
     /** What the main window shows and what the game is, for the trial's state file. */
+    /** The clock for a trial's state: "none", or both sides' time in ms, running and flagged. */
+    private String trialClock() {
+        if (gameClock == null || !isPairedEngineMode()) {
+            return "none";
+        }
+        long now = System.nanoTime() / 1_000_000;
+        return gameClock.control().key()
+                + ", white "
+                + gameClock.remaining(Side.WHITE, now)
+                + " ms, black "
+                + gameClock.remaining(Side.BLACK, now)
+                + " ms, running "
+                + (gameClock.running() == null ? "none" : gameClock.running())
+                + ", flagged "
+                + (gameClock.flagged() == null ? "none" : gameClock.flagged())
+                + (stage.isIconified() ? ", window minimized" : "");
+    }
+
     Map<String, String> trialState() {
         Map<String, String> state = new LinkedHashMap<>();
         state.put("mode", mode.name());
@@ -4584,6 +4602,7 @@ final class GameController
                         + (loadedMaiaRating > 0 ? " (" + loadedMaiaRating + ")" : ""));
         state.put("strength", strengthLabel.isVisible() ? strengthLabel.getText() : "hidden");
         state.put("maiarating", maiaRatingLabel.isVisible() ? maiaRatingLabel.getText() : "hidden");
+        state.put("clock", trialClock());
         state.put("status", statusLabel.getText());
         state.put("info", infoLabel.isVisible() ? infoLabel.getText() : "");
         state.put("note", noteLabel.isVisible() ? noteLabel.getText() : "");
