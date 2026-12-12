@@ -110,11 +110,13 @@
     <string name="board_connected_format">%1$s connected</string>
     <string name="board_disconnected_format">%1$s disconnected</string>
     <string name="pegasus_permission_required">Bluetooth permission required</string>
+    <string name="board_usb_permission_denied">USB access refused: the board cannot be used</string>
     <string name="pegasus_location_required">Turn on device location to scan for Bluetooth devices</string>
     <string name="board_battery_format">%1$s battery: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Pegasus board battery critically low (%1$d %%) – it will shut down soon</string>
     <string name="board_battery_low_format">%1$s battery low (%2$d %%)</string>
     <string name="pegasus_board_mismatch">Board does not match the position – fix the pieces as shown by the LEDs</string>
+    <string name="board_mismatch_on_screen">Board does not match the position – fix the pieces marked on the screen</string>
     <string name="pegasus_auto_move_held">The app\'s move is waiting until the board matches</string>
     <string name="pegasus_mismatch_squares_format">Squares: %1$s</string>
     <string name="board_promotion_piece_needed_format">Pawn reached %1$s – replace it with the promotion piece</string>

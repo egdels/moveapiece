@@ -1,1 +1,1 @@
-Ajedrez sin conexión: Stockfish o Maia, ejercicios, aperturas, Pegasus, Chessnut
+Ajedrez sin conexión: Stockfish o Maia, ejercicios, aperturas, DGT, Chessnut

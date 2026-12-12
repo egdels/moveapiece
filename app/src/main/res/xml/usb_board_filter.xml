@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The USB-serial chips a DGT e-Board may carry, see UsbSerialChip: Android offers the app when
+     one is plugged in. FTDI FT232R (0403:6001, DGT's boards of 2016) and FT-X (0403:6015), WCH
+     CH340 (1a86:7523) and CH341 (1a86:5523), Silicon Labs CP210x (10c4:ea60, 10c4:ea70). A board
+     of the standard USB serial class is not listed here, as Android would then offer the app for
+     every such device; it connects through the board button. -->
+<resources>
+    <usb-device vendor-id="1027" product-id="24577" />
+    <usb-device vendor-id="1027" product-id="24597" />
+    <usb-device vendor-id="6790" product-id="29987" />
+    <usb-device vendor-id="6790" product-id="21795" />
+    <usb-device vendor-id="4292" product-id="60000" />
+    <usb-device vendor-id="4292" product-id="60016" />
+</resources>

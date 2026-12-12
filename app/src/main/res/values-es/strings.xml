@@ -106,11 +106,13 @@
     <string name="board_connected_format">%1$s conectado</string>
     <string name="board_disconnected_format">%1$s desconectado</string>
     <string name="pegasus_permission_required">Se requiere permiso de Bluetooth</string>
+    <string name="board_usb_permission_denied">Acceso USB denegado: no se puede usar el tablero</string>
     <string name="pegasus_location_required">Activa la ubicación para buscar dispositivos Bluetooth</string>
     <string name="board_battery_format">Batería de %1$s: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Batería del tablero Pegasus muy baja (%1$d %%): se apagará pronto</string>
     <string name="board_battery_low_format">Batería de %1$s baja (%2$d %%)</string>
     <string name="pegasus_board_mismatch">El tablero no coincide con la posición: corrige las piezas según los LED</string>
+    <string name="board_mismatch_on_screen">El tablero no coincide con la posición: corrige las piezas marcadas en la pantalla</string>
     <string name="pegasus_auto_move_held">La jugada de la aplicación espera a que el tablero coincida</string>
     <string name="pegasus_mismatch_squares_format">Casillas: %1$s</string>
     <string name="board_promotion_piece_needed_format">Peón en %1$s: sustitúyelo por la pieza de coronación</string>

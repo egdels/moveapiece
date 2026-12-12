@@ -9,7 +9,8 @@ opening - and the app remembers it for next time.
 If you own a [DGT Pegasus](https://digitalgametechnology.com/) or a
 [Chessnut](https://www.chessnutech.com/) Air, Air+, Pro or Go, connect it
 over Bluetooth LE and play on the real board instead of the screen. The app
-works out which board it is on its own.
+works out which board it is on its own. The classic DGT e-Boards connect
+over USB or classic Bluetooth.
 
 Written in Java, GPLv3, fully offline, no proprietary services. The Android
 app is built for distribution via [F-Droid](https://f-droid.org); the
@@ -78,6 +79,20 @@ choose.
   `tools/chessnut-sniffer/`) are welcome. The Chessnut Move uses a
   different command set and is not supported; the Evo connects to
   third-party software over Wi-Fi rather than BLE.
+- **DGT e-Board** (the classic DGT boards on USB, or on classic Bluetooth
+  once paired) identifies every piece like a Chessnut and speaks the same
+  DGT serial protocol as the Pegasus, but has no LEDs: the opponent's reply
+  and the squares to put right are shown on screen only. Android talks to
+  the board's USB-serial chip directly over USB host (FTDI, CH340/CH341,
+  CP210x and standard CDC-ACM devices; no extra permission beyond the USB
+  dialog) and to a paired Bluetooth board over RFCOMM; the desktop app opens
+  the system's serial port through
+  [jSerialComm](https://github.com/Fazecast/jSerialComm) (Apache 2.0), and
+  lists such ports at the top of the connect list. On Linux the user needs
+  to be in the `dialout` group, and a Bluetooth board needs an `rfcomm`
+  binding. Hardware-verified with a USB board (FTDI) on Android; the other
+  USB-serial chips, classic Bluetooth and the desktop app are implemented
+  but not yet verified on hardware - reports are welcome.
 
 ## Tech stack
 

@@ -1,1 +1,1 @@
-Échecs hors ligne : Stockfish ou Maia, problèmes, ouvertures, Pegasus, Chessnut
+Échecs hors ligne : Stockfish ou Maia, problèmes, ouvertures, DGT, Chessnut

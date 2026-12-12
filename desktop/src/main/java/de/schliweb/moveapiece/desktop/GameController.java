@@ -21,9 +21,12 @@ import de.schliweb.moveapiece.analysis.PostGameReport;
 import de.schliweb.moveapiece.board.BatteryLevel;
 import de.schliweb.moveapiece.board.ChessnutBoardAdapter;
 import de.schliweb.moveapiece.board.ChessnutGameBridge;
+import de.schliweb.moveapiece.board.DgtBoardAdapter;
+import de.schliweb.moveapiece.board.DgtGameBridge;
 import de.schliweb.moveapiece.board.PegasusBoardAdapter;
 import de.schliweb.moveapiece.board.PegasusGameBridge;
 import de.schliweb.moveapiece.board.PhysicalBoardBridge;
+import de.schliweb.moveapiece.desktop.pegasus.DesktopDgtSerialTransport;
 import de.schliweb.moveapiece.desktop.pegasus.LinuxPegasusBleTransport;
 import de.schliweb.moveapiece.desktop.pegasus.MacosPegasusBleTransport;
 import de.schliweb.moveapiece.desktop.pegasus.WindowsPegasusBleTransport;
@@ -446,6 +449,17 @@ final class GameController
      * other means later (e.g. no D-Bus session reachable), not just by OS name.
      */
     private PhysicalBoardBridge createBoardBridge(BoardType type) {
+        if (type.isDgtSerial()) {
+            PhysicalBoardBridge bridge =
+                    new DgtBoardAdapter(
+                            new DgtGameBridge(
+                                    new DesktopDgtSerialTransport(),
+                                    new FxBoardScheduler("dgt-bridge-timer"),
+                                    this),
+                            type);
+            maybeStartBoardRecording(bridge, type);
+            return bridge;
+        }
         BleProfile profile =
                 type == BoardType.CHESSNUT ? ChessnutUuids.PROFILE : BleProfile.PEGASUS;
         PegasusTransport transport;
@@ -1285,7 +1299,38 @@ final class GameController
             return;
         }
         detection = null;
-        BoardConnectDialog.show(stage, pegasusBridge).ifPresent(this::connectWithDetection);
+        if (pegasusBridge != null && !boardType.isBluetooth()) {
+            // The last board was a DGT e-Board on a serial port: the list's Bluetooth scan needs
+            // a Bluetooth bridge (only made here, so the permission is asked only now).
+            switchBoardType(BoardType.PEGASUS);
+        }
+        // DGT e-Boards on a serial port (USB, or paired Bluetooth) are listed first; the scan
+        // adds the Bluetooth LE boards.
+        Map<String, BoardType> serialBoards = new LinkedHashMap<>();
+        List<DiscoveredDevice> serialDevices = new ArrayList<>();
+        for (DesktopDgtSerialTransport.Candidate c : DesktopDgtSerialTransport.candidates()) {
+            serialBoards.put(c.device().getAddress(), c.type());
+            serialDevices.add(c.device());
+        }
+        BoardConnectDialog.show(stage, pegasusBridge, serialDevices)
+                .ifPresent(
+                        device -> {
+                            BoardType serial = serialBoards.get(device.getAddress());
+                            if (serial != null) {
+                                connectSerialBoard(device, serial);
+                            } else {
+                                connectWithDetection(device);
+                            }
+                        });
+    }
+
+    /** Connects a DGT e-Board on a serial port: its type is known from the port, no detection. */
+    private void connectSerialBoard(DiscoveredDevice device, BoardType type) {
+        boardDeviceName = null;
+        PhysicalBoardBridge bridge = switchBoardType(type);
+        if (bridge != null) {
+            bridge.connect(device.getAddress());
+        }
     }
 
     /**
@@ -1595,7 +1640,11 @@ final class GameController
                         ? Messages.get(
                                 "board_promotion_piece_needed_format",
                                 BoardState.squareName(promotionSquare))
-                        : Messages.get("pegasus_board_mismatch");
+                        : Messages.get(
+                                // A DGT e-Board has no lights: the squares are marked on screen.
+                                boardType.isDgtSerial()
+                                        ? "board_mismatch_on_screen"
+                                        : "pegasus_board_mismatch");
         if (!names.isEmpty() && promotionSquare < 0) {
             text +=
                     "\n"

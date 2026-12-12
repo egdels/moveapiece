@@ -106,11 +106,13 @@
     <string name="board_connected_format">%1$s verbonden</string>
     <string name="board_disconnected_format">%1$s losgekoppeld</string>
     <string name="pegasus_permission_required">Bluetooth-toestemming vereist</string>
+    <string name="board_usb_permission_denied">USB-toegang geweigerd: het bord kan niet worden gebruikt</string>
     <string name="pegasus_location_required">Zet locatie aan om naar Bluetooth-apparaten te zoeken</string>
     <string name="board_battery_format">Accu %1$s: %2$d %%</string>
     <string name="pegasus_battery_critical_format">Accu Pegasus-bord kritiek laag (%1$d %%) – schakelt binnenkort uit</string>
     <string name="board_battery_low_format">Accu %1$s bijna leeg (%2$d %%)</string>
     <string name="pegasus_board_mismatch">Bord komt niet overeen met de stelling – corrigeer de stukken volgens de leds</string>
+    <string name="board_mismatch_on_screen">Bord komt niet overeen met de stelling – corrigeer de op het scherm gemarkeerde stukken</string>
     <string name="pegasus_auto_move_held">De zet van de app wacht tot het bord klopt</string>
     <string name="pegasus_mismatch_squares_format">Velden: %1$s</string>
     <string name="board_promotion_piece_needed_format">Pion op %1$s – vervang hem door het promotiestuk</string>

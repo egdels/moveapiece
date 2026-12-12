@@ -185,7 +185,8 @@ the New Game dialog, and the app remembers it for next time.
 ## Electronic boards
 
 MoveAPiece works with the DGT Pegasus and the Chessnut Air, Air+, Pro and
-Go over Bluetooth.
+Go over Bluetooth, and with the classic DGT e-Boards over USB or
+Bluetooth.
 
 - Switch the board on and press the board button (next to Hint). Pick
   your board from the list; the app recognizes the type by itself. On
@@ -208,6 +209,15 @@ Go over Bluetooth.
   the board can be taken over: tap or click the note that appears. The
   NEW GAME button on the board starts a new game; during a game, press it
   twice.
+- **DGT e-Board** (USB or Bluetooth): the board recognizes every piece; a
+  position set up on it can be taken over as on a Chessnut. It has no
+  lights: the opponent's reply and the squares to put right are shown on
+  the screen only. On Android, plug a USB board in (with an OTG adapter)
+  and allow MoveAPiece to use it; the board button then connects to it
+  directly. A Bluetooth board is paired once in Android's Bluetooth
+  settings and then appears at the top of the list. On the desktop, both
+  kinds appear at the top of the list. On Linux, your user has to be in
+  the `dialout` group, and a Bluetooth board needs an `rfcomm` binding.
 - Press the board button again to disconnect.
 
 ## Good to know

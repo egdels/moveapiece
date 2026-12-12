@@ -75,6 +75,9 @@ dependencies {
     // transport for dbus-java - no native/JNR/JNI component at all, unlike
     // the jnr-unixsocket/junixsocket alternatives bluez-dbus also supports.
     implementation 'com.github.hypfvieh:dbus-java-transport-native-unixsocket:5.2.0'
+    // DGT e-Boards on a serial port (USB, or classic Bluetooth once paired). Apache 2.0 (also
+    // LGPL 3); brings its own small native library for each OS inside the jar.
+    implementation 'com.fazecast:jSerialComm:2.11.4'
 
     testImplementation 'junit:junit:4.13.2'
 }

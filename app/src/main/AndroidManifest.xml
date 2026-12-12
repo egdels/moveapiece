@@ -30,6 +30,12 @@
         android:name="android.hardware.bluetooth_le"
         android:required="false" />
 
+    <!-- A DGT e-Board on USB (OTG); the app works fully without it. No permission is declared:
+         Android asks the player for the one board when it is opened. -->
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        android:required="false" />
+
     <!-- com.microsoft.onnxruntime:onnxruntime-android's own manifest declares these
          two for its optional Microsoft "1DS" telemetry (see the <provider> removal
          below) - MoveAPiece has no other use for either and stays offline, so both
@@ -56,7 +62,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:localeConfig="@xml/locales_config"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="${appLabel}"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MoveAPiece">
@@ -83,6 +89,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- A DGT e-Board plugged in over USB: Android offers the app for it, and once the
+                 player lets it open for the board, the permission comes with it. -->
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                android:resource="@xml/usb_board_filter" />
         </activity>
 
         <activity

@@ -58,9 +58,13 @@ import de.schliweb.moveapiece.analysis.MultiPvCandidates;
 import de.schliweb.moveapiece.analysis.OpeningDebrief;
 import de.schliweb.moveapiece.analysis.PostGameReport;
 import de.schliweb.moveapiece.board.AndroidBoardScheduler;
+import de.schliweb.moveapiece.board.AndroidDgtBluetoothTransport;
+import de.schliweb.moveapiece.board.AndroidDgtUsbTransport;
 import de.schliweb.moveapiece.board.BatteryLevel;
 import de.schliweb.moveapiece.board.ChessnutBoardAdapter;
 import de.schliweb.moveapiece.board.ChessnutGameBridge;
+import de.schliweb.moveapiece.board.DgtBoardAdapter;
+import de.schliweb.moveapiece.board.DgtGameBridge;
 import de.schliweb.moveapiece.board.PegasusBoardAdapter;
 import de.schliweb.moveapiece.board.PegasusGameBridge;
 import de.schliweb.moveapiece.board.PhysicalBoardBridge;
@@ -118,8 +122,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class MainActivity extends AppCompatActivity
@@ -263,6 +269,8 @@ public class MainActivity extends AppCompatActivity
     private ActivityResultLauncher<Intent> bluetoothEnableLauncher;
     private ActivityResultLauncher<String> pgnImportLauncher;
     private ActivityResultLauncher<String> pgnSaveLauncher;
+    // Test builds only (developer_records): the board log for a tester to send.
+    private ActivityResultLauncher<String> boardLogLauncher;
 
     /** The file a PGN import reads, until it is done; kept for an Activity rebuilt meanwhile. */
     private Uri pgnImportUri;
@@ -426,6 +434,7 @@ public class MainActivity extends AppCompatActivity
                         });
         board = createBoardBridge(boardType);
         maybeStartPegasusRecording();
+        connectUsbBoardIfPluggedIn(getIntent());
         blePermissionLauncher =
                 registerForActivityResult(
                         new ActivityResultContracts.RequestMultiplePermissions(),
@@ -469,6 +478,10 @@ public class MainActivity extends AppCompatActivity
                 registerForActivityResult(
                         new ActivityResultContracts.CreateDocument("application/x-chess-pgn"),
                         this::onPgnSaveTargetChosen);
+        boardLogLauncher =
+                registerForActivityResult(
+                        new ActivityResultContracts.CreateDocument("text/plain"),
+                        this::onBoardLogTargetChosen);
         boardPhotoFlow =
                 new BoardPhotoFlow(
                         this,
@@ -1109,6 +1122,12 @@ public class MainActivity extends AppCompatActivity
             board.disconnect();
             return;
         }
+        // A board on USB needs neither Bluetooth nor a list to pick from.
+        android.hardware.usb.UsbDevice usbBoard = AndroidDgtUsbTransport.attachedBoard(this);
+        if (usbBoard != null) {
+            connectUsbBoard(usbBoard);
+            return;
+        }
         if (!BlePermissions.allGranted(this)) {
             blePermissionLauncher.launch(BlePermissions.required());
             return;
@@ -1173,11 +1192,27 @@ public class MainActivity extends AppCompatActivity
 
     private void showPegasusScanDialog() {
         detection = null;
+        // The scan is a Bluetooth LE one: a DGT e-Board's bridge (USB or classic Bluetooth) used
+        // last time cannot make it. The device picked decides the type again.
+        if (!boardType.isBluetooth()) {
+            applyBoardType(BoardType.PEGASUS);
+        }
         List<DiscoveredDevice> found = new ArrayList<>();
         // How many entries at the top of the list are recognised boards (by name).
         int[] boardCount = {0};
         ArrayAdapter<String> adapter =
                 new ArrayAdapter<>(this, android.R.layout.simple_list_item_1);
+        // DGT e-Boards on classic Bluetooth are paired in the system's settings, not found by the
+        // scan: they head the list at once.
+        Set<DiscoveredDevice> classicBoards = new HashSet<>();
+        for (android.bluetooth.BluetoothDevice paired :
+                AndroidDgtBluetoothTransport.pairedBoards(this)) {
+            String name = pairedName(paired);
+            DiscoveredDevice device = new DiscoveredDevice(name, paired.getAddress(), 0, null);
+            classicBoards.add(device);
+            found.add(boardCount[0], device);
+            adapter.insert(name, boardCount[0]++);
+        }
 
         // No board type to choose: connectWithDetection works it out from the device picked.
         currentDialog =
@@ -1187,7 +1222,12 @@ public class MainActivity extends AppCompatActivity
                                 adapter,
                                 (dialog, which) -> {
                                     board.stopScan();
-                                    connectWithDetection(found.get(which));
+                                    DiscoveredDevice picked = found.get(which);
+                                    if (classicBoards.contains(picked)) {
+                                        connectDgtBluetoothBoard(picked);
+                                    } else {
+                                        connectWithDetection(picked);
+                                    }
                                 })
                         .setNegativeButton(
                                 R.string.action_cancel, (dialog, which) -> board.stopScan())
@@ -1333,6 +1373,9 @@ public class MainActivity extends AppCompatActivity
         popup.getMenu()
                 .findItem(R.id.menuLoadPositionFromBoard)
                 .setVisible(canPhotographBoard() && canLoadPositionFromBoard());
+        popup.getMenu()
+                .findItem(R.id.menuSaveBoardLog)
+                .setVisible(getResources().getBoolean(R.bool.developer_records));
         popup.setOnMenuItemClickListener(
                 item -> {
                     int id = item.getItemId();
@@ -1354,6 +1397,9 @@ public class MainActivity extends AppCompatActivity
                         } else {
                             startGameAnalysis();
                         }
+                    } else if (id == R.id.menuSaveBoardLog) {
+                        boardLogLauncher.launch(
+                                boardType.key() + "-log-" + System.currentTimeMillis() + ".txt");
                     } else if (id == R.id.menuProgress) {
                         startActivity(new Intent(this, ProgressActivity.class));
                     } else if (id == R.id.menuHelp) {
@@ -1378,6 +1424,19 @@ public class MainActivity extends AppCompatActivity
      */
     private PhysicalBoardBridge createBoardBridge(BoardType type) {
         Context app = getApplicationContext();
+        if (type == BoardType.DGT_USB) {
+            return new DgtBoardAdapter(
+                    new DgtGameBridge(
+                            new AndroidDgtUsbTransport(app), new AndroidBoardScheduler(), this));
+        }
+        if (type == BoardType.DGT_BLUETOOTH) {
+            return new DgtBoardAdapter(
+                    new DgtGameBridge(
+                            new AndroidDgtBluetoothTransport(app),
+                            new AndroidBoardScheduler(),
+                            this),
+                    BoardType.DGT_BLUETOOTH);
+        }
         if (type == BoardType.CHESSNUT) {
             return new ChessnutBoardAdapter(
                     new ChessnutGameBridge(
@@ -1437,6 +1496,58 @@ public class MainActivity extends AppCompatActivity
                         + ")");
         applyBoardType(detection.current());
         board.connect(device.getAddress());
+    }
+
+    /**
+     * A DGT e-Board plugged in starts the app (once the player has let it open for the device) or
+     * reaches it while it runs: it connects right away, as if the board button had been tapped.
+     */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        connectUsbBoardIfPluggedIn(intent);
+    }
+
+    private void connectUsbBoardIfPluggedIn(Intent intent) {
+        if (intent == null
+                || !android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(
+                        intent.getAction())
+                || board.getConnectionState() != ConnectionState.DISCONNECTED) {
+            return;
+        }
+        android.hardware.usb.UsbDevice usbBoard = AndroidDgtUsbTransport.attachedBoard(this);
+        if (usbBoard != null) {
+            connectUsbBoard(usbBoard);
+        }
+    }
+
+    /** Connects to the DGT e-Board on USB: no type to work out, no scan. */
+    private void connectUsbBoard(android.hardware.usb.UsbDevice device) {
+        detection = null;
+        boardDeviceName = null;
+        Log.i(TAG, "DGT e-Board on USB: " + device.getDeviceName());
+        applyBoardType(BoardType.DGT_USB);
+        board.connect(device.getDeviceName());
+    }
+
+    /** Connects to a DGT e-Board paired over classic Bluetooth: no type to work out. */
+    private void connectDgtBluetoothBoard(DiscoveredDevice device) {
+        detection = null;
+        boardDeviceName = device.getName();
+        Log.i(TAG, "DGT e-Board on Bluetooth: " + device.getName());
+        applyBoardType(BoardType.DGT_BLUETOOTH);
+        board.connect(device.getAddress());
+    }
+
+    /** A paired device's name, or its address where the name cannot be read. */
+    @android.annotation.SuppressLint("MissingPermission") // granted before the dialog opens
+    private static String pairedName(android.bluetooth.BluetoothDevice device) {
+        try {
+            String name = device.getName();
+            return name == null ? device.getAddress() : name;
+        } catch (SecurityException e) {
+            return device.getAddress();
+        }
     }
 
     /** The board's name for messages: "Chessnut Air", "DGT Pegasus", ... */
@@ -1710,7 +1821,11 @@ public class MainActivity extends AppCompatActivity
                                 ? getString(
                                         R.string.board_promotion_piece_needed_format,
                                         BoardState.squareName(promotionSquare))
-                                : getString(R.string.pegasus_board_mismatch));
+                                : getString(
+                                        // A board without lights: the screen marks the squares.
+                                        board.type().isDgtSerial()
+                                                ? R.string.board_mismatch_on_screen
+                                                : R.string.pegasus_board_mismatch));
         if (!names.isEmpty() && promotionSquare < 0) {
             text.append('\n')
                     .append(
@@ -1882,7 +1997,10 @@ public class MainActivity extends AppCompatActivity
         return switch (error) {
             case BLUETOOTH_DISABLED -> R.string.board_bluetooth_off;
             case LOCATION_DISABLED -> R.string.pegasus_location_required;
-            case PERMISSION_DENIED -> R.string.pegasus_permission_required;
+            case PERMISSION_DENIED ->
+                    boardType == BoardType.DGT_USB
+                            ? R.string.board_usb_permission_denied
+                            : R.string.pegasus_permission_required;
             case SCAN_FAILED -> R.string.pegasus_scan_failed;
             case CONNECT_FAILED, CONNECT_TIMEOUT -> R.string.board_error_connect;
             case DISCONNECTED_UNEXPECTEDLY, RECONNECT_GIVEN_UP -> R.string.board_error_lost;
@@ -3587,6 +3705,104 @@ public class MainActivity extends AppCompatActivity
                                     });
                         },
                         "pgn-save")
+                .start();
+    }
+
+    /**
+     * Test builds only: writes what is needed to find a board problem from afar into the file the
+     * tester just created - the device and app, this app's own log, and the newest recording of the
+     * traffic with the board (flushed by ending it; a new one starts right after). Nothing leaves
+     * the device unless the tester sends the file.
+     */
+    private void onBoardLogTargetChosen(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        board.stopRecording();
+        File dir = new File(getExternalFilesDir(null), "pegasus-sessions");
+        File[] sessions = dir.listFiles((d, name) -> name.endsWith(".ndjson"));
+        File newest = null;
+        if (sessions != null) {
+            for (File f : sessions) {
+                if (newest == null || f.lastModified() > newest.lastModified()) {
+                    newest = f;
+                }
+            }
+        }
+        maybeStartPegasusRecording();
+        StringBuilder header = new StringBuilder();
+        try {
+            header.append(getPackageName())
+                    .append(' ')
+                    .append(getPackageManager().getPackageInfo(getPackageName(), 0).versionName)
+                    .append('\n');
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            header.append(getPackageName()).append('\n');
+        }
+        header.append("Android ")
+                .append(android.os.Build.VERSION.RELEASE)
+                .append(" (API ")
+                .append(android.os.Build.VERSION.SDK_INT)
+                .append(")\nboard: ")
+                .append(boardType)
+                .append(' ')
+                .append(board.getConnectionState())
+                .append("\nUSB:\n")
+                .append(AndroidDgtUsbTransport.describeAttachedDevices(this))
+                .append("paired Bluetooth devices:\n")
+                .append(AndroidDgtBluetoothTransport.describePairedDevices(this));
+        File traffic = newest;
+        new Thread(
+                        () -> {
+                            boolean saved;
+                            try (java.io.OutputStream out =
+                                    getContentResolver().openOutputStream(uri, "wt")) {
+                                if (out == null) {
+                                    throw new IOException("openOutputStream returned null");
+                                }
+                                out.write(header.toString().getBytes(StandardCharsets.UTF_8));
+                                out.write("\n== log ==\n".getBytes(StandardCharsets.UTF_8));
+                                Process logcat =
+                                        new ProcessBuilder(
+                                                        "logcat",
+                                                        "-d",
+                                                        "-v",
+                                                        "time",
+                                                        "--pid=" + android.os.Process.myPid())
+                                                .redirectErrorStream(true)
+                                                .start();
+                                try (java.io.InputStream in = logcat.getInputStream()) {
+                                    byte[] buffer = new byte[8192];
+                                    int n;
+                                    while ((n = in.read(buffer)) > 0) {
+                                        out.write(buffer, 0, n);
+                                    }
+                                }
+                                out.write(
+                                        "\n== board traffic ==\n".getBytes(StandardCharsets.UTF_8));
+                                if (traffic != null) {
+                                    java.nio.file.Files.copy(traffic.toPath(), out);
+                                }
+                                saved = true;
+                            } catch (IOException | RuntimeException e) {
+                                Log.w(TAG, "Could not save the board log", e);
+                                saved = false;
+                            }
+                            boolean done = saved;
+                            runOnUiThread(
+                                    () -> {
+                                        if (!destroyed) {
+                                            Toast.makeText(
+                                                            this,
+                                                            done
+                                                                    ? R.string.board_log_saved
+                                                                    : R.string.board_log_failed,
+                                                            Toast.LENGTH_SHORT)
+                                                    .show();
+                                        }
+                                    });
+                        },
+                        "board-log")
                 .start();
     }
 
