@@ -28,9 +28,10 @@ candidates (`-rc`) and test tags are not listed.
   for the next game. "No clock" stays the default. The two clocks stand
   beside each other, yours first; your time runs from your first move
   whenever it is your turn, also at an earlier position, and stands while
-  the app is not in front or its window is minimized. Who runs out of time
-  loses, or draws if the other side cannot mate. An exported game names
-  its time control.
+  the app is not in front or its window is minimized. With a connected
+  board the opponent's time runs until its move is made there. Who runs out
+  of time loses, or draws if the other side cannot mate. An exported game
+  names its time control.
 
 ### Changed
 

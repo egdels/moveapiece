@@ -93,6 +93,12 @@ public final class ChessClock {
         running = null;
     }
 
+    /** As {@link #pause}, but no side's thinking was interrupted: nobody's did run yet. */
+    void stop(long now) {
+        pause(now);
+        paused = null;
+    }
+
     /**
      * {@code side} has moved: its clock stops, with the increment added if it was running (or only
      * paused, as when the opponent moves while the app is not in front), and the other side's

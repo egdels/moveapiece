@@ -378,4 +378,58 @@ public class GameClockTest {
         assertNull(TimeControl.fromKey("5+40000000"));
         assertNull(ChessClock.fromKey("5+0;" + Long.MAX_VALUE + ";1;"));
     }
+
+    @Test
+    public void gameClock_opponentsTimeGoesOnUntilItsMoveIsOnTheBoard() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        clock.update(game, true, 0);
+        game.applyUciMove("e2e4");
+        clock.update(game, true, 0);
+        game.applyUciMove("e7e5");
+        clock.update(game, true, true, 1_000);
+        assertEquals(Side.BLACK, clock.running());
+        clock.update(game, true, true, 4_000);
+        clock.update(game, false, true, 5_000); // away for a while in the middle of it
+        assertNull(clock.running());
+        clock.update(game, true, true, 60_000);
+        assertEquals(Side.BLACK, clock.running());
+        clock.update(game, true, false, 62_000); // now it stands there
+        assertEquals(Side.WHITE, clock.running());
+        assertEquals(900_000 - 7_000 + 10_000, clock.remaining(Side.BLACK, 62_000));
+        assertEquals(900_000, clock.remaining(Side.WHITE, 62_000));
+        // Once counted, it stays counted.
+        clock.update(game, true, true, 63_000);
+        assertEquals(Side.WHITE, clock.running());
+    }
+
+    @Test
+    public void gameClock_matingMoveCountsBeforeItIsOnTheBoard() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(TEN, Side.WHITE);
+        clock.update(game, true, 0);
+        for (String uci : "f2f3 e7e5 g2g4 d8h4".split(" ")) {
+            assertTrue(game.applyUciMove(uci));
+            clock.update(game, true, game.isGameOver(), 0);
+        }
+        assertTrue(game.isCheckmate());
+        assertNull(clock.running());
+        assertFalse(clock.update(game, true, true, 5_000_000));
+    }
+
+    @Test
+    public void gameClock_firstMoveAsBlackEarnsNoIncrementForAClockNotYetRunning() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.BLACK);
+        clock.update(game, true, 0);
+        game.applyUciMove("e2e4");
+        clock.update(game, true, true, 1_000);
+        assertNull(clock.running());
+        clock.update(game, true, false, 2_000);
+        assertNull(clock.running());
+        game.applyUciMove("e7e5");
+        clock.update(game, true, 30_000);
+        assertEquals(900_000, clock.remaining(Side.BLACK, 30_000));
+        assertEquals(Side.WHITE, clock.running());
+    }
 }

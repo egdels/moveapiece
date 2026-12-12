@@ -19,7 +19,8 @@ nächste Mal.
   Zeit läuft ab deinem ersten Zug, wann immer du am Zug bist, auch in
   einer früheren Stellung; sie steht, solange die App nicht im
   Vordergrund ist (in der Desktop-App: solange ihr Fenster minimiert
-  ist). Die Uhr des Gegners läuft, während er rechnet. Wem die Zeit
+  ist). Die Uhr des Gegners läuft, während er rechnet
+  und, mit verbundenem Brett, bis du seinen Zug dort ausgeführt hast. Wem die Zeit
   ausgeht, der verliert, außer der Gegenseite fehlt das Material zum
   Mattsetzen: dann ist es remis. „Ohne Uhr“, die Voreinstellung, spielt
   wie bisher.

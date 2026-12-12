@@ -2035,7 +2035,11 @@ public class MainActivity extends AppCompatActivity
             return;
         }
         // MoveAPiece's own state was already updated when the engine move was
-        // applied in applyConfirmedMove(); only its deferred sound is left.
+        // applied in applyConfirmedMove(); its clock and its deferred sound are left.
+        checkClockMoveMade(); // now the player's time runs
+        if (lostOnTime()) {
+            refreshBoard();
+        }
         if (engineMoveSoundPending) {
             engineMoveSoundPending = false;
             playMoveSound(engineMoveWasCapture);
@@ -2769,6 +2773,15 @@ public class MainActivity extends AppCompatActivity
      * side ran out of time just now.
      */
     private boolean updateClock() {
+        return updateClock(isOpponentsMoveCarriedOut());
+    }
+
+    /** Whether the opponent's move still has to be made on the physical board. */
+    private boolean isOpponentsMoveCarriedOut() {
+        return board.getConnectionState() == ConnectionState.CONNECTED && board.isGuideActive();
+    }
+
+    private boolean updateClock(boolean carryingOut) {
         if (gameClock == null || !isPairedEngineMode()) {
             return false;
         }
@@ -2777,12 +2790,19 @@ public class MainActivity extends AppCompatActivity
                         && !searchFlow.isPostGameAnalysisRunning()
                         && (reportDialog == null || !reportDialog.isShowing())
                         && heldEngineMoveUci == null;
-        return gameClock.update(game, going, SystemClock.elapsedRealtime());
+        return gameClock.update(game, going, carryingOut, SystemClock.elapsedRealtime());
     }
 
     /** {@link #updateClock}, with {@link #timeUp} if a side ran out of time just now. */
     private void checkClock() {
         if (updateClock()) {
+            timeUp();
+        }
+    }
+
+    /** {@link #checkClock} where the opponent's move counts as made, on the board or not. */
+    private void checkClockMoveMade() {
+        if (updateClock(false)) {
             timeUp();
         }
     }
@@ -5523,7 +5543,7 @@ public class MainActivity extends AppCompatActivity
             refreshBoard();
             return;
         }
-        checkClock();
+        checkClockMoveMade(); // played on the screen: nobody waits for the board
         if (lostOnTime()) {
             refreshBoard();
             return;

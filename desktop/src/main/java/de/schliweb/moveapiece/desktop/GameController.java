@@ -1156,7 +1156,7 @@ final class GameController
             onPuzzleMoveChosen(from, to);
             return;
         }
-        checkClock();
+        checkClockMoveMade(); // played on the screen: nobody waits for the board
         if (searchFlow.isPostGameAnalysisRunning() || lostOnTime()) {
             // The board may not have heard yet that the analysis, or the end, locks it.
             refresh();
@@ -1850,7 +1850,11 @@ final class GameController
             return;
         }
         // GameController's own state was already updated when the engine move
-        // was applied (applyEngineReply); only its deferred sound is left.
+        // was applied (applyEngineReply); its clock and its deferred sound are left.
+        checkClockMoveMade(); // now the player's time runs
+        if (lostOnTime()) {
+            refresh();
+        }
         if (engineMoveSoundPending) {
             engineMoveSoundPending = false;
             playMoveSound(engineMoveWasCapture);
@@ -2729,6 +2733,17 @@ final class GameController
      * Returns true when a side ran out of time just now.
      */
     private boolean updateClock() {
+        return updateClock(isOpponentsMoveCarriedOut());
+    }
+
+    /** Whether the opponent's move still has to be made on the physical board. */
+    private boolean isOpponentsMoveCarriedOut() {
+        return pegasusBridge != null
+                && pegasusBridge.getConnectionState() == ConnectionState.CONNECTED
+                && pegasusBridge.isGuideActive();
+    }
+
+    private boolean updateClock(boolean carryingOut) {
         if (gameClock == null || !isPairedEngineMode()) {
             return false;
         }
@@ -2741,12 +2756,19 @@ final class GameController
                 !stage.isIconified()
                         && !searchFlow.isPostGameAnalysisRunning()
                         && heldEngineMoveUci == null;
-        return gameClock.update(game, going, now);
+        return gameClock.update(game, going, carryingOut, now);
     }
 
     /** {@link #updateClock}, with {@link #timeUp} if a side ran out of time just now. */
     private void checkClock() {
         if (updateClock()) {
+            timeUp();
+        }
+    }
+
+    /** {@link #checkClock} where the opponent's move counts as made, on the board or not. */
+    private void checkClockMoveMade() {
+        if (updateClock(false)) {
             timeUp();
         }
     }

@@ -20,7 +20,8 @@ souvient pour la prochaine fois.
   à vous de jouer, aussi dans une position antérieure ; il s’arrête tant
   que l’app n’est pas au premier plan (dans l’application de bureau :
   tant que sa fenêtre est réduite). La pendule de l’adversaire court
-  pendant qu’il réfléchit. Qui n’a plus de temps perd, sauf si l’autre
+  pendant qu’il réfléchit et, avec un échiquier connecté, jusqu’à ce que
+  vous y ayez joué son coup. Qui n’a plus de temps perd, sauf si l’autre
   camp n’a plus de quoi mater : c’est alors nulle. « Sans pendule », le
   réglage par défaut, joue comme avant.
 - Pour jouer, touchez ou cliquez une pièce, puis sa case d’arrivée ;

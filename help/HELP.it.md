@@ -19,7 +19,8 @@ successiva.
   scorre dalla tua prima mossa ogni volta che tocca a te, anche in una
   posizione precedente; si ferma mentre l’app non è in primo piano
   (nell’app desktop: mentre la sua finestra è ridotta a icona).
-  L’orologio dell’avversario scorre mentre pensa. Chi finisce il tempo
+  L’orologio dell’avversario scorre mentre pensa e, con una
+  scacchiera collegata, finché non hai eseguito lì la sua mossa. Chi finisce il tempo
   perde, a meno che l’altra parte non abbia più materiale per dare
   matto: allora è patta. «Senza orologio», l’impostazione predefinita,
   gioca come prima.

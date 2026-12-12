@@ -18,7 +18,8 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   vanaf je eerste zet zodra je aan zet bent, ook in een eerdere stelling;
   hij staat stil zolang de app niet op de voorgrond is (in de desktop-app:
   zolang het venster geminimaliseerd is). De klok van de tegenstander
-  loopt terwijl hij nadenkt. Wie door zijn tijd heen is, verliest, tenzij
+  loopt terwijl hij nadenkt en, met een verbonden bord, tot je zijn zet
+  daar hebt uitgevoerd. Wie door zijn tijd heen is, verliest, tenzij
   de andere kant geen materiaal meer heeft om mat te zetten: dan is het
   remise. „Zonder klok”, de standaardinstelling, speelt zoals voorheen.
 - Om te zetten tik of klik je op een stuk en daarna op het doelveld; in

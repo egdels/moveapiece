@@ -17,6 +17,9 @@ import com.github.bhlangonijr.chesslib.Side;
  * to put the player's own thinking under time. Who runs out of time has lost, unless the other side
  * cannot mate by any series of moves: then it is a draw (FIDE 6.9).
  *
+ * <p>With a physical board the opponent's move is made once it stands there, as over the board:
+ * until then the opponent's clock runs, not that of the player carrying it out.
+ *
  * <p>It learns of moves by looking at the game ({@link #update}): one move more than last time, at
  * the end of a line that changed with it, is a move made, and gets the increment. Anything else (a
  * move taken back or redone, a jump through the moves) only brings it up to date; no time is given
@@ -105,11 +108,20 @@ public final class GameClock {
     }
 
     /**
-     * Brings the clock up to {@code game} at {@code now}: counts a move just made, lets the side to
-     * move's time run if {@code going} (the game is in front and played on) and stops it otherwise.
-     * Returns true when a side ran out of time just now.
+     * {@link #update(ChessGame, boolean, boolean, long)} without a move still to be carried out.
      */
     public boolean update(ChessGame game, boolean going, long now) {
+        return update(game, going, false, now);
+    }
+
+    /**
+     * Brings the clock up to {@code game} at {@code now}: counts a move just made, lets the side to
+     * move's time run if {@code going} (the game is in front and played on) and stops it otherwise.
+     * While {@code carryingOut}, the opponent's move just made in the game is not yet on the
+     * physical board: the opponent's time goes on until it is. A move that ends the game counts at
+     * once. Returns true when a side ran out of time just now.
+     */
+    public boolean update(ChessGame game, boolean going, boolean carryingOut, long now) {
         if (clock.flagged() != null) {
             return false;
         }
@@ -118,6 +130,14 @@ public final class GameClock {
         String line = game.toFullUciMoveList();
         // A move redone leaves the line as it was: no move made.
         if (seenPly >= 0 && ply == seenPly + 1 && atEnd && !line.equals(seenLine)) {
+            if (carryingOut
+                    && game.sideToMove() == player
+                    && begun(game, player)
+                    && !game.isGameOver()) {
+                // Not seen yet, so it counts, with its increment, once it stands on the board.
+                run(going ? player.flip() : null, now);
+                return clock.flagged() != null && flagFell(game);
+            }
             clock.moved(game.sideToMove().flip(), now);
         }
         seenPly = ply;
@@ -132,14 +152,23 @@ public final class GameClock {
                                 && begun(game, player)
                         ? game.sideToMove()
                         : null;
-        if (wanted == null) {
+        if (begun(game, player)) {
+            run(wanted, now);
+        } else {
+            clock.stop(now);
+        }
+        return clock.flagged() != null && flagFell(game);
+    }
+
+    /** Lets {@code side}'s clock run, or go on running; null for neither. */
+    private void run(Side side, long now) {
+        if (side == null) {
             clock.pause(now);
-        } else if (clock.running() != wanted) {
-            clock.start(wanted, now);
+        } else if (clock.running() != side) {
+            clock.start(side, now);
         } else {
             clock.settle(now);
         }
-        return clock.flagged() != null && flagFell(game);
     }
 
     /** Whether the game on the board has ended, at the end of its line if not where it stands. */

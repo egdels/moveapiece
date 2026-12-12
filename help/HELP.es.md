@@ -19,7 +19,8 @@ la próxima vez.
   corre desde tu primera jugada siempre que te toca, también en una
   posición anterior; se detiene mientras la app no está en primer plano
   (en la aplicación de escritorio: mientras su ventana está minimizada).
-  El reloj del rival corre mientras piensa. Quien se queda sin tiempo
+  El reloj del rival corre mientras piensa y, con un
+  tablero conectado, hasta que hayas hecho allí su jugada. Quien se queda sin tiempo
   pierde, salvo que el otro bando no tenga material para dar mate:
   entonces son tablas. «Sin reloj», el valor predeterminado, juega como
   hasta ahora.
