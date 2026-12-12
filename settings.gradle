@@ -1,8 +1,18 @@
+// No gradlePluginPortal(): on some CI runners it did not find plugins that are there, for minutes,
+// and failed the job. What the builds need is on Google's repository and Maven Central. A plugin that
+// is only on the portal must not come back in.
 pluginManagement {
     repositories {
         google()
         mavenCentral()
-        gradlePluginPortal()
+    }
+    resolutionStrategy {
+        eachPlugin {
+            // On Maven Central without the marker that leads from the plugin's id to it.
+            if (requested.id.id == 'com.diffplug.spotless') {
+                useModule("com.diffplug.spotless:spotless-plugin-gradle:${requested.version}")
+            }
+        }
     }
 }
 

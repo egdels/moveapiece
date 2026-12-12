@@ -45,5 +45,3 @@ runs:
     - name: Install pinned SDK components
       shell: bash
       run: sdkmanager --install "platforms;${{ inputs.platform-version }}" "build-tools;${{ inputs.build-tools-version }}" "ndk;${{ inputs.ndk-version }}"
-
-    - uses: ./.github/actions/prepare-gradle

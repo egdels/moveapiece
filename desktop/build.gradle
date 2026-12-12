@@ -1,6 +1,5 @@
 plugins {
     id 'application'
-    id 'org.openjfx.javafxplugin' version '0.1.0'
 }
 
 java {
@@ -8,29 +7,33 @@ java {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
-javafx {
-    // 24.0.2, not 21.0.2: JavaFX only started publishing linux-aarch64
-    // natives on Maven Central from 22.0.1 onward, so 21.0.2 fails to
-    // resolve entirely on ARM64 Linux (desktop.yml's ubuntu-24.04-arm leg).
-    version = '24.0.2'
-    modules = ['javafx.controls', 'javafx.media']
-}
+// 24.0.2, not 21.0.2: JavaFX only started publishing linux-aarch64
+// natives on Maven Central from 22.0.1 onward, so 21.0.2 fails to
+// resolve entirely on ARM64 Linux (desktop.yml's ubuntu-24.04-arm leg).
+def javafxVersion = '24.0.2'
+
+// The JavaFX jars carry their natives and come one per platform, named by a classifier; the build
+// takes those of the machine it runs on. By hand rather than with the org.openjfx.javafxplugin,
+// which is only on the Gradle Plugin Portal (see settings.gradle).
+def hostOs = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+def hostIsArm = System.getProperty('os.arch') in ['aarch64', 'arm64']
+def javafxPlatform = (hostOs.contains('mac') ? 'mac' : hostOs.contains('win') ? 'win' : 'linux') +
+        // There are no natives for Windows on ARM; a JDK there runs the x64 ones only as x64.
+        (hostIsArm && !hostOs.contains('win') ? '-aarch64' : '')
 
 application {
-    mainClass = 'de.schliweb.moveapiece.desktop.DesktopApp'
+    // Not DesktopApp: on the class path the JDK refuses to start a class that is a JavaFX
+    // Application itself, see Launcher.
+    mainClass = 'de.schliweb.moveapiece.desktop.Launcher'
 }
 
 // javafx-controls 24.0.2 is compiled to class-file version 66 (Java 22).
-// The javafx plugin makes `run` launch via --module-path, and the module
-// system enforces the module descriptor's version strictly, so `run` fails
-// under JDK <22 with "Unsupported major.minor version 66.0" even before
-// any class gets loaded. If the JVM running Gradle is already new enough,
+// An older JVM cannot load it, so `run` fails under JDK <22. If the JVM running Gradle is already new enough,
 // `run` just uses it (JavaExec's default); otherwise pin the task to a
 // JDK 23 toolchain, which has to be installed locally (nothing downloads
 // one; F-Droid's scanner rejects the Foojay resolver that would).
-// jpackageAppImage doesn't need any of this since it packages in classpath
-// mode (see packaging.gradle) and never touches the module path - it just
-// needs *a* JDK >=22 to build with, which desktop.yml's setup-java provides.
+// jpackageAppImage doesn't need any of this since it never starts the app -
+// it just needs *a* JDK >=22 to build with, which desktop.yml's setup-java provides.
 if (JavaVersion.current() < JavaVersion.VERSION_22) {
     tasks.named('run', JavaExec) {
         javaLauncher = javaToolchains.launcherFor {
@@ -54,6 +57,10 @@ tasks.named('run', JavaExec) {
 }
 
 dependencies {
+    // All four named, as "@jar" leaves out what they depend on (each other, and nothing else).
+    ['base', 'graphics', 'controls', 'media'].each { module ->
+        implementation "org.openjfx:javafx-${module}:${javafxVersion}:${javafxPlatform}@jar"
+    }
     implementation project(':core')
     implementation project(':pegasus-core')
     // Chessnut Air support; protocol and game flow live in :chessnut-core.

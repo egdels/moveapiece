@@ -216,8 +216,6 @@ jobs:
           # verifies with.
           java-version: "25"
 
-      - uses: ./.github/actions/prepare-gradle
-
       - name: Set up MinGW toolchain (Windows)
         if: runner.os == 'Windows'
         uses: msys2/setup-msys2@v2
