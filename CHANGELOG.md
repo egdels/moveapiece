@@ -19,7 +19,8 @@ candidates (`-rc`) and test tags are not listed.
   On Android, plug the board in (with an OTG adapter) and allow the app to
   use it; boards with an FTDI, CH340/CH341 or CP210x chip and standard USB
   serial devices are recognized. On the desktop, such boards appear at the
-  top of the connect list.
+  top of the connect list. Thanks to @rebefede81-bit for testing it on a
+  real board ([#4](https://github.com/egdels/moveapiece/issues/4)).
 
 ### Changed
 
