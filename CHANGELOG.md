@@ -10,6 +10,16 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+### Added
+
+- Android: a clock for games against Stockfish or Maia, chosen in New Game
+  (5, 10 or 30 minutes, or 15 minutes plus 10 seconds a move) and kept for
+  the next game. "No clock" stays the default. The two clocks stand above
+  the board, yours first; your time runs from your first move and stands
+  while an earlier position is shown or the app is not in front. Who runs
+  out of time loses, or draws if the other side cannot mate. An exported
+  game names its time control.
+
 ## [1.13.0] - 2026-12-12
 
 ### Added

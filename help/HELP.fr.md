@@ -14,6 +14,14 @@ souvient pour la prochaine fois.
   comme un joueur humain du classement choisi, de 800 à 2400, erreurs
   comprises. Dans l’application de bureau, la force se règle avec le
   curseur à côté de l’échiquier, aussi en cours de partie.
+- Dans l'app Android, Nouvelle partie propose aussi une **pendule**
+  contre Stockfish ou Maia : 5, 10 ou 30 minutes, ou 15 minutes plus 10
+  secondes par coup. Votre temps court à partir de votre premier coup ;
+  il s'arrête tant qu'une position antérieure est affichée et tant que
+  l'app n'est pas au premier plan. La pendule de l'adversaire court
+  pendant qu'il réfléchit. Qui n'a plus de temps perd, sauf si l'autre
+  camp n'a plus de quoi mater : c'est alors nulle. « Sans pendule », le
+  réglage par défaut, joue comme avant.
 - Pour jouer, touchez ou cliquez une pièce, puis sa case d’arrivée ;
   dans l’application de bureau, vous pouvez aussi l’y faire glisser. Un
   pion qui atteint la dernière rangée demande en quelle pièce il se transforme ; dans l’application de

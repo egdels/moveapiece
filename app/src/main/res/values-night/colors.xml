@@ -13,4 +13,8 @@
     <color name="move_inaccuracy">#FFB74D</color>
     <color name="move_mistake">#FF8A65</color>
     <color name="move_blunder">#EF9A9A</color>
+
+    <!-- The clock (see values/colors.xml). -->
+    <color name="clock_low_background">#EF9A9A</color>
+    <color name="clock_low_text">#3B0A0A</color>
 </resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One clock above the board: the side's dot, then the time in figures of equal width. The
+         background and text colour change with its state, see MainActivity#showClock. -->
+    <style name="ClockFace">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">96dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:background">@drawable/clock_background_idle</item>
+    </style>
+</resources>

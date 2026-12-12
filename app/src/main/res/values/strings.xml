@@ -315,4 +315,17 @@
     <string name="training_result_mistakes">Not without mistakes – the count starts again.</string>
     <string name="training_result_hints">Practiced with move hints; only drills without them count.</string>
     <string name="training_result_unrated">This pass does not count: the drill was taken up again after a restart, or had already been counted.</string>
+    <!-- The clock of a game against Stockfish or Maia (New Game dialog and the row above the
+         board). -->
+    <string name="dialog_clock_title">Clock</string>
+    <string name="clock_none">No clock</string>
+    <string name="clock_minutes_format" translatable="false">%1$d min</string>
+    <string name="clock_minutes_increment_format" translatable="false">%1$d min + %2$d s</string>
+    <string name="clock_side_white">White</string>
+    <string name="clock_side_black">Black</string>
+    <string name="clock_description_format" translatable="false">%1$s, %2$s</string>
+    <string name="clock_running_format">%1$s, running</string>
+    <string name="status_lost_on_time">You lost on time</string>
+    <string name="status_opponent_lost_on_time">%1$s lost on time</string>
+    <string name="status_time_draw">Time is up – draw</string>
 </resources>

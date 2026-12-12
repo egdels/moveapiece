@@ -1,0 +1,228 @@
+/*
+ * Copyright (C) 2026 Christian Kierdorf
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package de.schliweb.moveapiece.logic;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import com.github.bhlangonijr.chesslib.Side;
+import org.junit.Test;
+
+public class GameClockTest {
+
+    private static final TimeControl TEN = new TimeControl(10, 0);
+    private static final TimeControl WITH_INCREMENT = new TimeControl(15, 10);
+
+    @Test
+    public void timeControl_keyRoundTripsAndRejectsNonsense() {
+        assertEquals("15+10", WITH_INCREMENT.key());
+        assertEquals(WITH_INCREMENT, TimeControl.fromKey("15+10"));
+        assertEquals("900+10", WITH_INCREMENT.pgnTag());
+        assertNull(TimeControl.fromKey(null));
+        assertNull(TimeControl.fromKey(""));
+        assertNull(TimeControl.fromKey("0+0"));
+        assertNull(TimeControl.fromKey("5+-1"));
+        assertNull(TimeControl.fromKey("x+1"));
+        assertNull(TimeControl.fromKey("5"));
+    }
+
+    @Test
+    public void chessClock_runsForOneSideAndAddsIncrementOnItsMove() {
+        ChessClock clock = new ChessClock(WITH_INCREMENT);
+        clock.start(Side.WHITE, 0);
+        assertEquals(900_000 - 4_000, clock.remaining(Side.WHITE, 4_000));
+        assertEquals(900_000, clock.remaining(Side.BLACK, 4_000));
+        clock.moved(Side.WHITE, 4_000);
+        assertEquals(900_000 - 4_000 + 10_000, clock.remaining(Side.WHITE, 9_000));
+        assertEquals(Side.BLACK, clock.running());
+        assertEquals(900_000 - 5_000, clock.remaining(Side.BLACK, 9_000));
+    }
+
+    @Test
+    public void chessClock_noIncrementForAMoveMadeWhileStanding() {
+        ChessClock clock = new ChessClock(WITH_INCREMENT);
+        clock.moved(Side.WHITE, 1_000);
+        assertEquals(900_000, clock.remaining(Side.WHITE, 1_000));
+        assertEquals(Side.BLACK, clock.running());
+    }
+
+    @Test
+    public void chessClock_flagsTheSideOutOfTimeAndStands() {
+        ChessClock clock = new ChessClock(new TimeControl(5, 0));
+        clock.start(Side.BLACK, 0);
+        clock.settle(300_001);
+        assertEquals(Side.BLACK, clock.flagged());
+        assertNull(clock.running());
+        assertEquals(0, clock.remaining(Side.BLACK, 400_000));
+        clock.start(Side.WHITE, 400_000);
+        assertNull(clock.running());
+    }
+
+    @Test
+    public void chessClock_keyComesBackStanding() {
+        ChessClock clock = new ChessClock(TEN);
+        clock.start(Side.WHITE, 0);
+        String key = clock.toKey(2_500);
+        assertEquals("10+0;597500;600000;", key);
+        ChessClock back = ChessClock.fromKey(key);
+        assertNull(back.running());
+        assertEquals(597_500, back.remaining(Side.WHITE, 99_999));
+        assertEquals(Side.BLACK, ChessClock.fromKey("5+0;100;0;b").flagged());
+        assertNull(ChessClock.fromKey("10+0;1;2"));
+        assertNull(ChessClock.fromKey("10+0;-1;2;"));
+        assertNull(ChessClock.fromKey("10+0;1;2;x"));
+        assertNull(ChessClock.fromKey("nope;1;2;"));
+    }
+
+    @Test
+    public void gameClock_startsWithThePlayersFirstMove() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(TEN, Side.BLACK); // Stockfish plays White
+        clock.update(game, true, 0);
+        assertNull(clock.running());
+        game.applyUciMove("e2e4"); // the opponent's first move starts nothing
+        clock.update(game, true, 1_000);
+        assertNull(clock.running());
+        game.applyUciMove("e7e5");
+        clock.update(game, true, 5_000);
+        assertEquals(Side.WHITE, clock.running());
+        assertEquals(600_000, clock.remaining(Side.BLACK, 5_000));
+        assertEquals(600_000 - 2_000, clock.remaining(Side.WHITE, 7_000));
+    }
+
+    @Test
+    public void gameClock_countsEachMoveWithItsIncrement() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        clock.update(game, true, 0);
+        game.applyUciMove("e2e4");
+        clock.update(game, true, 0);
+        assertEquals(Side.BLACK, clock.running());
+        game.applyUciMove("e7e5");
+        clock.update(game, true, 3_000);
+        assertEquals(900_000 - 3_000 + 10_000, clock.remaining(Side.BLACK, 3_000));
+        game.applyUciMove("g1f3");
+        clock.update(game, true, 7_000);
+        assertEquals(900_000 - 4_000 + 10_000, clock.remaining(Side.WHITE, 7_000));
+        assertEquals(900_000 - 3_000 + 10_000, clock.remaining(Side.BLACK, 7_000));
+    }
+
+    @Test
+    public void gameClock_standsAtAnEarlierPositionAndWhenNotGoing() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(TEN, Side.WHITE);
+        clock.update(game, true, 0);
+        game.applyUciMove("e2e4");
+        game.applyUciMove("e7e5");
+        clock.update(game, true, 0);
+        clock.update(game, true, 1_000);
+        assertEquals(Side.WHITE, clock.running());
+        game.undoLastMove();
+        clock.update(game, true, 2_000);
+        assertNull(clock.running());
+        game.redoMove();
+        clock.update(game, true, 10_000);
+        // Back at the end: the move redone was no move made, and the time looked away was free.
+        assertEquals(Side.WHITE, clock.running());
+        assertEquals(600_000 - 2_000, clock.remaining(Side.WHITE, 10_000));
+        clock.update(game, false, 11_000);
+        assertNull(clock.running());
+        assertEquals(600_000 - 3_000, clock.remaining(Side.WHITE, 60_000));
+    }
+
+    @Test
+    public void gameClock_reportsTheFlagFallOnce() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(new TimeControl(5, 0), Side.WHITE);
+        clock.update(game, true, 0);
+        game.applyUciMove("e2e4");
+        clock.update(game, true, 0);
+        assertFalse(clock.update(game, true, 299_999));
+        assertTrue(clock.update(game, true, 300_000));
+        assertEquals(Side.BLACK, clock.flagged());
+        assertFalse(clock.update(game, true, 400_000));
+        GameClock back = GameClock.fromKey(clock.toKey(500_000), Side.WHITE);
+        assertEquals(Side.BLACK, back.flagged());
+        assertNull(GameClock.fromKey(null, Side.WHITE));
+    }
+
+    @Test
+    public void gameClock_standsOnceTheGameIsOver() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(TEN, Side.BLACK);
+        clock.update(game, true, 0);
+        for (String uci : new String[] {"f2f3", "e7e5", "g2g4"}) {
+            game.applyUciMove(uci);
+            clock.update(game, true, 0);
+        }
+        game.applyUciMove("d8h4"); // mate
+        clock.update(game, true, 1_000);
+        assertNull(clock.running());
+        assertNull(clock.flagged());
+    }
+
+    @Test
+    public void cannotMate_clearCasesOnly() {
+        ChessGame game = new ChessGame();
+        game.loadFen("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
+        assertTrue(game.cannotMate(Side.WHITE));
+        game.loadFen("4k3/8/8/8/8/8/8/3NK3 w - - 0 1");
+        assertTrue(game.cannotMate(Side.WHITE));
+        game.loadFen("4k3/8/8/8/8/8/3r4/3NK3 w - - 0 1");
+        assertFalse(game.cannotMate(Side.WHITE)); // the rook can block its own king
+        game.loadFen("4k3/8/8/8/8/8/8/2B1KB2 w - - 0 1");
+        assertFalse(game.cannotMate(Side.WHITE)); // bishops on both colours
+        game.loadFen("4k3/8/8/8/8/8/8/2B1K1B1 w - - 0 1");
+        assertTrue(game.cannotMate(Side.WHITE)); // c1 and g1: both dark
+        game.loadFen("4k3/8/8/8/8/8/8/4KR2 w - - 0 1");
+        assertFalse(game.cannotMate(Side.WHITE));
+        assertTrue(game.cannotMate(Side.BLACK));
+    }
+
+    @Test
+    public void drawnOnTime_whenTheOtherSideCannotMate() {
+        assertEquals("1/2-1/2", flagFallAfter("4k3/4p3/8/8/8/8/8/4K3 w - - 0 1"));
+        assertEquals("1-0", flagFallAfter("4k3/4p3/8/8/8/8/4P3/4K3 w - - 0 1"));
+    }
+
+    /** White plays Kd2 in {@code fen}, then Black's time runs out: the result. */
+    private static String flagFallAfter(String fen) {
+        ChessGame game = new ChessGame();
+        game.loadFen(fen);
+        GameClock clock = new GameClock(new TimeControl(5, 0), Side.WHITE);
+        clock.update(game, true, 0);
+        game.applyUciMove("e1d2");
+        clock.update(game, true, 0);
+        assertTrue(clock.update(game, true, 300_000));
+        GameClock back = GameClock.fromKey(clock.toKey(300_000), Side.WHITE);
+        assertEquals(clock.drawnOnTime(), back.drawnOnTime());
+        assertEquals(clock.forfeitResult(), back.forfeitResult());
+        return clock.forfeitResult();
+    }
+
+    @Test
+    public void text_countsAStartedSecond() {
+        assertEquals("10:00", GameClock.text(600_000));
+        assertEquals("4:07", GameClock.text(246_001));
+        assertEquals("0:01", GameClock.text(1));
+        assertEquals("0:00", GameClock.text(0));
+    }
+
+    @Test
+    public void pgn_namesTheTimeControlAndAForfeit() {
+        ChessGame game = new ChessGame();
+        game.applyUciMove("e2e4");
+        String pgn = game.toFullPgn("?", "Maia 1500", WITH_INCREMENT, "0-1");
+        assertTrue(pgn.contains("[Result \"0-1\"]\n[TimeControl \"900+10\"]\n"));
+        assertTrue(pgn.contains("[Termination \"time forfeit\"]"));
+        assertTrue(pgn.trim().endsWith("1. e4 0-1"));
+        pgn = game.toFullPgn("?", "Maia 1500", WITH_INCREMENT, null);
+        assertTrue(pgn.contains("[Result \"*\"]"));
+        assertFalse(pgn.contains("Termination"));
+    }
+}
