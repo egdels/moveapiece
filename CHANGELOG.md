@@ -10,6 +10,8 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-12
+
 ### Added
 
 - DGT e-Boards, in both apps: the classic DGT boards connect over USB or,
@@ -825,6 +827,7 @@ Linux .deb).
 - Windows: move sounds were silent because of a malformed ID3 tag in the
   mp3 files.
 
+[1.13.0]: https://github.com/egdels/moveapiece/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/egdels/moveapiece/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/egdels/moveapiece/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/egdels/moveapiece/compare/v1.9.0...v1.10.0

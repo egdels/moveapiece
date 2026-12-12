@@ -1,0 +1,2 @@
+* DGT e-Boards: the classic DGT boards connect over USB (with an OTG adapter) or classic Bluetooth. The board recognises every piece; the replies are shown on the screen.
+* Desktop, macOS: Bluetooth access is asked only when you look for a board.
