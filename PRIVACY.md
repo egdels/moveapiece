@@ -1,7 +1,7 @@
 # Privacy Policy
 
 *MoveAPiece for Android and desktop (Windows, macOS, Linux). Effective
-2026-12-05. Both apps show this text in their menu.*
+2026-12-12. Both apps show this text in their menu.*
 
 ## Who is responsible
 
@@ -64,8 +64,11 @@ Google, under the terms of that backup service, not of MoveAPiece.
 - **PGN files you import**, only the file you pick in the system's file
   picker.
 - **Your electronic chess board**, if you connect one: the positions of
-  the pieces, the board's buttons and its battery level, over Bluetooth.
-  This is used only to play the game on screen.
+  the pieces, the board's buttons and its battery level, over Bluetooth or,
+  for a DGT e-Board, over USB. This is used only to play the game on
+  screen. To find a DGT e-Board on classic Bluetooth, the app looks at the
+  names of the devices paired with your phone or computer; it keeps none of
+  them.
 - **A photo of your board**, on Android and only when you take one to
   take a position over from a DGT Pegasus. It is read on the device and
   not kept.
@@ -78,7 +81,7 @@ when you photograph a board; if you never do, no permission is requested
 at all.
 
 - `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT` (Android 12 and later): to find
-  and talk to a DGT Pegasus or Chessnut electronic chess board. The scan is
+  and talk to a DGT Pegasus, a Chessnut or a DGT e-Board on Bluetooth. The scan is
   declared as never being used to derive location.
 - `BLUETOOTH` and `BLUETOOTH_ADMIN` (Android 8 to 11): the same, for older
   Android versions.
@@ -92,9 +95,14 @@ at all.
   held in memory until you have confirmed the position, and not stored or
   sent anywhere.
 
+A DGT e-Board on USB needs no permission of its own: when you plug it in
+or connect it, Android asks you whether MoveAPiece may use that one board.
+
 There is no Internet, storage, microphone, contacts or phone
 permission. On macOS the system asks once for Bluetooth access, for the
-same purpose.
+same purpose, when you first look for a board. On the desktop, a DGT
+e-Board is reached through the computer's serial ports, which the app
+lists only when you look for a board.
 
 ## Third parties
 
