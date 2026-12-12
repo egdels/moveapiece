@@ -312,7 +312,7 @@
     <string name="training_result_mistakes">Pas sans erreur – le compte repart de zéro.</string>
     <string name="training_result_hints">Travaillé avec suggestions ; seuls les passages sans elles comptent.</string>
     <string name="training_result_unrated">Ce passage ne compte pas : l’exercice a été repris après un redémarrage ou avait déjà été compté.</string>
-    <!-- The clock of a game against Stockfish or Maia (New Game dialog and the row above the
+    <!-- The clock of a game (New Game dialog and the row above the
          board). -->
     <string name="dialog_clock_title">Pendule</string>
     <string name="clock_none">Sans pendule</string>
@@ -321,5 +321,7 @@
     <string name="clock_running_format">%1$s, en cours</string>
     <string name="status_lost_on_time">Vous avez perdu au temps</string>
     <string name="status_opponent_lost_on_time">%1$s a perdu au temps</string>
+    <string name="status_white_lost_on_time">Les Blancs ont perdu au temps</string>
+    <string name="status_black_lost_on_time">Les Noirs ont perdu au temps</string>
     <string name="status_time_draw">Le temps est écoulé – nulle</string>
 </resources>

@@ -23,15 +23,16 @@ candidates (`-rc`) and test tags are not listed.
   serial devices are recognized. On the desktop, such boards appear at the
   top of the connect list. Thanks to @rebefede81-bit for testing it on a
   real board ([#4](https://github.com/egdels/moveapiece/issues/4)).
-- A clock for games against Stockfish or Maia, in both apps, chosen in New
-  Game (5, 10 or 30 minutes, or 15 minutes plus 10 seconds a move) and kept
-  for the next game. "No clock" stays the default. The two clocks stand
-  beside each other, yours first; your time runs from your first move
-  whenever it is your turn, also at an earlier position, and stands while
-  the app is not in front or its window is minimized. With a connected
-  board the opponent's time runs until its move is made there. Who runs out
-  of time loses, or draws if the other side cannot mate. An exported game
-  names its time control.
+- A clock for games against Stockfish or Maia and between two players,
+  in both apps, chosen in New Game (5, 10 or 30 minutes, or 15 minutes
+  plus 10 seconds a move) and kept for the next game. "No clock" stays
+  the default. Against an engine your time runs from your first move
+  whenever it is your turn, also at an earlier position; with a
+  connected board the engine's time runs until its move is made there.
+  Between two players the clock stands at an earlier position. It also
+  stands while the app is not in front or its window is minimized. Who
+  runs out of time loses, or draws if the other side cannot mate. An
+  exported game names its time control.
 
 ### Changed
 

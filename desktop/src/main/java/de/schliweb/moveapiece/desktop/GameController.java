@@ -250,9 +250,9 @@ final class GameController
     private final Label infoLabel = new Label();
 
     /**
-     * The clock of the game against Stockfish or Maia, if it is played with one (see {@link
-     * GameClock}); null otherwise. Set by {@link #newGame} from the time last chosen in the New
-     * Game dialog ({@link Settings#getTimeControl}), dropped when another game takes its place.
+     * The clock of the game, if it is played with one (see {@link GameClock}); null otherwise. Set
+     * by {@link #newGame} from the time last chosen in the New Game dialog ({@link
+     * Settings#getTimeControl}), dropped when another game takes its place.
      */
     private GameClock gameClock;
 
@@ -799,8 +799,9 @@ final class GameController
         mode = savedMode;
         humanSide = savedSide;
         gameClock =
-                savedMode == Mode.HUMAN_VS_STOCKFISH || savedMode == Mode.HUMAN_VS_MAIA
-                        ? GameClock.fromKey(saved.clock(), savedSide)
+                offersClock(savedMode)
+                        ? GameClock.fromKey(
+                                saved.clock(), savedMode == Mode.HUMAN_VS_HUMAN ? null : savedSide)
                         : null;
         boardFlipped = saved.flipped();
         boardCanvas.setFlipped(boardFlipped);
@@ -2428,7 +2429,9 @@ final class GameController
         newGameStarted = true;
         TimeControl control = Settings.getTimeControl();
         gameClock =
-                isPairedEngineMode() && control != null ? new GameClock(control, humanSide) : null;
+                offersClock(mode) && control != null
+                        ? new GameClock(control, isPairedEngineMode() ? humanSide : null)
+                        : null;
         gameOverAlertShownFor = null; // the same moves may well end this game again
         boardCanvas.setLastMove(null, null);
         if (pegasusBridge != null) {
@@ -2458,7 +2461,9 @@ final class GameController
     private void applyGameSetup(GameSetupDialog.Selection selection) {
         GameSetup setup = selection.setup();
         rememberSetup(setup);
-        if (setup.opponent() == Opponent.STOCKFISH || setup.opponent() == Opponent.MAIA) {
+        if (setup.opponent() == Opponent.HUMAN
+                || setup.opponent() == Opponent.STOCKFISH
+                || setup.opponent() == Opponent.MAIA) {
             Settings.setTimeControl(selection.clock());
         }
         retryStockfishForPlayer();
@@ -2717,7 +2722,19 @@ final class GameController
 
     /** Whether the game ended because a side ran out of time. */
     private boolean lostOnTime() {
-        return gameClock != null && gameClock.flagged() != null && isPairedEngineMode();
+        return hasClock() && gameClock.flagged() != null;
+    }
+
+    /** Whether a game of {@code mode} can be played with a clock: not the trainer, not a puzzle. */
+    private static boolean offersClock(Mode mode) {
+        return mode == Mode.HUMAN_VS_HUMAN
+                || mode == Mode.HUMAN_VS_STOCKFISH
+                || mode == Mode.HUMAN_VS_MAIA;
+    }
+
+    /** Whether the game on the screen has a clock; not while its mistakes are practised. */
+    private boolean hasClock() {
+        return gameClock != null && offersClock(mode);
     }
 
     /** Over by the rules of the game on the board, or on time. */
@@ -2744,7 +2761,7 @@ final class GameController
     }
 
     private boolean updateClock(boolean carryingOut) {
-        if (gameClock == null || !isPairedEngineMode()) {
+        if (!hasClock()) {
             return false;
         }
         long now = System.nanoTime() / 1_000_000;
@@ -2786,6 +2803,12 @@ final class GameController
         if (gameClock.drawnOnTime()) {
             return Messages.get("status_time_draw");
         }
+        if (gameClock.player() == null) {
+            return Messages.get(
+                    gameClock.flagged() == Side.WHITE
+                            ? "status_white_lost_on_time"
+                            : "status_black_lost_on_time");
+        }
         if (gameClock.flagged() == gameClock.player()) {
             return Messages.get("status_lost_on_time");
         }
@@ -2809,17 +2832,20 @@ final class GameController
         showClock();
     }
 
-    /** The two clocks under the status, the player's first; hidden in a game without a clock. */
+    /**
+     * The two clocks under the status, the player's (or White's) first; hidden in a game without a
+     * clock.
+     */
     private void showClock() {
-        if (gameClock == null || !isPairedEngineMode()) {
+        if (!hasClock()) {
             clockBox.setVisible(false);
             clockTicker.stop();
             return;
         }
         clockBox.setVisible(true);
         long now = System.nanoTime() / 1_000_000;
-        showClockFace(clockPlayer, gameClock.player(), now);
-        showClockFace(clockOpponent, gameClock.player().flip(), now);
+        showClockFace(clockPlayer, gameClock.firstShown(), now);
+        showClockFace(clockOpponent, gameClock.firstShown().flip(), now);
         if (gameClock.running() != null) {
             if (clockTicker.getStatus() != javafx.animation.Animation.Status.RUNNING) {
                 clockTicker.play();
@@ -2847,13 +2873,15 @@ final class GameController
         } else if (running) {
             face.getStyleClass().add("clock-face-running");
         }
-        if (face.getGraphic() == null) {
+        // The next game may be played with the other colour.
+        if (face.getGraphic() == null || face.getGraphic().getUserData() != side) {
             javafx.scene.shape.Circle dot = new javafx.scene.shape.Circle(5);
             dot.setFill(
                     side == Side.WHITE
                             ? javafx.scene.paint.Color.WHITE
                             : javafx.scene.paint.Color.web("#1D1B20"));
             dot.setStroke(javafx.scene.paint.Color.web("#79747E"));
+            dot.setUserData(side);
             face.setGraphic(dot);
         }
         String sideName =
@@ -4510,7 +4538,7 @@ final class GameController
         try {
             Files.writeString(
                     Path.of(file.toURI()),
-                    gameClock != null && isPairedEngineMode()
+                    hasClock()
                             ? game.toFullPgn(
                                     white, black, gameClock.control(), gameClock.forfeitResult())
                             : game.toFullPgn(white, black),
@@ -4613,7 +4641,7 @@ final class GameController
     /** What the main window shows and what the game is, for the trial's state file. */
     /** The clock for a trial's state: "none", or both sides' time in ms, running and flagged. */
     private String trialClock() {
-        if (gameClock == null || !isPairedEngineMode()) {
+        if (!hasClock()) {
             return "none";
         }
         long now = System.nanoTime() / 1_000_000;

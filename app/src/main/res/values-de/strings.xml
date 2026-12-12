@@ -311,7 +311,7 @@
     <string name="training_result_mistakes">Nicht fehlerfrei – die Zählung beginnt neu.</string>
     <string name="training_result_hints">Mit Zugvorschlag geübt; es zählen nur Durchläufe ohne.</string>
     <string name="training_result_unrated">Dieser Durchlauf zählt nicht: Die Übung wurde nach einem Neustart fortgesetzt oder war schon gezählt.</string>
-    <!-- The clock of a game against Stockfish or Maia (New Game dialog and the row above the
+    <!-- The clock of a game (New Game dialog and the row above the
          board). -->
     <string name="dialog_clock_title">Uhr</string>
     <string name="clock_none">Ohne Uhr</string>
@@ -320,5 +320,7 @@
     <string name="clock_running_format">%1$s, läuft</string>
     <string name="status_lost_on_time">Du hast auf Zeit verloren</string>
     <string name="status_opponent_lost_on_time">%1$s hat auf Zeit verloren</string>
+    <string name="status_white_lost_on_time">Weiß hat auf Zeit verloren</string>
+    <string name="status_black_lost_on_time">Schwarz hat auf Zeit verloren</string>
     <string name="status_time_draw">Die Zeit ist abgelaufen – Remis</string>
 </resources>

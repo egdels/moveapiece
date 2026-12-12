@@ -14,16 +14,19 @@ souvient pour la prochaine fois.
   comme un joueur humain du classement choisi, de 800 à 2400, erreurs
   comprises. Dans l’application de bureau, la force se règle avec le
   curseur à côté de l’échiquier, aussi en cours de partie.
-- Nouvelle partie propose aussi une **pendule** contre Stockfish ou
-  Maia : 5, 10 ou 30 minutes, ou 15 minutes plus 10 secondes par coup.
-  Votre temps court à partir de votre premier coup chaque fois que c’est
-  à vous de jouer, aussi dans une position antérieure ; il s’arrête tant
-  que l’app n’est pas au premier plan (dans l’application de bureau :
-  tant que sa fenêtre est réduite). La pendule de l’adversaire court
-  pendant qu’il réfléchit et, avec un échiquier connecté, jusqu’à ce que
-  vous y ayez joué son coup. Qui n’a plus de temps perd, sauf si l’autre
-  camp n’a plus de quoi mater : c’est alors nulle. « Sans pendule », le
-  réglage par défaut, joue comme avant.
+- Nouvelle partie propose aussi une **pendule**, contre Stockfish ou
+  Maia et pour deux joueurs : 5, 10 ou 30 minutes, ou 15 minutes plus 10
+  secondes par coup. Contre un programme, votre temps court à partir de
+  votre premier coup chaque fois que c’est à vous de jouer, aussi dans
+  une position antérieure ; la pendule du programme court pendant qu’il
+  réfléchit et, avec un échiquier connecté, jusqu’à ce que vous y ayez
+  joué son coup. Entre deux joueurs, la pendule démarre avec le premier
+  coup des Blancs et s’arrête dans une position antérieure. Elle
+  s’arrête aussi tant que l’app n’est pas au premier plan (dans
+  l’application de bureau : tant que sa fenêtre est réduite). Qui n’a
+  plus de temps perd, sauf si l’autre camp n’a plus de quoi mater :
+  c’est alors nulle. « Sans pendule », le réglage par défaut, joue comme
+  avant.
 - Pour jouer, touchez ou cliquez une pièce, puis sa case d’arrivée ;
   dans l’application de bureau, vous pouvez aussi l’y faire glisser. Un
   pion qui atteint la dernière rangée demande en quelle pièce il se transforme ; dans l’application de

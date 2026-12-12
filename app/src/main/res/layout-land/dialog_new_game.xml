@@ -20,7 +20,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
+<!-- The background, though invisible, keeps the spinners' own inside the
+     scrolled area: without it their arrow shows below, over the buttons. -->
 <androidx.constraintlayout.widget.ConstraintLayout
+    android:background="@android:color/transparent"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingStart="24dp"

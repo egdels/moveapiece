@@ -8,14 +8,19 @@ package de.schliweb.moveapiece.logic;
 import com.github.bhlangonijr.chesslib.Side;
 
 /**
- * The clock of a game against Stockfish or Maia, as in the Mac app. It runs for the side to move
- * once the player has made a first move: the player's whenever the player can move, also at an
- * earlier position of the game (after Undo, or a move clicked in the history) - thinking time is
- * never free. It stands at an earlier position with the opponent to move, while the app is not in
- * front and once the game is over - also when an earlier position of a finished game is looked at,
- * until a new move leaves its line. The opponent takes the time it takes anyway; the clock is there
- * to put the player's own thinking under time. Who runs out of time has lost, unless the other side
- * cannot mate by any series of moves: then it is a draw (FIDE 6.9).
+ * The clock of a game, against Stockfish or Maia as in the Mac app, or between two players. Against
+ * an engine it runs for the side to move once the player has made a first move: the player's
+ * whenever the player can move, also at an earlier position of the game (after Undo, or a move
+ * clicked in the history) - thinking time is never free. It stands at an earlier position with the
+ * opponent to move, while the app is not in front and once the game is over - also when an earlier
+ * position of a finished game is looked at, until a new move leaves its line. The opponent takes
+ * the time it takes anyway; the clock is there to put the player's own thinking under time. Who
+ * runs out of time has lost, unless the other side cannot mate by any series of moves: then it is a
+ * draw (FIDE 6.9).
+ *
+ * <p>Between two players there is no "the player" ({@link #player} is null): it runs for the side
+ * to move at the end of the game's line from White's first move on, and stands at any earlier
+ * position until a move is made there or the line's end is back.
  *
  * <p>With a physical board the opponent's move is made once it stands there, as over the board:
  * until then the opponent's clock runs, not that of the player carrying it out.
@@ -28,6 +33,8 @@ import com.github.bhlangonijr.chesslib.Side;
 public final class GameClock {
 
     private final ChessClock clock;
+
+    /** The player's side against an engine; null between two players. */
     private final Side player;
 
     /** The game's {@link ChessGame#moveCount()} at the last update; -1 before the first. */
@@ -53,9 +60,12 @@ public final class GameClock {
         this.player = player;
     }
 
-    /** The clock kept as {@link #toKey}, standing; null if there is none to read. */
+    /**
+     * The clock kept as {@link #toKey}, standing; null if there is none to read. {@code player} is
+     * null for a game between two players.
+     */
     public static GameClock fromKey(String key, Side player) {
-        if (key == null || player == null) {
+        if (key == null) {
             return null;
         }
         boolean drawn = key.endsWith(DRAWN);
@@ -80,9 +90,14 @@ public final class GameClock {
         return clock.control();
     }
 
-    /** The player's side; the opponent has the other. */
+    /** The player's side, the opponent has the other; null between two players. */
     public Side player() {
         return player;
+    }
+
+    /** The side whose clock is shown first: the player's own, White's between two players. */
+    public Side firstShown() {
+        return player == null ? Side.WHITE : player;
     }
 
     public long remaining(Side side, long now) {
@@ -99,10 +114,13 @@ public final class GameClock {
     }
 
     /**
-     * Whether the player has made a move in {@code game}: before that (the opponent's first move as
-     * White aside) the clock does not run.
+     * Whether the player - either one, between two - has made a move in {@code game}: before that
+     * (the opponent's first move as White aside) the clock does not run.
      */
     static boolean begun(ChessGame game, Side player) {
+        if (player == null) {
+            return game.totalPlyCount() > 0;
+        }
         Side first = game.startPly() % 2 == 0 ? Side.WHITE : Side.BLACK;
         return game.totalPlyCount() > (first == player ? 0 : 1);
     }

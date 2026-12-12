@@ -51,8 +51,8 @@ import javafx.stage.Stage;
  * instance, but adjustable all the same. A fresh Maia game simply starts at whichever rating was
  * last used (see {@link Settings#getMaiaRating}).
  *
- * <p>Against Stockfish or Maia it also offers the clock, as in the Android app: "No clock" or one
- * of {@link TimeControl#PRESETS}.
+ * <p>Except for the trainer and puzzles it also offers the clock, as in the Android app: "No clock"
+ * or one of {@link TimeControl#PRESETS}.
  *
  * <p>Opens pre-filled with {@code initial} - normally the last setup started (see {@link
  * Settings#getLastGameSetup}) - so a regular Maia-as-Black player or someone drilling one line only
@@ -60,7 +60,7 @@ import javafx.stage.Stage;
  */
 final class GameSetupDialog {
 
-    /** {@code clock} is the time chosen for Stockfish or Maia; null for no clock. */
+    /** {@code clock} is the time chosen for a game; null for no clock. */
     record Selection(GameSetup setup, OpeningLine selectedLine, TimeControl clock) {
         OpeningLine lineToDrill() {
             return selectedLine == null ? setup.opening() : selectedLine;
@@ -225,7 +225,7 @@ final class GameSetupDialog {
         }
         HBox difficultyBox = new HBox(16, easierRadio, normalRadio, harderRadio);
 
-        // Stockfish and Maia only: the time for the game, "No clock" first.
+        // Not for the trainer and puzzles: the time for the game, "No clock" first.
         ComboBox<String> clockChoice = new ComboBox<>();
         clockChoice.getItems().add(Messages.get("clock_none"));
         for (TimeControl control : TimeControl.PRESETS) {
@@ -281,7 +281,10 @@ final class GameSetupDialog {
                     boolean offersChess960 = !isTrainer && !isPuzzle;
                     chess960Box.setVisible(offersChess960);
                     chess960Box.setManaged(offersChess960);
-                    boolean offersClock = stockfishRadio.isSelected() || maiaRadio.isSelected();
+                    boolean offersClock =
+                            humanRadio.isSelected()
+                                    || stockfishRadio.isSelected()
+                                    || maiaRadio.isSelected();
                     clockBox.setVisible(offersClock);
                     clockBox.setManaged(offersClock);
                     difficultyBox.setVisible(isPuzzle);

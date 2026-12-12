@@ -432,4 +432,54 @@ public class GameClockTest {
         assertEquals(900_000, clock.remaining(Side.BLACK, 30_000));
         assertEquals(Side.WHITE, clock.running());
     }
+
+    @Test
+    public void gameClock_betweenTwoPlayersRunsForTheSideToMoveAtTheEnd() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(WITH_INCREMENT, null);
+        assertEquals(Side.WHITE, clock.firstShown());
+        clock.update(game, true, 0);
+        assertNull(clock.running()); // nobody has moved yet
+        game.applyUciMove("e2e4");
+        clock.update(game, true, 5_000);
+        assertEquals(900_000, clock.remaining(Side.WHITE, 5_000));
+        assertEquals(Side.BLACK, clock.running());
+        game.applyUciMove("e7e5");
+        clock.update(game, true, 9_000);
+        assertEquals(900_000 - 4_000 + 10_000, clock.remaining(Side.BLACK, 9_000));
+        assertEquals(Side.WHITE, clock.running());
+        // Looking back stands, whoever is to move there.
+        game.undoLastMove();
+        clock.update(game, true, 10_000);
+        assertNull(clock.running());
+        game.undoLastMove();
+        clock.update(game, true, 20_000);
+        assertNull(clock.running());
+        // A new move from there goes on for the other side.
+        game.applyUciMove("d2d4");
+        clock.update(game, true, 30_000);
+        assertEquals(Side.BLACK, clock.running());
+        assertEquals(900_000 - 1_000 + 10_000, clock.remaining(Side.WHITE, 30_000));
+        // Taking a move back and making another earns no second increment.
+        game.undoLastMove();
+        clock.update(game, true, 30_000);
+        game.applyUciMove("c2c4");
+        clock.update(game, true, 30_000);
+        assertEquals(900_000 - 1_000 + 10_000, clock.remaining(Side.WHITE, 30_000));
+    }
+
+    @Test
+    public void gameClock_betweenTwoPlayersFlagsEitherSideAndComesBack() {
+        ChessGame game = new ChessGame();
+        GameClock clock = new GameClock(new TimeControl(5, 0), null);
+        clock.update(game, true, 0);
+        game.applyUciMove("e2e4");
+        clock.update(game, true, 0);
+        GameClock back = GameClock.fromKey(clock.toKey(1_000), null);
+        assertEquals(299_000, back.remaining(Side.BLACK, 1_000));
+        back.update(game, true, 1_000);
+        assertEquals(Side.BLACK, back.running());
+        assertTrue(back.update(game, true, 300_000));
+        assertEquals("1-0", back.forfeitResult());
+    }
 }

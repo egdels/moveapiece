@@ -14,16 +14,18 @@ successiva.
   come un giocatore umano con il punteggio scelto, da 800 a 2400, errori
   compresi. Nell’applicazione desktop la forza si imposta con il cursore
   accanto alla scacchiera, anche durante la partita.
-- Nuova partita offre anche un **orologio** contro Stockfish o Maia: 5,
-  10 o 30 minuti, oppure 15 minuti più 10 secondi a mossa. Il tuo tempo
-  scorre dalla tua prima mossa ogni volta che tocca a te, anche in una
-  posizione precedente; si ferma mentre l’app non è in primo piano
-  (nell’app desktop: mentre la sua finestra è ridotta a icona).
-  L’orologio dell’avversario scorre mentre pensa e, con una
-  scacchiera collegata, finché non hai eseguito lì la sua mossa. Chi finisce il tempo
-  perde, a meno che l’altra parte non abbia più materiale per dare
-  matto: allora è patta. «Senza orologio», l’impostazione predefinita,
-  gioca come prima.
+- Nuova partita offre anche un **orologio**, contro Stockfish o Maia e
+  per due giocatori: 5, 10 o 30 minuti, oppure 15 minuti più 10 secondi
+  a mossa. Contro un programma il tuo tempo scorre dalla tua prima mossa
+  ogni volta che tocca a te, anche in una posizione precedente;
+  l’orologio del programma scorre mentre pensa e, con una scacchiera
+  collegata, finché non hai eseguito lì la sua mossa. Tra due giocatori
+  l’orologio parte con la prima mossa del Bianco e si ferma in una
+  posizione precedente. Si ferma anche mentre l’app non è in primo piano
+  (nell’app desktop: mentre la sua finestra è ridotta a icona). Chi
+  finisce il tempo perde, a meno che l’altra parte non abbia più
+  materiale per dare matto: allora è patta. «Senza orologio»,
+  l’impostazione predefinita, gioca come prima.
 - Per muovere, tocca o fai clic su un pezzo e poi sulla casa di arrivo;
   nell’app desktop puoi anche trascinarlo lì.
   Un pedone che raggiunge l’ultima traversa chiede in quale pezzo promuovere; nell’app desktop sceglie anche un

@@ -800,8 +800,10 @@ public class MainActivity extends AppCompatActivity
         } else {
             engineSide = savedSide;
             gameClock =
-                    savedMode == GameMode.ENGINE || savedMode == GameMode.MAIA
-                            ? GameClock.fromKey(saved.clock(), savedSide.flip())
+                    offersClock(savedMode)
+                            ? GameClock.fromKey(
+                                    saved.clock(),
+                                    savedMode == GameMode.HUMAN ? null : savedSide.flip())
                             : null;
         }
         if (savedMode == GameMode.TRAINING && game.isGameOver()) {
@@ -2417,8 +2419,7 @@ public class MainActivity extends AppCompatActivity
                                                             dialogBinding.openingSpinner
                                                                     .getSelectedItemPosition())
                                                     : null;
-                                    if (chosenMode == GameMode.ENGINE
-                                            || chosenMode == GameMode.MAIA) {
+                                    if (offersClock(chosenMode)) {
                                         settings.setTimeControl(chosenClock(dialogBinding));
                                     }
                                     boolean chosenHints = dialogBinding.hintCheckBox.isChecked();
@@ -2579,9 +2580,7 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.deviateCheckBox.setVisibility(openingVisibility);
         dialogBinding.variationsCheckBox.setVisibility(openingVisibility);
         int clockVisibility =
-                dialogMode == GameMode.ENGINE || dialogMode == GameMode.MAIA
-                        ? android.view.View.VISIBLE
-                        : android.view.View.GONE;
+                offersClock(dialogMode) ? android.view.View.VISIBLE : android.view.View.GONE;
         dialogBinding.clockLabel.setVisibility(clockVisibility);
         dialogBinding.clockSpinner.setVisibility(clockVisibility);
         dialogBinding.chess960CheckBox.setVisibility(
@@ -2688,7 +2687,9 @@ public class MainActivity extends AppCompatActivity
         newGameStarted = true;
         TimeControl control = settings.getTimeControl();
         gameClock =
-                pairedEngine && control != null ? new GameClock(control, chosenSide.flip()) : null;
+                offersClock(mode) && control != null
+                        ? new GameClock(control, pairedEngine ? chosenSide.flip() : null)
+                        : null;
         if (lastSetup.chess960()) {
             // A new starting position for every game, also for a rematch from the board's NEW
             // GAME button.
@@ -2758,7 +2759,17 @@ public class MainActivity extends AppCompatActivity
 
     /** Whether the game ended because a side ran out of time. */
     private boolean lostOnTime() {
-        return gameClock != null && gameClock.flagged() != null && isPairedEngineMode();
+        return hasClock() && gameClock.flagged() != null;
+    }
+
+    /** Whether a game of {@code mode} can be played with a clock: not the trainer, not a puzzle. */
+    private static boolean offersClock(GameMode mode) {
+        return mode == GameMode.HUMAN || mode == GameMode.ENGINE || mode == GameMode.MAIA;
+    }
+
+    /** Whether the game on the screen has a clock; not while its mistakes are practised. */
+    private boolean hasClock() {
+        return gameClock != null && offersClock(mode);
     }
 
     /** Over by the rules of the game on the board, or on time. */
@@ -2782,7 +2793,7 @@ public class MainActivity extends AppCompatActivity
     }
 
     private boolean updateClock(boolean carryingOut) {
-        if (gameClock == null || !isPairedEngineMode()) {
+        if (!hasClock()) {
             return false;
         }
         boolean going =
@@ -2820,6 +2831,12 @@ public class MainActivity extends AppCompatActivity
         if (gameClock.drawnOnTime()) {
             return getString(R.string.status_time_draw);
         }
+        if (gameClock.player() == null) {
+            return getString(
+                    gameClock.flagged() == Side.WHITE
+                            ? R.string.status_white_lost_on_time
+                            : R.string.status_black_lost_on_time);
+        }
         if (gameClock.flagged() == gameClock.player()) {
             return getString(R.string.status_lost_on_time);
         }
@@ -2848,19 +2865,19 @@ public class MainActivity extends AppCompatActivity
     }
 
     /**
-     * The row of the two clocks above the board, the player's first, and the next look at it while
-     * one runs; gone in a game without a clock.
+     * The row of the two clocks above the board, the player's (or White's) first, and the next look
+     * at it while one runs; gone in a game without a clock.
      */
     private void showClock() {
         clockHandler.removeCallbacks(clockTick);
-        if (gameClock == null || !isPairedEngineMode()) {
+        if (!hasClock()) {
             binding.clockRow.setVisibility(android.view.View.GONE);
             return;
         }
         binding.clockRow.setVisibility(android.view.View.VISIBLE);
         long now = SystemClock.elapsedRealtime();
-        showClockFace(binding.clockPlayer, gameClock.player(), now);
-        showClockFace(binding.clockOpponent, gameClock.player().flip(), now);
+        showClockFace(binding.clockPlayer, gameClock.firstShown(), now);
+        showClockFace(binding.clockOpponent, gameClock.firstShown().flip(), now);
         if (inFront && gameClock.running() != null) {
             clockHandler.postDelayed(clockTick, CLOCK_TICK_MS);
         }
@@ -2878,7 +2895,8 @@ public class MainActivity extends AppCompatActivity
         if (!time.contentEquals(face.getText())) {
             face.setText(time);
         }
-        int state = low ? 2 : running ? 1 : 0;
+        // The side belongs to it: the next game may be played with the other colour.
+        int state = (low ? 2 : running ? 1 : 0) + (side == Side.WHITE ? 0 : 3);
         Object shown = face.getTag();
         if (!(shown instanceof Integer previous) || previous != state) {
             face.setTag(state);
@@ -2898,7 +2916,9 @@ public class MainActivity extends AppCompatActivity
                                             com.google.android.material.R.attr.colorOnSurface));
             face.setTypeface(
                     null,
-                    state == 0 ? android.graphics.Typeface.NORMAL : android.graphics.Typeface.BOLD);
+                    low || running
+                            ? android.graphics.Typeface.BOLD
+                            : android.graphics.Typeface.NORMAL);
             face.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     side == Side.WHITE ? R.drawable.clock_dot_white : R.drawable.clock_dot_black,
                     0,
@@ -4134,7 +4154,7 @@ public class MainActivity extends AppCompatActivity
             }
         }
         // The whole game, also while an earlier position of it is on the board.
-        if (gameClock != null && isPairedEngineMode()) {
+        if (hasClock()) {
             return game.toFullPgn(white, black, gameClock.control(), gameClock.forfeitResult());
         }
         return game.toFullPgn(white, black);
