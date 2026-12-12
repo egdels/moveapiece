@@ -311,5 +311,30 @@
         app:layout_constraintStart_toEndOf="@id/columnGuideline"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Stockfish and Maia only: the time for the game, "No clock" first (see
+         MainActivity#updateDialogVisibility). Every view of the portrait
+         layout must be here too, or the dialog fails in landscape. -->
+    <TextView
+        android:id="@+id/clockLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/dialog_clock_title"
+        android:textAppearance="?attr/textAppearanceLabelLarge"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/chess960CheckBox"
+        app:layout_constraintStart_toEndOf="@id/columnGuideline" />
+
+    <Spinner
+        android:id="@+id/clockSpinner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/clockLabel"
+        app:layout_constraintStart_toEndOf="@id/columnGuideline"
+        app:layout_constraintEnd_toEndOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

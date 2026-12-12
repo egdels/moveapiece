@@ -48,6 +48,7 @@ import com.github.bhlangonijr.chesslib.PieceType;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.Square;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import de.schliweb.chessnut.core.game.NewGamePressGate;
 import de.schliweb.chessnut.core.protocol.ChessnutUuids;
@@ -83,10 +84,12 @@ import de.schliweb.moveapiece.logic.BoardType;
 import de.schliweb.moveapiece.logic.BoardTypeDetection;
 import de.schliweb.moveapiece.logic.Chess960;
 import de.schliweb.moveapiece.logic.ChessGame;
+import de.schliweb.moveapiece.logic.GameClock;
 import de.schliweb.moveapiece.logic.GameSetup;
 import de.schliweb.moveapiece.logic.MoveTable;
 import de.schliweb.moveapiece.logic.Opponent;
 import de.schliweb.moveapiece.logic.PgnGames;
+import de.schliweb.moveapiece.logic.TimeControl;
 import de.schliweb.moveapiece.logic.UciMoves;
 import de.schliweb.moveapiece.puzzle.MistakePractice;
 import de.schliweb.moveapiece.puzzle.Puzzle;
@@ -186,6 +189,33 @@ public class MainActivity extends AppCompatActivity
 
     private Dialog reopenableDialog;
     private final ChessGame game = new ChessGame();
+
+    /**
+     * The clock of the game against Stockfish or Maia, if it is played with one (see {@link
+     * GameClock}); null otherwise. Set by {@link #startNewGame} from the time last chosen in the
+     * New Game dialog ({@link Settings#getTimeControl}), dropped when another game takes the
+     * board's place.
+     */
+    private GameClock gameClock;
+
+    /** Between onStart and onStop: the clock stands while the app is not in front. */
+    private boolean inFront;
+
+    /** When a running clock was last kept ({@link #saveGame}), in elapsedRealtime. */
+    private long clockSavedAt;
+
+    private final Handler clockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable clockTick = this::onClockTick;
+
+    /** How often a running clock is looked at; the time shown changes once a second. */
+    private static final long CLOCK_TICK_MS = 250;
+
+    /** How often a running clock is kept, in case the app is ended without onStop. */
+    private static final long CLOCK_SAVE_MS = 2_000;
+
+    /** Below this a running clock turns red. */
+    private static final long CLOCK_LOW_MS = 20_000;
+
     private final EngineSearchFlow searchFlow = new EngineSearchFlow(game, this);
     private StockfishEngine engine;
     // Loaded fresh whenever a Maia game starts or the "New Game"/"Continue free play" dialog picks
@@ -590,7 +620,8 @@ public class MainActivity extends AppCompatActivity
                             false,
                             null,
                             0,
-                            false));
+                            false,
+                            clockKey()));
             return;
         }
         if (mode == GameMode.PUZZLE) {
@@ -613,7 +644,8 @@ public class MainActivity extends AppCompatActivity
                             false,
                             progress.puzzleId(),
                             progress.ply(),
-                            progress.failed()));
+                            progress.failed(),
+                            null));
             return;
         }
         TrainingSession session = trainingFlow.session();
@@ -638,7 +670,8 @@ public class MainActivity extends AppCompatActivity
                                 trainingFlow.countsIfTakenUp(),
                                 null,
                                 0,
-                                false)
+                                false,
+                                null)
                         : new Settings.SavedGame(
                                 mode.name(),
                                 engineSide.name(),
@@ -651,7 +684,8 @@ public class MainActivity extends AppCompatActivity
                                 false,
                                 null,
                                 0,
-                                false);
+                                false,
+                                clockKey());
         storeSavedGame(saved);
     }
 
@@ -691,9 +725,23 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        inFront = true;
+        if (binding != null) {
+            // The clock goes on where it stood.
+            updateClock();
+            showClock();
+        }
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
+        inFront = false;
+        clockHandler.removeCallbacks(clockTick);
         if (binding != null) {
+            updateClock(); // stands while the app is not in front
             saveGame();
         }
     }
@@ -744,6 +792,10 @@ public class MainActivity extends AppCompatActivity
             return false;
         } else {
             engineSide = savedSide;
+            gameClock =
+                    savedMode == GameMode.ENGINE || savedMode == GameMode.MAIA
+                            ? GameClock.fromKey(saved.clock(), savedSide.flip())
+                            : null;
         }
         if (savedMode == GameMode.TRAINING && game.isGameOver()) {
             trainingFlow.stop();
@@ -842,6 +894,7 @@ public class MainActivity extends AppCompatActivity
         mode = GameMode.MAIA;
         engineSide = trainedSide.flip();
         newGameStarted = false;
+        gameClock = null;
         binding.boardView.setTrainingHint(null, null);
         binding.undoButton.setEnabled(true);
         moveQualityNote = getString(R.string.status_line_left_format, currentMaiaRating);
@@ -1562,6 +1615,14 @@ public class MainActivity extends AppCompatActivity
      * promotion choice there comes from a dialog, not a UCI move string.
      */
     private void applyConfirmedMove(String uci, boolean isEngineMove) {
+        if (lostOnTime()) {
+            // Too late: the time ran out. A move made on the board is put back.
+            if (!isEngineMove) {
+                syncPegasusPosition();
+            }
+            refreshBoard();
+            return;
+        }
         boolean guided = isEngineMove && board.getConnectionState() == ConnectionState.CONNECTED;
         Square to = UciMoves.to(uci);
         boolean wasCapture = game.isCapture(UciMoves.from(uci), to);
@@ -1934,6 +1995,7 @@ public class MainActivity extends AppCompatActivity
         searchFlow.abandonPendingSearches();
         game.loadFen(fen);
         newGameStarted = false;
+        gameClock = null;
         setLastMove(null, null);
         binding.boardView.setCheckedKingSquare(null);
         binding.boardView.setTrainingHint(null, null);
@@ -2085,7 +2147,7 @@ public class MainActivity extends AppCompatActivity
         if (puzzleSession.isPractising()) {
             return true; // leaving practice drops the game it came from: always two presses
         }
-        if (game.moveCount() == 0 || game.isGameOver()) {
+        if (game.moveCount() == 0 || isGameOver()) {
             return false;
         }
         if (mode == GameMode.TRAINING) {
@@ -2169,7 +2231,8 @@ public class MainActivity extends AppCompatActivity
         if (currentDialog != null && currentDialog.isShowing()) {
             return; // a second quick tap on New Game opens no second dialog
         }
-        showNewGameDialog(lastSetup, engineElo, settings.getMaiaRating(), null);
+        showNewGameDialog(
+                lastSetup, engineElo, settings.getMaiaRating(), settings.getTimeControl(), null);
     }
 
     /**
@@ -2178,7 +2241,11 @@ public class MainActivity extends AppCompatActivity
      * it so far.
      */
     private void showNewGameDialog(
-            GameSetup prefill, int prefillElo, int prefillMaiaRating, Runnable onCancel) {
+            GameSetup prefill,
+            int prefillElo,
+            int prefillMaiaRating,
+            TimeControl prefillClock,
+            Runnable onCancel) {
         cancelNextPuzzle(); // no puzzle may replace the game behind the dialog
         DialogNewGameBinding dialogBinding = DialogNewGameBinding.inflate(getLayoutInflater());
         dialogBinding.strengthLabel.setText(getString(R.string.dialog_strength_format, prefillElo));
@@ -2214,6 +2281,17 @@ public class MainActivity extends AppCompatActivity
                 new ArrayAdapter<>(this, R.layout.spinner_item_wrapping, openingNames);
         openingAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         dialogBinding.openingSpinner.setAdapter(openingAdapter);
+        dialogBinding.clockLabel.setLabelFor(dialogBinding.clockSpinner.getId());
+        List<String> clockNames = new ArrayList<>();
+        clockNames.add(getString(R.string.clock_none));
+        for (TimeControl control : TimeControl.PRESETS) {
+            clockNames.add(clockName(control));
+        }
+        ArrayAdapter<String> clockAdapter =
+                new ArrayAdapter<>(this, R.layout.spinner_item_wrapping, clockNames);
+        clockAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        dialogBinding.clockSpinner.setAdapter(clockAdapter);
+        dialogBinding.clockSpinner.setSelection(TimeControl.choiceIndex(prefillClock));
 
         // Pre-fill with what was last started; nothing runs until the user confirms.
         dialogBinding.opponentGroup.check(radioIdFor(dialogBinding, prefill.opponent()));
@@ -2326,6 +2404,10 @@ public class MainActivity extends AppCompatActivity
                                                             dialogBinding.openingSpinner
                                                                     .getSelectedItemPosition())
                                                     : null;
+                                    if (chosenMode == GameMode.ENGINE
+                                            || chosenMode == GameMode.MAIA) {
+                                        settings.setTimeControl(chosenClock(dialogBinding));
+                                    }
                                     boolean chosenHints = dialogBinding.hintCheckBox.isChecked();
                                     boolean chosenChess960 =
                                             dialogBinding.chess960CheckBox.isChecked();
@@ -2360,6 +2442,7 @@ public class MainActivity extends AppCompatActivity
                                 newGameDraft(dialogBinding),
                                 ELO_MIN + dialogBinding.strengthSeekBar.getProgress(),
                                 MaiaRatings.ALL.get(dialogBinding.maiaRatingSeekBar.getProgress()),
+                                chosenClock(dialogBinding),
                                 onCancel));
     }
 
@@ -2482,6 +2565,12 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.hintCheckBox.setVisibility(openingVisibility);
         dialogBinding.deviateCheckBox.setVisibility(openingVisibility);
         dialogBinding.variationsCheckBox.setVisibility(openingVisibility);
+        int clockVisibility =
+                dialogMode == GameMode.ENGINE || dialogMode == GameMode.MAIA
+                        ? android.view.View.VISIBLE
+                        : android.view.View.GONE;
+        dialogBinding.clockLabel.setVisibility(clockVisibility);
+        dialogBinding.clockSpinner.setVisibility(clockVisibility);
         dialogBinding.chess960CheckBox.setVisibility(
                 GameSetup.supportsChess960(opponentFor(dialogMode))
                         ? android.view.View.VISIBLE
@@ -2584,6 +2673,9 @@ public class MainActivity extends AppCompatActivity
         binding.undoButton.setEnabled(true);
 
         newGameStarted = true;
+        TimeControl control = settings.getTimeControl();
+        gameClock =
+                pairedEngine && control != null ? new GameClock(control, chosenSide.flip()) : null;
         if (lastSetup.chess960()) {
             // A new starting position for every game, also for a rematch from the board's NEW
             // GAME button.
@@ -2629,6 +2721,156 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+    // ---- The clock ------------------------------------------------------------
+
+    /** The time chosen in the New Game dialog's clock list; null for "No clock". */
+    private static TimeControl chosenClock(DialogNewGameBinding dialogBinding) {
+        return TimeControl.ofChoice(dialogBinding.clockSpinner.getSelectedItemPosition());
+    }
+
+    /** "10 min", "15 min + 10 s". */
+    private String clockName(TimeControl control) {
+        return control.increment() == 0
+                ? getString(R.string.clock_minutes_format, control.minutes())
+                : getString(
+                        R.string.clock_minutes_increment_format,
+                        control.minutes(),
+                        control.increment());
+    }
+
+    /** What {@link #saveGame} keeps of the clock; null without one. */
+    private String clockKey() {
+        return gameClock == null ? null : gameClock.toKey(SystemClock.elapsedRealtime());
+    }
+
+    /** Whether the game ended because a side ran out of time. */
+    private boolean lostOnTime() {
+        return gameClock != null && gameClock.flagged() != null && isPairedEngineMode();
+    }
+
+    /** Over by the rules of the game on the board, or on time. */
+    private boolean isGameOver() {
+        return game.isGameOver() || lostOnTime();
+    }
+
+    /**
+     * Brings the clock up to the game: its time runs for the side to move while a game against
+     * Stockfish or Maia is played on in front, not while it is analysed. Returns true when a side
+     * ran out of time just now.
+     */
+    private boolean updateClock() {
+        if (gameClock == null || !isPairedEngineMode()) {
+            return false;
+        }
+        boolean going = inFront && !searchFlow.isPostGameAnalysisRunning();
+        return gameClock.update(game, going, SystemClock.elapsedRealtime());
+    }
+
+    /** A side ran out of time: the game is over, the opponent need not finish its thought. */
+    private void timeUp() {
+        searchFlow.abandonPendingSearches();
+        waitingForEngineMove = false;
+        heldEngineMoveUci = null;
+        stopPendingMaiaMove();
+    }
+
+    /** The status line once the time ran out. */
+    private String timeUpText() {
+        if (gameClock.drawnOnTime()) {
+            return getString(R.string.status_time_draw);
+        }
+        if (gameClock.flagged() == gameClock.player()) {
+            return getString(R.string.status_lost_on_time);
+        }
+        return getString(
+                R.string.status_opponent_lost_on_time,
+                mode == GameMode.MAIA ? "Maia" : "Stockfish");
+    }
+
+    private void onClockTick() {
+        if (binding == null) {
+            return;
+        }
+        if (updateClock()) {
+            timeUp();
+            refreshBoard(); // shows the end, and the clock
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (gameClock != null
+                && gameClock.running() != null
+                && now - clockSavedAt >= CLOCK_SAVE_MS) {
+            clockSavedAt = now;
+            saveGame();
+        }
+        showClock();
+    }
+
+    /**
+     * The row of the two clocks above the board, the player's first, and the next look at it while
+     * one runs; gone in a game without a clock.
+     */
+    private void showClock() {
+        clockHandler.removeCallbacks(clockTick);
+        if (gameClock == null || !isPairedEngineMode()) {
+            binding.clockRow.setVisibility(android.view.View.GONE);
+            return;
+        }
+        binding.clockRow.setVisibility(android.view.View.VISIBLE);
+        long now = SystemClock.elapsedRealtime();
+        showClockFace(binding.clockPlayer, gameClock.player(), now);
+        showClockFace(binding.clockOpponent, gameClock.player().flip(), now);
+        if (inFront && gameClock.running() != null) {
+            clockHandler.postDelayed(clockTick, CLOCK_TICK_MS);
+        }
+    }
+
+    /**
+     * One clock: the running one filled like the current move in the move list, red below 20
+     * seconds and once out of time, the others outlined like the buttons.
+     */
+    private void showClockFace(TextView face, Side side, long now) {
+        long left = gameClock.remaining(side, now);
+        boolean running = gameClock.running() == side;
+        boolean low = gameClock.flagged() == side || (running && left < CLOCK_LOW_MS);
+        String time = GameClock.text(left);
+        if (!time.contentEquals(face.getText())) {
+            face.setText(time);
+        }
+        int state = low ? 2 : running ? 1 : 0;
+        Object shown = face.getTag();
+        if (!(shown instanceof Integer previous) || previous != state) {
+            face.setTag(state);
+            face.setBackgroundResource(
+                    low
+                            ? R.drawable.clock_background_low
+                            : running
+                                    ? R.drawable.clock_background_running
+                                    : R.drawable.clock_background_idle);
+            face.setTextColor(
+                    low
+                            ? getColor(R.color.clock_low_text)
+                            : running
+                                    ? getColor(R.color.move_current_text)
+                                    : MaterialColors.getColor(
+                                            face,
+                                            com.google.android.material.R.attr.colorOnSurface));
+            face.setTypeface(
+                    null,
+                    state == 0 ? android.graphics.Typeface.NORMAL : android.graphics.Typeface.BOLD);
+            face.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    side == Side.WHITE ? R.drawable.clock_dot_white : R.drawable.clock_dot_black,
+                    0,
+                    0,
+                    0);
+        }
+        String sideName =
+                getString(
+                        side == Side.WHITE ? R.string.clock_side_white : R.string.clock_side_black);
+        String spoken = running ? getString(R.string.clock_running_format, time) : time;
+        face.setContentDescription(getString(R.string.clock_description_format, sideName, spoken));
+    }
+
     /**
      * Whether the current {@link #mode} plays exactly one opponent reply after each human move
      * (Stockfish or Maia) - as opposed to {@code HUMAN} (no opponent turn at all) or {@code
@@ -2661,6 +2903,9 @@ public class MainActivity extends AppCompatActivity
             };
 
     private void refreshBoard() {
+        if (updateClock()) {
+            timeUp();
+        }
         practiceBack.setEnabled(puzzleSession.isPractising());
         Piece[] pieces = new Piece[64];
         for (int i = 0; i < 64; i++) {
@@ -2678,11 +2923,12 @@ public class MainActivity extends AppCompatActivity
         updateNoteText();
         updateHintButtonState();
         updatePuzzleControls();
+        showClock();
         saveGame();
     }
 
     private boolean isBoardInteractiveNow() {
-        if (game.isGameOver()
+        if (isGameOver()
                 || waitingForEngineMove
                 || trainingFlow.isBookMoveScheduled()
                 // A move played here while game analysis is running would corrupt it: the analysis
@@ -3451,7 +3697,7 @@ public class MainActivity extends AppCompatActivity
      */
     private boolean isEngineDueToMove() {
         return isPairedEngineMode()
-                && !game.isGameOver()
+                && !isGameOver()
                 && game.sideToMove() == engineSide
                 && !game.canRedo();
     }
@@ -3462,7 +3708,7 @@ public class MainActivity extends AppCompatActivity
             status.setText(puzzleStatusText());
         } else if (engineFailed
                 && mode == GameMode.ENGINE
-                && !game.isGameOver()
+                && !isGameOver()
                 && game.sideToMove() == engineSide) {
             // Stockfish's own turn: the player cannot move, so only Undo or New Game helps.
             status.setText(R.string.status_engine_unavailable_retry);
@@ -3482,7 +3728,7 @@ public class MainActivity extends AppCompatActivity
 
     /** The status line from the game itself: its end, whose move it is, who is thinking. */
     private String plainStatusText() {
-        if (maiaFailed && mode == GameMode.MAIA && !game.isGameOver()) {
+        if (maiaFailed && mode == GameMode.MAIA && !isGameOver()) {
             return getString(R.string.status_maia_unavailable_retry);
         } else if (game.isCheckmate()) {
             boolean whiteWon = game.sideToMove() == Side.BLACK;
@@ -3492,6 +3738,8 @@ public class MainActivity extends AppCompatActivity
             return getString(R.string.status_stalemate);
         } else if (game.isDraw()) {
             return getString(drawText(game.drawReason()));
+        } else if (lostOnTime()) {
+            return timeUpText();
         } else if (waitingForEngineMove) {
             return getString(
                     mode == GameMode.MAIA
@@ -3813,9 +4061,7 @@ public class MainActivity extends AppCompatActivity
     private void confirmReplacingGame(Runnable replace) {
         // Also a game stepped back to an earlier position: its moves ahead would be lost too.
         boolean inProgress =
-                !isDrillMode()
-                        && game.totalPlyCount() > 0
-                        && (game.canRedo() || !game.isGameOver());
+                !isDrillMode() && game.totalPlyCount() > 0 && (game.canRedo() || !isGameOver());
         if (!inProgress) {
             replace.run();
             return;
@@ -3847,6 +4093,9 @@ public class MainActivity extends AppCompatActivity
             }
         }
         // The whole game, also while an earlier position of it is on the board.
+        if (gameClock != null && isPairedEngineMode()) {
+            return game.toFullPgn(white, black, gameClock.control(), gameClock.forfeitResult());
+        }
         return game.toFullPgn(white, black);
     }
 
@@ -4075,6 +4324,7 @@ public class MainActivity extends AppCompatActivity
         binding.boardView.clearSelection();
         board.resetForNewGame();
         newGameStarted = false;
+        gameClock = null;
         if (engineReady) {
             engine.newGame();
             engine.setFullStrength();
@@ -4400,7 +4650,7 @@ public class MainActivity extends AppCompatActivity
                                 : android.view.View.GONE;
         binding.evaluationSwitch.setVisibility(evalVisibility);
         binding.evaluationText.setVisibility(evalVisibility);
-        if (!evaluationEnabled || isDrillMode() || game.isGameOver()) {
+        if (!evaluationEnabled || isDrillMode() || isGameOver()) {
             binding.evaluationText.setText("");
             MoveNotes.Score verdict = MoveNotes.verdict(game);
             if (evaluationEnabled && verdict != null && mode != GameMode.PUZZLE) {
@@ -4472,6 +4722,7 @@ public class MainActivity extends AppCompatActivity
         trainingFlow.stop();
         trainingSession = null;
         newGameStarted = false;
+        gameClock = null;
         mode = GameMode.PUZZLE;
         board.setResting(true); // puzzles do not use the board: it asks for nothing
         board.resetForNewGame(); // clears a guide left over from the last game
@@ -4592,7 +4843,7 @@ public class MainActivity extends AppCompatActivity
                 new PuzzleSession.Practice<>(
                         mistakes,
                         game.snapshot(),
-                        game.isGameOver(),
+                        isGameOver(),
                         mode,
                         engineSide,
                         boardFlipped,
@@ -4902,6 +5153,7 @@ public class MainActivity extends AppCompatActivity
                                                 lastSetup,
                                                 engineElo,
                                                 settings.getMaiaRating(),
+                                                settings.getTimeControl(),
                                                 this::showTrainingCompleteDialog))
                         .setNeutralButton(
                                 R.string.action_continue_free_play,
@@ -4994,6 +5246,7 @@ public class MainActivity extends AppCompatActivity
                                     trainingFlow.stop();
                                     trainingSession = null;
                                     newGameStarted = false;
+                                    gameClock = null;
                                     Opponent chosen =
                                             dialogBinding.opponentEngine.isChecked()
                                                     ? Opponent.STOCKFISH
@@ -5234,6 +5487,10 @@ public class MainActivity extends AppCompatActivity
             refreshBoard();
             return;
         }
+        if (lostOnTime()) {
+            refreshBoard();
+            return;
+        }
         retryStockfishForPlayer();
         boolean wasCapture = game.isCapture(from, to);
         searchFlow.recordMoveQualityBaseline();
@@ -5389,7 +5646,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onPostGameReport(List<String> uciMoves, List<Integer> evals) {
         showPostGameReport(uciMoves, evals);
-        if (!game.isGameOver()) {
+        if (!isGameOver()) {
             // The game was still live when the analysis started, and starting it cancelled
             // whatever live engine-move/eval search was in flight. Resume it the same way a new
             // game kicks the engine off: a plain refresh (board interactivity, live eval) plus an

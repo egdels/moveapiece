@@ -14,6 +14,15 @@ la próxima vez.
   como un jugador humano de la puntuación elegida, de 800 a 2400, errores
   incluidos. En la aplicación de escritorio la fuerza se ajusta con el
   control deslizante junto al tablero, también durante la partida.
+- Nueva partida también ofrece un **reloj** contra Stockfish o Maia: 5,
+  10 o 30 minutos, o 15 minutos más 10 segundos por jugada. Tu tiempo
+  corre desde tu primera jugada siempre que te toca, también en una
+  posición anterior; se detiene mientras la app no está en primer plano
+  (en la aplicación de escritorio: mientras su ventana está minimizada).
+  El reloj del rival corre mientras piensa. Quien se queda sin tiempo
+  pierde, salvo que el otro bando no tenga material para dar mate:
+  entonces son tablas. «Sin reloj», el valor predeterminado, juega como
+  hasta ahora.
 - Para mover, toca o haz clic en una pieza y luego en su casilla de
   destino; en la aplicación de escritorio también puedes arrastrarla. Un peón que llega a la última fila pregunta en qué pieza se convierte; en la aplicación de escritorio
   también elige una tecla: la letra de la pieza, como en el historial

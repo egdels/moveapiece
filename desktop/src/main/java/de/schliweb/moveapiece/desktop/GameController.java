@@ -41,11 +41,13 @@ import de.schliweb.moveapiece.logic.BoardType;
 import de.schliweb.moveapiece.logic.BoardTypeDetection;
 import de.schliweb.moveapiece.logic.Chess960;
 import de.schliweb.moveapiece.logic.ChessGame;
+import de.schliweb.moveapiece.logic.GameClock;
 import de.schliweb.moveapiece.logic.GameSetup;
 import de.schliweb.moveapiece.logic.MoveTable;
 import de.schliweb.moveapiece.logic.Opponent;
 import de.schliweb.moveapiece.logic.PgnGames;
 import de.schliweb.moveapiece.logic.PgnText;
+import de.schliweb.moveapiece.logic.TimeControl;
 import de.schliweb.moveapiece.logic.UciMoves;
 import de.schliweb.moveapiece.puzzle.MistakePractice;
 import de.schliweb.moveapiece.puzzle.Puzzle;
@@ -246,6 +248,33 @@ final class GameController
      * instead of two optional ones; see {@link #updateInfoLabel}.
      */
     private final Label infoLabel = new Label();
+
+    /**
+     * The clock of the game against Stockfish or Maia, if it is played with one (see {@link
+     * GameClock}); null otherwise. Set by {@link #newGame} from the time last chosen in the New
+     * Game dialog ({@link Settings#getTimeControl}), dropped when another game takes its place.
+     */
+    private GameClock gameClock;
+
+    /** The player's clock and the opponent's, under the status; hidden without a clock. */
+    private final Label clockPlayer = new Label();
+
+    private final Label clockOpponent = new Label();
+    private final HBox clockBox = new HBox(8, clockPlayer, clockOpponent);
+
+    /** Looks at a running clock four times a second; the time shown changes once a second. */
+    private final javafx.animation.Timeline clockTicker =
+            new javafx.animation.Timeline(
+                    new javafx.animation.KeyFrame(Duration.millis(250), e -> onClockTick()));
+
+    /** When a running clock was last kept ({@link #saveGame}), in milliseconds. */
+    private long clockSavedAt;
+
+    /** How often a running clock is kept, in case the app is ended without a goodbye. */
+    private static final long CLOCK_SAVE_MS = 2_000;
+
+    /** Below this a running clock turns red. */
+    private static final long CLOCK_LOW_MS = 20_000;
 
     /**
      * The one optional line under the buttons: progress while a post-game analysis runs, otherwise
@@ -615,7 +644,8 @@ final class GameController
                             false,
                             null,
                             0,
-                            false));
+                            false,
+                            null));
             return;
         }
         if (mode == Mode.PUZZLE) {
@@ -638,12 +668,13 @@ final class GameController
                             false,
                             progress.puzzleId(),
                             progress.ply(),
-                            progress.failed()));
+                            progress.failed(),
+                            null));
             return;
         }
         TrainingSession session = trainingFlow.session();
         boolean trainingComplete = mode == Mode.TRAINING && session != null && session.isComplete();
-        if (game.isGameOver() || trainingComplete) {
+        if (isGameOver() || trainingComplete) {
             forgetSavedGame();
             return;
         }
@@ -663,7 +694,8 @@ final class GameController
                                 trainingFlow.countsIfTakenUp(),
                                 null,
                                 0,
-                                false)
+                                false,
+                                null)
                         : new Settings.SavedGame(
                                 mode.name(),
                                 humanSide.name(),
@@ -676,7 +708,8 @@ final class GameController
                                 false,
                                 null,
                                 0,
-                                false);
+                                false,
+                                clockKey());
         storeSavedGame(saved);
     }
 
@@ -748,6 +781,10 @@ final class GameController
         }
         mode = savedMode;
         humanSide = savedSide;
+        gameClock =
+                savedMode == Mode.HUMAN_VS_STOCKFISH || savedMode == Mode.HUMAN_VS_MAIA
+                        ? GameClock.fromKey(saved.clock(), savedSide)
+                        : null;
         boardFlipped = saved.flipped();
         boardCanvas.setFlipped(boardFlipped);
         if (mode == Mode.HUMAN_VS_MAIA) {
@@ -1035,12 +1072,23 @@ final class GameController
         Label movesHeading = new Label(Messages.get("move_history_title"));
         movesHeading.getStyleClass().add("section-label");
 
+        clockBox.setAlignment(Pos.CENTER_LEFT);
+        clockBox.setVisible(false);
+        clockBox.managedProperty().bind(clockBox.visibleProperty());
+        for (Label face : List.of(clockPlayer, clockOpponent)) {
+            face.getStyleClass().add("clock-face");
+        }
+        clockTicker.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        // The clock stands while the window is minimized, as on Android while the app is away.
+        stage.iconifiedProperty().addListener((obs, was, is) -> refresh());
+
         VBox sidebar =
                 new VBox(
                         10,
                         statusLabel,
                         pegasusMismatchLabel,
                         infoLabel,
+                        clockBox,
                         strengthLabel,
                         strengthSlider,
                         maiaRatingLabel,
@@ -1090,8 +1138,8 @@ final class GameController
             onPuzzleMoveChosen(from, to);
             return;
         }
-        if (searchFlow.isPostGameAnalysisRunning()) {
-            // The board may not have heard yet that the analysis locks it.
+        if (searchFlow.isPostGameAnalysisRunning() || lostOnTime()) {
+            // The board may not have heard yet that the analysis, or the end, locks it.
             refresh();
             return;
         }
@@ -1478,6 +1526,10 @@ final class GameController
             syncPegasusPosition();
             return;
         }
+        if (lostOnTime()) {
+            syncPegasusPosition(); // too late: the time ran out
+            return;
+        }
         if (isPairedEngineMode() && game.sideToMove() != humanSide && game.canRedo()) {
             // An earlier position with the engine to move (see jumpToPly): its move is not the
             // player's to choose. The reply it played then, made on the board, leads on in the
@@ -1538,6 +1590,10 @@ final class GameController
      * reports the board restored.
      */
     private void applyEngineReply(String uci) {
+        if (lostOnTime()) {
+            refresh(); // too late: a side ran out of time meanwhile
+            return;
+        }
         if (pegasusBlocksAutoMoves()) {
             LOG.log(Level.INFO, "holding engine move {0}: physical board not in sync", uci);
             heldEngineMoveUci = uci;
@@ -1726,6 +1782,7 @@ final class GameController
         searchFlow.abandonPendingSearches();
         game.loadFen(fen);
         newGameStarted = false;
+        gameClock = null;
         gameOverAlertShownFor = null;
         boardCanvas.setLastMove(null, null);
         boardCanvas.setTrainingHint(null, null);
@@ -1873,7 +1930,7 @@ final class GameController
         if (puzzleSession.isPractising()) {
             return true; // leaving practice drops the game it came from: always two presses
         }
-        if (game.moveCount() == 0 || game.isGameOver()) {
+        if (game.moveCount() == 0 || isGameOver()) {
             return false;
         }
         if (mode == Mode.TRAINING) {
@@ -2317,7 +2374,7 @@ final class GameController
         boolean visible = !isDrillMode();
         evaluationCheckbox.setVisible(visible);
         evaluationLabel.setVisible(visible);
-        if (!evaluationEnabled || isDrillMode() || game.isGameOver()) {
+        if (!evaluationEnabled || isDrillMode() || isGameOver()) {
             evaluationLabel.setText("");
             MoveNotes.Score verdict = MoveNotes.verdict(game);
             if (evaluationEnabled && verdict != null && mode != Mode.PUZZLE) {
@@ -2342,6 +2399,9 @@ final class GameController
             game.reset();
         }
         newGameStarted = true;
+        TimeControl control = Settings.getTimeControl();
+        gameClock =
+                isPairedEngineMode() && control != null ? new GameClock(control, humanSide) : null;
         gameOverAlertShownFor = null; // the same moves may well end this game again
         boardCanvas.setLastMove(null, null);
         if (pegasusBridge != null) {
@@ -2357,19 +2417,23 @@ final class GameController
      * stays out of it: it's a live sidebar slider on desktop, not a one-time setup choice.
      */
     private void openGameSetupDialog() {
-        showTracked(GameSetupDialog.create(stage, lastSetup)).ifPresent(this::applyGameSetup);
+        showTracked(GameSetupDialog.create(stage, lastSetup, Settings.getTimeControl()))
+                .ifPresent(this::applyGameSetup);
     }
 
     /**
      * Starts {@code setup} and remembers it as {@link #lastSetup}, persisted for the next launch.
      */
     private void applyGameSetup(GameSetup setup) {
-        applyGameSetup(new GameSetupDialog.Selection(setup, null));
+        applyGameSetup(new GameSetupDialog.Selection(setup, null, Settings.getTimeControl()));
     }
 
     private void applyGameSetup(GameSetupDialog.Selection selection) {
         GameSetup setup = selection.setup();
         rememberSetup(setup);
+        if (setup.opponent() == Opponent.STOCKFISH || setup.opponent() == Opponent.MAIA) {
+            Settings.setTimeControl(selection.clock());
+        }
         retryStockfishForPlayer();
         switch (setup.opponent()) {
             case HUMAN -> startHumanVsHuman();
@@ -2617,6 +2681,125 @@ final class GameController
         }
     }
 
+    // ---- The clock (see GameClock; the same as in the Android app) -------------------------
+
+    /** What {@link #saveGame} keeps of the clock; null without one. */
+    private String clockKey() {
+        return gameClock == null ? null : gameClock.toKey(System.nanoTime() / 1_000_000);
+    }
+
+    /** Whether the game ended because a side ran out of time. */
+    private boolean lostOnTime() {
+        return gameClock != null && gameClock.flagged() != null && isPairedEngineMode();
+    }
+
+    /** Over by the rules of the game on the board, or on time. */
+    private boolean isGameOver() {
+        return game.isGameOver() || lostOnTime();
+    }
+
+    /**
+     * Brings the clock up to the game: its time runs while a game against Stockfish or Maia is
+     * played on in a window that is not minimized, not while it is analysed. Returns true when a
+     * side ran out of time just now.
+     */
+    private boolean updateClock() {
+        if (gameClock == null || !isPairedEngineMode()) {
+            return false;
+        }
+        boolean going = !stage.isIconified() && !searchFlow.isPostGameAnalysisRunning();
+        return gameClock.update(game, going, System.nanoTime() / 1_000_000);
+    }
+
+    /** A side ran out of time: the game is over, the opponent need not finish its thought. */
+    private void timeUp() {
+        searchFlow.abandonPendingSearches();
+        waitingForEngineMove = false;
+        heldEngineMoveUci = null;
+        stopPendingMaiaMove();
+    }
+
+    /** The status line once the time ran out. */
+    private String timeUpText() {
+        if (gameClock.drawnOnTime()) {
+            return Messages.get("status_time_draw");
+        }
+        if (gameClock.flagged() == gameClock.player()) {
+            return Messages.get("status_lost_on_time");
+        }
+        return Messages.get(
+                "status_opponent_lost_on_time", mode == Mode.HUMAN_VS_MAIA ? "Maia" : "Stockfish");
+    }
+
+    private void onClockTick() {
+        if (updateClock()) {
+            timeUp();
+            refresh(); // shows the end, and the clock
+            return;
+        }
+        long now = System.nanoTime() / 1_000_000;
+        if (gameClock != null
+                && gameClock.running() != null
+                && now - clockSavedAt >= CLOCK_SAVE_MS) {
+            clockSavedAt = now;
+            saveGame();
+        }
+        showClock();
+    }
+
+    /** The two clocks under the status, the player's first; hidden in a game without a clock. */
+    private void showClock() {
+        if (gameClock == null || !isPairedEngineMode()) {
+            clockBox.setVisible(false);
+            clockTicker.stop();
+            return;
+        }
+        clockBox.setVisible(true);
+        long now = System.nanoTime() / 1_000_000;
+        showClockFace(clockPlayer, gameClock.player(), now);
+        showClockFace(clockOpponent, gameClock.player().flip(), now);
+        if (gameClock.running() != null) {
+            if (clockTicker.getStatus() != javafx.animation.Animation.Status.RUNNING) {
+                clockTicker.play();
+            }
+        } else {
+            clockTicker.stop();
+        }
+    }
+
+    /**
+     * One clock: the running one filled like the current move in the move list, red below 20
+     * seconds and once out of time, the others outlined like the buttons.
+     */
+    private void showClockFace(Label face, Side side, long now) {
+        long left = gameClock.remaining(side, now);
+        boolean running = gameClock.running() == side;
+        boolean low = gameClock.flagged() == side || (running && left < CLOCK_LOW_MS);
+        String time = GameClock.text(left);
+        if (!time.equals(face.getText())) {
+            face.setText(time);
+        }
+        face.getStyleClass().removeAll("clock-face-running", "clock-face-low");
+        if (low) {
+            face.getStyleClass().add("clock-face-low");
+        } else if (running) {
+            face.getStyleClass().add("clock-face-running");
+        }
+        if (face.getGraphic() == null) {
+            javafx.scene.shape.Circle dot = new javafx.scene.shape.Circle(5);
+            dot.setFill(
+                    side == Side.WHITE
+                            ? javafx.scene.paint.Color.WHITE
+                            : javafx.scene.paint.Color.web("#1D1B20"));
+            dot.setStroke(javafx.scene.paint.Color.web("#79747E"));
+            face.setGraphic(dot);
+        }
+        String sideName =
+                Messages.get(side == Side.WHITE ? "clock_side_white" : "clock_side_black");
+        face.setAccessibleText(
+                sideName + ", " + (running ? Messages.get("clock_running_format", time) : time));
+    }
+
     /**
      * Whether the current {@link #mode} plays exactly one engine reply after each human move
      * (Stockfish or Maia) - as opposed to {@code HUMAN_VS_HUMAN} (no engine turn at all) or {@code
@@ -2705,6 +2888,9 @@ final class GameController
     }
 
     private void refresh() {
+        if (updateClock()) {
+            timeUp();
+        }
         Piece[] pieces = new Piece[64];
         for (int i = 0; i < 64; i++) {
             pieces[i] = game.pieceAt(Square.squareAt(i));
@@ -2717,16 +2903,16 @@ final class GameController
         String status = statusText();
         if (engineFailed
                 && (mode == Mode.HUMAN_VS_MAIA || mode == Mode.HUMAN_VS_HUMAN)
-                && !game.isGameOver()) {
+                && !isGameOver()) {
             // Without Stockfish the game goes on, but evaluation and Hint are gone: say why.
             status += " · " + Messages.get("status_engine_unavailable_extras");
-        } else if (engineFailed && game.isGameOver() && mode != Mode.PUZZLE && !isDrillMode()) {
+        } else if (engineFailed && isGameOver() && mode != Mode.PUZZLE && !isDrillMode()) {
             // A finished game has no move left to try again with, and its analysis is greyed out.
             status += " · " + Messages.get("status_engine_unavailable_retry");
         }
         statusLabel.setText(status);
         statusLabel.getStyleClass().removeAll("check", "gameover");
-        if (game.isGameOver() && mode != Mode.PUZZLE) {
+        if (isGameOver() && mode != Mode.PUZZLE) {
             statusLabel.getStyleClass().add("gameover");
         } else if (game.isCheck() && (mode != Mode.PUZZLE || puzzleFlow.isHumanTurn())) {
             // In a puzzle only while the trainee has to get out of check: a mate that ends it, or
@@ -2740,6 +2926,7 @@ final class GameController
         updateHintButtonState();
         updateNoteLabel();
         updatePuzzleControls();
+        showClock();
         saveGame();
         // A puzzle solved or a drill finished shows at once on a Progress page left open.
         ProgressWindow.refreshIfOpen();
@@ -2747,7 +2934,7 @@ final class GameController
         // A puzzle that ends in mate ends with its own status line, not the game-over dialog.
         // Opened in a pulse of its own: this refresh may run from an animation (Maia's pause),
         // where JavaFX allows no showAndWait.
-        if (game.isGameOver() && mode != Mode.PUZZLE && !isGameOverAlertSeen()) {
+        if (isGameOver() && mode != Mode.PUZZLE && !isGameOverAlertSeen()) {
             Platform.runLater(this::maybeShowGameOverAlert);
         }
     }
@@ -2770,11 +2957,11 @@ final class GameController
 
     /** The finished game on the board needs no game-over dialog (any more). */
     private void markGameOverAlertSeen() {
-        gameOverAlertShownFor = game.isGameOver() ? gameOverKey() : null;
+        gameOverAlertShownFor = isGameOver() ? gameOverKey() : null;
     }
 
     private void maybeShowGameOverAlert() {
-        if (!game.isGameOver() || mode == Mode.PUZZLE || isGameOverAlertSeen()) {
+        if (!isGameOver() || mode == Mode.PUZZLE || isGameOverAlertSeen()) {
             return;
         }
         gameOverAlertShownFor = gameOverKey();
@@ -3117,13 +3304,13 @@ final class GameController
      */
     private boolean isEngineDueToMove() {
         return isPairedEngineMode()
-                && !game.isGameOver()
+                && !isGameOver()
                 && game.sideToMove() != humanSide
                 && !game.canRedo();
     }
 
     private boolean isBoardInteractiveNow() {
-        if (game.isGameOver()
+        if (isGameOver()
                 || waitingForEngineMove
                 // A move played here while game analysis is running would corrupt it: the analysis
                 // replays past positions through the same shared engine instance without going
@@ -3155,10 +3342,10 @@ final class GameController
             return Messages.get("status_training_wrong_move");
         }
         // An opponent that cannot move says so, rather than leaving the player waiting.
-        if (engineFailed && mode == Mode.HUMAN_VS_STOCKFISH && !game.isGameOver()) {
+        if (engineFailed && mode == Mode.HUMAN_VS_STOCKFISH && !isGameOver()) {
             return Messages.get("status_engine_unavailable_retry");
         }
-        if (maiaFailed && mode == Mode.HUMAN_VS_MAIA && !game.isGameOver()) {
+        if (maiaFailed && mode == Mode.HUMAN_VS_MAIA && !isGameOver()) {
             return Messages.get("status_maia_unavailable_retry");
         }
         if (game.isCheckmate()) {
@@ -3173,6 +3360,9 @@ final class GameController
         }
         if (game.isDraw()) {
             return Messages.get(drawTextKey(game.drawReason()));
+        }
+        if (lostOnTime()) {
+            return timeUpText();
         }
         String turn =
                 Messages.get(
@@ -3232,6 +3422,7 @@ final class GameController
         }
         trainingSession = trainingFlow.session();
         mode = Mode.TRAINING;
+        gameClock = null;
         gameOverAlertShownFor = null;
         loadTrainingOpponent();
         humanSide = side;
@@ -3335,6 +3526,7 @@ final class GameController
         trainingSession = null;
         mode = Mode.HUMAN_VS_MAIA;
         newGameStarted = false;
+        gameClock = null;
         boardCanvas.setTrainingHint(null, null);
         strengthSlider.setDisable(true);
         updateStrengthControlsVisibility();
@@ -3533,6 +3725,7 @@ final class GameController
         stopPuzzles();
         trainingSession = null;
         newGameStarted = false;
+        gameClock = null;
         humanSide = trainedSide;
         boardCanvas.setTrainingHint(null, null);
         // Explicitly chosen by the user, so it is what the board's NEW GAME button repeats next.
@@ -3630,6 +3823,7 @@ final class GameController
         trainingFlow.stop();
         trainingSession = null;
         newGameStarted = false;
+        gameClock = null;
         mode = Mode.PUZZLE;
         strengthSlider.setDisable(true);
         updateStrengthControlsVisibility();
@@ -3747,7 +3941,7 @@ final class GameController
                 new PuzzleSession.Practice<>(
                         mistakes,
                         game.snapshot(),
-                        game.isGameOver(),
+                        isGameOver(),
                         mode,
                         humanSide,
                         boardFlipped,
@@ -4041,9 +4235,7 @@ final class GameController
     private boolean confirmReplacingGame() {
         // Also a game stepped back to an earlier position: its moves ahead would be lost too.
         boolean inProgress =
-                !isDrillMode()
-                        && game.totalPlyCount() > 0
-                        && (game.canRedo() || !game.isGameOver());
+                !isDrillMode() && game.totalPlyCount() > 0 && (game.canRedo() || !isGameOver());
         if (!inProgress) {
             return true;
         }
@@ -4190,6 +4382,7 @@ final class GameController
         stopPuzzles();
         trainingSession = null;
         newGameStarted = false;
+        gameClock = null;
         mode = Mode.HUMAN_VS_HUMAN;
         humanSide = Side.WHITE;
         boardFlipped = false;
@@ -4244,7 +4437,12 @@ final class GameController
         }
         try {
             Files.writeString(
-                    Path.of(file.toURI()), game.toFullPgn(white, black), StandardCharsets.UTF_8);
+                    Path.of(file.toURI()),
+                    gameClock != null && isPairedEngineMode()
+                            ? game.toFullPgn(
+                                    white, black, gameClock.control(), gameClock.forfeitResult())
+                            : game.toFullPgn(white, black),
+                    StandardCharsets.UTF_8);
         } catch (IOException e) {
             showError(
                     Messages.get(
@@ -4315,6 +4513,7 @@ final class GameController
     }
 
     void shutdown() {
+        clockTicker.stop();
         saveGame();
         if (engine != null) {
             engine.shutdown();
@@ -4340,6 +4539,24 @@ final class GameController
     }
 
     /** What the main window shows and what the game is, for the trial's state file. */
+    /** The clock for a trial's state: "none", or both sides' time in ms, running and flagged. */
+    private String trialClock() {
+        if (gameClock == null || !isPairedEngineMode()) {
+            return "none";
+        }
+        long now = System.nanoTime() / 1_000_000;
+        return gameClock.control().key()
+                + ", white "
+                + gameClock.remaining(Side.WHITE, now)
+                + " ms, black "
+                + gameClock.remaining(Side.BLACK, now)
+                + " ms, running "
+                + (gameClock.running() == null ? "none" : gameClock.running())
+                + ", flagged "
+                + (gameClock.flagged() == null ? "none" : gameClock.flagged())
+                + (stage.isIconified() ? ", window minimized" : "");
+    }
+
     Map<String, String> trialState() {
         Map<String, String> state = new LinkedHashMap<>();
         state.put("mode", mode.name());
@@ -4385,6 +4602,7 @@ final class GameController
                         + (loadedMaiaRating > 0 ? " (" + loadedMaiaRating + ")" : ""));
         state.put("strength", strengthLabel.isVisible() ? strengthLabel.getText() : "hidden");
         state.put("maiarating", maiaRatingLabel.isVisible() ? maiaRatingLabel.getText() : "hidden");
+        state.put("clock", trialClock());
         state.put("status", statusLabel.getText());
         state.put("info", infoLabel.isVisible() ? infoLabel.getText() : "");
         state.put("note", noteLabel.isVisible() ? noteLabel.getText() : "");
@@ -4603,7 +4821,7 @@ final class GameController
     @Override
     public void onPostGameReport(List<String> uciMoves, List<Integer> evals) {
         showPostGameReport(uciMoves, evals);
-        if (!game.isGameOver()) {
+        if (!isGameOver()) {
             // The game was still live when the analysis started, and starting it cancelled
             // whatever live engine-move/eval search was in flight. Resume it the same way a new
             // game kicks the engine off: a plain refresh (board interactivity, live eval) plus an

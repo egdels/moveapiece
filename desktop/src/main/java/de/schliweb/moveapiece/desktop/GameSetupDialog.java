@@ -8,6 +8,7 @@ package de.schliweb.moveapiece.desktop;
 import com.github.bhlangonijr.chesslib.Side;
 import de.schliweb.moveapiece.logic.GameSetup;
 import de.schliweb.moveapiece.logic.Opponent;
+import de.schliweb.moveapiece.logic.TimeControl;
 import de.schliweb.moveapiece.puzzle.PuzzleDifficulty;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
@@ -25,6 +26,7 @@ import javafx.scene.Node;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -49,13 +51,17 @@ import javafx.stage.Stage;
  * instance, but adjustable all the same. A fresh Maia game simply starts at whichever rating was
  * last used (see {@link Settings#getMaiaRating}).
  *
+ * <p>Against Stockfish or Maia it also offers the clock, as in the Android app: "No clock" or one
+ * of {@link TimeControl#PRESETS}.
+ *
  * <p>Opens pre-filled with {@code initial} - normally the last setup started (see {@link
  * Settings#getLastGameSetup}) - so a regular Maia-as-Black player or someone drilling one line only
  * has to confirm. Nothing is started until the user does.
  */
 final class GameSetupDialog {
 
-    record Selection(GameSetup setup, OpeningLine selectedLine) {
+    /** {@code clock} is the time chosen for Stockfish or Maia; null for no clock. */
+    record Selection(GameSetup setup, OpeningLine selectedLine, TimeControl clock) {
         OpeningLine lineToDrill() {
             return selectedLine == null ? setup.opening() : selectedLine;
         }
@@ -71,7 +77,7 @@ final class GameSetupDialog {
      * Builds the dialog without showing it; the caller runs {@code showAndWait()} so it can keep
      * track of the open dialog (see {@code GameController#showTracked}).
      */
-    static Dialog<Selection> create(Stage owner, GameSetup initial) {
+    static Dialog<Selection> create(Stage owner, GameSetup initial, TimeControl initialClock) {
         List<OpeningLine> allLines = OpeningRepository.ALL;
         // Searched as in the Opening Library: by the names in the user's language and in English,
         // and by a variation's name, which lists that variation ("berlin").
@@ -219,6 +225,18 @@ final class GameSetupDialog {
         }
         HBox difficultyBox = new HBox(16, easierRadio, normalRadio, harderRadio);
 
+        // Stockfish and Maia only: the time for the game, "No clock" first.
+        ComboBox<String> clockChoice = new ComboBox<>();
+        clockChoice.getItems().add(Messages.get("clock_none"));
+        for (TimeControl control : TimeControl.PRESETS) {
+            clockChoice.getItems().add(clockName(control));
+        }
+        clockChoice.getSelectionModel().select(TimeControl.choiceIndex(initialClock));
+        Label clockLabel = new Label(Messages.get("dialog_clock_title"));
+        clockLabel.setLabelFor(clockChoice);
+        HBox clockBox = new HBox(8, clockLabel, clockChoice);
+        clockBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
         VBox content =
                 new VBox(
                         8,
@@ -229,6 +247,7 @@ final class GameSetupDialog {
                         puzzleRadio,
                         colorBox,
                         chess960Box,
+                        clockBox,
                         difficultyBox,
                         openingBox,
                         hintsBox,
@@ -262,6 +281,9 @@ final class GameSetupDialog {
                     boolean offersChess960 = !isTrainer && !isPuzzle;
                     chess960Box.setVisible(offersChess960);
                     chess960Box.setManaged(offersChess960);
+                    boolean offersClock = stockfishRadio.isSelected() || maiaRadio.isSelected();
+                    clockBox.setVisible(offersClock);
+                    clockBox.setManaged(offersClock);
                     difficultyBox.setVisible(isPuzzle);
                     difficultyBox.setManaged(isPuzzle);
                     if (content.getScene() != null) {
@@ -343,9 +365,20 @@ final class GameSetupDialog {
                                             difficulty,
                                             deviatesBox.isSelected())
                                     .withVariations(variationsBox.isSelected());
-                    return new Selection(setup, opening);
+                    TimeControl clock =
+                            TimeControl.ofChoice(
+                                    clockChoice.getSelectionModel().getSelectedIndex());
+                    return new Selection(setup, opening, clock);
                 });
 
         return dialog;
+    }
+
+    /** "10 min", "15 min + 10 s". */
+    static String clockName(TimeControl control) {
+        return control.increment() == 0
+                ? Messages.get("clock_minutes_format", control.minutes())
+                : Messages.get(
+                        "clock_minutes_increment_format", control.minutes(), control.increment());
     }
 }

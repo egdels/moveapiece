@@ -377,6 +377,64 @@ public class ChessGame {
         return drawReason() != null;
     }
 
+    /**
+     * Whether {@code side} cannot checkmate by any series of legal moves in this position (FIDE
+     * 6.9: a flag fall is then a draw). Only the clear cases: a bare king; a single knight, unless
+     * the other side has something but queens to block its own king with; bishops all on squares of
+     * one colour, unless the other side has a knight, a pawn or a bishop on the other colour.
+     */
+    public boolean cannotMate(Side side) {
+        int knights = 0;
+        int bishopColours = 0; // bit 0: a bishop on a dark square, bit 1: on a light one
+        List<Integer> theirs = new ArrayList<>();
+        for (int i = 0; i < 64; i++) {
+            Piece piece = board.getPiece(Square.squareAt(i));
+            if (piece == Piece.NONE || piece.getPieceType() == PieceType.KING) {
+                continue;
+            }
+            if (piece.getPieceSide() != side) {
+                theirs.add(i);
+                continue;
+            }
+            if (piece.getPieceType() == PieceType.KNIGHT) {
+                knights++;
+            } else if (piece.getPieceType() == PieceType.BISHOP) {
+                bishopColours |= 1 << squareColour(i);
+            } else {
+                return false;
+            }
+        }
+        if (knights == 0 && bishopColours == 0) {
+            return true;
+        }
+        if (knights == 1 && bishopColours == 0) {
+            for (int i : theirs) {
+                if (board.getPiece(Square.squareAt(i)).getPieceType() != PieceType.QUEEN) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        if (knights == 0 && Integer.bitCount(bishopColours) == 1) {
+            for (int i : theirs) {
+                PieceType type = board.getPiece(Square.squareAt(i)).getPieceType();
+                if (type == PieceType.KNIGHT
+                        || type == PieceType.PAWN
+                        || (type == PieceType.BISHOP
+                                && (bishopColours & (1 << squareColour(i))) == 0)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** 0 for a dark square (a1), 1 for a light one; squares are indexed a1 = 0 .. h8 = 63. */
+    private static int squareColour(int index) {
+        return ((index & 7) + (index >> 3)) & 1;
+    }
+
     /** Why the game is drawn, or null if it is not; stalemate first, then the material. */
     public DrawReason drawReason() {
         return drawReason(board);
@@ -1104,7 +1162,7 @@ public class ChessGame {
      * #pgnTags()}). For the whole known line, wherever the board stands, see {@link #toFullPgn}.
      */
     public String toPgn(String whiteName, String blackName) {
-        return pgnOf(moveHistory, null, whiteName, blackName, null);
+        return pgnOf(moveHistory, null, whiteName, blackName, null, null, null);
     }
 
     /**
@@ -1123,7 +1181,18 @@ public class ChessGame {
      * precedence over all four values (see {@link #pgnTags()}).
      */
     public String toFullPgn(String event, String whiteName, String blackName, LocalDate date) {
-        return pgnOf(fullMoveList(), event, whiteName, blackName, date);
+        return pgnOf(fullMoveList(), event, whiteName, blackName, date, null, null);
+    }
+
+    /**
+     * {@link #toFullPgn(String, String)} of a game played with a clock: its {@code TimeControl}
+     * tag, and - when a side ran out of time before the moves decided the game - {@code
+     * forfeitResult} as its result, with {@code [Termination "time forfeit"]}. {@code
+     * forfeitResult} is null while no side is out of time.
+     */
+    public String toFullPgn(
+            String whiteName, String blackName, TimeControl control, String forfeitResult) {
+        return pgnOf(fullMoveList(), null, whiteName, blackName, null, control, forfeitResult);
     }
 
     /**
@@ -1160,7 +1229,13 @@ public class ChessGame {
     private static final String IMPORTED_LINE = "MoveAPieceImportedLine";
 
     private String pgnOf(
-            List<Move> moves, String event, String whiteName, String blackName, LocalDate date) {
+            List<Move> moves,
+            String event,
+            String whiteName,
+            String blackName,
+            LocalDate date,
+            TimeControl control,
+            String forfeitResult) {
         String day =
                 (date != null ? date : LocalDate.now(ZoneId.systemDefault()))
                         .format(DateTimeFormatter.ofPattern("yyyy.MM.dd", Locale.ROOT));
@@ -1169,6 +1244,10 @@ public class ChessGame {
                 && pgnTags.containsKey("Result")
                 && uciOf(moves).equals(pgnTags.get(IMPORTED_LINE))) {
             result = pgnTags.get("Result");
+        }
+        boolean forfeit = forfeitResult != null && "*".equals(result);
+        if (forfeit) {
+            result = forfeitResult;
         }
         StringBuilder sb = new StringBuilder();
         appendTag(
@@ -1184,6 +1263,12 @@ public class ChessGame {
         appendTag(sb, "White", pgnTags.getOrDefault("White", whiteName));
         appendTag(sb, "Black", pgnTags.getOrDefault("Black", blackName));
         appendTag(sb, "Result", result);
+        if (control != null) {
+            appendTag(sb, "TimeControl", control.pgnTag());
+        }
+        if (forfeit) {
+            appendTag(sb, "Termination", "time forfeit");
+        }
         if (isChess960()) {
             sb.append("[Variant \"Chess960\"]\n");
         }

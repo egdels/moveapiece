@@ -98,6 +98,30 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
+        <!-- The two clocks of a game against Stockfish or Maia, the player's first; gone without a
+             clock (see MainActivity#updateClockRow). -->
+        <LinearLayout
+            android:id="@+id/clockRow"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingTop="6dp"
+            android:visibility="gone"
+            tools:visibility="visible"
+            app:layout_constraintTop_toBottomOf="@id/infoText"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+            <TextView
+                android:id="@+id/clockPlayer"
+                style="@style/ClockFace"
+                android:layout_marginEnd="10dp"
+                tools:text="9:47" />
+            <TextView
+                android:id="@+id/clockOpponent"
+                style="@style/ClockFace"
+                tools:text="9:12" />
+        </LinearLayout>
         <LinearLayout
             android:id="@+id/evaluationRow"
             android:layout_width="0dp"
@@ -105,7 +129,7 @@
             android:orientation="horizontal"
             android:gravity="center"
             android:paddingTop="4dp"
-            app:layout_constraintTop_toBottomOf="@id/infoText"
+            app:layout_constraintTop_toBottomOf="@id/clockRow"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 

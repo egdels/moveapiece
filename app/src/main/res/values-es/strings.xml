@@ -312,4 +312,14 @@
     <string name="training_result_mistakes">No sin errores: la cuenta empieza de nuevo.</string>
     <string name="training_result_hints">Practicado con sugerencias; solo cuentan las pasadas sin ellas.</string>
     <string name="training_result_unrated">Esta pasada no cuenta: el ejercicio se retomó tras un reinicio o ya se había contado.</string>
+    <!-- The clock of a game against Stockfish or Maia (New Game dialog and the row above the
+         board). -->
+    <string name="dialog_clock_title">Reloj</string>
+    <string name="clock_none">Sin reloj</string>
+    <string name="clock_side_white">Blancas</string>
+    <string name="clock_side_black">Negras</string>
+    <string name="clock_running_format">%1$s, en marcha</string>
+    <string name="status_lost_on_time">Has perdido por tiempo</string>
+    <string name="status_opponent_lost_on_time">%1$s ha perdido por tiempo</string>
+    <string name="status_time_draw">Se acabó el tiempo – tablas</string>
 </resources>

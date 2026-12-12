@@ -209,6 +209,37 @@
     -fx-font-weight: bold;
 }
 
+/* The clocks of a game against Stockfish or Maia, under the status: the
+   running one filled like the current move in the move list, red below 20
+   seconds and once out of time, the others outlined like the buttons.
+   Figures of equal width keep the time from jittering. */
+.clock-face {
+    -fx-min-width: 92px;
+    -fx-alignment: center;
+    -fx-padding: 4 12 4 12;
+    -fx-graphic-text-gap: 8;
+    -fx-font-size: 16px;
+    -fx-font-family: "Menlo", "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-background-color: transparent;
+    -fx-border-color: -border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.clock-face-running {
+    -fx-background-color: -primary;
+    -fx-border-color: -primary;
+    -fx-text-fill: -on-primary;
+    -fx-font-weight: bold;
+}
+
+.clock-face-low {
+    -fx-background-color: -danger;
+    -fx-border-color: -danger;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
 .list-cell:filled:selected {
     -fx-background-color: -primary-light;
     -fx-text-fill: -primary-dark;

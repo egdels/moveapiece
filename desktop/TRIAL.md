@@ -138,6 +138,7 @@ Where a command takes a window, it is written `window|...` and may be left out.
 | Command | What it does |
 |---|---|
 | `close <window>` | as its close button does (a close request the window may refuse) |
+| `minimize <window>`, `unminimize <window>` | minimizes the window to the Dock or task bar, or brings it back (the clock of a game stands while the main window is minimized) |
 | `resize <window> <width> <height>` | the window's content size |
 | `shot <window> <file.png>`, `shot <window>\|<file with spaces.png>` | the window's content as JavaFX draws it, at the screen's scale; a window behind others or in the background does not matter |
 | `tree <window>[\|<file>]` | the window's node tree to `<folder>/tree.txt` (or the file): class, id, text, value, check state, accessible role, accessible text and help, tooltip, the text a screen reader is given, disabled, focused, bounds |
@@ -183,6 +184,7 @@ file, so it is never half written. One `key: value` per line:
 - from the app: `mode`, `opponent`, `player`, `fen`, `start`, `moves` (with moves
   ahead that can be redone), `ply`, `tomove`, `outcome`, `engine` (ready, thinking,
   analysing), `maia`, `strength`, `maiarating`, `status`, `info`, `note`,
+  `clock` (none, or both sides' time in ms, which side runs, which ran out),
   `evaluation`, `hint` (the move shown on the board and the alternatives), `board`
   (orientation, whether it takes moves, the selected square), `buttons` (enabled
   states), `puzzle`, `training`, `progress` (puzzle rating and opening lines),

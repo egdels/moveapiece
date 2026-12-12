@@ -29,4 +29,9 @@
     <color name="move_inaccuracy">#9A5B00</color>
     <color name="move_mistake">#C2410C</color>
     <color name="move_blunder">#C62828</color>
+
+    <!-- The clock: the running one looks like the current move in the history
+         (move_current_*), the one out of time or nearly so in the blunder's red. -->
+    <color name="clock_low_background">#C62828</color>
+    <color name="clock_low_text">#FFFFFF</color>
 </resources>

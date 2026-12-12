@@ -527,6 +527,13 @@ final class TrialDriver {
                 Event.fireEvent(window, new WindowEvent(window, WindowEvent.WINDOW_CLOSE_REQUEST));
                 return window.isShowing() ? "still open (the close was refused)" : "closed";
             }
+            case "minimize", "unminimize" -> {
+                if (!(findWindow(command.argument()) instanceof Stage stage)) {
+                    throw new TrialException("not a stage: " + command.argument());
+                }
+                stage.setIconified(command.verb().equals("minimize"));
+                return stage.isIconified() ? "minimized" : "not minimized";
+            }
             case "resize" -> {
                 TrialCommand.NameAndSize size = TrialCommand.parseNameAndSize(command.argument());
                 if (size == null) {

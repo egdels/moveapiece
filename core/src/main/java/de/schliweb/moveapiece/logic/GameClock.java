@@ -1,0 +1,167 @@
+/*
+ * Copyright (C) 2026 Christian Kierdorf
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package de.schliweb.moveapiece.logic;
+
+import com.github.bhlangonijr.chesslib.Side;
+
+/**
+ * The clock of a game against Stockfish or Maia, as in the Mac app. It runs for the side to move
+ * once the player has made a first move: the player's whenever the player can move, also at an
+ * earlier position of the game (after Undo, or a move clicked in the history) - thinking time is
+ * never free. It stands at an earlier position with the opponent to move, while the app is not in
+ * front and once the game is over. The opponent takes the time it takes anyway; the clock is there
+ * to put the player's own thinking under time. Who runs out of time has lost, unless the other side
+ * cannot mate by any series of moves: then it is a draw (FIDE 6.9).
+ *
+ * <p>It learns of moves by looking at the game ({@link #update}): one move more than last time, at
+ * the end of a line that changed with it, is a move made, and gets the increment. Anything else (a
+ * move taken back or redone, a jump through the moves) only brings it up to date; no time is given
+ * back, and none is won by going back and forth.
+ */
+public final class GameClock {
+
+    private final ChessClock clock;
+    private final Side player;
+
+    /** The game's {@link ChessGame#moveCount()} at the last update; -1 before the first. */
+    private int seenPly = -1;
+
+    /** The game's whole line ({@link ChessGame#toFullUciMoveList()}) at the last update. */
+    private String seenLine;
+
+    /** Whether the flag fell with the other side unable to mate, see {@link #drawnOnTime}. */
+    private boolean drawn;
+
+    public GameClock(TimeControl control, Side player) {
+        this(new ChessClock(control), player);
+    }
+
+    private GameClock(ChessClock clock, Side player) {
+        this.clock = clock;
+        this.player = player;
+    }
+
+    /** The clock kept as {@link #toKey}, standing; null if there is none to read. */
+    public static GameClock fromKey(String key, Side player) {
+        if (key == null || player == null) {
+            return null;
+        }
+        boolean drawn = key.endsWith(DRAWN);
+        ChessClock clock =
+                ChessClock.fromKey(drawn ? key.substring(0, key.length() - DRAWN.length()) : key);
+        if (clock == null) {
+            return null;
+        }
+        GameClock gameClock = new GameClock(clock, player);
+        gameClock.drawn = drawn && clock.flagged() != null;
+        return gameClock;
+    }
+
+    private static final String DRAWN = ";draw";
+
+    /** What is written down of it ({@link ChessClock#toKey}, then whether the flag fall drew). */
+    public String toKey(long now) {
+        return clock.toKey(now) + (drawn ? DRAWN : "");
+    }
+
+    public TimeControl control() {
+        return clock.control();
+    }
+
+    /** The player's side; the opponent has the other. */
+    public Side player() {
+        return player;
+    }
+
+    public long remaining(Side side, long now) {
+        return clock.remaining(side, now);
+    }
+
+    public Side running() {
+        return clock.running();
+    }
+
+    /** The side whose time ran out, or null. */
+    public Side flagged() {
+        return clock.flagged();
+    }
+
+    /**
+     * Whether the player has made a move in {@code game}: before that (the opponent's first move as
+     * White aside) the clock does not run.
+     */
+    static boolean begun(ChessGame game, Side player) {
+        Side first = game.startPly() % 2 == 0 ? Side.WHITE : Side.BLACK;
+        return game.totalPlyCount() > (first == player ? 0 : 1);
+    }
+
+    /**
+     * Brings the clock up to {@code game} at {@code now}: counts a move just made, lets the side to
+     * move's time run if {@code going} (the game is in front and played on) and stops it otherwise.
+     * Returns true when a side ran out of time just now.
+     */
+    public boolean update(ChessGame game, boolean going, long now) {
+        if (clock.flagged() != null) {
+            return false;
+        }
+        int ply = game.moveCount();
+        boolean atEnd = !game.canRedo();
+        String line = game.toFullUciMoveList();
+        // A move redone leaves the line as it was: no move made.
+        if (seenPly >= 0 && ply == seenPly + 1 && atEnd && !line.equals(seenLine)) {
+            clock.moved(game.sideToMove().flip(), now);
+        }
+        seenPly = ply;
+        seenLine = line;
+        if (clock.flagged() != null) {
+            return flagFell(game);
+        }
+        Side wanted =
+                going
+                                && (atEnd || game.sideToMove() == player)
+                                && !game.isGameOver()
+                                && begun(game, player)
+                        ? game.sideToMove()
+                        : null;
+        if (wanted == null) {
+            clock.pause(now);
+        } else if (clock.running() != wanted) {
+            clock.start(wanted, now);
+        } else {
+            clock.settle(now);
+        }
+        return clock.flagged() != null && flagFell(game);
+    }
+
+    /** Notes, at the end of {@code game} where the flag fell, whether that is a draw. */
+    private boolean flagFell(ChessGame game) {
+        drawn = game.cannotMate(clock.flagged().flip());
+        return true;
+    }
+
+    /**
+     * Whether the side with time left had nothing to mate with when the flag fell, which makes it a
+     * draw. False while no side is out of time.
+     */
+    public boolean drawnOnTime() {
+        return clock.flagged() != null && drawn;
+    }
+
+    /** The game's PGN result once a side is out of time; null while none is. */
+    public String forfeitResult() {
+        Side loser = clock.flagged();
+        if (loser == null) {
+            return null;
+        }
+        return drawn ? "1/2-1/2" : loser == Side.WHITE ? "0-1" : "1-0";
+    }
+
+    /** "4:07"; a started second counts as there until it is used up. */
+    public static String text(long milliseconds) {
+        long seconds = (milliseconds + 999) / 1000;
+        return seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+    }
+}

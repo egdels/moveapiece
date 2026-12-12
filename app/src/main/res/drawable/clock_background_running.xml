@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The clock whose time runs: filled like the current move in the move history. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="8dp" />
+    <solid android:color="@color/move_current_background" />
+    <stroke android:width="1dp" android:color="@color/move_current_background" />
+</shape>
