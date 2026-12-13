@@ -71,11 +71,11 @@ choose.
   taken over into the game, the board's speaker signals check, checkmate and
   a piece put where it cannot go, and the NEW GAME button restarts what was
   last played (two presses while a game is under way). Hardware-verified with a
-  Chessnut Air on Android and macOS; Windows and Linux share the same
-  transports and are expected to work but are not yet verified. The Air+,
-  Pro and Go speak the same BLE protocol according to the vendor's EasyLink
-  SDK and independent implementations, but have not been tested with
-  MoveAPiece yet - reports (and captures made with
+  Chessnut Air on Android and macOS and with a Chessnut Go on Android;
+  Windows and Linux share the same transports and are expected to work but
+  are not yet verified. The Air+ and Pro speak the same BLE protocol
+  according to the vendor's EasyLink SDK and independent implementations,
+  but have not been tested with MoveAPiece yet - reports (and captures made with
   `tools/chessnut-sniffer/`) are welcome. The Chessnut Move uses a
   different command set and is not supported; the Evo connects to
   third-party software over Wi-Fi rather than BLE.
@@ -367,6 +367,24 @@ pieces. No public dataset is used. The model is initialised from torchvision's
 ImageNet weights for MobileNetV3-Small. ImageNet's terms of access allow only
 non-commercial research and educational use; the provenance file explains this
 exception to our training-data rules.
+
+## Thanks
+
+To [Dash1971](https://github.com/Dash1971), the developer of
+[Mobile Maia](https://github.com/Dash1971/maia-chess-android), for testing
+MoveAPiece thoroughly on a Chessnut Go and for
+[a report](https://github.com/egdels/moveapiece/issues/1) that made it
+better: because of it, a Chessnut board stays silent on ordinary moves, and
+its NEW GAME button no longer ends a running game by accident. The two
+projects test each other's board support and share what they learn about the
+hardware.
+
+Mobile Maia is a free, open-source and offline Android app made for playing
+against Maia and learning from it. It brings the large Maia-3 79M network,
+shows which moves people would play next to Stockfish's best ones, and has
+endgame drills and a scanner for chess diagrams. If you enjoy playing
+against Maia, try it: it is on
+[F-Droid](https://f-droid.org/packages/com.dash1971.maia_chess/).
 
 ## License
 
