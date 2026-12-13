@@ -230,6 +230,41 @@ tasks.register('generateIcons') {
     }
 }
 
+// The onnxruntime jar brings the native libraries of every platform, and for the Mac their debug
+// symbols too; together that is about a quarter of a package. A package runs on one platform only,
+// so it gets a jar with that one's libraries. Only here: `run` and the tests use the jar as it is.
+def onnxPlatform = (os.isMacOsX() ? 'osx' : os.isWindows() ? 'win' : 'linux') +
+        (System.getProperty('os.arch') in ['aarch64', 'arm64'] ? '-aarch64' : '-x64')
+
+def isOnnxRuntimeJar = { File file -> file.name.startsWith('onnxruntime-') }
+
+tasks.register('slimOnnxRuntime', Zip) {
+    def natives = 'ai/onnxruntime/native/'
+    def fullJar = configurations.runtimeClasspath.filter(isOnnxRuntimeJar)
+    from({ zipTree(fullJar.singleFile) }) {
+        exclude { file ->
+            !file.directory && file.path.startsWith(natives) &&
+                    (!file.path.startsWith("${natives}${onnxPlatform}/") || file.path.contains('.dSYM/'))
+        }
+    }
+    includeEmptyDirs = false
+    destinationDirectory = layout.buildDirectory.dir('slim-jars')
+    archiveFileName = "onnxruntime-${rootProject.ext.onnxruntimeVersion}.jar"
+    // Without them the app would start, only Maia would be missing: better no package at all.
+    doLast {
+        def names = []
+        new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
+            zip.entries().each { names << it.name }
+        }
+        ['onnxruntime', 'onnxruntime4j_jni'].each { library ->
+            def wanted = natives + onnxPlatform + '/' + System.mapLibraryName(library)
+            if (!(wanted in names)) {
+                throw new GradleException("${wanted} is not in ${archiveFileName.get()}")
+            }
+        }
+    }
+}
+
 tasks.register('prepareJpackageInput', Copy) {
     dependsOn tasks.named('jar'), tasks.named('buildStockfishHost')
     if (os.isMacOsX()) {
@@ -247,7 +282,8 @@ tasks.register('prepareJpackageInput', Copy) {
         delete jpackageInputDir
     }
     from tasks.named('jar')
-    from configurations.runtimeClasspath
+    from configurations.runtimeClasspath.filter { !isOnnxRuntimeJar(it) }
+    from tasks.named('slimOnnxRuntime')
     // Bundle the host-built Stockfish binary + NNUE nets into the package
     // itself, at Contents/app/stockfish/ - StockfishLocator resolves them
     // there relative to its own jar at runtime. Without this, the app only
@@ -321,6 +357,42 @@ def runtimeModules = [
     'jdk.unsupported',
 ]
 
+def runTool = { String what, List<String> cmd ->
+    def pb = new ProcessBuilder(cmd)
+    pb.redirectErrorStream(true)
+    Process proc = pb.start()
+    proc.inputStream.eachLine { logger.lifecycle(it) }
+    int exitCode = proc.waitFor()
+    if (exitCode != 0) {
+        throw new GradleException("${what} failed (${exitCode})")
+    }
+}
+
+// Packs a finished package once more, into the same file: jpackage has no option for how, and what
+// it takes is fast rather than small. The content stays as it is, the Mac app's signature too.
+def packSmaller = { File file, Closure<List<String>> command ->
+    def smaller = new File(jpackageDestDir, "smaller-${file.name}")
+    smaller.delete()
+    runTool("Packing ${file.name}", command(smaller))
+    java.nio.file.Files.move(smaller.toPath(), file.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+}
+
+// jpackage's own template for the installer, from the JDK that runs this build, with the stronger of
+// the two ways WiX can pack the files. jpackage takes it from here because of its name.
+def writeWixTemplate = { File dir ->
+    def original = java.nio.file.Files.readString(
+            java.nio.file.FileSystems.getFileSystem(URI.create('jrt:/'))
+                    .getPath('modules/jdk.jpackage/jdk/jpackage/internal/resources/main.wxs'))
+    def media = '<Media Id="1" Cabinet="Data.cab" EmbedCab="yes" />'
+    if (original.count(media) != 1) {
+        throw new GradleException("This JDK's main.wxs is not the one packaging.gradle knows")
+    }
+    dir.mkdirs()
+    new File(dir, 'main.wxs').setText(
+            original.replace(media, media.replace(' />', ' CompressionLevel="high" />')), 'UTF-8')
+}
+
 def runJpackage = { String type ->
     jpackageDestDir.mkdirs()
     def icon
@@ -359,20 +431,16 @@ def runJpackage = { String type ->
         cmd += ['--linux-shortcut']
     }
     if (type == 'msi') {
+        def wixDir = layout.buildDirectory.dir('jpackage-wix').get().asFile
+        writeWixTemplate(wixDir)
         cmd += [
+                '--resource-dir', wixDir.absolutePath,
                 '--win-shortcut',
                 '--win-menu',
                 '--win-upgrade-uuid', WIN_UPGRADE_UUID,
         ]
     }
-    def pb = new ProcessBuilder(cmd)
-    pb.redirectErrorStream(true)
-    Process proc = pb.start()
-    proc.inputStream.eachLine { logger.lifecycle(it) }
-    int exitCode = proc.waitFor()
-    if (exitCode != 0) {
-        throw new GradleException("jpackage --type ${type} failed (${exitCode})")
-    }
+    runTool("jpackage --type ${type}", cmd)
     logger.lifecycle("${type} written to ${jpackageDestDir}")
 }
 
@@ -401,6 +469,11 @@ tasks.register('jpackageDmg') {
             throw new GradleException('jpackageDmg is only supported on macOS')
         }
         runJpackage('dmg')
+        // LZMA, which every macOS from 10.15 on can open.
+        packSmaller(new File(jpackageDestDir, "${appName}-${appVersion}.dmg")) { smaller ->
+            ['hdiutil', 'convert', '-quiet', '-format', 'ULMO', '-o', smaller.absolutePath,
+             new File(jpackageDestDir, "${appName}-${appVersion}.dmg").absolutePath]
+        }
     }
 }
 
@@ -417,7 +490,18 @@ tasks.register('jpackageDeb') {
         if (!os.isLinux()) {
             throw new GradleException('jpackageDeb is only supported on Linux')
         }
+        // A package of an earlier version would be packed along with the new one.
+        jpackageDestDir.listFiles({ f -> f.name.endsWith('.deb') } as FileFilter)?.each { it.delete() }
         runJpackage('deb')
+        // xz instead of Ubuntu's own choice, zstd.
+        def deb = jpackageDestDir.listFiles({ f -> f.name.endsWith('.deb') } as FileFilter).first()
+        def unpacked = new File(temporaryDir, 'deb')
+        delete unpacked
+        runTool('Unpacking the deb', ['dpkg-deb', '--raw-extract', deb.absolutePath, unpacked.absolutePath])
+        packSmaller(deb) { smaller ->
+            ['dpkg-deb', '--root-owner-group', '-Zxz', '--build', unpacked.absolutePath, smaller.absolutePath]
+        }
+        delete unpacked
     }
 }
 
