@@ -5,6 +5,11 @@
         <item quantity="many">%d imprécisions</item>
         <item quantity="other">%d imprécisions</item>
     </plurals>
+    <plurals name="analysis_avoidable_mistakes">
+        <item quantity="one">%d erreur était évitable. « S’entraîner sur les erreurs » commence par elle.</item>
+        <item quantity="many">%d erreurs étaient évitables. « S’entraîner sur les erreurs » commence par elles.</item>
+        <item quantity="other">%d erreurs étaient évitables. « S’entraîner sur les erreurs » commence par elles.</item>
+    </plurals>
     <plurals name="analysis_mistakes">
         <item quantity="one">%d erreur</item>
         <item quantity="many">%d erreurs</item>

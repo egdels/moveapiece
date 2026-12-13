@@ -90,6 +90,14 @@ successiva.
   Anche chiudere l’app lo termina; una partita ancora in corso viene
   conservata. Una scacchiera elettronica qui non viene usata: si gioca
   sullo schermo, e nel frattempo la scacchiera resta inattiva.
+- Nel rapporto, **evitabile** segnala un errore dove la maggior parte dei
+  giocatori trova una buona mossa, **difficile da vedere** dove lo fanno in
+  pochi. Senza indicazione sta nel mezzo, oppure la partita era già
+  decisa. Maia lo stima da come giocano le persone: in una partita contro
+  Maia per giocatori del suo punteggio, altrimenti per giocatori con
+  punteggio 1500. L’esercizio comincia dagli errori evitabili, finisce con
+  quelli di una partita già decisa e dice dopo ogni soluzione quanti
+  giocatori vi trovano una buona mossa. In Chess960 tutto questo manca.
 
 ## Aperture
 

@@ -82,6 +82,10 @@
     <string name="analysis_flagged_moves_header">Flagged moves:</string>
     <string name="analysis_no_flagged_moves">No notable mistakes – well played!</string>
     <string name="analysis_flagged_move_format">%1$s %2$s – %3$s (%4$s)</string>
+    <string name="analysis_hard_mistake">The mistake was hard to see.</string>
+    <string name="analysis_hard_mistakes_all">The mistakes were all hard to see.</string>
+    <string name="insight_avoidable">avoidable</string>
+    <string name="insight_hard">hard to see</string>
     <string name="analysis_opening_format">Opening: %1$s, up to %2$s %3$s.</string>
     <string name="analysis_opening_only_format">Opening: %1$s.</string>
     <string name="analysis_first_mistake_format">First mistake after it: %1$s %2$s (%3$s), move %4$s after the line.</string>
@@ -297,6 +301,9 @@
     <string name="status_practice_done">All mistakes practiced</string>
     <string name="status_mistake_practised">Mistake practiced</string>
     <string name="practice_info_format">Mistake %1$d of %2$d · played: %3$s %4$s</string>
+    <string name="practice_insight_format">About %1$d in 10 players rated %2$d find a good move here.</string>
+    <string name="practice_insight_hardly_any">Hardly any player rated %1$d finds a good move here.</string>
+    <string name="practice_insight_almost_all">Almost every player rated %1$d finds a good move here.</string>
     <string name="menu_progress">Progress</string>
     <string name="progress_puzzles_heading">Puzzles</string>
     <string name="progress_puzzle_rating_format">Puzzle rating: %1$d</string>

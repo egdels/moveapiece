@@ -92,6 +92,14 @@ souvient pour la prochaine fois.
   met fin aussi ; une partie encore en cours est conservée. Un échiquier
   électronique n’est pas utilisé ici : on joue à l’écran, et l’échiquier
   reste en veille pendant ce temps.
+- Dans le rapport, **évitable** signale une erreur là où la plupart des
+  joueurs trouvent un bon coup, **difficile à voir** là où peu le font.
+  Sans mention, elle se situe entre les deux, ou la partie était déjà
+  décidée. Maia l’estime d’après le jeu des humains : dans une partie
+  contre Maia pour des joueurs de son classement, sinon pour des joueurs
+  classés 1500. L’entraînement commence par les erreurs évitables, finit
+  par celles d’une partie déjà décidée et dit après chaque solution
+  combien de joueurs y trouvent un bon coup. Rien de cela en Chess960.
 
 ## Ouvertures
 

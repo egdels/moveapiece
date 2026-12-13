@@ -87,6 +87,14 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   beëindigt het; een partij die nog loopt blijft bewaard. Een elektronisch
   bord wordt hierbij niet gebruikt: je speelt op het scherm, het bord rust
   zolang.
+- **Te vermijden** staat in het overzicht bij een fout waar de meeste
+  spelers een goede zet vinden, **moeilijk te zien** waar maar weinigen dat
+  doen. Staat er niets bij, dan ligt die ertussenin, of de partij was al
+  beslist. Maia schat dat naar hoe mensen spelen: in een partij tegen Maia
+  voor spelers met haar rating, anders voor spelers met rating 1500. Het
+  oefenen begint met de te vermijden fouten, eindigt met die in een al
+  besliste partij en zegt na elke oplossing hoeveel spelers daar een goede
+  zet vinden. Bij Chess960 ontbreekt dit.
 
 ## Openingen
 

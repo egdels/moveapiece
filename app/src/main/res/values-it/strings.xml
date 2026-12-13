@@ -78,6 +78,10 @@
     <string name="analysis_flagged_moves_header">Mosse segnalate:</string>
     <string name="analysis_no_flagged_moves">Nessun errore rilevante – ben giocato!</string>
     <string name="analysis_flagged_move_format">%1$s %2$s – %3$s (%4$s)</string>
+    <string name="analysis_hard_mistake">L’errore era difficile da vedere.</string>
+    <string name="analysis_hard_mistakes_all">Gli errori erano tutti difficili da vedere.</string>
+    <string name="insight_avoidable">evitabile</string>
+    <string name="insight_hard">difficile da vedere</string>
     <string name="analysis_opening_format">Apertura: %1$s, fino a %2$s %3$s.</string>
     <string name="analysis_opening_only_format">Apertura: %1$s.</string>
     <string name="analysis_first_mistake_format">Primo errore dopo: %1$s %2$s (%3$s), mossa %4$s dopo la linea.</string>
@@ -294,6 +298,9 @@
     <string name="status_practice_done">Tutti gli errori esercitati</string>
     <string name="status_mistake_practised">Errore esercitato</string>
     <string name="practice_info_format">Errore %1$d di %2$d · giocato: %3$s %4$s</string>
+    <string name="practice_insight_format">Circa %1$d giocatori su 10 con punteggio %2$d trovano qui una buona mossa.</string>
+    <string name="practice_insight_hardly_any">Quasi nessun giocatore con punteggio %1$d trova qui una buona mossa.</string>
+    <string name="practice_insight_almost_all">Quasi tutti i giocatori con punteggio %1$d trovano qui una buona mossa.</string>
     <string name="menu_progress">Progressi</string>
     <string name="progress_puzzles_heading">Problemi</string>
     <string name="progress_puzzle_rating_format">Punteggio problemi: %1$d</string>

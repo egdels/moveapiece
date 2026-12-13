@@ -82,6 +82,14 @@ the New Game dialog, and the app remembers it for next time.
   was. New Game and Import PGN end the practice. Closing the app ends it
   too; a game still in progress is kept. An electronic board is not used
   for it: play on the screen; the board rests meanwhile.
+- In the report, **avoidable** marks a mistake where most players find a
+  good move, and **hard to see** one where few do. Without either it lies
+  in between, or the game was already decided. Maia estimates this from
+  how people play: in a game against Maia for players of its rating,
+  otherwise for players rated 1500. Practice starts with the avoidable
+  mistakes, ends with those in a game already decided, and says after
+  each solution how many players find a good move there. Chess960 games
+  go without it.
 
 ## Openings
 

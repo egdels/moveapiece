@@ -87,6 +87,14 @@ la próxima vez.
   aplicación también la termina; una partida aún en curso se conserva. Un
   tablero electrónico no se usa aquí: se juega en la pantalla y, mientras
   tanto, el tablero descansa.
+- En el informe, **evitable** señala un error donde la mayoría de los
+  jugadores encuentra una buena jugada, y **difícil de ver**, donde pocos
+  lo hacen. Sin indicación, está entre ambos o la partida ya estaba
+  decidida. Maia lo estima según cómo juegan las personas: en una partida
+  contra Maia, para jugadores de su puntuación; si no, para jugadores de
+  1500. La práctica empieza por los errores evitables, termina con los de
+  una partida ya decidida y dice después de cada solución cuántos
+  jugadores encuentran allí una buena jugada. En Chess960 no aparece.
 
 ## Aperturas
 

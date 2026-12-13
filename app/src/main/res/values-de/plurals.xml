@@ -4,6 +4,10 @@
         <item quantity="one">%d Ungenauigkeit</item>
         <item quantity="other">%d Ungenauigkeiten</item>
     </plurals>
+    <plurals name="analysis_avoidable_mistakes">
+        <item quantity="one">Ein Fehler war vermeidbar. Mit ihm beginnt „Fehler üben“.</item>
+        <item quantity="other">%d Fehler waren vermeidbar. Mit ihnen beginnt „Fehler üben“.</item>
+    </plurals>
     <plurals name="analysis_mistakes">
         <item quantity="one">%d Fehler</item>
         <item quantity="other">%d Fehler</item>

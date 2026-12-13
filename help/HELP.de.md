@@ -89,6 +89,14 @@ nächste Mal.
   beendet es; eine noch laufende Partie bleibt erhalten. Ein elektronisches
   Brett wird dabei nicht genutzt: Du spielst auf dem Bildschirm, das Brett
   ruht so lange.
+- **Vermeidbar** steht im Bericht bei einem Fehler, wo die meisten Spieler
+  einen guten Zug finden, **schwer zu sehen**, wo es nur wenige tun. Steht
+  nichts dabei, liegt er dazwischen, oder die Partie war schon
+  entschieden. Maia schätzt das danach, wie Menschen spielen: in einer
+  Partie gegen Maia für Spieler mit deren Wertung, sonst für Spieler mit
+  1500. Das Üben beginnt mit den vermeidbaren Fehlern, endet mit denen in
+  schon entschiedener Partie und sagt nach jeder Lösung, wie viele Spieler
+  dort einen guten Zug finden. Bei Chess960 entfällt das.
 
 ## Eröffnungen
 

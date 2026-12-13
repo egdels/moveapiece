@@ -78,6 +78,10 @@
     <string name="analysis_flagged_moves_header">Opvallende zetten:</string>
     <string name="analysis_no_flagged_moves">Geen opvallende fouten – goed gespeeld!</string>
     <string name="analysis_flagged_move_format">%1$s %2$s – %3$s (%4$s)</string>
+    <string name="analysis_hard_mistake">De fout was moeilijk te zien.</string>
+    <string name="analysis_hard_mistakes_all">De fouten waren allemaal moeilijk te zien.</string>
+    <string name="insight_avoidable">te vermijden</string>
+    <string name="insight_hard">moeilijk te zien</string>
     <string name="analysis_opening_format">Opening: %1$s, tot %2$s %3$s.</string>
     <string name="analysis_opening_only_format">Opening: %1$s.</string>
     <string name="analysis_first_mistake_format">Eerste fout daarna: %1$s %2$s (%3$s), zet %4$s na de lijn.</string>
@@ -293,6 +297,9 @@
     <string name="status_practice_done">Alle fouten geoefend</string>
     <string name="status_mistake_practised">Fout geoefend</string>
     <string name="practice_info_format">Fout %1$d van %2$d · gespeeld: %3$s %4$s</string>
+    <string name="practice_insight_format">Ongeveer %1$d op de 10 spelers met rating %2$d vinden hier een goede zet.</string>
+    <string name="practice_insight_hardly_any">Bijna geen speler met rating %1$d vindt hier een goede zet.</string>
+    <string name="practice_insight_almost_all">Bijna elke speler met rating %1$d vindt hier een goede zet.</string>
     <string name="menu_progress">Voortgang</string>
     <string name="progress_puzzles_heading">Puzzels</string>
     <string name="progress_puzzle_rating_format">Puzzelrating: %1$d</string>

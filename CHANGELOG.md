@@ -10,6 +10,15 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+### Added
+
+- Analyze Game, in both apps: the report says which of your mistakes were
+  avoidable and which were hard to see. Maia estimates how many players
+  find a good move in each position - of Maia's rating in a game against
+  it, otherwise rated 1500. "Practice Mistakes" starts with the avoidable
+  ones and, after each solution, says how many players find a good move.
+  Not for Chess960 games.
+
 ## [1.13.0] - 2026-12-12
 
 ### Added

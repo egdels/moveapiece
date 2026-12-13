@@ -4,6 +4,10 @@
         <item quantity="one">%d onnauwkeurigheid</item>
         <item quantity="other">%d onnauwkeurigheden</item>
     </plurals>
+    <plurals name="analysis_avoidable_mistakes">
+        <item quantity="one">Eén fout was te vermijden. ‘Fouten oefenen’ begint daarmee.</item>
+        <item quantity="other">%d fouten waren te vermijden. ‘Fouten oefenen’ begint daarmee.</item>
+    </plurals>
     <plurals name="analysis_mistakes">
         <item quantity="one">%d fout</item>
         <item quantity="other">%d fouten</item>
