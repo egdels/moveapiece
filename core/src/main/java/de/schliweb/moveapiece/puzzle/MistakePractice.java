@@ -42,11 +42,24 @@ public final class MistakePractice {
      * One mistake to practise.
      *
      * @param puzzle the puzzle to play; its id is "mistake-" plus the ply
+     * @param ply the place of the move played among the moves analysed, from 0
      * @param moveLabel where in the game it happened, e.g. "14." or "14..."
      * @param playedSan the move that was played instead, in SAN, or in UCI if unknown
      * @param quality how bad it was
+     * @param insight how easy it was to do better; null if not known
      */
-    public record Mistake(Puzzle puzzle, String moveLabel, String playedSan, MoveQuality quality) {}
+    public record Mistake(
+            Puzzle puzzle,
+            int ply,
+            String moveLabel,
+            String playedSan,
+            MoveQuality quality,
+            MistakeInsight insight) {
+
+        Mistake with(MistakeInsight insight) {
+            return new Mistake(puzzle, ply, moveLabel, playedSan, quality, insight);
+        }
+    }
 
     private MistakePractice() {}
 
@@ -190,6 +203,7 @@ public final class MistakePractice {
                         chess960,
                         alsoAccepted);
         String san = ply < sanMoves.size() ? sanMoves.get(ply) : played;
-        return new Mistake(puzzle, PostGameReport.plyLabel(startPly + ply), san, quality);
+        return new Mistake(
+                puzzle, ply, PostGameReport.plyLabel(startPly + ply), san, quality, null);
     }
 }

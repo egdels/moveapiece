@@ -49,6 +49,7 @@ import de.schliweb.moveapiece.logic.PgnGames;
 import de.schliweb.moveapiece.logic.PgnText;
 import de.schliweb.moveapiece.logic.TimeControl;
 import de.schliweb.moveapiece.logic.UciMoves;
+import de.schliweb.moveapiece.puzzle.MistakeInsight;
 import de.schliweb.moveapiece.puzzle.MistakePractice;
 import de.schliweb.moveapiece.puzzle.Puzzle;
 import de.schliweb.moveapiece.puzzle.PuzzleFlow;
@@ -414,6 +415,9 @@ final class GameController
     private PauseTransition nextPuzzleTimer;
 
     private static final Duration NEXT_PUZZLE_DELAY = Duration.millis(1500);
+
+    /** Longer after a practised mistake with a sentence on how many players find the move. */
+    private static final Duration NEXT_MISTAKE_DELAY = Duration.seconds(5);
 
     private final Button showSolutionButton = new Button(Messages.get("action_show_solution"));
     private final Button nextPuzzleButton = new Button(Messages.get("action_next_puzzle"));
@@ -2192,8 +2196,56 @@ final class GameController
         stockfishRestartedByItself = false; // the player asked for it, see onStockfishFailed
         // Only the mistakes that can be practised afterwards are searched for several lines.
         searchFlow.startPostGameAnalysis(practiceSides());
+        askMaiaAboutTheGame();
         // The board learns here that the analysis locks it.
         refresh();
+    }
+
+    /** What players of {@code rating} would have played in each position of {@code uciMoves}. */
+    private record HumanMoves(
+            List<String> uciMoves, int rating, List<java.util.Map<String, Float>> probabilities) {}
+
+    /** The rating mistakes are judged for where the app knows none: it never asks for one. */
+    private static final int ASSUMED_RATING = 1500;
+
+    /** Maia's answer about the game under analysis; null until it is there, or without Maia. */
+    private HumanMoves humanMoves;
+
+    /** Only there for that question: a game's own engine keeps its position and its rating. */
+    private MaiaEngine humanMovesEngine;
+
+    /**
+     * Asks Maia, while Stockfish analyses the game, how likely players were to find each move, for
+     * the report's word on which mistakes were avoidable. That takes a second, far less than the
+     * analysis; should it take longer or fail, the report is simply without it.
+     */
+    private void askMaiaAboutTheGame() {
+        humanMoves = null;
+        if (humanMovesEngine != null) {
+            humanMovesEngine.shutdown();
+            humanMovesEngine = null;
+        }
+        if (!searchFlow.isPostGameAnalysisRunning() || game.isChess960()) {
+            return; // in Chess960 its estimates were never checked against real games
+        }
+        List<String> uciMoves = List.of(game.toFullUciMoveList().split(" "));
+        int rating = mode == Mode.HUMAN_VS_MAIA ? currentMaiaRating : ASSUMED_RATING;
+        MaiaEngine asked = new MaiaEngine(Platform::runLater);
+        humanMovesEngine = asked;
+        asked.setElo(rating);
+        asked.start(GameController::openMaiaModel);
+        asked.moveProbabilities(
+                game.startFen(),
+                uciMoves,
+                probabilities -> {
+                    if (humanMovesEngine == asked) {
+                        humanMovesEngine = null;
+                        if (probabilities != null) {
+                            humanMoves = new HumanMoves(uciMoves, rating, probabilities);
+                        }
+                    }
+                    asked.shutdown();
+                });
     }
 
     /** A click on the analysis progress: stops it and lets the game go on where it stands. */
@@ -2257,6 +2309,25 @@ final class GameController
         moveNotes.follow(game.startFen(), game.toFullUciMoveList());
         moveNotes.setAnalysis(game.startPly(), evals, analysis.flaggedMoves());
         updateMoveHistory();
+        List<MistakePractice.Mistake> mistakes =
+                MistakePractice.find(
+                        game.startFen(),
+                        game.isChess960(),
+                        uciMoves,
+                        evals,
+                        searchFlow.postGameCandidates(),
+                        sanMoves,
+                        practiceSides(),
+                        bookPlies);
+        if (humanMoves != null && humanMoves.uciMoves().equals(uciMoves)) {
+            mistakes =
+                    MistakeInsight.judge(
+                            mistakes,
+                            evals,
+                            searchFlow.postGameCandidates(),
+                            humanMoves.probabilities(),
+                            humanMoves.rating());
+        }
         StringBuilder flaggedMoves = new StringBuilder();
         for (PostGameReport.FlaggedMove move : analysis.flaggedMoves()) {
             if (flaggedMoves.length() > 0) {
@@ -2269,8 +2340,17 @@ final class GameController
                             LocalNotation.san(move.san()),
                             Messages.get(moveQualityLabelKey(move.quality())),
                             LocalNotation.signedPawns(move.lossPawns())));
+            flaggedMoves.append(verdictText(mistakes, move.ply() - game.startPly()));
         }
         StringBuilder report = new StringBuilder();
+        int avoidable = MistakeInsight.avoidable(mistakes);
+        if (avoidable > 0) {
+            report.append(Messages.count("analysis_avoidable_mistakes", avoidable));
+            report.append("\n\n");
+        } else if (MistakeInsight.allHard(mistakes)) {
+            report.append(Messages.count("analysis_hard_mistakes", mistakes.size()));
+            report.append("\n\n");
+        }
         if (opening != null) {
             report.append(
                     openingDebriefText(
@@ -2298,16 +2378,6 @@ final class GameController
         reportArea.setFocusTraversable(false);
         reportArea.setPrefSize(420, 320);
         alert.getDialogPane().setContent(reportArea);
-        List<MistakePractice.Mistake> mistakes =
-                MistakePractice.find(
-                        game.startFen(),
-                        game.isChess960(),
-                        uciMoves,
-                        evals,
-                        searchFlow.postGameCandidates(),
-                        sanMoves,
-                        practiceSides(),
-                        bookPlies);
         ButtonType practiceType =
                 new ButtonType(
                         // At the left edge, as a dialog's extra button, not alone in the middle.
@@ -2340,6 +2410,33 @@ final class GameController
         if (choice.isPresent() && choice.get() == practiceType) {
             startMistakePractice(mistakes);
         }
+    }
+
+    /** What to add to a flagged move: that it was avoidable or hard to see, or nothing. */
+    private static String verdictText(List<MistakePractice.Mistake> mistakes, int ply) {
+        for (MistakePractice.Mistake mistake : mistakes) {
+            MistakeInsight insight = mistake.insight();
+            if (mistake.ply() == ply && insight != null && insight.verdict() != null) {
+                return " · "
+                        + Messages.get(
+                                insight.verdict() == MistakeInsight.Verdict.AVOIDABLE
+                                        ? "insight_avoidable"
+                                        : "insight_hard");
+            }
+        }
+        return "";
+    }
+
+    /** How many players would have found a good move in place of a practised mistake. */
+    private static String insightText(MistakeInsight insight) {
+        int outOfTen = insight.outOfTen();
+        if (outOfTen <= 1) {
+            return Messages.get("practice_insight_hardly_any", insight.rating());
+        }
+        if (outOfTen == 10) {
+            return Messages.get("practice_insight_almost_all", insight.rating());
+        }
+        return Messages.get("practice_insight_format", outOfTen, insight.rating());
     }
 
     /**
@@ -2651,15 +2748,15 @@ final class GameController
         loadedEngine.setElo(rating);
         // Read on the engine's own thread: 21 MB would hold up the window. A model that cannot be
         // read arrives as onEngineError.
-        loadedEngine.start(
-                () -> {
-                    InputStream in =
-                            GameController.class.getResourceAsStream(MaiaRatings.MODEL_RESOURCE);
-                    if (in == null) {
-                        throw new FileNotFoundException(MaiaRatings.MODEL_RESOURCE);
-                    }
-                    return in;
-                });
+        loadedEngine.start(GameController::openMaiaModel);
+    }
+
+    private static InputStream openMaiaModel() throws FileNotFoundException {
+        InputStream in = GameController.class.getResourceAsStream(MaiaRatings.MODEL_RESOURCE);
+        if (in == null) {
+            throw new FileNotFoundException(MaiaRatings.MODEL_RESOURCE);
+        }
+        return in;
     }
 
     /**
@@ -4205,12 +4302,17 @@ final class GameController
         PuzzleSession.Practice<Mode> practice = puzzleSession.practice();
         if (practice != null) {
             MistakePractice.Mistake mistake = practice.current();
-            return Messages.get(
-                    "practice_info_format",
-                    practice.number(),
-                    practice.count(),
-                    mistake.moveLabel(),
-                    LocalNotation.san(mistake.playedSan()));
+            String info =
+                    Messages.get(
+                            "practice_info_format",
+                            practice.number(),
+                            practice.count(),
+                            mistake.moveLabel(),
+                            LocalNotation.san(mistake.playedSan()));
+            // Only afterwards: before, it would say how hard to look.
+            return puzzleFlow.state() == PuzzleFlow.State.COMPLETE && mistake.insight() != null
+                    ? info + "\n" + insightText(mistake.insight())
+                    : info;
         }
         int rating = puzzleSession.rating().rating();
         Integer delta = puzzleSession.ratingDelta();
@@ -4621,6 +4723,9 @@ final class GameController
         if (maiaEngine != null) {
             maiaEngine.shutdown();
         }
+        if (humanMovesEngine != null) {
+            humanMovesEngine.shutdown();
+        }
         if (pegasusBridge != null) {
             pegasusBridge.shutdown();
         }
@@ -4971,6 +5076,7 @@ final class GameController
             resumeAnalysisWhenReady = false;
             if (!isDrillMode() && game.totalPlyCount() > 0) {
                 searchFlow.startPostGameAnalysis(practiceSides());
+                askMaiaAboutTheGame();
                 refresh();
                 return;
             }
@@ -5270,7 +5376,10 @@ final class GameController
                 return;
             }
             cancelNextPuzzleTimer();
-            nextPuzzleTimer = new PauseTransition(NEXT_PUZZLE_DELAY);
+            PuzzleSession.Practice<Mode> practice = puzzleSession.practice();
+            boolean hasMoreToRead = practice != null && practice.current().insight() != null;
+            nextPuzzleTimer =
+                    new PauseTransition(hasMoreToRead ? NEXT_MISTAKE_DELAY : NEXT_PUZZLE_DELAY);
             nextPuzzleTimer.setOnFinished(
                     e -> {
                         nextPuzzleTimer = null;

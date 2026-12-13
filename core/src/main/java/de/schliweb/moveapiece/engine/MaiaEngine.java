@@ -275,6 +275,60 @@ public class MaiaEngine {
         execute(() -> runInference(0.0, bookUci));
     }
 
+    /**
+     * How likely a player of the rating set is to play each legal move, in every position of a
+     * game: {@code result} gets one map (move in UCI notation to its probability) for each of
+     * {@code movesUci}, for the position that move was played in. It gets null if the model did not
+     * load or the game cannot be followed, and nothing at all once shut down. Does not touch the
+     * position set with {@link #setPosition}. Not meant for Chess960, where the network's
+     * probabilities have not been compared with what players do.
+     */
+    public void moveProbabilities(
+            String startFen, List<String> movesUci, Consumer<List<Map<String, Float>>> result) {
+        execute(
+                () -> {
+                    List<Map<String, Float>> game;
+                    try {
+                        game = session == null ? null : probabilitiesOf(startFen, movesUci);
+                    } catch (OrtException | RuntimeException | LinkageError e) {
+                        game = null;
+                    }
+                    List<Map<String, Float>> found = game;
+                    mainThreadDispatcher.accept(
+                            () -> {
+                                if (!shuttingDown) {
+                                    result.accept(found);
+                                }
+                            });
+                });
+    }
+
+    private List<Map<String, Float>> probabilitiesOf(String startFen, List<String> movesUci)
+            throws OrtException {
+        Board position = new Board();
+        position.loadFromFen(startFen);
+        Deque<int[]> before = new ArrayDeque<>();
+        List<Map<String, Float>> game = new ArrayList<>(movesUci.size());
+        for (String uci : movesUci) {
+            if (shuttingDown) {
+                return null;
+            }
+            record(position, before);
+            List<Move> legalMoves = position.legalMoves();
+            float[] chances =
+                    softmax(logits(position, legalMoves, infer(before).get(POLICY_OUTPUT_NAME)));
+            Map<String, Float> byMove = new HashMap<>();
+            for (int i = 0; i < chances.length; i++) {
+                byMove.put(legalMoves.get(i).toString(), chances[i]);
+            }
+            game.add(byMove);
+            if (!position.doMove(new Move(uci, position.getSideToMove()), true)) {
+                return null;
+            }
+        }
+        return game;
+    }
+
     public synchronized void shutdown() {
         if (shuttingDown) {
             return;
@@ -320,10 +374,43 @@ public class MaiaEngine {
     }
 
     private void recordSnapshot() {
+        record(board, history);
+    }
+
+    private static void record(Board position, Deque<int[]> history) {
         if (history.size() == MaiaPositionEncoder.HISTORY_STEPS) {
             history.removeFirst();
         }
-        history.addLast(MaiaPositionEncoder.placement(board));
+        history.addLast(MaiaPositionEncoder.placement(position));
+    }
+
+    /** One forward pass for the last position of {@code positions}: the model's outputs by name. */
+    private Map<String, float[]> infer(Deque<int[]> positions) throws OrtException {
+        float[] tokens = MaiaPositionEncoder.encode(new ArrayList<>(positions));
+        float[] rating = {elo};
+        long[] tokenShape = {1, MaiaPositionEncoder.SQUARES, MaiaPositionEncoder.TOKEN_SIZE};
+        try (OnnxTensor input =
+                        OnnxTensor.createTensor(environment, FloatBuffer.wrap(tokens), tokenShape);
+                OnnxTensor selfElo = OnnxTensor.createTensor(environment, rating);
+                OnnxTensor opponentElo = OnnxTensor.createTensor(environment, rating)) {
+            Map<String, OnnxTensor> inputs = new HashMap<>();
+            inputs.put(TOKENS_INPUT_NAME, input);
+            inputs.put(SELF_ELO_INPUT_NAME, selfElo);
+            inputs.put(OPPONENT_ELO_INPUT_NAME, opponentElo);
+            try (OrtSession.Result result = session.run(inputs)) {
+                return Map.of(
+                        POLICY_OUTPUT_NAME, extractRow(result, POLICY_OUTPUT_NAME),
+                        WDL_OUTPUT_NAME, extractRow(result, WDL_OUTPUT_NAME));
+            }
+        }
+    }
+
+    private static float[] logits(Board position, List<Move> legalMoves, float[] policy) {
+        float[] logits = new float[legalMoves.size()];
+        for (int i = 0; i < logits.length; i++) {
+            logits[i] = MaiaMoveIndexer.logitOf(position, legalMoves.get(i), policy);
+        }
+        return logits;
     }
 
     private void runInference(double temperature, String bookUci) {
@@ -334,28 +421,13 @@ public class MaiaEngine {
                 return;
             }
 
-            float[] tokens = MaiaPositionEncoder.encode(new ArrayList<>(history));
-            float[] rating = {elo};
-            long[] tokenShape = {1, MaiaPositionEncoder.SQUARES, MaiaPositionEncoder.TOKEN_SIZE};
-            try (OnnxTensor input =
-                            OnnxTensor.createTensor(
-                                    environment, FloatBuffer.wrap(tokens), tokenShape);
-                    OnnxTensor selfElo = OnnxTensor.createTensor(environment, rating);
-                    OnnxTensor opponentElo = OnnxTensor.createTensor(environment, rating)) {
-                Map<String, OnnxTensor> inputs = new HashMap<>();
-                inputs.put(TOKENS_INPUT_NAME, input);
-                inputs.put(SELF_ELO_INPUT_NAME, selfElo);
-                inputs.put(OPPONENT_ELO_INPUT_NAME, opponentElo);
-                try (OrtSession.Result result = session.run(inputs)) {
-                    float[] policy = extractRow(result, POLICY_OUTPUT_NAME);
-                    // Logits in the reference implementation's order: loss, draw, win.
-                    float[] wdl = softmax(extractRow(result, WDL_OUTPUT_NAME));
-
-                    Move chosen = chooseMove(legalMoves, policy, temperature, bookUci);
-                    String bestMoveUci = chosen.toString();
-                    post(l -> l.onBestMove(bestMoveUci, wdl[2], wdl[1], wdl[0]));
-                }
-            }
+            Map<String, float[]> outputs = infer(history);
+            // Logits in the reference implementation's order: loss, draw, win.
+            float[] wdl = softmax(outputs.get(WDL_OUTPUT_NAME));
+            Move chosen =
+                    chooseMove(legalMoves, outputs.get(POLICY_OUTPUT_NAME), temperature, bookUci);
+            String bestMoveUci = chosen.toString();
+            post(l -> l.onBestMove(bestMoveUci, wdl[2], wdl[1], wdl[0]));
         } catch (Exception e) {
             notifyError(e);
         } catch (LinkageError e) {
@@ -367,10 +439,9 @@ public class MaiaEngine {
 
     private Move chooseMove(
             List<Move> legalMoves, float[] policy, double temperature, String bookUci) {
-        float[] logits = new float[legalMoves.size()];
+        float[] logits = logits(board, legalMoves, policy);
         int bookAt = -1;
         for (int i = 0; i < logits.length; i++) {
-            logits[i] = MaiaMoveIndexer.logitOf(board, legalMoves.get(i), policy);
             if (legalMoves.get(i).toString().equals(bookUci)) {
                 bookAt = i;
             }

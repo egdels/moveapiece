@@ -19,7 +19,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -104,6 +106,31 @@ public class MaiaEngineGoldenTest {
             throw error.get();
         }
         return move;
+    }
+
+    @Test
+    public void moveProbabilities_agreeWithTheMovePickedAndLeaveThePositionAlone()
+            throws Exception {
+        List<String> game = List.of("e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6", "b5a4");
+        engine.setElo(1500);
+        engine.setPosition("d2d4 d7d5");
+        BlockingQueue<List<Map<String, Float>>> found = new LinkedBlockingQueue<>();
+        engine.moveProbabilities(
+                "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", game, found::add);
+        List<Map<String, Float>> chances = found.poll(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        engine.go();
+        String afterD5 = moves.poll(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        assertEquals(bestMove(1500, "d2d4 d7d5"), afterD5);
+
+        assertEquals(game.size(), chances.size());
+        for (int ply = 0; ply < game.size(); ply++) {
+            Map<String, Float> chance = chances.get(ply);
+            assertEquals(1.0, chance.values().stream().mapToDouble(f -> f).sum(), 1e-3);
+            assertEquals(
+                    bestMove(1500, String.join(" ", game.subList(0, ply))),
+                    Collections.max(chance.entrySet(), Map.Entry.comparingByValue()).getKey());
+        }
+        assertEquals(20, chances.get(0).size());
     }
 
     @Test

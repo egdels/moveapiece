@@ -6,6 +6,7 @@
 package de.schliweb.moveapiece.puzzle;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.github.bhlangonijr.chesslib.Side;
@@ -14,7 +15,9 @@ import de.schliweb.moveapiece.analysis.MoveQuality;
 import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.moveapiece.puzzle.MistakePractice.Mistake;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.Test;
 
@@ -59,6 +62,93 @@ public class MistakePracticeTest {
                 scholarsMateCandidates(),
                 SCHOLARS_MATE_SAN,
                 sides);
+    }
+
+    /** The blunder with Maia giving g6, Qe7 (both good) and the rest these chances. */
+    private static Mistake judged(float g6, float qe7, List<Integer> evals) {
+        List<Map<String, Float>> chances = new ArrayList<>();
+        for (int i = 0; i < SCHOLARS_MATE.size(); i++) {
+            chances.add(Map.of());
+        }
+        chances.set(5, Map.of("g7g6", g6, "d8e7", qe7, "g8f6", 1 - g6 - qe7, "a7a6", 0f));
+        return MistakeInsight.judge(
+                        scholarsMateMistakes(Set.of(Side.BLACK)),
+                        evals,
+                        scholarsMateCandidates(),
+                        chances,
+                        1500)
+                .get(0);
+    }
+
+    @Test
+    public void judge_addsUpTheChancesOfAllGoodMoves() {
+        MistakeInsight insight = judged(0.5f, 0.3f, SCHOLARS_MATE_EVALS).insight();
+        assertEquals(0.8, insight.chance(), 1e-6);
+        assertEquals(8, insight.outOfTen());
+        assertEquals(1500, insight.rating());
+        assertEquals(MistakeInsight.Verdict.AVOIDABLE, insight.verdict());
+        assertEquals(
+                MistakeInsight.Verdict.HARD,
+                judged(0.1f, 0.05f, SCHOLARS_MATE_EVALS).insight().verdict());
+        assertNull(judged(0.3f, 0.1f, SCHOLARS_MATE_EVALS).insight().verdict());
+    }
+
+    @Test
+    public void judge_hasNoVerdictInADecidedGame() {
+        List<Integer> lost = new ArrayList<>(SCHOLARS_MATE_EVALS);
+        lost.set(5, -450);
+        assertNull(judged(0.9f, 0f, lost).insight().verdict());
+        List<Integer> stillWon = new ArrayList<>(SCHOLARS_MATE_EVALS);
+        stillWon.set(5, 900);
+        stillWon.set(6, -500);
+        assertNull(judged(0.9f, 0f, stillWon).insight().verdict());
+    }
+
+    @Test
+    public void judge_knowsNothingWhereMoreMovesMayBeGood() {
+        List<List<MoveCandidate>> allGood = scholarsMateCandidates();
+        allGood.set(5, List.of(new MoveCandidate("g7g6", -60), new MoveCandidate("d8e7", -80)));
+        List<Map<String, Float>> chances =
+                new ArrayList<>(Collections.nCopies(SCHOLARS_MATE.size(), Map.of()));
+        chances.set(5, Map.of("g7g6", 0.1f, "d8e7", 0.1f, "d8f6", 0.8f));
+        List<Mistake> mistakes = scholarsMateMistakes(Set.of(Side.BLACK));
+        assertNull(
+                MistakeInsight.judge(mistakes, SCHOLARS_MATE_EVALS, allGood, chances, 1500)
+                        .get(0)
+                        .insight());
+        chances.set(5, Map.of("g7g6", 0.7f, "d8e7", 0.1f, "d8f6", 0.2f));
+        assertEquals(
+                MistakeInsight.Verdict.AVOIDABLE,
+                MistakeInsight.judge(mistakes, SCHOLARS_MATE_EVALS, allGood, chances, 1500)
+                        .get(0)
+                        .insight()
+                        .verdict());
+    }
+
+    @Test
+    public void judge_putsTheAvoidableFirstAndTheDecidedLast() {
+        Mistake one = scholarsMateMistakes(Set.of(Side.BLACK)).get(0);
+        List<Mistake> mistakes = new ArrayList<>();
+        for (int ply = 0; ply < 5; ply++) {
+            mistakes.add(new Mistake(one.puzzle(), ply, ply + ".", "x", MoveQuality.MISTAKE, null));
+        }
+        List<Integer> evals = List.of(-600, 0, 0, 0, 0, 0);
+        List<List<MoveCandidate>> candidates =
+                Collections.nCopies(
+                        5, List.of(new MoveCandidate("a", 0), new MoveCandidate("b", -200)));
+        List<Map<String, Float>> chances =
+                List.of(
+                        Map.of("a", 0.9f, "b", 0.1f),
+                        Map.of("a", 0.1f, "b", 0.9f),
+                        Map.of("a", 0.7f, "b", 0.3f),
+                        Map.of("a", 0.4f, "b", 0.6f),
+                        Map.of("a", 0.8f, "b", 0.2f));
+        List<Mistake> judged = MistakeInsight.judge(mistakes, evals, candidates, chances, 1200);
+        assertEquals(List.of(2, 4, 1, 3, 0), judged.stream().map(Mistake::ply).toList());
+        assertEquals(2, MistakeInsight.avoidable(judged));
+        assertTrue(!MistakeInsight.allHard(judged));
+        assertTrue(MistakeInsight.allHard(judged.subList(2, 3)));
+        assertTrue(!MistakeInsight.allHard(List.of()));
     }
 
     @Test
