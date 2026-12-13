@@ -64,12 +64,13 @@ nächste Mal.
   Engine in Bauern, aus Sicht von Weiß: Plus ist gut für Weiß.
   Standardmäßig ist sie aus.
 - **Partie analysieren** im Menü (die drei Punkte) prüft eine Partie Zug
-  für Zug und listet die Fehler beider Seiten auf. Ist die Partie einer
+  für Zug und listet die Fehler auf: deine in einer Partie gegen
+  Stockfish oder Maia, sonst die beider Seiten. Ist die Partie einer
   Linie des Eröffnungstrainings gefolgt – aus einem Training fortgesetzt
   oder nicht –, nennt der Bericht die Linie und ihren letzten Zug, lässt
   diese Züge unbewertet und sagt, wo dein erster Fehler nach der Linie
-  kam oder dass es keinen gab: ob du nur die Züge kennst oder auch weißt,
-  wie es danach weitergeht. Solange sie läuft, warten das Brett,
+  kam oder dass es keinen gab: ob du nur die Züge kennst oder auch
+  weißt, wie es danach weitergeht. Solange sie läuft, warten das Brett,
   Zurücknehmen, Wiederherstellen und der Zugverlauf; ein Tippen oder
   Klicken auf ihren Fortschritt unter den Knöpfen bricht sie ab (in der
   Desktop-App auch Esc).
@@ -89,14 +90,16 @@ nächste Mal.
   beendet es; eine noch laufende Partie bleibt erhalten. Ein elektronisches
   Brett wird dabei nicht genutzt: Du spielst auf dem Bildschirm, das Brett
   ruht so lange.
-- **Vermeidbar** steht im Bericht bei einem Fehler, wo die meisten Spieler
-  einen guten Zug finden, **schwer zu sehen**, wo es nur wenige tun. Steht
-  nichts dabei, liegt er dazwischen, oder die Partie war schon
-  entschieden. Maia schätzt das danach, wie Menschen spielen: in einer
-  Partie gegen Maia für Spieler mit deren Wertung, sonst für Spieler mit
-  1500. Das Üben beginnt mit den vermeidbaren Fehlern, endet mit denen in
-  schon entschiedener Partie und sagt nach jeder Lösung, wie viele Spieler
-  dort einen guten Zug finden. Bei Chess960 entfällt das.
+- **Vermeidbar** steht im Bericht bei einem Fehler, wenn die meisten
+  Spieler dort einen guten Zug finden, **schwer zu sehen**, wenn ihn nur
+  wenige vermieden hätten. Steht nichts dabei, liegt er dazwischen, oder
+  es gibt keine klare Schätzung. Maia schätzt das danach, wie Menschen
+  auf Lichess spielen: in einer Partie gegen Maia für Spieler mit deren
+  Wertung, sonst für Spieler mit 1500 auf Lichess. Das Üben beginnt mit
+  den vermeidbaren Fehlern; von den übrigen kommen die zuletzt, bei
+  denen eine Seite schon weit vorn lag. Nach einer Lösung steht meist
+  dabei, wie viele Spieler dort einen guten Zug finden. Bei Chess960
+  entfällt das alles.
 
 ## Eröffnungen
 

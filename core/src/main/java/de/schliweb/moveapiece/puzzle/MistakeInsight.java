@@ -6,6 +6,7 @@
 package de.schliweb.moveapiece.puzzle;
 
 import de.schliweb.moveapiece.analysis.MoveCandidate;
+import de.schliweb.moveapiece.analysis.MoveQuality;
 import de.schliweb.moveapiece.puzzle.MistakePractice.Mistake;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,11 +19,12 @@ import java.util.Map;
  * MaiaEngine#moveProbabilities}) add up to over the moves that would be accepted in practice.
  *
  * @param chance from 0 to 1
+ * @param atLeast whether {@code chance} is only the least it can be, as there may be more good
+ *     moves than the engine looked at
  * @param rating the rating the chance is for
- * @param verdict what to tell the player about it; null in between, where it would say little, and
- *     in a position that was decided either way
+ * @param verdict what to tell the player about it; null in between, where it would say little
  */
-public record MistakeInsight(double chance, int rating, Verdict verdict) {
+public record MistakeInsight(double chance, boolean atLeast, int rating, Verdict verdict) {
 
     public enum Verdict {
         /** Most players of the rating find a good move. */
@@ -33,24 +35,29 @@ public record MistakeInsight(double chance, int rating, Verdict verdict) {
 
     /**
      * The limits were tried on games of players rated 1000 to 2200 that the network had not been
-     * trained on: above the first one 85 % of them found a good move, below the second one 15 %.
+     * trained on: above the first one 84 % of them found a good move, below the second one 17 %
+     * (with the rating taken to be 1500 and three lines searched, as the apps do; see
+     * MAIA_PROVENANCE.md).
      */
     private static final double AVOIDABLE_FROM = 0.6;
 
     private static final double HARD_BELOW = 0.2;
 
-    /** Four pawns: lost before the mistake, or still won after it, it cost nothing. */
-    private static final int DECIDED_CP = 400;
+    /**
+     * Four pawns: one side was far ahead before the mistake and still was after it. Such games do
+     * turn around, so the mistake is judged like any other, but there are more instructive ones.
+     */
+    private static final int FAR_AHEAD_CP = 400;
 
     /** {@link #chance} as "so many of ten players", from 0 (hardly any) to 10 (almost all). */
     public int outOfTen() {
-        return (int) Math.round(chance * 10);
+        return atLeast ? (int) (chance * 10) : (int) Math.round(chance * 10);
     }
 
     /**
      * {@code mistakes} with their insight, in the order they are worth practising: the avoidable
-     * ones, then the others, and at the end those in a game that was decided either way. Within
-     * each group they stay in the order they were played.
+     * ones, then the others, each group with those at its end that were made with one side far
+     * ahead. Otherwise they stay in the order they were played.
      *
      * @param mistakes from {@link MistakePractice#find}, with the same {@code evals} and {@code
      *     candidates}
@@ -62,48 +69,67 @@ public record MistakeInsight(double chance, int rating, Verdict verdict) {
             List<List<MoveCandidate>> candidates,
             List<Map<String, Float>> probabilities,
             int rating) {
-        List<Mistake> decided = new ArrayList<>();
         List<Mistake> judged = new ArrayList<>();
         for (Mistake mistake : mistakes) {
             int ply = mistake.ply();
-            boolean isDecided = evals.get(ply) <= -DECIDED_CP || -evals.get(ply + 1) >= DECIDED_CP;
-            MistakeInsight insight =
-                    of(candidates.get(ply), probabilities.get(ply), rating, isDecided);
-            (isDecided ? decided : judged).add(mistake.with(insight));
+            judged.add(mistake.with(of(candidates.get(ply), probabilities.get(ply), rating)));
         }
-        judged.sort(Comparator.comparing(mistake -> !isVerdict(mistake, Verdict.AVOIDABLE)));
-        judged.addAll(decided);
+        judged.sort(
+                Comparator.comparing((Mistake mistake) -> !isVerdict(mistake, Verdict.AVOIDABLE))
+                        .thenComparing(mistake -> isFarAhead(evals, mistake.ply())));
         return judged;
     }
 
+    /** Whether the side that moved at {@code ply} was lost before it, or still won after it. */
+    private static boolean isFarAhead(List<Integer> evals, int ply) {
+        return evals.get(ply) <= -FAR_AHEAD_CP || -evals.get(ply + 1) >= FAR_AHEAD_CP;
+    }
+
+    /** Null where the moves searched do not allow an honest word on the chance. */
     private static MistakeInsight of(
-            List<MoveCandidate> candidates,
-            Map<String, Float> probabilities,
-            int rating,
-            boolean isDecided) {
+            List<MoveCandidate> candidates, Map<String, Float> probabilities, int rating) {
         if (candidates.isEmpty() || probabilities.isEmpty()) {
             return null;
         }
+        MoveCandidate best = candidates.get(0);
         double chance = 0;
-        int good = 0;
+        double noMistakeChance = 0;
+        boolean allGood = true;
+        boolean noneAMistake = true;
         for (MoveCandidate candidate : candidates) {
-            if (MistakePractice.isAccepted(candidates.get(0), candidate)) {
-                chance += probabilities.getOrDefault(candidate.uci(), 0f);
-                good++;
-            }
+            double probability = probabilities.getOrDefault(candidate.uci(), 0f);
+            boolean good = MistakePractice.isAccepted(best, candidate);
+            boolean noMistake = good || !isMistake(best, candidate);
+            chance += good ? probability : 0;
+            noMistakeChance += noMistake ? probability : 0;
+            allGood &= good;
+            noneAMistake &= noMistake;
         }
-        // Were all the lines searched good ones, there may be more: the sum is the least it can be.
-        boolean mayBeMore = good == candidates.size() && good < probabilities.size();
-        if (mayBeMore && chance < AVOIDABLE_FROM) {
+        // Where every line searched is fine, there may be more such moves: the sums are then only
+        // the least they can be.
+        boolean mayBeMore = candidates.size() < probabilities.size();
+        boolean atLeast = allGood && mayBeMore;
+        if (chance >= AVOIDABLE_FROM) {
+            return new MistakeInsight(Math.min(1, chance), atLeast, rating, Verdict.AVOIDABLE);
+        }
+        if (atLeast) {
             return null;
         }
-        Verdict verdict = null;
-        if (!isDecided && chance >= AVOIDABLE_FROM) {
-            verdict = Verdict.AVOIDABLE;
-        } else if (!isDecided && chance < HARD_BELOW) {
-            verdict = Verdict.HARD;
+        if (chance >= HARD_BELOW) {
+            return new MistakeInsight(chance, false, rating, null);
         }
-        return new MistakeInsight(Math.min(1, chance), rating, verdict);
+        // Few find a good move, but that does not make the mistake hard to avoid: many may play
+        // one that is not quite as good and no mistake either.
+        if (noMistakeChance >= HARD_BELOW || (noneAMistake && mayBeMore)) {
+            return null;
+        }
+        return new MistakeInsight(chance, false, rating, Verdict.HARD);
+    }
+
+    /** Whether playing {@code candidate} instead of {@code best} counts as a mistake or worse. */
+    private static boolean isMistake(MoveCandidate best, MoveCandidate candidate) {
+        MoveQuality quality = MoveQuality.of(MoveQuality.cpLoss(best.cp(), -candidate.cp()));
+        return quality == MoveQuality.MISTAKE || quality == MoveQuality.BLUNDER;
     }
 
     private static boolean isVerdict(Mistake mistake, Verdict verdict) {

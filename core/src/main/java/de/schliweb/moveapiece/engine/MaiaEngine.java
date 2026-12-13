@@ -190,10 +190,15 @@ public class MaiaEngine {
                 // Best-effort; native telemetry staying on is not worth failing
                 // Maia's startup over.
             }
-            session =
-                    modelBytes != null
-                            ? environment.createSession(modelBytes, new OrtSession.SessionOptions())
-                            : environment.createSession(modelPath, new OrtSession.SessionOptions());
+            try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
+                // One pass is too short to gain from more, and Stockfish may be searching by the
+                // clock at the same time.
+                options.setIntraOpNumThreads(1);
+                session =
+                        modelBytes != null
+                                ? environment.createSession(modelBytes, options)
+                                : environment.createSession(modelPath, options);
+            }
             resetReplayState();
             post(MaiaEngineListener::onReady);
         } catch (Exception e) {
@@ -290,7 +295,7 @@ public class MaiaEngine {
                     List<Map<String, Float>> game;
                     try {
                         game = session == null ? null : probabilitiesOf(startFen, movesUci);
-                    } catch (OrtException | RuntimeException | LinkageError e) {
+                    } catch (OrtException | RuntimeException | LinkageError | OutOfMemoryError e) {
                         game = null;
                     }
                     List<Map<String, Float>> found = game;

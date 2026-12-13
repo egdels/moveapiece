@@ -704,10 +704,10 @@ public class EngineSearchFlowTest {
     }
 
     @Test
-    public void mistakePositions_skipsTheFirstMoveAndInaccuracies() {
-        // ply 0 loses 400 (first move, skipped), ply 1 loses 100 (inaccuracy), ply 2 loses 150.
+    public void mistakePositions_includesTheFirstMoveButNoInaccuracies() {
+        // ply 0 loses 400, ply 1 loses 100 (inaccuracy), ply 2 loses 150.
         assertEquals(
-                List.of(2), EngineSearchFlow.mistakePositions(Arrays.asList(0, 400, -300, 450)));
+                List.of(0, 2), EngineSearchFlow.mistakePositions(Arrays.asList(0, 400, -300, 450)));
         assertEquals(List.of(), EngineSearchFlow.mistakePositions(List.of(20)));
     }
 
@@ -972,9 +972,10 @@ public class EngineSearchFlowTest {
 
     @Test
     public void mistakePositions_capsMateScores() {
-        // Mate in 2 for the mover, then mated in 5 for the opponent: still mating, no mistake.
+        // Ply 0 walks into a mate. Ply 1: mate in 2 for the mover, then mated in 5 for the
+        // opponent: still mating, no mistake.
         assertEquals(
-                List.of(),
+                List.of(0),
                 EngineSearchFlow.mistakePositions(
                         Arrays.asList(0, MoveQuality.mateToCp(2), -MoveQuality.mateToCp(5))));
     }

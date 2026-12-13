@@ -79,9 +79,10 @@ the pieces from a photo of a board (see
 [BOARD_VISION_PROVENANCE.md](BOARD_VISION_PROVENANCE.md)). None of them is a
 language model, and none has anything to do with the AI tooling used during
 development. Everything else the app does — the opening trainer, PGN
-handling, the physical-board link — is conventional code; the one place where
-a network takes part in the trainer is its option to let Maia choose the book
-side's move.
+handling, the physical-board link — is conventional code, with two exceptions,
+both Maia: the trainer's option to let it choose the book side's move, and the
+game analysis, where it estimates how many players would have found a good move
+in place of a mistake.
 
 ## Verification
 

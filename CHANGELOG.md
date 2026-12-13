@@ -14,10 +14,19 @@ candidates (`-rc`) and test tags are not listed.
 
 - Analyze Game, in both apps: the report says which of your mistakes were
   avoidable and which were hard to see. Maia estimates how many players
-  find a good move in each position - of Maia's rating in a game against
-  it, otherwise rated 1500. "Practice Mistakes" starts with the avoidable
-  ones and, after each solution, says how many players find a good move.
-  Not for Chess960 games.
+  would have found a good move: players of Maia's rating in a game against
+  it, otherwise players rated 1500 on Lichess. "Practice Mistakes" starts
+  with the avoidable ones and usually says after a solution how many
+  players find a good move there. Not for Chess960 games.
+
+### Changed
+
+- Desktop: in a game against Stockfish or Maia the report lists your
+  mistakes only, as on Android; the opponent's are marked in the move
+  history.
+- Practice Mistakes: a mistake on the game's first move now accepts other
+  good moves too, like every other mistake.
+- Privacy policy: names Maia's network file next to Stockfish's.
 
 ## [1.13.0] - 2026-12-12
 

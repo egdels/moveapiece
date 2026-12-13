@@ -2173,7 +2173,8 @@ final class GameController
                             + " · "
                             + Messages.get("analysis_click_to_cancel");
         } else {
-            text = hintAlternativesNote;
+            MistakeInsight insight = insightToShow();
+            text = insight != null ? insightText(insight) : hintAlternativesNote;
         }
         noteLabel.setText(text == null ? "" : text);
         noteLabel.setVisible(text != null);
@@ -2221,10 +2222,7 @@ final class GameController
      */
     private void askMaiaAboutTheGame() {
         humanMoves = null;
-        if (humanMovesEngine != null) {
-            humanMovesEngine.shutdown();
-            humanMovesEngine = null;
-        }
+        stopAskingMaia();
         if (!searchFlow.isPostGameAnalysisRunning() || game.isChess960()) {
             return; // in Chess960 its estimates were never checked against real games
         }
@@ -2246,6 +2244,14 @@ final class GameController
                     }
                     asked.shutdown();
                 });
+    }
+
+    /** Its answer is no longer wanted: the analysis it was for is over or broken off. */
+    private void stopAskingMaia() {
+        if (humanMovesEngine != null) {
+            humanMovesEngine.shutdown();
+            humanMovesEngine = null;
+        }
     }
 
     /** A click on the analysis progress: stops it and lets the game go on where it stands. */
@@ -2330,6 +2336,11 @@ final class GameController
         }
         StringBuilder flaggedMoves = new StringBuilder();
         for (PostGameReport.FlaggedMove move : analysis.flaggedMoves()) {
+            if (!practiceSides().contains(move.ply() % 2 == 0 ? Side.WHITE : Side.BLACK)) {
+                // Against Stockfish or Maia the list is the player's; the opponent's slips are
+                // marked in the move history.
+                continue;
+            }
             if (flaggedMoves.length() > 0) {
                 flaggedMoves.append('\n');
             }
@@ -2345,10 +2356,12 @@ final class GameController
         StringBuilder report = new StringBuilder();
         int avoidable = MistakeInsight.avoidable(mistakes);
         if (avoidable > 0) {
-            report.append(Messages.count("analysis_avoidable_mistakes", avoidable));
+            report.append(
+                    Messages.count("analysis_avoidable_mistakes", avoidable, humanMoves.rating()));
             report.append("\n\n");
         } else if (MistakeInsight.allHard(mistakes)) {
-            report.append(Messages.count("analysis_hard_mistakes", mistakes.size()));
+            report.append(
+                    Messages.count("analysis_hard_mistakes", mistakes.size(), humanMoves.rating()));
             report.append("\n\n");
         }
         if (opening != null) {
@@ -2427,16 +2440,30 @@ final class GameController
         return "";
     }
 
+    /**
+     * The word on the practised mistake once it is completed, null before: it would say how hard to
+     * look.
+     */
+    private MistakeInsight insightToShow() {
+        PuzzleSession.Practice<Mode> practice = puzzleSession.practice();
+        return practice != null && puzzleFlow.state() == PuzzleFlow.State.COMPLETE
+                ? practice.current().insight()
+                : null;
+    }
+
     /** How many players would have found a good move in place of a practised mistake. */
     private static String insightText(MistakeInsight insight) {
         int outOfTen = insight.outOfTen();
         if (outOfTen <= 1) {
-            return Messages.get("practice_insight_hardly_any", insight.rating());
+            return Messages.get("practice_insight_few", insight.rating());
         }
         if (outOfTen == 10) {
             return Messages.get("practice_insight_almost_all", insight.rating());
         }
-        return Messages.get("practice_insight_format", outOfTen, insight.rating());
+        return Messages.get(
+                insight.atLeast() ? "practice_insight_at_least_format" : "practice_insight_format",
+                outOfTen,
+                insight.rating());
     }
 
     /**
@@ -4302,17 +4329,12 @@ final class GameController
         PuzzleSession.Practice<Mode> practice = puzzleSession.practice();
         if (practice != null) {
             MistakePractice.Mistake mistake = practice.current();
-            String info =
-                    Messages.get(
-                            "practice_info_format",
-                            practice.number(),
-                            practice.count(),
-                            mistake.moveLabel(),
-                            LocalNotation.san(mistake.playedSan()));
-            // Only afterwards: before, it would say how hard to look.
-            return puzzleFlow.state() == PuzzleFlow.State.COMPLETE && mistake.insight() != null
-                    ? info + "\n" + insightText(mistake.insight())
-                    : info;
+            return Messages.get(
+                    "practice_info_format",
+                    practice.number(),
+                    practice.count(),
+                    mistake.moveLabel(),
+                    LocalNotation.san(mistake.playedSan()));
         }
         int rating = puzzleSession.rating().rating();
         Integer delta = puzzleSession.ratingDelta();
@@ -4723,9 +4745,7 @@ final class GameController
         if (maiaEngine != null) {
             maiaEngine.shutdown();
         }
-        if (humanMovesEngine != null) {
-            humanMovesEngine.shutdown();
-        }
+        stopAskingMaia();
         if (pegasusBridge != null) {
             pegasusBridge.shutdown();
         }
@@ -5039,6 +5059,7 @@ final class GameController
     @Override
     public void onSearchesAbandoned() {
         waitingForEngineMove = false;
+        stopAskingMaia();
         heldEngineMoveUci = null;
         engineMoveSoundPending = false;
         stopPendingMaiaMove();
@@ -5113,6 +5134,7 @@ final class GameController
         boolean analysing = searchFlow.isPostGameAnalysisRunning();
         boolean hinting = searchFlow.isWaitingForHint();
         searchFlow.onEngineError();
+        stopAskingMaia();
         // The game analysis starts over once Stockfish is back by itself, rather than vanishing.
         resumeAnalysisWhenReady = analysing && viewBuilt && !stockfishRestartedByItself;
         // So does a hint asked for, for the position it was asked for.
@@ -5376,10 +5398,9 @@ final class GameController
                 return;
             }
             cancelNextPuzzleTimer();
-            PuzzleSession.Practice<Mode> practice = puzzleSession.practice();
-            boolean hasMoreToRead = practice != null && practice.current().insight() != null;
             nextPuzzleTimer =
-                    new PauseTransition(hasMoreToRead ? NEXT_MISTAKE_DELAY : NEXT_PUZZLE_DELAY);
+                    new PauseTransition(
+                            insightToShow() != null ? NEXT_MISTAKE_DELAY : NEXT_PUZZLE_DELAY);
             nextPuzzleTimer.setOnFinished(
                     e -> {
                         nextPuzzleTimer = null;

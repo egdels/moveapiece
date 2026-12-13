@@ -5,8 +5,8 @@
         <item quantity="other">%d inaccuracies</item>
     </plurals>
     <plurals name="analysis_avoidable_mistakes">
-        <item quantity="one">One mistake was avoidable. “Practice Mistakes” starts with it.</item>
-        <item quantity="other">%d mistakes were avoidable. “Practice Mistakes” starts with them.</item>
+        <item quantity="one">For players rated %2$d, one mistake was avoidable. “Practice Mistakes” starts with it.</item>
+        <item quantity="other">For players rated %2$d, %1$d mistakes were avoidable. “Practice Mistakes” starts with them.</item>
     </plurals>
     <plurals name="analysis_mistakes">
         <item quantity="one">%d mistake</item>

@@ -63,14 +63,15 @@ la próxima vez.
   motor, en peones, desde el punto de vista de las blancas: un más es
   bueno para las blancas. Está desactivada por defecto.
 - **Analizar partida** en el menú (los tres puntos) revisa una partida
-  jugada a jugada y enumera los errores de ambos bandos. Si la partida
-  siguió una línea del Entrenamiento de aperturas – continuada desde un
-  entrenamiento o no –, el informe nombra la línea y su última jugada, no
-  valora esas jugadas y dice dónde llegó tu primer error después de la
-  línea, o que no hubo ninguno: si solo conoces las jugadas o también
-  sabes cómo seguir. Mientras se ejecuta, el tablero, Deshacer, Rehacer y
-  el historial esperan; toca o haz clic en su progreso debajo de los
-  botones para cancelarlo (en la aplicación de escritorio, también Esc).
+  jugada a jugada y enumera los errores: los tuyos contra Stockfish o
+  Maia, y si no, los de ambos bandos. Si la partida siguió una línea del
+  Entrenamiento de aperturas – continuada desde un entrenamiento o no –,
+  el informe nombra la línea y su última jugada, no valora esas jugadas
+  y dice dónde llegó tu primer error después de la línea, o que no hubo
+  ninguno: si solo conoces las jugadas o también sabes cómo seguir.
+  Mientras se ejecuta, el tablero, Deshacer, Rehacer y el historial
+  esperan; toca o haz clic en su progreso debajo de los botones para
+  cancelarlo (en la aplicación de escritorio, también Esc).
 - **Practicar errores** en ese informe plantea cada uno de tus errores y
   errores garrafales como un ejercicio: la posición antes de la última
   jugada del rival, esa jugada, y luego encuentras una jugada mejor que la tuya; un error en la primera
@@ -88,13 +89,15 @@ la próxima vez.
   tablero electrónico no se usa aquí: se juega en la pantalla y, mientras
   tanto, el tablero descansa.
 - En el informe, **evitable** señala un error donde la mayoría de los
-  jugadores encuentra una buena jugada, y **difícil de ver**, donde pocos
-  lo hacen. Sin indicación, está entre ambos o la partida ya estaba
-  decidida. Maia lo estima según cómo juegan las personas: en una partida
-  contra Maia, para jugadores de su puntuación; si no, para jugadores de
-  1500. La práctica empieza por los errores evitables, termina con los de
-  una partida ya decidida y dice después de cada solución cuántos
-  jugadores encuentran allí una buena jugada. En Chess960 no aparece.
+  jugadores encuentra una buena jugada, y **difícil de ver**, uno que
+  pocos habrían evitado. Sin indicación, está entre ambos o no hay una
+  estimación clara. Maia lo estima según cómo se juega en Lichess: en
+  una partida contra Maia, para jugadores con la puntuación de Maia; si
+  no, para jugadores de 1500 en Lichess. La práctica empieza por los
+  errores evitables; de los demás, los cometidos cuando un bando ya
+  llevaba mucha ventaja van al final. Tras una solución suele decir
+  cuántos jugadores encuentran allí una buena jugada. En Chess960 nada
+  de esto aparece.
 
 ## Aperturas
 

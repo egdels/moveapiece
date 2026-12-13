@@ -64,16 +64,16 @@ successiva.
 - **Mostra valutazione** mostra il giudizio del motore sulla posizione,
   in pedoni, dal punto di vista del Bianco: un più è buono per il Bianco.
   È disattivata per impostazione predefinita.
-- **Analizza partita** nel menu (i tre puntini) esamina una partita mossa
-  per mossa ed elenca gli errori di entrambe le parti. Se la partita ha
-  seguito una linea dell’Allenamento aperture – proseguita da un
-  allenamento o no –, il rapporto nomina la linea e la sua ultima mossa,
-  non valuta quelle mosse e dice dove è arrivato il tuo primo errore dopo
-  la linea, o che non ce n’è stato nessuno: se conosci solo le mosse o
-  sai anche come proseguire. Mentre è in corso, la scacchiera, Annulla,
-  Ripristina e la cronologia aspettano; tocca o fai clic sul suo
-  avanzamento sotto i pulsanti per interromperla (nell’app desktop anche
-  Esc).
+- **Analizza partita** nel menu (i tre puntini) esamina una partita
+  mossa per mossa ed elenca gli errori: i tuoi contro Stockfish o Maia,
+  altrimenti quelli di entrambe le parti. Se la partita ha seguito una
+  linea dell’Allenamento aperture – proseguita da un allenamento o no –,
+  il rapporto nomina la linea e la sua ultima mossa, non valuta quelle
+  mosse e dice dove è arrivato il tuo primo errore dopo la linea, o che
+  non ce n’è stato nessuno: se conosci solo le mosse o sai anche come
+  proseguire. Mentre è in corso, la scacchiera, Annulla, Ripristina e la
+  cronologia aspettano; tocca o fai clic sul suo avanzamento sotto i
+  pulsanti per interromperla (nell’app desktop anche Esc).
 - **Esercitarsi sugli errori** in quel rapporto propone ognuno dei tuoi errori
   ed errori gravi come un problema: la posizione prima dell’ultima mossa
   dell’avversario, quella mossa, poi trovi una mossa migliore della tua; un errore alla prima mossa
@@ -90,14 +90,16 @@ successiva.
   Anche chiudere l’app lo termina; una partita ancora in corso viene
   conservata. Una scacchiera elettronica qui non viene usata: si gioca
   sullo schermo, e nel frattempo la scacchiera resta inattiva.
-- Nel rapporto, **evitabile** segnala un errore dove la maggior parte dei
-  giocatori trova una buona mossa, **difficile da vedere** dove lo fanno in
-  pochi. Senza indicazione sta nel mezzo, oppure la partita era già
-  decisa. Maia lo stima da come giocano le persone: in una partita contro
-  Maia per giocatori del suo punteggio, altrimenti per giocatori con
-  punteggio 1500. L’esercizio comincia dagli errori evitabili, finisce con
-  quelli di una partita già decisa e dice dopo ogni soluzione quanti
-  giocatori vi trovano una buona mossa. In Chess960 tutto questo manca.
+- Nel rapporto, **evitabile** segnala un errore dove la maggior parte
+  dei giocatori trova una buona mossa, **difficile da vedere** uno che
+  pochi avrebbero evitato. Senza indicazione sta nel mezzo, oppure non
+  c’è una stima chiara. Maia lo stima in base a come si gioca su
+  Lichess: in una partita contro Maia per giocatori con il punteggio di
+  Maia, altrimenti per giocatori con punteggio 1500 su Lichess.
+  L’esercizio comincia dagli errori evitabili; degli altri, quelli
+  commessi quando una parte era già molto in vantaggio vengono per
+  ultimi. Dopo una soluzione dice di solito quanti giocatori trovano lì
+  una buona mossa. In Chess960 tutto questo manca.
 
 ## Aperture
 

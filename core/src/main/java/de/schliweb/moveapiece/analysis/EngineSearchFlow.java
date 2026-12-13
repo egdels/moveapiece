@@ -660,8 +660,7 @@ public final class EngineSearchFlow {
 
     /**
      * The positions in which a {@link MoveQuality#MISTAKE} or {@link MoveQuality#BLUNDER} was
-     * played, graded as the report grades it. The game's first move is left out: practice needs the
-     * move before it (see MistakePractice).
+     * played, graded as the report grades it.
      */
     static List<Integer> mistakePositions(List<Integer> evals) {
         return mistakePositions(evals, 0, EnumSet.allOf(Side.class));
@@ -673,7 +672,7 @@ public final class EngineSearchFlow {
      */
     static List<Integer> mistakePositions(List<Integer> evals, int startPly, Set<Side> sides) {
         List<Integer> positions = new ArrayList<>();
-        for (int ply = 1; ply + 1 < evals.size(); ply++) {
+        for (int ply = 0; ply + 1 < evals.size(); ply++) {
             Side mover = (startPly + ply) % 2 == 0 ? Side.WHITE : Side.BLACK;
             if (!sides.contains(mover)) {
                 continue;

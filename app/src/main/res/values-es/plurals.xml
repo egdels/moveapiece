@@ -6,9 +6,9 @@
         <item quantity="other">%d imprecisiones</item>
     </plurals>
     <plurals name="analysis_avoidable_mistakes">
-        <item quantity="one">Un error era evitable. «Practicar errores» empieza por él.</item>
-        <item quantity="many">%d errores eran evitables. «Practicar errores» empieza por ellos.</item>
-        <item quantity="other">%d errores eran evitables. «Practicar errores» empieza por ellos.</item>
+        <item quantity="one">Para jugadores de %2$d, un error era evitable. «Practicar errores» empieza por él.</item>
+        <item quantity="many">Para jugadores de %2$d, %1$d errores eran evitables. «Practicar errores» empieza por ellos.</item>
+        <item quantity="other">Para jugadores de %2$d, %1$d errores eran evitables. «Practicar errores» empieza por ellos.</item>
     </plurals>
     <plurals name="analysis_mistakes">
         <item quantity="one">%d error</item>

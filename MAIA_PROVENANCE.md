@@ -223,6 +223,29 @@ one that is solid - and lets Maia leave it after its defining moves. **Both cons
 the defining moves belong to `maia3-5m.onnx` and to the 20 lines: they have
 to be measured again whenever either changes.**
 
+## Judging mistakes
+
+After a game analysis the network's probabilities are added up over the good
+moves in each position where a mistake was played (`MistakeInsight`): those of
+the engine's three best moves that are within half a pawn of the best. The
+rating is Maia's own in a game against it, otherwise 1500. From 60 % the
+mistake is called avoidable, below 20 % hard to see. Never in Chess960.
+
+Checked on 6395 positions from rated Lichess games of players rated 1000 to
+2200, 10 minutes and slower, with the rating taken to be 1500 and three lines,
+as in the apps: 84 % of the players found a good move in the first group and
+17 % in the second. The further a player is from 1500, the less it fits: in the
+first group it was 75 % at 1000 and 94 % at 2200, in the second 9 % and 37 %.
+That is why the report names the rating.
+
+"Hard to see" is only said if hardly anyone plays another sound move either (one
+that loses less than a pawn and a half), and not at all if all three lines are
+sound and there may be more. Without that rule 26 of 72 such verdicts were wrong
+in a deeper search, with it 1 of 35.
+
+**Both limits belong to `maia3-5m.onnx`: they have to be measured again whenever
+it changes.**
+
 ## Not covered
 
 - Apart from the first two moves above and the book side of a trainer line,

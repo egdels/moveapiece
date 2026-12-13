@@ -133,6 +133,36 @@ public class MaiaEngineGoldenTest {
         assertEquals(20, chances.get(0).size());
     }
 
+    /** The moves as Stockfish writes them have to be found among Maia's. */
+    @Test
+    public void moveProbabilities_knowCastlingPromotionAndEnPassantForBothSides() throws Exception {
+        assertEveryMoveKnown(
+                "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", List.of("e1g1", "e8c8", "a1a7", "h8h1"));
+        assertEveryMoveKnown(
+                "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", List.of("e8g8", "e1c1", "a8a7"));
+        assertEveryMoveKnown("8/P3k3/8/8/8/8/p3K3/8 w - - 0 1", List.of("a7a8q", "a2a1n"));
+        assertEveryMoveKnown(
+                "4k3/3p4/8/4P3/5p2/8/6P1/4K3 b - - 0 1",
+                List.of("d7d5", "e5d6", "e8d7", "g2g4", "f4g3"));
+        BlockingQueue<String> broken = new LinkedBlockingQueue<>();
+        engine.moveProbabilities(
+                "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+                List.of("no move"),
+                found -> broken.add(String.valueOf(found)));
+        assertEquals("null", broken.poll(TIMEOUT_SECONDS, TimeUnit.SECONDS));
+    }
+
+    private void assertEveryMoveKnown(String startFen, List<String> game) throws Exception {
+        BlockingQueue<List<Map<String, Float>>> found = new LinkedBlockingQueue<>();
+        engine.moveProbabilities(startFen, game, found::add);
+        List<Map<String, Float>> chances = found.poll(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        for (int ply = 0; ply < game.size(); ply++) {
+            assertTrue(
+                    game.get(ply) + " in " + chances.get(ply).keySet(),
+                    chances.get(ply).containsKey(game.get(ply)));
+        }
+    }
+
     @Test
     public void everyReferenceCase_picksTheReferenceMove() throws Exception {
         List<String> mismatches = new ArrayList<>();

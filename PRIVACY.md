@@ -47,9 +47,9 @@ app never opens a network connection either.
   desktop app also deletes a finished game, the Android app keeps it until
   the next one so that it can still be analysed. After a puzzle only
   puzzle mode itself is kept, so the next start goes on with a new puzzle.
-- **The chess engine's network file**: on Android, Stockfish's evaluation
-  network is unpacked from the app into its private storage on first
-  start.
+- **The chess engines' network files**: on Android, the networks of
+  Stockfish and Maia are unpacked from the app into its private storage
+  when they are first needed.
 - **Games you export** in PGN, only when you ask for it: as a file where
   you choose to save it, or on Android handed to the app you pick in the
   system's share dialog.

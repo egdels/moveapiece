@@ -78,8 +78,8 @@
     <string name="analysis_flagged_moves_header">Auffällige Züge:</string>
     <string name="analysis_no_flagged_moves">Keine auffälligen Fehler – gut gespielt!</string>
     <string name="analysis_flagged_move_format">%1$s %2$s – %3$s (%4$s)</string>
-    <string name="analysis_hard_mistake">Der Fehler war schwer zu sehen.</string>
-    <string name="analysis_hard_mistakes_all">Die Fehler waren alle schwer zu sehen.</string>
+    <string name="analysis_hard_mistake">Für Spieler mit %1$d war der Fehler schwer zu sehen.</string>
+    <string name="analysis_hard_mistakes_all">Für Spieler mit %1$d waren die Fehler alle schwer zu sehen.</string>
     <string name="insight_avoidable">vermeidbar</string>
     <string name="insight_hard">schwer zu sehen</string>
     <string name="analysis_opening_format">Eröffnung: %1$s, bis %2$s %3$s.</string>
@@ -298,7 +298,8 @@
     <string name="status_mistake_practised">Fehler geübt</string>
     <string name="practice_info_format">Fehler %1$d von %2$d · gespielt: %3$s %4$s</string>
     <string name="practice_insight_format">Etwa %1$d von 10 Spielern mit %2$d finden hier einen guten Zug.</string>
-    <string name="practice_insight_hardly_any">Kaum ein Spieler mit %1$d findet hier einen guten Zug.</string>
+    <string name="practice_insight_at_least_format">Mindestens %1$d von 10 Spielern mit %2$d finden hier einen guten Zug.</string>
+    <string name="practice_insight_few">Nur wenige Spieler mit %1$d finden hier einen guten Zug.</string>
     <string name="practice_insight_almost_all">Fast jeder Spieler mit %1$d findet hier einen guten Zug.</string>
     <string name="menu_progress">Fortschritt</string>
     <string name="progress_puzzles_heading">Puzzles</string>

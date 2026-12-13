@@ -3089,13 +3089,15 @@ public class MainActivity extends AppCompatActivity
     /**
      * The one optional line under the buttons: progress while a post-game analysis runs (it lives
      * in the overflow menu, so there is no button label to carry it), otherwise the alternatives
-     * from the last hint, otherwise collapsed.
+     * from the last hint or, after a practised mistake, how many players find a good move there;
+     * otherwise collapsed.
      */
     private void updateNoteText() {
         if (binding == null) {
             return;
         }
         String text;
+        MistakeInsight insight = insightToShow();
         boolean analysing = searchFlow.isPostGameAnalysisRunning();
         if (analysing) {
             text =
@@ -3106,8 +3108,13 @@ public class MainActivity extends AppCompatActivity
                             + " · "
                             + getString(R.string.analysis_tap_to_cancel);
         } else {
-            text = hintAlternativesNote;
+            text = insight != null ? insightText(insight) : hintAlternativesNote;
         }
+        // Read out like the line above the board; the progress of an analysis is not.
+        binding.noteText.setAccessibilityLiveRegion(
+                insight != null
+                        ? View.ACCESSIBILITY_LIVE_REGION_POLITE
+                        : View.ACCESSIBILITY_LIVE_REGION_NONE);
         binding.noteText.setText(text == null ? "" : text);
         int visibility = text == null ? View.GONE : View.VISIBLE;
         if (binding.noteText.getVisibility() != visibility) {
@@ -3155,10 +3162,7 @@ public class MainActivity extends AppCompatActivity
      */
     private void askMaiaAboutTheGame() {
         humanMoves = null;
-        if (humanMovesEngine != null) {
-            humanMovesEngine.shutdown();
-            humanMovesEngine = null;
-        }
+        stopAskingMaia();
         if (!searchFlow.isPostGameAnalysisRunning() || game.isChess960()) {
             return; // in Chess960 its estimates were never checked against real games
         }
@@ -3180,6 +3184,14 @@ public class MainActivity extends AppCompatActivity
                     }
                     asked.shutdown();
                 });
+    }
+
+    /** Its answer is no longer wanted: the analysis it was for is over or broken off. */
+    private void stopAskingMaia() {
+        if (humanMovesEngine != null) {
+            humanMovesEngine.shutdown();
+            humanMovesEngine = null;
+        }
     }
 
     /** Whose moves the analysis grades: the player's against an engine, both with two players. */
@@ -4600,7 +4612,12 @@ public class MainActivity extends AppCompatActivity
         updateInfoText();
     }
 
-    private void showPostGameReport(List<String> uciMoves, List<Integer> evals) {
+    /**
+     * @param humanMoves what Maia said about the game, or null; the same when a rotation opens the
+     *     report again, even if Maia has answered since
+     */
+    private void showPostGameReport(
+            List<String> uciMoves, List<Integer> evals, HumanMoves humanMoves) {
         // The analysis covers the whole game, whatever position is on the board.
         List<String> sanMoves = PostGameReport.sanMoveList(game.toFullSan());
         // Against Stockfish or Maia the player's own mistakes; with two players, both sides'.
@@ -4662,14 +4679,18 @@ public class MainActivity extends AppCompatActivity
             report.append(
                     getResources()
                             .getQuantityString(
-                                    R.plurals.analysis_avoidable_mistakes, avoidable, avoidable));
+                                    R.plurals.analysis_avoidable_mistakes,
+                                    avoidable,
+                                    avoidable,
+                                    humanMoves.rating()));
             report.append("\n\n");
         } else if (MistakeInsight.allHard(mistakes)) {
             report.append(
                     getString(
                             mistakes.size() == 1
                                     ? R.string.analysis_hard_mistake
-                                    : R.string.analysis_hard_mistakes_all));
+                                    : R.string.analysis_hard_mistakes_all,
+                            humanMoves.rating()));
             report.append("\n\n");
         }
         if (opening != null) {
@@ -4707,7 +4728,7 @@ public class MainActivity extends AppCompatActivity
                 });
         checkClock();
         showClock();
-        reopenOnRotation(currentDialog, () -> showPostGameReport(uciMoves, evals));
+        reopenOnRotation(currentDialog, () -> showPostGameReport(uciMoves, evals, humanMoves));
     }
 
     /** What to add to a flagged move: that it was avoidable or hard to see, or nothing. */
@@ -4725,16 +4746,32 @@ public class MainActivity extends AppCompatActivity
         return "";
     }
 
+    /**
+     * The word on the practised mistake once it is completed, null before: it would say how hard to
+     * look.
+     */
+    private MistakeInsight insightToShow() {
+        PuzzleSession.Practice<GameMode> practice = puzzleSession.practice();
+        return practice != null && puzzleFlow.state() == PuzzleFlow.State.COMPLETE
+                ? practice.current().insight()
+                : null;
+    }
+
     /** How many players would have found a good move in place of a practised mistake. */
     private String insightText(MistakeInsight insight) {
         int outOfTen = insight.outOfTen();
         if (outOfTen <= 1) {
-            return getString(R.string.practice_insight_hardly_any, insight.rating());
+            return getString(R.string.practice_insight_few, insight.rating());
         }
         if (outOfTen == 10) {
             return getString(R.string.practice_insight_almost_all, insight.rating());
         }
-        return getString(R.string.practice_insight_format, outOfTen, insight.rating());
+        return getString(
+                insight.atLeast()
+                        ? R.string.practice_insight_at_least_format
+                        : R.string.practice_insight_format,
+                outOfTen,
+                insight.rating());
     }
 
     /**
@@ -5189,17 +5226,12 @@ public class MainActivity extends AppCompatActivity
         PuzzleSession.Practice<GameMode> practice = puzzleSession.practice();
         if (practice != null) {
             MistakePractice.Mistake mistake = practice.current();
-            String info =
-                    getString(
-                            R.string.practice_info_format,
-                            practice.number(),
-                            practice.count(),
-                            mistake.moveLabel(),
-                            localSan(mistake.playedSan()));
-            // Only afterwards: before, it would say how hard to look.
-            return puzzleFlow.state() == PuzzleFlow.State.COMPLETE && mistake.insight() != null
-                    ? info + "\n" + insightText(mistake.insight())
-                    : info;
+            return getString(
+                    R.string.practice_info_format,
+                    practice.number(),
+                    practice.count(),
+                    mistake.moveLabel(),
+                    localSan(mistake.playedSan()));
         }
         int rating = puzzleSession.rating().rating();
         Integer delta = puzzleSession.ratingDelta();
@@ -5831,7 +5863,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onPostGameReport(List<String> uciMoves, List<Integer> evals) {
-        showPostGameReport(uciMoves, evals);
+        showPostGameReport(uciMoves, evals, humanMoves);
         if (!isGameOver()) {
             // The game was still live when the analysis started, and starting it cancelled
             // whatever live engine-move/eval search was in flight. Resume it the same way a new
@@ -5845,6 +5877,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onSearchesAbandoned() {
         waitingForEngineMove = false;
+        stopAskingMaia();
         heldEngineMoveUci = null;
         engineMoveSoundPending = false;
         stopPendingMaiaMove();
@@ -5916,6 +5949,7 @@ public class MainActivity extends AppCompatActivity
         boolean analysing = searchFlow.isPostGameAnalysisRunning();
         boolean hinting = searchFlow.isWaitingForHint();
         searchFlow.onEngineError();
+        stopAskingMaia();
         waitingForEngineMove = false;
         engineReady = false;
         engineFailed = true;
@@ -6216,9 +6250,7 @@ public class MainActivity extends AppCompatActivity
         if (maiaEngine != null) {
             maiaEngine.shutdown();
         }
-        if (humanMovesEngine != null) {
-            humanMovesEngine.shutdown();
-        }
+        stopAskingMaia();
         if (boardPhotoFlow != null) {
             boardPhotoFlow.shutdown();
         }
@@ -6412,6 +6444,10 @@ public class MainActivity extends AppCompatActivity
                 return;
             }
             cancelNextPuzzle();
+            boolean hasMoreToRead = insightToShow() != null;
+            if (hasMoreToRead && isTouchExplorationOn()) {
+                return; // however long it is read out, "Next mistake" is there for afterwards
+            }
             nextPuzzleRunnable =
                     () -> {
                         nextPuzzleRunnable = null;
@@ -6427,8 +6463,6 @@ public class MainActivity extends AppCompatActivity
                             nextPuzzle();
                         }
                     };
-            PuzzleSession.Practice<GameMode> practice = puzzleSession.practice();
-            boolean hasMoreToRead = practice != null && practice.current().insight() != null;
             puzzleHandler.postDelayed(
                     nextPuzzleRunnable,
                     hasMoreToRead ? NEXT_MISTAKE_DELAY_MS : NEXT_PUZZLE_DELAY_MS);

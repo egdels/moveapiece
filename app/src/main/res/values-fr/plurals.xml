@@ -6,9 +6,9 @@
         <item quantity="other">%d imprécisions</item>
     </plurals>
     <plurals name="analysis_avoidable_mistakes">
-        <item quantity="one">%d erreur était évitable. « S’entraîner sur les erreurs » commence par elle.</item>
-        <item quantity="many">%d erreurs étaient évitables. « S’entraîner sur les erreurs » commence par elles.</item>
-        <item quantity="other">%d erreurs étaient évitables. « S’entraîner sur les erreurs » commence par elles.</item>
+        <item quantity="one">Pour des joueurs classés %2$d, %1$d erreur était évitable. « S’entraîner sur les erreurs » commence par celle-ci.</item>
+        <item quantity="many">Pour des joueurs classés %2$d, %1$d erreurs étaient évitables. « S’entraîner sur les erreurs » commence par celles-ci.</item>
+        <item quantity="other">Pour des joueurs classés %2$d, %1$d erreurs étaient évitables. « S’entraîner sur les erreurs » commence par celles-ci.</item>
     </plurals>
     <plurals name="analysis_mistakes">
         <item quantity="one">%d erreur</item>
