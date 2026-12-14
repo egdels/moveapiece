@@ -379,27 +379,52 @@ public class GameClockTest {
         assertNull(ChessClock.fromKey("5+0;" + Long.MAX_VALUE + ";1;"));
     }
 
-    @Test
-    public void gameClock_opponentsTimeGoesOnUntilItsMoveIsOnTheBoard() {
+    /** A game with a move of each side, the opponent's still to be made on the board. */
+    private static ChessGame answered(GameClock clock) {
         ChessGame game = new ChessGame();
-        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
         clock.update(game, true, 0);
         game.applyUciMove("e2e4");
         clock.update(game, true, 0);
         game.applyUciMove("e7e5");
         clock.update(game, true, true, 1_000);
-        assertEquals(Side.BLACK, clock.running());
+        return game;
+    }
+
+    @Test
+    public void gameClock_bothStandUntilTheOpponentsMoveIsOnTheBoard() {
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        ChessGame game = answered(clock);
+        assertNull(clock.running());
+        assertTrue(clock.isCarryingOut());
         clock.update(game, true, true, 4_000);
         clock.update(game, false, true, 5_000); // away for a while in the middle of it
-        assertNull(clock.running());
         clock.update(game, true, true, 60_000);
-        assertEquals(Side.BLACK, clock.running());
+        assertNull(clock.running());
+        assertTrue(clock.isCarryingOut());
         clock.update(game, true, false, 62_000); // now it stands there
+        assertFalse(clock.isCarryingOut());
         assertEquals(Side.WHITE, clock.running());
-        assertEquals(900_000 - 7_000 + 10_000, clock.remaining(Side.BLACK, 62_000));
+        // The opponent's thought and its increment, nothing of the player's.
+        assertEquals(900_000 - 1_000 + 10_000, clock.remaining(Side.BLACK, 62_000));
         assertEquals(900_000, clock.remaining(Side.WHITE, 62_000));
-        // Once counted, it stays counted.
+        // Once on the board, the player's time runs on whatever happens there.
         clock.update(game, true, true, 63_000);
+        assertEquals(Side.WHITE, clock.running());
+        // The player's own move earns its increment as ever.
+        game.applyUciMove("g1f3");
+        clock.update(game, true, false, 65_000);
+        assertEquals(900_000 - 3_000 + 10_000, clock.remaining(Side.WHITE, 65_000));
+        assertEquals(Side.BLACK, clock.running());
+    }
+
+    @Test
+    public void gameClock_aMoveTakenBackEndsTheWaitForTheBoard() {
+        GameClock clock = new GameClock(TEN, Side.WHITE);
+        ChessGame game = answered(clock);
+        game.undoLastMove();
+        game.undoLastMove();
+        clock.update(game, true, true, 2_000);
+        assertFalse(clock.isCarryingOut());
         assertEquals(Side.WHITE, clock.running());
     }
 

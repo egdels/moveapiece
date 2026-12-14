@@ -18,15 +18,15 @@ nächste Mal.
   für zwei Spieler: 5, 10 oder 30 Minuten, oder 15 Minuten plus 10
   Sekunden pro Zug. Gegen ein Programm läuft deine Zeit ab deinem ersten
   Zug, wann immer du am Zug bist, auch in einer früheren Stellung; die
-  Uhr des Programms läuft, während es rechnet und, mit verbundenem
-  Brett, bis du seinen Zug dort ausgeführt hast. Mit Uhr denkt Maia über
-  schwierige Züge länger nach als über klare, wie Menschen auch.
-  Zwischen zwei Spielern startet die Uhr mit dem ersten Zug von Weiß und
-  steht in einer früheren Stellung. Sie steht auch, solange die App
-  nicht im Vordergrund ist (in der Desktop-App: solange ihr Fenster
-  minimiert ist). Wem die Zeit ausgeht, der verliert, außer der
-  Gegenseite fehlt das Material zum Mattsetzen: dann ist es remis. „Ohne
-  Uhr“, die Voreinstellung, spielt wie bisher.
+  Uhr des Programms läuft, während es nachdenkt. Solange du seinen Zug
+  auf einem verbundenen Brett ausführst, stehen beide Uhren. Mit Uhr
+  denkt Maia über schwierige Züge länger nach als über klare, wie
+  Menschen auch. Zwischen zwei Spielern startet die Uhr mit dem ersten
+  Zug von Weiß und steht in einer früheren Stellung. Sie steht auch,
+  solange die App nicht im Vordergrund ist (in der Desktop-App: solange
+  ihr Fenster minimiert ist). Wem die Zeit ausgeht, der verliert, außer
+  der Gegenseite fehlt das Material zum Mattsetzen: dann ist es remis.
+  „Ohne Uhr“, die Voreinstellung, spielt wie bisher.
 - Zum Ziehen tippst oder klickst du eine Figur an und dann ihr Zielfeld;
   in der Desktop-App kannst du die Figur auch dorthin ziehen.
   Erreicht ein Bauer die letzte Reihe, fragt die App, welche Figur er wird; in der Desktop-App wählt auch

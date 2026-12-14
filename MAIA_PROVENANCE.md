@@ -267,8 +267,7 @@ in a longer one not more. The first seven moves are faster, and a random factor
 | 80 - 100 % | 1 / 3 / 5 | 2 / 3 / 4 |
 
 People's very long thoughts are left out on purpose: no wait is longer than 15
-seconds, nor than a twentieth of the time Maia has left. On a connected board 3
-seconds are taken off, about what it takes to make the move there.
+seconds, nor than a twentieth of the time Maia has left.
 
 ## Not covered
 

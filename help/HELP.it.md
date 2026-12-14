@@ -18,15 +18,16 @@ successiva.
   per due giocatori: 5, 10 o 30 minuti, oppure 15 minuti più 10 secondi
   a mossa. Contro un programma il tuo tempo scorre dalla tua prima mossa
   ogni volta che tocca a te, anche in una posizione precedente;
-  l’orologio del programma scorre mentre pensa e, con una scacchiera
-  collegata, finché non hai eseguito lì la sua mossa. Con l’orologio
-  Maia pensa più a lungo alle mosse difficili che a quelle chiare, come
-  fanno le persone. Tra due giocatori l’orologio parte con la prima
-  mossa del Bianco e si ferma in una posizione precedente. Si ferma
-  anche mentre l’app non è in primo piano (nell’app desktop: mentre la
-  sua finestra è ridotta a icona). Chi finisce il tempo perde, a meno
-  che l’altra parte non abbia più materiale per dare matto: allora è
-  patta. «Senza orologio», l’impostazione predefinita, gioca come prima.
+  l’orologio del programma scorre mentre pensa. Mentre esegui la sua
+  mossa su una scacchiera collegata, entrambi gli orologi sono fermi.
+  Con l’orologio Maia pensa più a lungo alle mosse difficili che a
+  quelle chiare, come fanno le persone. Tra due giocatori l’orologio
+  parte con la prima mossa del Bianco e si ferma in una posizione
+  precedente. Si ferma anche mentre l’app non è in primo piano (nell’app
+  desktop: mentre la sua finestra è ridotta a icona). Chi finisce il
+  tempo perde, a meno che l’altra parte non abbia più materiale per dare
+  matto: allora è patta. «Senza orologio», l’impostazione predefinita,
+  gioca come prima.
 - Per muovere, tocca o fai clic su un pezzo e poi sulla casa di arrivo;
   nell’app desktop puoi anche trascinarlo lì.
   Un pedone che raggiunge l’ultima traversa chiede in quale pezzo promuovere; nell’app desktop sceglie anche un

@@ -2048,6 +2048,7 @@ public class MainActivity extends AppCompatActivity
         // MoveAPiece's own state was already updated when the engine move was
         // applied in applyConfirmedMove(); its clock and its deferred sound are left.
         checkClockMoveMade(); // now the player's time runs
+        showClock();
         if (lostOnTime()) {
             refreshBoard();
         }
@@ -2887,7 +2888,7 @@ public class MainActivity extends AppCompatActivity
         long now = SystemClock.elapsedRealtime();
         showClockFace(binding.clockPlayer, gameClock.firstShown(), now);
         showClockFace(binding.clockOpponent, gameClock.firstShown().flip(), now);
-        if (inFront && gameClock.running() != null) {
+        if (inFront && (gameClock.running() != null || gameClock.isCarryingOut())) {
             clockHandler.postDelayed(clockTick, CLOCK_TICK_MS);
         }
     }
@@ -6215,7 +6216,6 @@ public class MainActivity extends AppCompatActivity
                             game.startPly() + game.moveCount(),
                             gameClock.control().minutes() * 60_000L,
                             gameClock.remaining(game.sideToMove(), SystemClock.elapsedRealtime()),
-                            pegasusConnected,
                             ThreadLocalRandom.current());
         } else {
             targetMs =

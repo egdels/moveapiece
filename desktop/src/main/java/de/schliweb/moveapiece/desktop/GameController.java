@@ -1862,6 +1862,7 @@ final class GameController
         // GameController's own state was already updated when the engine move
         // was applied (applyEngineReply); its clock and its deferred sound are left.
         checkClockMoveMade(); // now the player's time runs
+        showClock();
         if (lostOnTime()) {
             refresh();
         }
@@ -2822,7 +2823,6 @@ final class GameController
                             game.startPly() + game.moveCount(),
                             gameClock.control().minutes() * 60_000L,
                             gameClock.remaining(game.sideToMove(), System.nanoTime() / 1_000_000),
-                            pegasusConnected,
                             java.util.concurrent.ThreadLocalRandom.current());
         } else {
             targetMs =
@@ -2995,7 +2995,7 @@ final class GameController
         long now = System.nanoTime() / 1_000_000;
         showClockFace(clockPlayer, gameClock.firstShown(), now);
         showClockFace(clockOpponent, gameClock.firstShown().flip(), now);
-        if (gameClock.running() != null) {
+        if (gameClock.running() != null || gameClock.isCarryingOut()) {
             if (clockTicker.getStatus() != javafx.animation.Animation.Status.RUNNING) {
                 clockTicker.play();
             }

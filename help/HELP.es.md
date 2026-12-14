@@ -18,15 +18,16 @@ la próxima vez.
   para dos jugadores: 5, 10 o 30 minutos, o 15 minutos más 10 segundos
   por jugada. Contra un programa, tu tiempo corre desde tu primera
   jugada siempre que te toca, también en una posición anterior; el reloj
-  del programa corre mientras piensa y, con un tablero conectado, hasta
-  que hayas hecho allí su jugada. Con reloj, Maia piensa más las jugadas
-  difíciles que las claras, como hacen las personas. Entre dos jugadores
-  el reloj empieza con la primera jugada de las blancas y se detiene en
-  una posición anterior. También se detiene mientras la app no está en
-  primer plano (en la aplicación de escritorio: mientras su ventana está
-  minimizada). Quien se queda sin tiempo pierde, salvo que el otro bando
-  no tenga material para dar mate: entonces son tablas. «Sin reloj», el
-  valor predeterminado, juega como hasta ahora.
+  del programa corre mientras piensa. Mientras haces su jugada en un
+  tablero conectado, ambos relojes están parados. Con reloj, Maia piensa
+  más las jugadas difíciles que las claras, como hacen las personas.
+  Entre dos jugadores el reloj empieza con la primera jugada de las
+  blancas y se detiene en una posición anterior. También se detiene
+  mientras la app no está en primer plano (en la aplicación de
+  escritorio: mientras su ventana está minimizada). Quien se queda sin
+  tiempo pierde, salvo que el otro bando no tenga material para dar
+  mate: entonces son tablas. «Sin reloj», el valor predeterminado, juega
+  como hasta ahora.
 - Para mover, toca o haz clic en una pieza y luego en su casilla de
   destino; en la aplicación de escritorio también puedes arrastrarla. Un peón que llega a la última fila pregunta en qué pieza se convierte; en la aplicación de escritorio
   también elige una tecla: la letra de la pieza, como en el historial

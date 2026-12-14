@@ -37,9 +37,6 @@ public final class MaiaThinkingTime {
     /** No move takes more than this part of the time left, so Maia speeds up as it runs out. */
     private static final int PART_OF_TIME_LEFT = 20;
 
-    /** About what it takes to make Maia's move on a connected board, which is also its time. */
-    private static final long BOARD_MS = 3_000;
-
     private MaiaThinkingTime() {}
 
     /**
@@ -47,22 +44,15 @@ public final class MaiaThinkingTime {
      * @param ply the half-moves played before this one
      * @param gameMs the time each side has for the game
      * @param leftMs the time Maia has left
-     * @param onBoard whether the move still has to be made on a connected board
      * @return the time from being asked until the move, in milliseconds
      */
     public static long millis(
-            double topProbability,
-            int ply,
-            long gameMs,
-            long leftMs,
-            boolean onBoard,
-            RandomGenerator random) {
+            double topProbability, int ply, long gameMs, long leftMs, RandomGenerator random) {
         double usual = SURE_MS + DOUBT_MS * (1 - Math.max(0, Math.min(1, topProbability)));
         usual *= Math.min(1, gameMs / FULL_GAME_MS);
         usual *= Math.min(1, (ply / 2 + 1) / OPENING_MOVES);
         double time = usual * Math.exp(SPREAD * random.nextGaussian());
         long most = Math.min(MAX_MS, Math.max(0, leftMs) / PART_OF_TIME_LEFT);
-        long thinking = Math.min(most, Math.max(MIN_MS, Math.round(time)));
-        return onBoard ? Math.max(0, thinking - BOARD_MS) : thinking;
+        return Math.min(most, Math.max(MIN_MS, Math.round(time)));
     }
 }
