@@ -48,6 +48,7 @@ public class MaiaEngineGoldenTest {
     private static final long TIMEOUT_SECONDS = 30;
 
     private MaiaEngine engine;
+    private volatile float topProbability;
     private final BlockingQueue<String> moves = new LinkedBlockingQueue<>();
     private final AtomicReference<Exception> error = new AtomicReference<>();
 
@@ -65,6 +66,11 @@ public class MaiaEngineGoldenTest {
                     @Override
                     public void onBestMove(String bestMoveUci, float win, float draw, float loss) {
                         moves.add(bestMoveUci == null ? "(none)" : bestMoveUci);
+                    }
+
+                    @Override
+                    public void onTopProbability(float probability) {
+                        topProbability = probability;
                     }
 
                     @Override
@@ -129,6 +135,7 @@ public class MaiaEngineGoldenTest {
             assertEquals(
                     bestMove(1500, String.join(" ", game.subList(0, ply))),
                     Collections.max(chance.entrySet(), Map.Entry.comparingByValue()).getKey());
+            assertEquals(Collections.max(chance.values()), topProbability, 1e-6);
         }
         assertEquals(20, chances.get(0).size());
     }

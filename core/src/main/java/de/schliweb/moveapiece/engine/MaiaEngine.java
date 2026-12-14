@@ -432,7 +432,17 @@ public class MaiaEngine {
             Move chosen =
                     chooseMove(legalMoves, outputs.get(POLICY_OUTPUT_NAME), temperature, bookUci);
             String bestMoveUci = chosen.toString();
-            post(l -> l.onBestMove(bestMoveUci, wdl[2], wdl[1], wdl[0]));
+            float top = 0;
+            for (float chance :
+                    softmax(logits(board, legalMoves, outputs.get(POLICY_OUTPUT_NAME)))) {
+                top = Math.max(top, chance);
+            }
+            float topProbability = top;
+            post(
+                    l -> {
+                        l.onTopProbability(topProbability);
+                        l.onBestMove(bestMoveUci, wdl[2], wdl[1], wdl[0]);
+                    });
         } catch (Exception e) {
             notifyError(e);
         } catch (LinkageError e) {

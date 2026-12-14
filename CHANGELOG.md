@@ -21,6 +21,9 @@ candidates (`-rc`) and test tags are not listed.
 
 ### Changed
 
+- In a game with a clock, in both apps, Maia takes its time like a person:
+  quick where the move is clear, longer where it is not, and faster when
+  its time runs short. Without a clock it answers as before.
 - Desktop: in a game against Stockfish or Maia the report lists your
   mistakes only, as on Android; the opponent's are marked in the move
   history.

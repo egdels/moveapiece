@@ -35,6 +35,7 @@ import de.schliweb.moveapiece.engine.MaiaEngine;
 import de.schliweb.moveapiece.engine.MaiaEngineListener;
 import de.schliweb.moveapiece.engine.MaiaOpeningSampling;
 import de.schliweb.moveapiece.engine.MaiaRatings;
+import de.schliweb.moveapiece.engine.MaiaThinkingTime;
 import de.schliweb.moveapiece.engine.NnueAssets;
 import de.schliweb.moveapiece.engine.StockfishEngine;
 import de.schliweb.moveapiece.logic.BoardType;
@@ -347,6 +348,10 @@ final class GameController
     // The rating the current maiaEngine was loaded for, or -1 if none is loaded or loading failed.
     private int loadedMaiaRating = -1;
     private long maiaRequestStartNanos;
+
+    /** How sure Maia was of the move it last answered with, see {@link MaiaThinkingTime}. */
+    private float maiaTopProbability;
+
     private PauseTransition pendingMaiaMove;
     private boolean waitingForEngineMove = false;
     private boolean boardFlipped = false;
@@ -2720,6 +2725,13 @@ final class GameController
                     }
 
                     @Override
+                    public void onTopProbability(float probability) {
+                        if (maiaEngine == loadedEngine) {
+                            maiaTopProbability = probability;
+                        }
+                    }
+
+                    @Override
                     public void onBestMove(
                             String bestMoveUci,
                             float winProbability,
@@ -2793,7 +2805,8 @@ final class GameController
      * from {@link #maiaRequestStartNanos} (when {@link MaiaEngine#go} was called), not added on top
      * of it, so a slower device's own (still near-instant) inference time doesn't stack with the
      * pause. Skipped (applies immediately) when the Pegasus board is connected, where physically
-     * guiding the move there already takes real time of its own.
+     * guiding the move there already takes real time of its own. With a clock the pause is Maia's
+     * thinking time instead, see {@link MaiaThinkingTime}.
      */
     private void scheduleMaiaMove(String bestMoveUci) {
         stopPendingMaiaMove();
@@ -2801,11 +2814,23 @@ final class GameController
                 pegasusBridge != null
                         && pegasusBridge.getConnectionState() == ConnectionState.CONNECTED;
         long elapsedMs = (System.nanoTime() - maiaRequestStartNanos) / 1_000_000;
-        long targetMs =
-                pegasusConnected
-                        ? 0
-                        : java.util.concurrent.ThreadLocalRandom.current()
-                                .nextInt(MAIA_MOVE_MIN_DELAY_MS, MAIA_MOVE_MAX_DELAY_MS + 1);
+        long targetMs;
+        if (hasClock()) {
+            targetMs =
+                    MaiaThinkingTime.millis(
+                            maiaTopProbability,
+                            game.startPly() + game.moveCount(),
+                            gameClock.control().minutes() * 60_000L,
+                            gameClock.remaining(game.sideToMove(), System.nanoTime() / 1_000_000),
+                            pegasusConnected,
+                            java.util.concurrent.ThreadLocalRandom.current());
+        } else {
+            targetMs =
+                    pegasusConnected
+                            ? 0
+                            : java.util.concurrent.ThreadLocalRandom.current()
+                                    .nextInt(MAIA_MOVE_MIN_DELAY_MS, MAIA_MOVE_MAX_DELAY_MS + 1);
+        }
         long remainingMs = targetMs - elapsedMs;
         if (remainingMs <= 0) {
             finishMaiaMove(bestMoveUci);

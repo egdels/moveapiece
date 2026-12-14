@@ -17,12 +17,13 @@ the New Game dialog, and the app remembers it for next time.
   move. Against an engine your time runs from your first move whenever
   it is your turn, also at an earlier position; the engine's clock runs
   while it thinks and, on a connected board, until you have made its
-  move there. Between two players the clock starts with White's first
-  move and stands at an earlier position. It also stands while the app
-  is not in front (in the desktop app: while its window is minimized).
-  Who runs out of time loses, unless the other side has nothing left to
-  mate with: then it is a draw. "No clock", the default, plays as
-  before.
+  move there. With a clock Maia takes longer over hard moves than over
+  clear ones, as people do. Between two players the clock starts with
+  White's first move and stands at an earlier position. It also stands
+  while the app is not in front (in the desktop app: while its window is
+  minimized). Who runs out of time loses, unless the other side has
+  nothing left to mate with: then it is a draw. "No clock", the default,
+  plays as before.
 - To move, tap or click a piece and then its target square; in the
   desktop app you can also drag the piece there. A pawn that
   reaches the last rank asks which piece it becomes; in the desktop app a

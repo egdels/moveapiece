@@ -78,6 +78,7 @@ import de.schliweb.moveapiece.engine.MaiaEngine;
 import de.schliweb.moveapiece.engine.MaiaEngineListener;
 import de.schliweb.moveapiece.engine.MaiaOpeningSampling;
 import de.schliweb.moveapiece.engine.MaiaRatings;
+import de.schliweb.moveapiece.engine.MaiaThinkingTime;
 import de.schliweb.moveapiece.engine.NnueAssets;
 import de.schliweb.moveapiece.engine.StockfishEngine;
 import de.schliweb.moveapiece.logic.BoardType;
@@ -262,6 +263,10 @@ public class MainActivity extends AppCompatActivity
 
     private Runnable pendingMaiaMove;
     private long maiaRequestStartElapsedMs;
+
+    /** How sure Maia was of the move it last answered with, see {@link MaiaThinkingTime}. */
+    private float maiaTopProbability;
+
     private int maiaSearchGeneration = -1;
     // The opening trainer's questions to Maia that are still unanswered (TrainingFlow's request
     // ids), oldest first. Maia answers in the order it was asked, so its next reply answers the
@@ -6040,6 +6045,13 @@ public class MainActivity extends AppCompatActivity
                     }
 
                     @Override
+                    public void onTopProbability(float probability) {
+                        if (!destroyed && maiaEngine == loadedEngine) {
+                            maiaTopProbability = probability;
+                        }
+                    }
+
+                    @Override
                     public void onBestMove(
                             String bestMoveUci,
                             float winProbability,
@@ -6188,17 +6200,30 @@ public class MainActivity extends AppCompatActivity
      * from {@link #maiaRequestStartElapsedMs} (when {@link MaiaEngine#go} was called), not added on
      * top of it, so a slower device's own (still near-instant) inference time doesn't stack with
      * the pause. Skipped (applies immediately) when the Pegasus board is connected, where
-     * physically guiding the move there already takes real time of its own.
+     * physically guiding the move there already takes real time of its own. With a clock the pause
+     * is Maia's thinking time instead, see {@link MaiaThinkingTime}.
      */
     private void scheduleMaiaMove(String bestMoveUci) {
         stopPendingMaiaMove();
         boolean pegasusConnected = board.getConnectionState() == ConnectionState.CONNECTED;
         long elapsedMs = SystemClock.elapsedRealtime() - maiaRequestStartElapsedMs;
-        long targetMs =
-                pegasusConnected
-                        ? 0
-                        : ThreadLocalRandom.current()
-                                .nextInt(MAIA_MOVE_MIN_DELAY_MS, MAIA_MOVE_MAX_DELAY_MS + 1);
+        long targetMs;
+        if (hasClock()) {
+            targetMs =
+                    MaiaThinkingTime.millis(
+                            maiaTopProbability,
+                            game.startPly() + game.moveCount(),
+                            gameClock.control().minutes() * 60_000L,
+                            gameClock.remaining(game.sideToMove(), SystemClock.elapsedRealtime()),
+                            pegasusConnected,
+                            ThreadLocalRandom.current());
+        } else {
+            targetMs =
+                    pegasusConnected
+                            ? 0
+                            : ThreadLocalRandom.current()
+                                    .nextInt(MAIA_MOVE_MIN_DELAY_MS, MAIA_MOVE_MAX_DELAY_MS + 1);
+        }
         long remainingMs = targetMs - elapsedMs;
         if (remainingMs <= 0) {
             finishMaiaMove(bestMoveUci);

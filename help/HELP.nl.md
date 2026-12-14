@@ -18,13 +18,14 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   per zet. Tegen een programma loopt je tijd vanaf je eerste zet zodra
   je aan zet bent, ook in een eerdere stelling; de klok van het
   programma loopt terwijl het nadenkt en, met een verbonden bord, tot je
-  zijn zet daar hebt uitgevoerd. Tussen twee spelers start de klok met
-  de eerste zet van wit en staat hij stil in een eerdere stelling. Hij
-  staat ook stil zolang de app niet op de voorgrond is (in de
-  desktop-app: zolang het venster geminimaliseerd is). Wie door zijn
-  tijd heen is, verliest, tenzij de andere kant geen materiaal meer
-  heeft om mat te zetten: dan is het remise. „Zonder klok”, de
-  standaardinstelling, speelt zoals voorheen.
+  zijn zet daar hebt uitgevoerd. Met een klok denkt Maia langer na over
+  moeilijke zetten dan over duidelijke, net als mensen. Tussen twee
+  spelers start de klok met de eerste zet van wit en staat hij stil in
+  een eerdere stelling. Hij staat ook stil zolang de app niet op de
+  voorgrond is (in de desktop-app: zolang het venster geminimaliseerd
+  is). Wie door zijn tijd heen is, verliest, tenzij de andere kant geen
+  materiaal meer heeft om mat te zetten: dan is het remise. „Zonder
+  klok”, de standaardinstelling, speelt zoals voorheen.
 - Om te zetten tik of klik je op een stuk en daarna op het doelveld; in
   de desktop-app kun je het stuk er ook heen slepen. Een
   pion die de laatste rij bereikt, vraagt in welk stuk hij promoveert; in de desktop-app kiest ook een
