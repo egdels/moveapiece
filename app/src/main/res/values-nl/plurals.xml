@@ -4,6 +4,10 @@
         <item quantity="one">%d onnauwkeurigheid</item>
         <item quantity="other">%d onnauwkeurigheden</item>
     </plurals>
+    <plurals name="analysis_avoidable_mistakes">
+        <item quantity="one">Voor spelers met rating %2$d was één fout vermijdbaar. ‘Fouten oefenen’ begint daarmee.</item>
+        <item quantity="other">Voor spelers met rating %2$d waren %1$d fouten vermijdbaar. ‘Fouten oefenen’ begint daarmee.</item>
+    </plurals>
     <plurals name="analysis_mistakes">
         <item quantity="one">%d fout</item>
         <item quantity="other">%d fouten</item>

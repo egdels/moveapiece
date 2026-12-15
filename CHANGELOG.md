@@ -10,6 +10,30 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+### Added
+
+- Analyze Game, in both apps: the report says which of your mistakes were
+  avoidable and which were hard to see. Maia estimates how many players
+  would have found a good move: players of Maia's rating in a game against
+  it, otherwise players rated 1500 on Lichess. "Practice Mistakes" starts
+  with the avoidable ones and usually says after a solution how many
+  players find a good move there. Not for Chess960 games.
+
+### Changed
+
+- In a game with a clock, in both apps, Maia takes its time like a person:
+  quick where the move is clear, longer where it is not, and faster when
+  its time runs short. Without a clock it answers as before.
+- In a game with a clock on a connected board, in both apps, neither clock
+  runs while you make the engine's move on the board. Before, that was
+  taken off the engine's time.
+- Desktop: in a game against Stockfish or Maia the report lists your
+  mistakes only, as on Android; the opponent's are marked in the move
+  history.
+- Practice Mistakes: a mistake on the game's first move now accepts other
+  good moves too, like every other mistake.
+- Privacy policy: names Maia's network file next to Stockfish's.
+
 ## [1.13.0] - 2026-12-15
 
 ### Added

@@ -40,7 +40,8 @@ JDK's own `jpackage`.
   every puzzle, with an Easier/Normal/Harder choice, hints and the full
   solution on request
 - Practise your own mistakes: after the game analysis, every mistake and
-  blunder can be replayed as a puzzle
+  blunder can be replayed as a puzzle, starting with the avoidable ones -
+  Maia estimates how many players of a given rating find a good move there
 - Ask for a hint, see a live evaluation if you switch it on, get a blunder
   warning, analyse the finished game - with a word on the opening if the
   game followed one of the trainer's lines: up to which move, and where

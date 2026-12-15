@@ -30,5 +30,13 @@ public interface MaiaEngineListener {
     void onBestMove(
             String bestMoveUci, float winProbability, float drawProbability, float lossProbability);
 
+    /**
+     * Right before {@link #onBestMove} for the same position.
+     *
+     * @param probability how likely players of the rating are to play the likeliest move there,
+     *     from 0 to 1: the surer, the quicker people move (see {@link MaiaThinkingTime})
+     */
+    default void onTopProbability(float probability) {}
+
     void onEngineError(Exception error);
 }

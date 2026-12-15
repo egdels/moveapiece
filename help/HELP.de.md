@@ -18,14 +18,15 @@ nächste Mal.
   für zwei Spieler: 5, 10 oder 30 Minuten, oder 15 Minuten plus 10
   Sekunden pro Zug. Gegen ein Programm läuft deine Zeit ab deinem ersten
   Zug, wann immer du am Zug bist, auch in einer früheren Stellung; die
-  Uhr des Programms läuft, während es rechnet und, mit verbundenem
-  Brett, bis du seinen Zug dort ausgeführt hast. Zwischen zwei Spielern
-  startet die Uhr mit dem ersten Zug von Weiß und steht in einer
-  früheren Stellung. Sie steht auch, solange die App nicht im
-  Vordergrund ist (in der Desktop-App: solange ihr Fenster minimiert
-  ist). Wem die Zeit ausgeht, der verliert, außer der Gegenseite fehlt
-  das Material zum Mattsetzen: dann ist es remis. „Ohne Uhr“, die
-  Voreinstellung, spielt wie bisher.
+  Uhr des Programms läuft, während es nachdenkt. Solange du seinen Zug
+  auf einem verbundenen Brett ausführst, stehen beide Uhren. Mit Uhr
+  denkt Maia über schwierige Züge länger nach als über klare, wie
+  Menschen auch. Zwischen zwei Spielern startet die Uhr mit dem ersten
+  Zug von Weiß und steht in einer früheren Stellung. Sie steht auch,
+  solange die App nicht im Vordergrund ist (in der Desktop-App: solange
+  ihr Fenster minimiert ist). Wem die Zeit ausgeht, der verliert, außer
+  der Gegenseite fehlt das Material zum Mattsetzen: dann ist es remis.
+  „Ohne Uhr“, die Voreinstellung, spielt wie bisher.
 - Zum Ziehen tippst oder klickst du eine Figur an und dann ihr Zielfeld;
   in der Desktop-App kannst du die Figur auch dorthin ziehen.
   Erreicht ein Bauer die letzte Reihe, fragt die App, welche Figur er wird; in der Desktop-App wählt auch
@@ -64,12 +65,13 @@ nächste Mal.
   Engine in Bauern, aus Sicht von Weiß: Plus ist gut für Weiß.
   Standardmäßig ist sie aus.
 - **Partie analysieren** im Menü (die drei Punkte) prüft eine Partie Zug
-  für Zug und listet die Fehler beider Seiten auf. Ist die Partie einer
+  für Zug und listet die Fehler auf: deine in einer Partie gegen
+  Stockfish oder Maia, sonst die beider Seiten. Ist die Partie einer
   Linie des Eröffnungstrainings gefolgt – aus einem Training fortgesetzt
   oder nicht –, nennt der Bericht die Linie und ihren letzten Zug, lässt
   diese Züge unbewertet und sagt, wo dein erster Fehler nach der Linie
-  kam oder dass es keinen gab: ob du nur die Züge kennst oder auch weißt,
-  wie es danach weitergeht. Solange sie läuft, warten das Brett,
+  kam oder dass es keinen gab: ob du nur die Züge kennst oder auch
+  weißt, wie es danach weitergeht. Solange sie läuft, warten das Brett,
   Zurücknehmen, Wiederherstellen und der Zugverlauf; ein Tippen oder
   Klicken auf ihren Fortschritt unter den Knöpfen bricht sie ab (in der
   Desktop-App auch Esc).
@@ -89,6 +91,16 @@ nächste Mal.
   beendet es; eine noch laufende Partie bleibt erhalten. Ein elektronisches
   Brett wird dabei nicht genutzt: Du spielst auf dem Bildschirm, das Brett
   ruht so lange.
+- **Vermeidbar** steht im Bericht bei einem Fehler, wenn die meisten
+  Spieler dort einen guten Zug finden, **schwer zu sehen**, wenn ihn nur
+  wenige vermieden hätten. Steht nichts dabei, liegt er dazwischen, oder
+  es gibt keine klare Schätzung. Maia schätzt das danach, wie Menschen
+  auf Lichess spielen: in einer Partie gegen Maia für Spieler mit deren
+  Wertung, sonst für Spieler mit 1500 auf Lichess. Das Üben beginnt mit
+  den vermeidbaren Fehlern; von den übrigen kommen die zuletzt, bei
+  denen eine Seite schon weit vorn lag. Nach einer Lösung steht meist
+  dabei, wie viele Spieler dort einen guten Zug finden. Bei Chess960
+  entfällt das alles.
 
 ## Eröffnungen
 

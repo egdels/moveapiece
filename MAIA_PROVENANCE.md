@@ -223,6 +223,52 @@ one that is solid - and lets Maia leave it after its defining moves. **Both cons
 the defining moves belong to `maia3-5m.onnx` and to the 20 lines: they have
 to be measured again whenever either changes.**
 
+## Judging mistakes
+
+After a game analysis the network's probabilities are added up over the good
+moves in each position where a mistake was played (`MistakeInsight`): those of
+the engine's three best moves that are within half a pawn of the best. The
+rating is Maia's own in a game against it, otherwise 1500. From 60 % the
+mistake is called avoidable, below 20 % hard to see. Never in Chess960.
+
+Checked on 6395 positions from rated Lichess games of players rated 1000 to
+2200, 10 minutes and slower, with the rating taken to be 1500 and three lines,
+as in the apps: 84 % of the players found a good move in the first group and
+17 % in the second. The further a player is from 1500, the less it fits: in the
+first group it was 75 % at 1000 and 94 % at 2200, in the second 9 % and 37 %.
+That is why the report names the rating.
+
+"Hard to see" is only said if hardly anyone plays another sound move either (one
+that loses less than a pawn and a half), and not at all if all three lines are
+sound and there may be more. Without that rule 26 of 72 such verdicts were wrong
+in a deeper search, with it 1 of 35.
+
+**Both limits belong to `maia3-5m.onnx`: they have to be measured again whenever
+it changes.**
+
+## Thinking time
+
+In a game with a clock Maia waits before it moves (`MaiaThinkingTime`). The
+network knows nothing of clocks, but people think longer where it is less sure
+of their move: over 3257 moves of 94 players from rated Lichess games (rated
+1000 to 2200, most of them 10 minutes) the rank correlation between its top
+probability and the time used is -0.32.
+
+The usual time for a move is 2 seconds where the network is sure and up to 10
+where it is not, for a game of 10 minutes; in a shorter game less in proportion,
+in a longer one not more. The first seven moves are faster, and a random factor
+(log-normal, 0.7) spreads the times. Scaled to 10 minutes, quartiles in seconds:
+
+| Top probability | Players | Maia |
+|---|---|---|
+| 20 - 40 % | 4 / 8 / 16 | 5 / 8 / 11 |
+| 40 - 60 % | 3 / 6 / 13 | 4 / 6 / 9 |
+| 60 - 80 % | 2 / 5 / 9 | 3 / 4 / 7 |
+| 80 - 100 % | 1 / 3 / 5 | 2 / 3 / 4 |
+
+People's very long thoughts are left out on purpose: no wait is longer than 15
+seconds, nor than a twentieth of the time Maia has left.
+
 ## Not covered
 
 - Apart from the first two moves above and the book side of a trainer line,

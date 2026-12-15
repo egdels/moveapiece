@@ -17,14 +17,15 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   voor twee spelers: 5, 10 of 30 minuten, of 15 minuten plus 10 seconden
   per zet. Tegen een programma loopt je tijd vanaf je eerste zet zodra
   je aan zet bent, ook in een eerdere stelling; de klok van het
-  programma loopt terwijl het nadenkt en, met een verbonden bord, tot je
-  zijn zet daar hebt uitgevoerd. Tussen twee spelers start de klok met
-  de eerste zet van wit en staat hij stil in een eerdere stelling. Hij
-  staat ook stil zolang de app niet op de voorgrond is (in de
-  desktop-app: zolang het venster geminimaliseerd is). Wie door zijn
-  tijd heen is, verliest, tenzij de andere kant geen materiaal meer
-  heeft om mat te zetten: dan is het remise. „Zonder klok”, de
-  standaardinstelling, speelt zoals voorheen.
+  programma loopt terwijl het nadenkt. Terwijl je zijn zet op een
+  verbonden bord uitvoert, staan beide klokken stil. Met een klok denkt
+  Maia langer na over moeilijke zetten dan over duidelijke, net als
+  mensen. Tussen twee spelers start de klok met de eerste zet van wit en
+  staat hij stil in een eerdere stelling. Hij staat ook stil zolang de
+  app niet op de voorgrond is (in de desktop-app: zolang het venster
+  geminimaliseerd is). Wie door zijn tijd heen is, verliest, tenzij de
+  andere kant geen materiaal meer heeft om mat te zetten: dan is het
+  remise. „Zonder klok”, de standaardinstelling, speelt zoals voorheen.
 - Om te zetten tik of klik je op een stuk en daarna op het doelveld; in
   de desktop-app kun je het stuk er ook heen slepen. Een
   pion die de laatste rij bereikt, vraagt in welk stuk hij promoveert; in de desktop-app kiest ook een
@@ -63,14 +64,15 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   in pionnen, vanuit wit gezien: plus is goed voor wit. Standaard staat
   het uit.
 - **Partij analyseren** in het menu (de drie puntjes) controleert een
-  partij zet voor zet en somt de fouten van beide kanten op. Volgde de
-  partij een lijn van de Openingstraining – voortgezet vanuit een
-  training of niet –, dan noemt het overzicht de lijn en haar laatste
-  zet, beoordeelt die zetten niet en zegt waar je eerste fout na de lijn
-  kwam, of dat er geen was: of je alleen de zetten kent of ook weet hoe
-  het daarna verdergaat. Zolang die loopt, wachten het bord, Terugnemen,
-  Opnieuw uitvoeren en de zetgeschiedenis; tik of klik op de voortgang
-  onder de knoppen om haar te annuleren (in de desktop-app ook met Esc).
+  partij zet voor zet en somt de fouten op: die van jou tegen Stockfish
+  of Maia, anders die van beide kanten. Volgde de partij een lijn van de
+  Openingstraining – voortgezet vanuit een training of niet –, dan noemt
+  het overzicht de lijn en haar laatste zet, beoordeelt die zetten niet
+  en zegt waar je eerste fout na de lijn kwam, of dat er geen was: of je
+  alleen de zetten kent of ook weet hoe het daarna verdergaat. Zolang
+  die loopt, wachten het bord, Terugnemen, Opnieuw uitvoeren en de
+  zetgeschiedenis; tik of klik op de voortgang onder de knoppen om haar
+  te annuleren (in de desktop-app ook met Esc).
 - **Fouten oefenen** in dat overzicht zet elk van je fouten en blunders
   als puzzel neer: de stelling vóór de laatste zet van de tegenstander,
   die zet, en dan zoek je een betere zet dan de jouwe; een fout bij de eerste
@@ -87,6 +89,16 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   beëindigt het; een partij die nog loopt blijft bewaard. Een elektronisch
   bord wordt hierbij niet gebruikt: je speelt op het scherm, het bord rust
   zolang.
+- **Vermijdbaar** staat in het overzicht bij een fout waar de meeste
+  spelers een goede zet vinden, **moeilijk te zien** bij een fout die
+  maar weinigen hadden vermeden. Staat er niets bij, dan ligt die
+  ertussenin of is er geen duidelijke schatting. Maia schat dat op basis
+  van hoe mensen op Lichess spelen: in een partij tegen Maia voor
+  spelers met haar rating, anders voor spelers met rating 1500 op
+  Lichess. Het oefenen begint met de vermijdbare fouten; van de andere
+  komen die het laatst waarbij één kant al ver voor stond. Na een
+  oplossing staat er meestal bij hoeveel spelers daar een goede zet
+  vinden. Bij Chess960 ontbreekt dit alles.
 
 ## Openingen
 

@@ -4,6 +4,10 @@
         <item quantity="one">%d Ungenauigkeit</item>
         <item quantity="other">%d Ungenauigkeiten</item>
     </plurals>
+    <plurals name="analysis_avoidable_mistakes">
+        <item quantity="one">Für Spieler mit %2$d war ein Fehler vermeidbar. Mit ihm beginnt „Fehler üben“.</item>
+        <item quantity="other">Für Spieler mit %2$d waren %1$d Fehler vermeidbar. Mit ihnen beginnt „Fehler üben“.</item>
+    </plurals>
     <plurals name="analysis_mistakes">
         <item quantity="one">%d Fehler</item>
         <item quantity="other">%d Fehler</item>

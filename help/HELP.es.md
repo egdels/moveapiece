@@ -18,14 +18,16 @@ la próxima vez.
   para dos jugadores: 5, 10 o 30 minutos, o 15 minutos más 10 segundos
   por jugada. Contra un programa, tu tiempo corre desde tu primera
   jugada siempre que te toca, también en una posición anterior; el reloj
-  del programa corre mientras piensa y, con un tablero conectado, hasta
-  que hayas hecho allí su jugada. Entre dos jugadores el reloj empieza
-  con la primera jugada de las blancas y se detiene en una posición
-  anterior. También se detiene mientras la app no está en primer plano
-  (en la aplicación de escritorio: mientras su ventana está minimizada).
-  Quien se queda sin tiempo pierde, salvo que el otro bando no tenga
-  material para dar mate: entonces son tablas. «Sin reloj», el valor
-  predeterminado, juega como hasta ahora.
+  del programa corre mientras piensa. Mientras haces su jugada en un
+  tablero conectado, ambos relojes están parados. Con reloj, Maia piensa
+  más las jugadas difíciles que las claras, como hacen las personas.
+  Entre dos jugadores el reloj empieza con la primera jugada de las
+  blancas y se detiene en una posición anterior. También se detiene
+  mientras la app no está en primer plano (en la aplicación de
+  escritorio: mientras su ventana está minimizada). Quien se queda sin
+  tiempo pierde, salvo que el otro bando no tenga material para dar
+  mate: entonces son tablas. «Sin reloj», el valor predeterminado, juega
+  como hasta ahora.
 - Para mover, toca o haz clic en una pieza y luego en su casilla de
   destino; en la aplicación de escritorio también puedes arrastrarla. Un peón que llega a la última fila pregunta en qué pieza se convierte; en la aplicación de escritorio
   también elige una tecla: la letra de la pieza, como en el historial
@@ -63,14 +65,15 @@ la próxima vez.
   motor, en peones, desde el punto de vista de las blancas: un más es
   bueno para las blancas. Está desactivada por defecto.
 - **Analizar partida** en el menú (los tres puntos) revisa una partida
-  jugada a jugada y enumera los errores de ambos bandos. Si la partida
-  siguió una línea del Entrenamiento de aperturas – continuada desde un
-  entrenamiento o no –, el informe nombra la línea y su última jugada, no
-  valora esas jugadas y dice dónde llegó tu primer error después de la
-  línea, o que no hubo ninguno: si solo conoces las jugadas o también
-  sabes cómo seguir. Mientras se ejecuta, el tablero, Deshacer, Rehacer y
-  el historial esperan; toca o haz clic en su progreso debajo de los
-  botones para cancelarlo (en la aplicación de escritorio, también Esc).
+  jugada a jugada y enumera los errores: los tuyos contra Stockfish o
+  Maia, y si no, los de ambos bandos. Si la partida siguió una línea del
+  Entrenamiento de aperturas – continuada desde un entrenamiento o no –,
+  el informe nombra la línea y su última jugada, no valora esas jugadas
+  y dice dónde llegó tu primer error después de la línea, o que no hubo
+  ninguno: si solo conoces las jugadas o también sabes cómo seguir.
+  Mientras se ejecuta, el tablero, Deshacer, Rehacer y el historial
+  esperan; toca o haz clic en su progreso debajo de los botones para
+  cancelarlo (en la aplicación de escritorio, también Esc).
 - **Practicar errores** en ese informe plantea cada uno de tus errores y
   errores garrafales como un ejercicio: la posición antes de la última
   jugada del rival, esa jugada, y luego encuentras una jugada mejor que la tuya; un error en la primera
@@ -87,6 +90,16 @@ la próxima vez.
   aplicación también la termina; una partida aún en curso se conserva. Un
   tablero electrónico no se usa aquí: se juega en la pantalla y, mientras
   tanto, el tablero descansa.
+- En el informe, **evitable** señala un error donde la mayoría de los
+  jugadores encuentra una buena jugada, y **difícil de ver**, uno que
+  pocos habrían evitado. Sin indicación, está entre ambos o no hay una
+  estimación clara. Maia lo estima según cómo se juega en Lichess: en
+  una partida contra Maia, para jugadores con la puntuación de Maia; si
+  no, para jugadores de 1500 en Lichess. La práctica empieza por los
+  errores evitables; de los demás, los cometidos cuando un bando ya
+  llevaba mucha ventaja van al final. Tras una solución suele decir
+  cuántos jugadores encuentran allí una buena jugada. En Chess960 nada
+  de esto aparece.
 
 ## Aperturas
 

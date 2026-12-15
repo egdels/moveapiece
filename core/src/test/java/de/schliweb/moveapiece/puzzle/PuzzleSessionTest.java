@@ -35,7 +35,8 @@ public class PuzzleSessionTest {
     }
 
     private static MistakePractice.Mistake mistake(String id) {
-        return new MistakePractice.Mistake(puzzle(id, 0), "2.", "Nf3", MoveQuality.MISTAKE);
+        return new MistakePractice.Mistake(
+                puzzle(id, 0), 2, "2.", "Nf3", MoveQuality.MISTAKE, null);
     }
 
     private static Practice<String> practice(int mistakes) {

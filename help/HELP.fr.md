@@ -19,8 +19,10 @@ souvient pour la prochaine fois.
   secondes par coup. Contre un programme, votre temps court à partir de
   votre premier coup chaque fois que c’est à vous de jouer, aussi dans
   une position antérieure ; la pendule du programme court pendant qu’il
-  réfléchit et, avec un échiquier connecté, jusqu’à ce que vous y ayez
-  joué son coup. Entre deux joueurs, la pendule démarre avec le premier
+  réfléchit. Pendant que vous jouez son coup sur un échiquier connecté,
+  les deux pendules sont arrêtées. Avec une pendule, Maia réfléchit plus
+  longtemps aux coups difficiles qu’aux coups évidents, comme le font
+  les humains. Entre deux joueurs, la pendule démarre avec le premier
   coup des Blancs et s’arrête dans une position antérieure. Elle
   s’arrête aussi tant que l’app n’est pas au premier plan (dans
   l’application de bureau : tant que sa fenêtre est réduite). Qui n’a
@@ -66,15 +68,16 @@ souvient pour la prochaine fois.
   moteur, en pions, du point de vue des Blancs : un plus est bon pour les
   Blancs. Elle est désactivée par défaut.
 - **Analyser la partie** dans le menu (les trois points) examine une
-  partie coup par coup et liste les erreurs des deux camps. Si la partie
-  a suivi une ligne de l’Entraînement d’ouvertures – poursuivie depuis un
+  partie coup par coup et liste les erreurs : les vôtres contre
+  Stockfish ou Maia, sinon celles des deux camps. Si la partie a suivi
+  une ligne de l’Entraînement d’ouvertures – poursuivie depuis un
   entraînement ou non –, le rapport nomme la ligne et son dernier coup,
-  ne note pas ces coups et dit où est venue votre première erreur après la
-  ligne, ou qu’il n’y en a pas eu : connaissez-vous seulement les coups,
-  ou aussi la suite ?
-  Pendant l’analyse, l’échiquier, Annuler, Rétablir et l’historique
-  attendent. Touchez ou cliquez sa progression sous les boutons pour
-  l’arrêter (dans l’application de bureau, Échap aussi).
+  ne note pas ces coups et dit où est venue votre première erreur après
+  la ligne, ou qu’il n’y en a pas eu : connaissez-vous seulement les
+  coups, ou aussi la suite ? Pendant l’analyse, l’échiquier, Annuler,
+  Rétablir et l’historique attendent. Touchez ou cliquez sa progression
+  sous les boutons pour l’arrêter (dans l’application de bureau, Échap
+  aussi).
 - **S’entraîner sur les erreurs** dans ce rapport présente chacune de vos
   erreurs et gaffes comme un problème : la position avant le dernier coup
   de l’adversaire, ce coup, puis vous trouvez un meilleur coup que le vôtre ; une erreur au
@@ -92,6 +95,17 @@ souvient pour la prochaine fois.
   met fin aussi ; une partie encore en cours est conservée. Un échiquier
   électronique n’est pas utilisé ici : on joue à l’écran, et l’échiquier
   reste en veille pendant ce temps.
+- Dans le rapport, **évitable** signale une erreur là où la plupart des
+  joueurs trouvent un bon coup, **difficile à voir** une erreur que peu
+  de joueurs auraient évitée. Sans mention, elle se situe entre les
+  deux, ou il n’y a pas d’estimation claire. Maia l’estime d’après la
+  façon dont on joue sur Lichess : dans une partie contre Maia, pour des
+  joueurs de son classement, sinon pour des joueurs classés 1500 sur
+  Lichess. L’entraînement commence par les erreurs évitables ; parmi les
+  autres, celles commises alors qu’un camp avait déjà une grande avance
+  viennent en dernier. Après une solution, il indique le plus souvent
+  combien de joueurs trouvent un bon coup à cet endroit. Rien de tout
+  cela en Chess960.
 
 ## Ouvertures
 

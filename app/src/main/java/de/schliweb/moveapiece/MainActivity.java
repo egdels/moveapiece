@@ -78,6 +78,7 @@ import de.schliweb.moveapiece.engine.MaiaEngine;
 import de.schliweb.moveapiece.engine.MaiaEngineListener;
 import de.schliweb.moveapiece.engine.MaiaOpeningSampling;
 import de.schliweb.moveapiece.engine.MaiaRatings;
+import de.schliweb.moveapiece.engine.MaiaThinkingTime;
 import de.schliweb.moveapiece.engine.NnueAssets;
 import de.schliweb.moveapiece.engine.StockfishEngine;
 import de.schliweb.moveapiece.logic.BoardType;
@@ -91,6 +92,7 @@ import de.schliweb.moveapiece.logic.Opponent;
 import de.schliweb.moveapiece.logic.PgnGames;
 import de.schliweb.moveapiece.logic.TimeControl;
 import de.schliweb.moveapiece.logic.UciMoves;
+import de.schliweb.moveapiece.puzzle.MistakeInsight;
 import de.schliweb.moveapiece.puzzle.MistakePractice;
 import de.schliweb.moveapiece.puzzle.Puzzle;
 import de.schliweb.moveapiece.puzzle.PuzzleDifficulty;
@@ -261,6 +263,10 @@ public class MainActivity extends AppCompatActivity
 
     private Runnable pendingMaiaMove;
     private long maiaRequestStartElapsedMs;
+
+    /** How sure Maia was of the move it last answered with, see {@link MaiaThinkingTime}. */
+    private float maiaTopProbability;
+
     private int maiaSearchGeneration = -1;
     // The opening trainer's questions to Maia that are still unanswered (TrainingFlow's request
     // ids), oldest first. Maia answers in the order it was asked, so its next reply answers the
@@ -411,6 +417,9 @@ public class MainActivity extends AppCompatActivity
     private final Handler puzzleHandler = new Handler(Looper.getMainLooper());
 
     private static final long NEXT_PUZZLE_DELAY_MS = 1500;
+
+    /** Longer after a practised mistake with a sentence on how many players find the move. */
+    private static final long NEXT_MISTAKE_DELAY_MS = 5000;
 
     /** The bundled puzzle set, read on first use; see {@link #puzzleRepository}. */
     private PuzzleRepository puzzles;
@@ -2039,6 +2048,7 @@ public class MainActivity extends AppCompatActivity
         // MoveAPiece's own state was already updated when the engine move was
         // applied in applyConfirmedMove(); its clock and its deferred sound are left.
         checkClockMoveMade(); // now the player's time runs
+        showClock();
         if (lostOnTime()) {
             refreshBoard();
         }
@@ -2878,7 +2888,7 @@ public class MainActivity extends AppCompatActivity
         long now = SystemClock.elapsedRealtime();
         showClockFace(binding.clockPlayer, gameClock.firstShown(), now);
         showClockFace(binding.clockOpponent, gameClock.firstShown().flip(), now);
-        if (inFront && gameClock.running() != null) {
+        if (inFront && (gameClock.running() != null || gameClock.isCarryingOut())) {
             clockHandler.postDelayed(clockTick, CLOCK_TICK_MS);
         }
     }
@@ -3085,13 +3095,15 @@ public class MainActivity extends AppCompatActivity
     /**
      * The one optional line under the buttons: progress while a post-game analysis runs (it lives
      * in the overflow menu, so there is no button label to carry it), otherwise the alternatives
-     * from the last hint, otherwise collapsed.
+     * from the last hint or, after a practised mistake, how many players find a good move there;
+     * otherwise collapsed.
      */
     private void updateNoteText() {
         if (binding == null) {
             return;
         }
         String text;
+        MistakeInsight insight = insightToShow();
         boolean analysing = searchFlow.isPostGameAnalysisRunning();
         if (analysing) {
             text =
@@ -3102,8 +3114,13 @@ public class MainActivity extends AppCompatActivity
                             + " · "
                             + getString(R.string.analysis_tap_to_cancel);
         } else {
-            text = hintAlternativesNote;
+            text = insight != null ? insightText(insight) : hintAlternativesNote;
         }
+        // Read out like the line above the board; the progress of an analysis is not.
+        binding.noteText.setAccessibilityLiveRegion(
+                insight != null
+                        ? View.ACCESSIBILITY_LIVE_REGION_POLITE
+                        : View.ACCESSIBILITY_LIVE_REGION_NONE);
         binding.noteText.setText(text == null ? "" : text);
         int visibility = text == null ? View.GONE : View.VISIBLE;
         if (binding.noteText.getVisibility() != visibility) {
@@ -3127,7 +3144,60 @@ public class MainActivity extends AppCompatActivity
      */
     private void startGameAnalysis() {
         searchFlow.startPostGameAnalysis(gradedSides());
+        askMaiaAboutTheGame();
         refreshBoard();
+    }
+
+    /** What players of {@code rating} would have played in each position of {@code uciMoves}. */
+    private record HumanMoves(
+            List<String> uciMoves, int rating, List<java.util.Map<String, Float>> probabilities) {}
+
+    /** The rating mistakes are judged for where the app knows none: it never asks for one. */
+    private static final int ASSUMED_RATING = 1500;
+
+    /** Maia's answer about the game under analysis; null until it is there, or without Maia. */
+    private HumanMoves humanMoves;
+
+    /** Only there for that question: a game's own engine keeps its position and its rating. */
+    private MaiaEngine humanMovesEngine;
+
+    /**
+     * Asks Maia, while Stockfish analyses the game, how likely players were to find each move, for
+     * the report's word on which mistakes were avoidable. That takes far less time than the
+     * analysis; should it take longer or fail, the report is simply without it.
+     */
+    private void askMaiaAboutTheGame() {
+        humanMoves = null;
+        stopAskingMaia();
+        if (!searchFlow.isPostGameAnalysisRunning() || game.isChess960()) {
+            return; // in Chess960 its estimates were never checked against real games
+        }
+        List<String> uciMoves = List.of(game.toFullUciMoveList().split(" "));
+        int rating = mode == GameMode.MAIA ? currentMaiaRating : ASSUMED_RATING;
+        MaiaEngine asked = new MaiaEngine(new Handler(Looper.getMainLooper())::post);
+        humanMovesEngine = asked;
+        asked.setElo(rating);
+        startMaia(asked);
+        asked.moveProbabilities(
+                game.startFen(),
+                uciMoves,
+                probabilities -> {
+                    if (humanMovesEngine == asked) {
+                        humanMovesEngine = null;
+                        if (probabilities != null) {
+                            humanMoves = new HumanMoves(uciMoves, rating, probabilities);
+                        }
+                    }
+                    asked.shutdown();
+                });
+    }
+
+    /** Its answer is no longer wanted: the analysis it was for is over or broken off. */
+    private void stopAskingMaia() {
+        if (humanMovesEngine != null) {
+            humanMovesEngine.shutdown();
+            humanMovesEngine = null;
+        }
     }
 
     /** Whose moves the analysis grades: the player's against an engine, both with two players. */
@@ -4548,7 +4618,12 @@ public class MainActivity extends AppCompatActivity
         updateInfoText();
     }
 
-    private void showPostGameReport(List<String> uciMoves, List<Integer> evals) {
+    /**
+     * @param humanMoves what Maia said about the game, or null; the same when a rotation opens the
+     *     report again, even if Maia has answered since
+     */
+    private void showPostGameReport(
+            List<String> uciMoves, List<Integer> evals, HumanMoves humanMoves) {
         // The analysis covers the whole game, whatever position is on the board.
         List<String> sanMoves = PostGameReport.sanMoveList(game.toFullSan());
         // Against Stockfish or Maia the player's own mistakes; with two players, both sides'.
@@ -4565,6 +4640,25 @@ public class MainActivity extends AppCompatActivity
         moveNotes.follow(game.startFen(), game.toFullUciMoveList());
         moveNotes.setAnalysis(game.startPly(), evals, analysis.flaggedMoves());
         updateMoveHistory();
+        List<MistakePractice.Mistake> found =
+                MistakePractice.find(
+                        game.startFen(),
+                        game.isChess960(),
+                        uciMoves,
+                        evals,
+                        searchFlow.postGameCandidates(),
+                        sanMoves,
+                        sides,
+                        bookPlies);
+        List<MistakePractice.Mistake> mistakes =
+                humanMoves != null && humanMoves.uciMoves().equals(uciMoves)
+                        ? MistakeInsight.judge(
+                                found,
+                                evals,
+                                searchFlow.postGameCandidates(),
+                                humanMoves.probabilities(),
+                                humanMoves.rating())
+                        : found;
         StringBuilder flaggedMoves = new StringBuilder();
         for (PostGameReport.FlaggedMove move : analysis.flaggedMoves()) {
             if (!sides.contains(move.ply() % 2 == 0 ? Side.WHITE : Side.BLACK)) {
@@ -4583,8 +4677,28 @@ public class MainActivity extends AppCompatActivity
                             getString(moveQualityLabelRes(move.quality())),
                             // As the note after a move says it: what the move gave away.
                             signedPawns(move.lossPawns())));
+            flaggedMoves.append(verdictText(mistakes, move.ply() - game.startPly()));
         }
         StringBuilder report = new StringBuilder();
+        int avoidable = MistakeInsight.avoidable(mistakes);
+        if (avoidable > 0) {
+            report.append(
+                    getResources()
+                            .getQuantityString(
+                                    R.plurals.analysis_avoidable_mistakes,
+                                    avoidable,
+                                    avoidable,
+                                    humanMoves.rating()));
+            report.append("\n\n");
+        } else if (MistakeInsight.allHard(mistakes)) {
+            report.append(
+                    getString(
+                            mistakes.size() == 1
+                                    ? R.string.analysis_hard_mistake
+                                    : R.string.analysis_hard_mistakes_all,
+                            humanMoves.rating()));
+            report.append("\n\n");
+        }
         if (opening != null) {
             report.append(
                     openingDebriefText(
@@ -4599,16 +4713,6 @@ public class MainActivity extends AppCompatActivity
                 flaggedMoves.length() > 0
                         ? getString(R.string.analysis_flagged_moves_header) + "\n" + flaggedMoves
                         : getString(R.string.analysis_no_flagged_moves));
-        List<MistakePractice.Mistake> mistakes =
-                MistakePractice.find(
-                        game.startFen(),
-                        game.isChess960(),
-                        uciMoves,
-                        evals,
-                        searchFlow.postGameCandidates(),
-                        sanMoves,
-                        sides,
-                        bookPlies);
         MaterialAlertDialogBuilder builder =
                 new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.analysis_dialog_title)
@@ -4630,7 +4734,50 @@ public class MainActivity extends AppCompatActivity
                 });
         checkClock();
         showClock();
-        reopenOnRotation(currentDialog, () -> showPostGameReport(uciMoves, evals));
+        reopenOnRotation(currentDialog, () -> showPostGameReport(uciMoves, evals, humanMoves));
+    }
+
+    /** What to add to a flagged move: that it was avoidable or hard to see, or nothing. */
+    private String verdictText(List<MistakePractice.Mistake> mistakes, int ply) {
+        for (MistakePractice.Mistake mistake : mistakes) {
+            MistakeInsight insight = mistake.insight();
+            if (mistake.ply() == ply && insight != null && insight.verdict() != null) {
+                return " · "
+                        + getString(
+                                insight.verdict() == MistakeInsight.Verdict.AVOIDABLE
+                                        ? R.string.insight_avoidable
+                                        : R.string.insight_hard);
+            }
+        }
+        return "";
+    }
+
+    /**
+     * The word on the practised mistake once it is completed, null before: it would say how hard to
+     * look.
+     */
+    private MistakeInsight insightToShow() {
+        PuzzleSession.Practice<GameMode> practice = puzzleSession.practice();
+        return practice != null && puzzleFlow.state() == PuzzleFlow.State.COMPLETE
+                ? practice.current().insight()
+                : null;
+    }
+
+    /** How many players would have found a good move in place of a practised mistake. */
+    private String insightText(MistakeInsight insight) {
+        int outOfTen = insight.outOfTen();
+        if (outOfTen <= 1) {
+            return getString(R.string.practice_insight_few, insight.rating());
+        }
+        if (outOfTen == 10) {
+            return getString(R.string.practice_insight_almost_all, insight.rating());
+        }
+        return getString(
+                insight.atLeast()
+                        ? R.string.practice_insight_at_least_format
+                        : R.string.practice_insight_format,
+                outOfTen,
+                insight.rating());
     }
 
     /**
@@ -5722,7 +5869,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onPostGameReport(List<String> uciMoves, List<Integer> evals) {
-        showPostGameReport(uciMoves, evals);
+        showPostGameReport(uciMoves, evals, humanMoves);
         if (!isGameOver()) {
             // The game was still live when the analysis started, and starting it cancelled
             // whatever live engine-move/eval search was in flight. Resume it the same way a new
@@ -5736,6 +5883,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onSearchesAbandoned() {
         waitingForEngineMove = false;
+        stopAskingMaia();
         heldEngineMoveUci = null;
         engineMoveSoundPending = false;
         stopPendingMaiaMove();
@@ -5807,6 +5955,7 @@ public class MainActivity extends AppCompatActivity
         boolean analysing = searchFlow.isPostGameAnalysisRunning();
         boolean hinting = searchFlow.isWaitingForHint();
         searchFlow.onEngineError();
+        stopAskingMaia();
         waitingForEngineMove = false;
         engineReady = false;
         engineFailed = true;
@@ -5897,6 +6046,13 @@ public class MainActivity extends AppCompatActivity
                     }
 
                     @Override
+                    public void onTopProbability(float probability) {
+                        if (!destroyed && maiaEngine == loadedEngine) {
+                            maiaTopProbability = probability;
+                        }
+                    }
+
+                    @Override
                     public void onBestMove(
                             String bestMoveUci,
                             float winProbability,
@@ -5951,6 +6107,11 @@ public class MainActivity extends AppCompatActivity
                     }
                 });
         loadedEngine.setElo(rating);
+        startMaia(loadedEngine);
+    }
+
+    /** Has {@code engineToStart} load the model the app brings along. */
+    private void startMaia(MaiaEngine engineToStart) {
         // From a file ONNX Runtime reads itself, copied out of the APK once on the engine's own
         // thread: 21 MB through the Java heap would not fit a phone with a small heap limit, and
         // would hold up the screen. A model that cannot be read arrives as onEngineError.
@@ -5964,14 +6125,15 @@ public class MainActivity extends AppCompatActivity
             installed = 0;
         }
         String version = Long.toString(installed);
-        loadedEngine.startFromFile(() -> maiaModelFile(assets, folder, version).getAbsolutePath());
+        engineToStart.startFromFile(() -> maiaModelFile(assets, folder, version).getAbsolutePath());
     }
 
     /**
      * The Maia model as a file in {@code folder}, copied from the APK's assets the first time and
-     * again after each install or update ({@code version}); older copies are removed.
+     * again after each install or update ({@code version}); older copies are removed. One engine at
+     * a time: two would write the same copy.
      */
-    private static File maiaModelFile(
+    private static synchronized File maiaModelFile(
             android.content.res.AssetManager assets, File folder, String version)
             throws IOException {
         String name = "maia-" + version + ".onnx";
@@ -6039,17 +6201,29 @@ public class MainActivity extends AppCompatActivity
      * from {@link #maiaRequestStartElapsedMs} (when {@link MaiaEngine#go} was called), not added on
      * top of it, so a slower device's own (still near-instant) inference time doesn't stack with
      * the pause. Skipped (applies immediately) when the Pegasus board is connected, where
-     * physically guiding the move there already takes real time of its own.
+     * physically guiding the move there already takes real time of its own. With a clock the pause
+     * is Maia's thinking time instead, see {@link MaiaThinkingTime}.
      */
     private void scheduleMaiaMove(String bestMoveUci) {
         stopPendingMaiaMove();
         boolean pegasusConnected = board.getConnectionState() == ConnectionState.CONNECTED;
         long elapsedMs = SystemClock.elapsedRealtime() - maiaRequestStartElapsedMs;
-        long targetMs =
-                pegasusConnected
-                        ? 0
-                        : ThreadLocalRandom.current()
-                                .nextInt(MAIA_MOVE_MIN_DELAY_MS, MAIA_MOVE_MAX_DELAY_MS + 1);
+        long targetMs;
+        if (hasClock()) {
+            targetMs =
+                    MaiaThinkingTime.millis(
+                            maiaTopProbability,
+                            game.startPly() + game.moveCount(),
+                            gameClock.control().minutes() * 60_000L,
+                            gameClock.remaining(game.sideToMove(), SystemClock.elapsedRealtime()),
+                            ThreadLocalRandom.current());
+        } else {
+            targetMs =
+                    pegasusConnected
+                            ? 0
+                            : ThreadLocalRandom.current()
+                                    .nextInt(MAIA_MOVE_MIN_DELAY_MS, MAIA_MOVE_MAX_DELAY_MS + 1);
+        }
         long remainingMs = targetMs - elapsedMs;
         if (remainingMs <= 0) {
             finishMaiaMove(bestMoveUci);
@@ -6101,6 +6275,7 @@ public class MainActivity extends AppCompatActivity
         if (maiaEngine != null) {
             maiaEngine.shutdown();
         }
+        stopAskingMaia();
         if (boardPhotoFlow != null) {
             boardPhotoFlow.shutdown();
         }
@@ -6294,6 +6469,10 @@ public class MainActivity extends AppCompatActivity
                 return;
             }
             cancelNextPuzzle();
+            boolean hasMoreToRead = insightToShow() != null;
+            if (hasMoreToRead && isTouchExplorationOn()) {
+                return; // however long it is read out, "Next mistake" is there for afterwards
+            }
             nextPuzzleRunnable =
                     () -> {
                         nextPuzzleRunnable = null;
@@ -6309,7 +6488,9 @@ public class MainActivity extends AppCompatActivity
                             nextPuzzle();
                         }
                     };
-            puzzleHandler.postDelayed(nextPuzzleRunnable, NEXT_PUZZLE_DELAY_MS);
+            puzzleHandler.postDelayed(
+                    nextPuzzleRunnable,
+                    hasMoreToRead ? NEXT_MISTAKE_DELAY_MS : NEXT_PUZZLE_DELAY_MS);
         }
     }
 }
