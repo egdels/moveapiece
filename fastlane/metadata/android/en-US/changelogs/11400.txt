@@ -1,0 +1,4 @@
+* Analysis says which of your mistakes were avoidable, and Practice Mistakes starts with them.
+* With a clock, Maia takes its time like a person: quick on clear moves, longer on hard ones.
+* With a connected board, no clock runs while you make the engine's move.
+* Practice Mistakes: other good moves count on the first move too.
