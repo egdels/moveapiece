@@ -10,7 +10,7 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
-## [1.13.0] - 2026-12-12
+## [1.13.0] - 2026-12-15
 
 ### Added
 
@@ -38,6 +38,8 @@ candidates (`-rc`) and test tags are not listed.
 
 - Desktop, macOS: the app asks for the Bluetooth permission only when you
   look for a board, no longer at start.
+- Desktop: the packages are about a quarter smaller, around 140 MB instead
+  of 190 MB.
 - Privacy policy: says what the app reads from a DGT e-Board on USB or
   classic Bluetooth, and that Android asks before the app may use a USB
   board.
