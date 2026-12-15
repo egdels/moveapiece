@@ -78,8 +78,8 @@
     <string name="analysis_flagged_moves_header">Jugadas destacadas:</string>
     <string name="analysis_no_flagged_moves">Sin errores destacables – ¡bien jugado!</string>
     <string name="analysis_flagged_move_format">%1$s %2$s – %3$s (%4$s)</string>
-    <string name="analysis_hard_mistake">Para jugadores de %1$d, el error era difícil de ver.</string>
-    <string name="analysis_hard_mistakes_all">Para jugadores de %1$d, todos los errores eran difíciles de ver.</string>
+    <string name="analysis_hard_mistake">Para jugadores con %1$d de puntuación, el error era difícil de ver.</string>
+    <string name="analysis_hard_mistakes_all">Para jugadores con %1$d de puntuación, todos los errores eran difíciles de ver.</string>
     <string name="insight_avoidable">evitable</string>
     <string name="insight_hard">difícil de ver</string>
     <string name="analysis_opening_format">Apertura: %1$s, hasta %2$s %3$s.</string>
@@ -298,10 +298,10 @@
     <string name="status_practice_done">Todos los errores practicados</string>
     <string name="status_mistake_practised">Error practicado</string>
     <string name="practice_info_format">Error %1$d de %2$d · jugado: %3$s %4$s</string>
-    <string name="practice_insight_format">Unos %1$d de cada 10 jugadores de %2$d encuentran aquí una buena jugada.</string>
-    <string name="practice_insight_at_least_format">Al menos %1$d de cada 10 jugadores de %2$d encuentran aquí una buena jugada.</string>
-    <string name="practice_insight_few">Pocos jugadores de %1$d encuentran aquí una buena jugada.</string>
-    <string name="practice_insight_almost_all">Casi todos los jugadores de %1$d encuentran aquí una buena jugada.</string>
+    <string name="practice_insight_format">Unos %1$d de cada 10 jugadores con %2$d de puntuación encuentran aquí una buena jugada.</string>
+    <string name="practice_insight_at_least_format">Al menos %1$d de cada 10 jugadores con %2$d de puntuación encuentran aquí una buena jugada.</string>
+    <string name="practice_insight_few">Pocos jugadores con %1$d de puntuación encuentran aquí una buena jugada.</string>
+    <string name="practice_insight_almost_all">Casi todos los jugadores con %1$d de puntuación encuentran aquí una buena jugada.</string>
     <string name="menu_progress">Progreso</string>
     <string name="progress_puzzles_heading">Ejercicios</string>
     <string name="progress_puzzle_rating_format">Puntuación de ejercicios: %1$d</string>

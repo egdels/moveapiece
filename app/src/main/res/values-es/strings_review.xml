@@ -11,6 +11,7 @@
     <string name="dialog_replace_game_message">La partida en curso no se conserva.</string>
     <string name="action_replace">Reemplazar</string>
     <string name="board_bluetooth_off">El Bluetooth está desactivado</string>
+    <string name="board_clock_found">Reloj %1$s conectado: muestra los tiempos de la partida</string>
     <string name="board_no_board_found">No se encontró ningún tablero. ¿Está encendido y cerca?</string>
     <string name="board_permission_settings_message">Para conectar un tablero, la aplicación necesita el permiso de dispositivos cercanos. Puedes concederlo en los ajustes de la aplicación.</string>
     <string name="action_open_settings">Abrir ajustes</string>

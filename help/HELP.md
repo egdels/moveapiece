@@ -17,7 +17,7 @@ the New Game dialog, and the app remembers it for next time.
   move. Against an engine your time runs from your first move whenever
   it is your turn, also at an earlier position; the engine's clock runs
   while it thinks. While you make its move on a connected board, both
-  clocks stand. With a clock Maia takes longer over hard moves than over
+  clocks stand for up to 5 seconds; then yours runs. With a clock Maia takes longer over hard moves than over
   clear ones, as people do. Between two players the clock starts with
   White's first move and stands at an earlier position. It also stands
   while the app is not in front (in the desktop app: while its window is
@@ -89,7 +89,7 @@ the New Game dialog, and the app remembers it for next time.
   Without either, it lies in between or there is no clear estimate. Maia
   estimates this from how people play on Lichess: in a game against Maia
   for players of its rating, otherwise for players rated 1500 there.
-  Practice starts with the avoidable mistakes; of the others, those made
+  Practice starts with the avoidable mistakes; in each group, those made
   with one side already far ahead come last. After a solution it usually
   says how many players find a good move there. Chess960 games go
   without all this.
@@ -234,7 +234,11 @@ Bluetooth.
 - **DGT e-Board** (USB or Bluetooth): the board recognizes every piece; a
   position set up on it can be taken over as on a Chessnut. It has no
   lights: the opponent's reply and the squares to put right are shown on
-  the screen only. On Android, plug a USB board in (with an OTG adapter)
+  the screen. On Android, a DGT3000 or DGT XL on the board's cable also
+  shows the game's times and the opponent's reply until it is on the
+  board: set the DGT3000 to option 25 and switch it on before you connect
+  the board or start a new game. White's time is on the left; the app's
+  clock is the one that decides. On Android, plug a USB board in (with an OTG adapter)
   and allow MoveAPiece to use it; the board button then connects to it
   directly. A Bluetooth board is paired once in Android's Bluetooth
   settings and then appears at the top of the list. On the desktop, both

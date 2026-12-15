@@ -1108,7 +1108,19 @@ final class GameController
         }
         clockTicker.setCycleCount(javafx.animation.Animation.INDEFINITE);
         // The clock stands while the window is minimized, as on Android while the app is away.
-        stage.iconifiedProperty().addListener((obs, was, is) -> refresh());
+        // Maia's move waits too: her thinking stands with her clock.
+        stage.iconifiedProperty()
+                .addListener(
+                        (obs, was, is) -> {
+                            if (pendingMaiaMove != null) {
+                                if (is) {
+                                    pendingMaiaMove.pause();
+                                } else {
+                                    pendingMaiaMove.play();
+                                }
+                            }
+                            refresh();
+                        });
 
         VBox sidebar =
                 new VBox(
@@ -2247,6 +2259,7 @@ final class GameController
                         if (probabilities != null) {
                             humanMoves = new HumanMoves(uciMoves, rating, probabilities);
                         }
+                        showReportWaitingForMaia();
                     }
                     asked.shutdown();
                 });
@@ -2257,6 +2270,24 @@ final class GameController
         if (humanMovesEngine != null) {
             humanMovesEngine.shutdown();
             humanMovesEngine = null;
+        }
+        if (reportWaitingForMaia != null) {
+            reportWaitingForMaia.stop();
+            reportWaitingForMaia = null;
+        }
+    }
+
+    /** How long a finished analysis waits for Maia's answer, should it come first. */
+    private static final Duration REPORT_WAIT_FOR_MAIA = Duration.seconds(8);
+
+    /** The report, held back until Maia has answered or {@link #REPORT_WAIT_FOR_MAIA} passed. */
+    private PauseTransition reportWaitingForMaia;
+
+    private void showReportWaitingForMaia() {
+        PauseTransition report = reportWaitingForMaia;
+        if (report != null) {
+            report.stop();
+            report.getOnFinished().handle(null);
         }
     }
 
@@ -2335,12 +2366,14 @@ final class GameController
             mistakes =
                     MistakeInsight.judge(
                             mistakes,
+                            uciMoves,
                             evals,
                             searchFlow.postGameCandidates(),
                             humanMoves.probabilities(),
                             humanMoves.rating());
         }
         StringBuilder flaggedMoves = new StringBuilder();
+        List<Integer> listedMistakes = new ArrayList<>();
         for (PostGameReport.FlaggedMove move : analysis.flaggedMoves()) {
             if (!practiceSides().contains(move.ply() % 2 == 0 ? Side.WHITE : Side.BLACK)) {
                 // Against Stockfish or Maia the list is the player's; the opponent's slips are
@@ -2358,16 +2391,19 @@ final class GameController
                             Messages.get(moveQualityLabelKey(move.quality())),
                             LocalNotation.signedPawns(move.lossPawns())));
             flaggedMoves.append(verdictText(mistakes, move.ply() - game.startPly()));
+            if (move.quality() == MoveQuality.MISTAKE || move.quality() == MoveQuality.BLUNDER) {
+                listedMistakes.add(move.ply() - game.startPly());
+            }
         }
+        int allHard = MistakeInsight.allHard(mistakes, listedMistakes);
         StringBuilder report = new StringBuilder();
         int avoidable = MistakeInsight.avoidable(mistakes);
         if (avoidable > 0) {
             report.append(
                     Messages.count("analysis_avoidable_mistakes", avoidable, humanMoves.rating()));
             report.append("\n\n");
-        } else if (MistakeInsight.allHard(mistakes)) {
-            report.append(
-                    Messages.count("analysis_hard_mistakes", mistakes.size(), humanMoves.rating()));
+        } else if (allHard > 0) {
+            report.append(Messages.count("analysis_hard_mistakes", allHard, humanMoves.rating()));
             report.append("\n\n");
         }
         if (opening != null) {
@@ -2820,7 +2856,8 @@ final class GameController
             targetMs =
                     MaiaThinkingTime.millis(
                             maiaTopProbability,
-                            game.startPly() + game.moveCount(),
+                            MaiaThinkingTime.openingPly(
+                                    game.startFen(), game.startPly(), game.moveCount()),
                             gameClock.control().minutes() * 60_000L,
                             gameClock.remaining(game.sideToMove(), System.nanoTime() / 1_000_000),
                             java.util.concurrent.ThreadLocalRandom.current());
@@ -2839,7 +2876,9 @@ final class GameController
         PauseTransition pause = new PauseTransition(Duration.millis((double) remainingMs));
         pause.setOnFinished(e -> finishMaiaMove(bestMoveUci));
         pendingMaiaMove = pause;
-        pause.play();
+        if (!stage.isIconified()) {
+            pause.play(); // else once the window is back, see the iconified listener
+        }
     }
 
     private void finishMaiaMove(String bestMoveUci) {
@@ -5070,6 +5109,21 @@ final class GameController
 
     @Override
     public void onPostGameReport(List<String> uciMoves, List<Integer> evals) {
+        if (humanMovesEngine != null) {
+            // Maia has yet to answer: the report waits for it a little.
+            PauseTransition report = new PauseTransition(REPORT_WAIT_FOR_MAIA);
+            report.setOnFinished(
+                    e -> {
+                        if (reportWaitingForMaia == report) {
+                            reportWaitingForMaia = null;
+                            stopAskingMaia(); // too late now, should it still be asked
+                            onPostGameReport(uciMoves, evals);
+                        }
+                    });
+            reportWaitingForMaia = report;
+            report.play();
+            return;
+        }
         showPostGameReport(uciMoves, evals);
         if (!isGameOver()) {
             // The game was still live when the analysis started, and starting it cancelled

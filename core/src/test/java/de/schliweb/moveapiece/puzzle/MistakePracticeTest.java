@@ -172,7 +172,8 @@ public class MistakePracticeTest {
         // With every legal move looked at, the number is exact.
         MistakeInsight exact = insight(good, Map.of("a", 0.6f, "b", 0.19f));
         assertTrue(!exact.atLeast());
-        assertEquals(8, exact.outOfTen());
+        // Rounded down, as 0.79 is not yet eight in ten.
+        assertEquals(7, exact.outOfTen());
     }
 
     @Test
@@ -257,9 +258,45 @@ public class MistakePracticeTest {
         List<Mistake> judged = MistakeInsight.judge(mistakes, evals, candidates, chances, 1200);
         assertEquals(List.of(4, 0, 2, 3, 1), judged.stream().map(Mistake::ply).toList());
         assertEquals(3, MistakeInsight.avoidable(judged));
-        assertTrue(!MistakeInsight.allHard(judged));
-        assertTrue(MistakeInsight.allHard(judged.subList(4, 5)));
-        assertTrue(!MistakeInsight.allHard(List.of()));
+        // Only ply 1 is hard to see.
+        assertEquals(0, MistakeInsight.allHard(judged, List.of(0, 1)));
+        assertEquals(1, MistakeInsight.allHard(judged, List.of(1)));
+        assertEquals(0, MistakeInsight.allHard(judged, List.of()));
+        // A listed mistake that is not among those judged, such as one in a lost position.
+        assertEquals(0, MistakeInsight.allHard(judged.subList(4, 5), List.of(1, 7)));
+    }
+
+    @Test
+    public void outOfTen_agreesWithTheVerdict() {
+        assertEquals(
+                1, new MistakeInsight(0.19, false, 1500, MistakeInsight.Verdict.HARD).outOfTen());
+        assertEquals(5, new MistakeInsight(0.59, false, 1500, null).outOfTen());
+        assertEquals(
+                6,
+                new MistakeInsight(0.6, false, 1500, MistakeInsight.Verdict.AVOIDABLE).outOfTen());
+    }
+
+    @Test
+    public void judge_thePlayedMoveIsNoOtherSoundMove() {
+        Mistake one = scholarsMateMistakes(Set.of(Side.BLACK)).get(0);
+        List<Mistake> mistakes =
+                List.of(new Mistake(one.puzzle(), 0, "1.", "b", MoveQuality.MISTAKE, null));
+        // A deeper search finds b only 140 centipawns behind, and most play it.
+        List<List<MoveCandidate>> candidates =
+                List.of(List.of(new MoveCandidate("a", 120), new MoveCandidate("b", -20)));
+        List<Map<String, Float>> chances = List.of(Map.of("a", 0.1f, "b", 0.9f));
+        assertEquals(
+                MistakeInsight.Verdict.HARD,
+                MistakeInsight.judge(
+                                mistakes, List.of("b"), List.of(0, 0), candidates, chances, 1500)
+                        .get(0)
+                        .insight()
+                        .verdict());
+        // Without the move played, b counts as another sound move: no word on it.
+        assertNull(
+                MistakeInsight.judge(mistakes, List.of(0, 0), candidates, chances, 1500)
+                        .get(0)
+                        .insight());
     }
 
     @Test

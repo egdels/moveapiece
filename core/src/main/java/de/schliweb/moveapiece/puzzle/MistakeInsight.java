@@ -49,9 +49,13 @@ public record MistakeInsight(double chance, boolean atLeast, int rating, Verdict
      */
     private static final int FAR_AHEAD_CP = 400;
 
-    /** {@link #chance} as "so many of ten players", from 0 (hardly any) to 10 (almost all). */
+    /**
+     * {@link #chance} as "so many of ten players", from 0 (hardly any) to 10 (almost all). Rounded
+     * down, so that it agrees with the {@link #verdict}: a mistake hard to see is at most one in
+     * ten, an avoidable one at least six.
+     */
     public int outOfTen() {
-        return atLeast ? (int) (chance * 10) : (int) Math.round(chance * 10);
+        return (int) (chance * 10 + 1e-9);
     }
 
     /**
@@ -69,10 +73,27 @@ public record MistakeInsight(double chance, boolean atLeast, int rating, Verdict
             List<List<MoveCandidate>> candidates,
             List<Map<String, Float>> probabilities,
             int rating) {
+        return judge(mistakes, null, evals, candidates, probabilities, rating);
+    }
+
+    /**
+     * As {@link #judge(List, List, List, List, int)}, with the moves played ({@code uciMoves}, one
+     * per ply): the mistake itself never counts as one of the other sound moves that would keep it
+     * from being hard to see, even where a deeper search thinks better of it.
+     */
+    public static List<Mistake> judge(
+            List<Mistake> mistakes,
+            List<String> uciMoves,
+            List<Integer> evals,
+            List<List<MoveCandidate>> candidates,
+            List<Map<String, Float>> probabilities,
+            int rating) {
         List<Mistake> judged = new ArrayList<>();
         for (Mistake mistake : mistakes) {
             int ply = mistake.ply();
-            judged.add(mistake.with(of(candidates.get(ply), probabilities.get(ply), rating)));
+            String played = uciMoves != null && ply < uciMoves.size() ? uciMoves.get(ply) : null;
+            judged.add(
+                    mistake.with(of(candidates.get(ply), probabilities.get(ply), played, rating)));
         }
         judged.sort(
                 Comparator.comparing((Mistake mistake) -> !isVerdict(mistake, Verdict.AVOIDABLE))
@@ -87,7 +108,10 @@ public record MistakeInsight(double chance, boolean atLeast, int rating, Verdict
 
     /** Null where the moves searched do not allow an honest word on the chance. */
     private static MistakeInsight of(
-            List<MoveCandidate> candidates, Map<String, Float> probabilities, int rating) {
+            List<MoveCandidate> candidates,
+            Map<String, Float> probabilities,
+            String played,
+            int rating) {
         if (candidates.isEmpty() || probabilities.isEmpty()) {
             return null;
         }
@@ -99,7 +123,8 @@ public record MistakeInsight(double chance, boolean atLeast, int rating, Verdict
         for (MoveCandidate candidate : candidates) {
             double probability = probabilities.getOrDefault(candidate.uci(), 0f);
             boolean good = MistakePractice.isAccepted(best, candidate);
-            boolean noMistake = good || !isMistake(best, candidate);
+            boolean noMistake =
+                    !candidate.uci().equals(played) && (good || !isMistake(best, candidate));
             chance += good ? probability : 0;
             noMistakeChance += noMistake ? probability : 0;
             allGood &= good;
@@ -141,8 +166,20 @@ public record MistakeInsight(double chance, boolean atLeast, int rating, Verdict
         return (int) mistakes.stream().filter(m -> isVerdict(m, Verdict.AVOIDABLE)).count();
     }
 
-    /** Whether there are mistakes and every one of them was hard to see. */
-    public static boolean allHard(List<Mistake> mistakes) {
-        return !mistakes.isEmpty() && mistakes.stream().allMatch(m -> isVerdict(m, Verdict.HARD));
+    /**
+     * How many mistakes the report lists, if every one of them was hard to see; 0 if one was not,
+     * or none is listed.
+     *
+     * @param listedPlies the plies of the moves the report lists as a mistake or a blunder, counted
+     *     from the game's start; some of them, such as those in a lost position, are not in {@code
+     *     mistakes}, and so not hard to see
+     */
+    public static int allHard(List<Mistake> mistakes, List<Integer> listedPlies) {
+        for (int ply : listedPlies) {
+            if (mistakes.stream().noneMatch(m -> m.ply() == ply && isVerdict(m, Verdict.HARD))) {
+                return 0;
+            }
+        }
+        return listedPlies.size();
     }
 }

@@ -167,16 +167,18 @@ public class DgtGameBridgeTest {
         assertArrayEquals(PegasusCommands.encodeTrademarkRequest(), nextWrite());
         assertArrayEquals(PegasusCommands.encodeBoardStateRequest(), nextWrite());
         assertArrayEquals(PegasusCommands.encodeUpdateMode(), nextWrite());
-        // Then whether a clock hangs on the board's cable.
-        assertArrayEquals(DgtClock.command(0x09), nextWrite());
     }
 
     @Test
     public void aDgt3000OnTheBoardsCable_answersAndShowsTheTimes() throws InterruptedException {
         DgtGameBridge bridge = connectedBridge();
-        for (int i = 0; i < 5; i++) {
-            nextWrite(); // the start sequence, and the question for a clock
+        main.runSync(() -> bridge.clock().setOnFound(() -> {}));
+        for (int i = 0; i < 4; i++) {
+            nextWrite(); // the start sequence
         }
+        // Once the board has answered, whether a clock hangs on its cable.
+        transport.feed(DgtGameBridge.SERIAL, dump(startSquares()));
+        assertArrayEquals(DgtClock.command(0x09), nextWrite());
         // The clock's answer to the question for its version, 2.1, as the board passes it on.
         transport.feed(
                 DgtGameBridge.SERIAL,
@@ -252,9 +254,10 @@ public class DgtGameBridgeTest {
         transport.feed(DgtGameBridge.SERIAL, field(index("e2"), PieceCodes.EMPTY));
         transport.feed(DgtGameBridge.SERIAL, field(index("e4"), PieceCodes.WPAWN));
         assertEquals("move:e2e4", nextMove());
-        for (int i = 0; i < 5; i++) {
-            nextWrite(); // the start sequence, and the question for a clock
+        for (int i = 0; i < 4; i++) {
+            nextWrite(); // the start sequence; no clock is looked for where none is used
         }
+        assertNull(transport.written.poll());
 
         boolean[] active = new boolean[1];
         main.runSync(

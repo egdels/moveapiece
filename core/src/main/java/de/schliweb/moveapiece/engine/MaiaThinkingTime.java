@@ -39,6 +39,25 @@ public final class MaiaThinkingTime {
 
     private MaiaThinkingTime() {}
 
+    /** A ply far past the opening: no move goes faster for it. */
+    static final int PAST_THE_OPENING = 1_000;
+
+    /**
+     * The ply to pass to {@link #millis} for the next move: counted from the game's start position
+     * by its move number. A game set up from a position without all 32 pieces is past the opening,
+     * whatever move number it was given.
+     */
+    public static int openingPly(String startFen, int startPly, int movesPlayed) {
+        String placement = startFen == null ? "" : startFen.trim().split("\\s+")[0];
+        int pieces = 0;
+        for (int i = 0; i < placement.length(); i++) {
+            if (Character.isLetter(placement.charAt(i))) {
+                pieces++;
+            }
+        }
+        return pieces < 32 ? PAST_THE_OPENING : startPly + movesPlayed;
+    }
+
     /**
      * @param topProbability how likely the likeliest move is, from 0 to 1
      * @param ply the half-moves played before this one

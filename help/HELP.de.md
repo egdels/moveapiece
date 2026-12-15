@@ -19,7 +19,8 @@ nächste Mal.
   Sekunden pro Zug. Gegen ein Programm läuft deine Zeit ab deinem ersten
   Zug, wann immer du am Zug bist, auch in einer früheren Stellung; die
   Uhr des Programms läuft, während es nachdenkt. Solange du seinen Zug
-  auf einem verbundenen Brett ausführst, stehen beide Uhren. Mit Uhr
+  auf einem verbundenen Brett ausführst, stehen beide Uhren bis zu 5 Sekunden;
+  dann läuft deine. Mit Uhr
   denkt Maia über schwierige Züge länger nach als über klare, wie
   Menschen auch. Zwischen zwei Spielern startet die Uhr mit dem ersten
   Zug von Weiß und steht in einer früheren Stellung. Sie steht auch,
@@ -96,8 +97,8 @@ nächste Mal.
   wenige vermieden hätten. Steht nichts dabei, liegt er dazwischen, oder
   es gibt keine klare Schätzung. Maia schätzt das danach, wie Menschen
   auf Lichess spielen: in einer Partie gegen Maia für Spieler mit deren
-  Wertung, sonst für Spieler mit 1500 auf Lichess. Das Üben beginnt mit
-  den vermeidbaren Fehlern; von den übrigen kommen die zuletzt, bei
+  Wertung, sonst für Spieler mit Wertung 1500 auf Lichess. Das Üben beginnt mit
+  den vermeidbaren Fehlern; in jeder Gruppe kommen die zuletzt, bei
   denen eine Seite schon weit vorn lag. Nach einer Lösung steht meist
   dabei, wie viele Spieler dort einen guten Zug finden. Bei Chess960
   entfällt das alles.
@@ -257,7 +258,13 @@ oder Bluetooth.
 - **DGT e-Board** (USB oder Bluetooth): Das Brett erkennt jede Figur; eine
   darauf aufgebaute Stellung lässt sich wie beim Chessnut übernehmen. Es
   hat keine LEDs: Die Antwort des Gegners und die zu korrigierenden Felder
-  zeigt nur der Bildschirm. Unter Android steckst du ein USB-Brett an (mit
+  zeigt der Bildschirm.
+  Unter Android zeigt eine DGT3000 oder DGT XL am Kabel des Bretts
+  außerdem die Zeiten der Partie und die Antwort des Gegners, bis sie
+  auf dem Brett steht: Stelle die DGT3000 auf Option 25 und schalte sie
+  ein, bevor du das Brett verbindest oder eine neue Partie startest. Die
+  Zeit von Weiß steht links; es entscheidet die Uhr der App.
+  Unter Android steckst du ein USB-Brett an (mit
   OTG-Adapter) und erlaubst MoveAPiece den Zugriff; der Brett-Knopf
   verbindet dann direkt. Ein Bluetooth-Brett koppelst du einmal in den
   Bluetooth-Einstellungen von Android; danach steht es oben in der Liste.

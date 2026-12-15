@@ -256,7 +256,8 @@ probability and the time used is -0.32.
 
 The usual time for a move is 2 seconds where the network is sure and up to 10
 where it is not, for a game of 10 minutes; in a shorter game less in proportion,
-in a longer one not more. The first seven moves are faster, and a random factor
+in a longer one not more. The first seven moves are faster (in a game set up
+from a position without all 32 pieces none are), and a random factor
 (log-normal, 0.7) spreads the times. Scaled to 10 minutes, quartiles in seconds:
 
 | Top probability | Players | Maia |

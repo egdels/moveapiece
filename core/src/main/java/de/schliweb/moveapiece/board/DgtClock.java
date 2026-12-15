@@ -12,6 +12,7 @@ import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 import java.util.logging.Logger;
 
 /**
@@ -20,13 +21,13 @@ import java.util.logging.Logger;
  *
  * <p>The clock takes one command at a time: the next goes out once the last one is acknowledged, or
  * after {@link #ACK_TIMEOUT_MS} without an answer. A command that the clock reports as garbled is
- * sent once more.
+ * sent once more. Times are worked out when they go out, not when they are handed over, so that a
+ * wait for the clock does not put them behind.
  *
  * <p>White's time is on the left, unless {@link #setWhiteLeft} says otherwise.
  *
  * <p>The commands, the clock's answers and the DGT XL's segment codes follow PicoChess
- * (github.com/JohanSjoblom/picochess, dgt/board.py), see THIRD-PARTY-NOTICES.md; DGT's own
- * description of the board protocol does not cover the clock.
+ * (github.com/JohanSjoblom/picochess, dgt/board.py and dgt/util.py), see THIRD-PARTY-NOTICES.md.
  *
  * <p>Main thread only, like {@link DgtGameBridge}.
  */
@@ -58,16 +59,13 @@ public final class DgtClock implements BoardClock {
     /** The answer that a command is not possible: the clock is not in the mode for computers. */
     private static final int NOT_IN_MODE = 0x90;
 
-    /** The board's update mode for its squares alone, the one every DGT e-Board knows. */
+    /** The board's update mode for its squares alone, the one the app has always used. */
     static final byte[] UPDATE_BOARD = {0x44};
 
-    /**
-     * The update mode for the squares and the clock's messages whenever its times change. Not in
-     * DGT's description of the board protocol; PicoChess uses it with a clock on the board.
-     */
+    /** The update mode for the squares and the clock's messages, as PicoChess uses it. */
     static final byte[] UPDATE_WITH_CLOCK = {0x4B};
 
-    /** How far the question for a clock has come after connecting. */
+    /** How far the question for a clock has come. */
     private enum Search {
         /** Asked in the board's usual update mode. */
         PLAIN,
@@ -77,29 +75,49 @@ public final class DgtClock implements BoardClock {
         DONE
     }
 
-    private Search search = Search.DONE;
+    /** Times to set, as they were at {@code at}; worked out anew when they go out. */
+    private record Times(long white, long black, PieceColor running, long at) {
+        long remaining(PieceColor side, long now) {
+            long time = side == PieceColor.WHITE ? white : black;
+            return side == running ? Math.max(0, time - (now - at)) : time;
+        }
+    }
 
     private final Consumer<byte[]> board;
     private final BoardScheduler scheduler;
+    private final LongSupplier clockMs;
     private Runnable onFound;
 
-    private final ArrayDeque<byte[]> queue = new ArrayDeque<>();
+    /** Commands not yet sent: their bytes, or {@link Times} to be worked out on the way. */
+    private final ArrayDeque<Object> queue = new ArrayDeque<>();
+
     private byte[] waitingFor;
     private boolean resent;
     private BoardScheduler.Task timeout;
 
+    private boolean connected;
+    private Search search = Search.DONE;
     private String name;
     private boolean xl;
     private boolean whiteLeft = true;
+
+    /** The times last handed over, to stop them where they are, see {@link #stop}. */
+    private Times last;
 
     /** A move is shown and stays until the times run again or {@link #endMove}. */
     private boolean moveShown;
 
     public DgtClock(Consumer<byte[]> board, BoardScheduler scheduler) {
-        this.board = board;
-        this.scheduler = scheduler;
+        this(board, scheduler, () -> System.nanoTime() / 1_000_000);
     }
 
+    DgtClock(Consumer<byte[]> board, BoardScheduler scheduler, LongSupplier clockMs) {
+        this.board = board;
+        this.scheduler = scheduler;
+        this.clockMs = clockMs;
+    }
+
+    /** Also what makes the clock be looked for: nobody asks for it where it is not used. */
     @Override
     public void setOnFound(Runnable onFound) {
         this.onFound = onFound;
@@ -116,28 +134,52 @@ public final class DgtClock implements BoardClock {
     }
 
     /**
-     * A new connection to the board, already in its usual update mode: forgets the clock and asks
-     * whether one is there. Without an answer the board is switched to the update mode with the
-     * clock's messages and asked again; without an answer there either, it goes back to the usual
-     * mode, so that a board without a clock is left as it always was.
+     * The board is connected, in its usual update mode, and has answered: forgets the clock and
+     * asks whether one is there. Without an answer the board is switched to the update mode with
+     * the clock's messages and asked again; without an answer there either, it goes back to the
+     * usual mode, so that a board without a clock is left as it always was.
      */
     public void onConnected() {
-        queue.clear();
-        waitingFor = null;
-        cancelTimeout();
+        forget();
+        connected = true;
         name = null;
         xl = false;
         moveShown = false;
-        search = Search.PLAIN;
-        send(command(VERSION));
+        last = null;
+        lookForClock();
     }
 
     /** The connection is gone: nothing more goes out. */
     public void onDisconnected() {
-        search = Search.DONE;
+        forget();
+        connected = false;
+    }
+
+    /**
+     * A new game: a move still shown goes, and a clock not found so far is looked for again, as it
+     * may have been switched on or set to the mode for computers since.
+     */
+    public void onNewGame() {
+        endMove();
+        if (connected && name == null && search == Search.DONE) {
+            lookForClock();
+        }
+    }
+
+    private void lookForClock() {
+        if (onFound == null) {
+            search = Search.DONE;
+            return;
+        }
+        search = Search.PLAIN;
+        send(command(VERSION));
+    }
+
+    private void forget() {
         queue.clear();
         waitingFor = null;
         cancelTimeout();
+        search = Search.DONE;
     }
 
     /** A frame from the board that is not about its squares; true if it was the clock's. */
@@ -165,28 +207,41 @@ public final class DgtClock implements BoardClock {
             byte[] again = waitingFor;
             if (again != null && !resent) {
                 resent = true;
-                waitingFor = null;
                 write(again);
-                return;
+            } else if (again != null) {
+                noAnswer();
             }
-        } else if (ack1 == VERSION) {
-            search = Search.DONE; // the board stays in the mode the clock answered in
-            int main = ack2 >> 4;
-            xl = main != 2;
-            String found = xl ? "DGT XL" : "DGT3000";
-            LOG.info(String.format("clock: %s, version %d.%d", found, main, ack2 & 0x0F));
-            if (!found.equals(name)) {
-                name = found;
-                if (onFound != null) {
-                    onFound.run();
-                }
-            }
+            return;
+        }
+        if (ack1 == VERSION) {
+            found(ack2);
         } else if (ack1 == NOT_IN_MODE) {
             LOG.info("clock: not in the mode for computers");
-        } else {
-            LOG.fine(String.format("clock: done 0x%02X", ack1));
+            if (waitingFor != null) {
+                noAnswer();
+            }
+            return;
         }
-        next();
+        if (waitingFor != null && ack1 == (waitingFor[3] & 0xFF)) {
+            next();
+        } else {
+            // A button pressed on the clock, or an answer too late: not to the command waiting.
+            LOG.fine(String.format("clock: answer 0x%02X not waited for", ack1));
+        }
+    }
+
+    private void found(int version) {
+        search = Search.DONE; // the board stays in the mode the clock answered in
+        int main = version >> 4;
+        xl = main != 2;
+        String found = xl ? "DGT XL" : "DGT3000";
+        LOG.info(String.format("clock: %s, version %d.%d", found, main, version & 0x0F));
+        if (!found.equals(name)) {
+            name = found;
+            if (onFound != null) {
+                onFound.run();
+            }
+        }
     }
 
     @Override
@@ -194,20 +249,26 @@ public final class DgtClock implements BoardClock {
         if (name == null) {
             return;
         }
-        long left = whiteLeft ? whiteMs : blackMs;
-        long right = whiteLeft ? blackMs : whiteMs;
-        int run = RUN_NONE;
-        if (running != null) {
-            run = (running == PieceColor.WHITE) == whiteLeft ? RUN_LEFT : RUN_RIGHT;
-        }
-        int[] l = hms(left);
-        int[] r = hms(right);
-        send(command(SET_AND_RUN, l[0], l[1], l[2], r[0], r[1], r[2], run));
-        if (running != null || !moveShown) {
+        last = new Times(whiteMs, blackMs, running, clockMs.getAsLong());
+        // Times not yet sent are out of date now.
+        queue.removeIf(Times.class::isInstance);
+        queue.add(last);
+        if (!moveShown) {
             // Some clocks only show the new times once a message is ended.
-            moveShown = false;
             send(command(END_DISPLAY));
+        } else if (waitingFor == null) {
+            next();
         }
+    }
+
+    @Override
+    public void stop() {
+        if (name == null || last == null || last.running() == null) {
+            return;
+        }
+        long now = clockMs.getAsLong();
+        showTimes(
+                last.remaining(PieceColor.WHITE, now), last.remaining(PieceColor.BLACK, now), null);
     }
 
     @Override
@@ -322,11 +383,17 @@ public final class DgtClock implements BoardClock {
     /** No answer in time: on to the next command, or the next step of looking for a clock. */
     private void onTimeout() {
         timeout = null;
+        noAnswer();
+    }
+
+    /** The command waiting got no answer that helps, or none in time. */
+    private void noAnswer() {
+        cancelTimeout();
         if (search == Search.PLAIN) {
             LOG.info("clock: no answer, asking again with the clock's messages on");
             search = Search.WITH_CLOCK_MODE;
-            waitingFor = null;
             board.accept(UPDATE_WITH_CLOCK);
+            resent = false;
             write(command(VERSION));
             return;
         }
@@ -341,11 +408,27 @@ public final class DgtClock implements BoardClock {
     private void next() {
         cancelTimeout();
         waitingFor = null;
-        byte[] command = queue.poll();
+        Object command = queue.poll();
         if (command != null) {
             resent = false;
-            write(command);
+            write(command instanceof Times times ? encode(times) : (byte[]) command);
         }
+    }
+
+    /** The set-and-run command for {@code times}, as they are now. */
+    private byte[] encode(Times times) {
+        long now = clockMs.getAsLong();
+        long white = times.remaining(PieceColor.WHITE, now);
+        long black = times.remaining(PieceColor.BLACK, now);
+        long left = whiteLeft ? white : black;
+        long right = whiteLeft ? black : white;
+        int run = RUN_NONE;
+        if (times.running() != null) {
+            run = (times.running() == PieceColor.WHITE) == whiteLeft ? RUN_LEFT : RUN_RIGHT;
+        }
+        int[] l = hms(left);
+        int[] r = hms(right);
+        return command(SET_AND_RUN, l[0], l[1], l[2], r[0], r[1], r[2], run);
     }
 
     private void write(byte[] command) {

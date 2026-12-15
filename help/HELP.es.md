@@ -19,7 +19,8 @@ la próxima vez.
   por jugada. Contra un programa, tu tiempo corre desde tu primera
   jugada siempre que te toca, también en una posición anterior; el reloj
   del programa corre mientras piensa. Mientras haces su jugada en un
-  tablero conectado, ambos relojes están parados. Con reloj, Maia piensa
+  tablero conectado, ambos relojes se paran hasta 5
+  segundos; luego corre el tuyo. Con reloj, Maia piensa
   más las jugadas difíciles que las claras, como hacen las personas.
   Entre dos jugadores el reloj empieza con la primera jugada de las
   blancas y se detiene en una posición anterior. También se detiene
@@ -95,8 +96,8 @@ la próxima vez.
   pocos habrían evitado. Sin indicación, está entre ambos o no hay una
   estimación clara. Maia lo estima según cómo se juega en Lichess: en
   una partida contra Maia, para jugadores con la puntuación de Maia; si
-  no, para jugadores de 1500 en Lichess. La práctica empieza por los
-  errores evitables; de los demás, los cometidos cuando un bando ya
+  no, para jugadores con 1500 de puntuación en Lichess. La práctica empieza por los
+  errores evitables; en cada grupo, los cometidos cuando un bando ya
   llevaba mucha ventaja van al final. Tras una solución suele decir
   cuántos jugadores encuentran allí una buena jugada. En Chess960 nada
   de esto aparece.
@@ -254,8 +255,12 @@ por Bluetooth, y con los DGT e-Board clásicos por USB o Bluetooth.
   partida, púlsalo dos veces.
 - **DGT e-Board** (USB o Bluetooth): el tablero reconoce cada pieza; una
   posición colocada en él se puede adoptar como en un Chessnut. No tiene
-  LED: la respuesta del rival y las casillas que hay que corregir solo se
-  muestran en la pantalla. En Android, conecta un tablero USB (con un
+  LED: la respuesta del rival y las casillas que hay que corregir se
+  muestran en la pantalla. En Android, un DGT3000 o DGT XL conectado al cable del tablero muestra
+  además los tiempos de la partida y la respuesta del rival hasta que
+  esté en el tablero: pon el DGT3000 en la opción 25 y enciéndelo antes
+  de conectar el tablero o de empezar una partida nueva. El tiempo de
+  las blancas está a la izquierda; decide el reloj de la app. En Android, conecta un tablero USB (con un
   adaptador OTG) y permite que MoveAPiece lo use; el botón del tablero se
   conecta entonces directamente. Un tablero Bluetooth se empareja una vez
   en los ajustes de Bluetooth de Android y después aparece arriba en la

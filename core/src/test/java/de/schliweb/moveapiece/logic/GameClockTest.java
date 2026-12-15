@@ -391,30 +391,56 @@ public class GameClockTest {
     }
 
     @Test
-    public void gameClock_bothStandUntilTheOpponentsMoveIsOnTheBoard() {
+    public void gameClock_bothStandWhileTheOpponentsMoveIsMadeOnTheBoard() {
         GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
         ChessGame game = answered(clock);
         assertNull(clock.running());
         assertTrue(clock.isCarryingOut());
         clock.update(game, true, true, 4_000);
-        clock.update(game, false, true, 5_000); // away for a while in the middle of it
-        clock.update(game, true, true, 60_000);
         assertNull(clock.running());
-        assertTrue(clock.isCarryingOut());
-        clock.update(game, true, false, 62_000); // now it stands there
+        clock.update(game, true, false, 4_500); // now it stands there
         assertFalse(clock.isCarryingOut());
         assertEquals(Side.WHITE, clock.running());
         // The opponent's thought and its increment, nothing of the player's.
-        assertEquals(900_000 - 1_000 + 10_000, clock.remaining(Side.BLACK, 62_000));
-        assertEquals(900_000, clock.remaining(Side.WHITE, 62_000));
+        assertEquals(900_000 - 1_000 + 10_000, clock.remaining(Side.BLACK, 4_500));
+        assertEquals(900_000, clock.remaining(Side.WHITE, 4_500));
         // Once on the board, the player's time runs on whatever happens there.
-        clock.update(game, true, true, 63_000);
+        clock.update(game, true, true, 5_500);
         assertEquals(Side.WHITE, clock.running());
         // The player's own move earns its increment as ever.
         game.applyUciMove("g1f3");
-        clock.update(game, true, false, 65_000);
-        assertEquals(900_000 - 3_000 + 10_000, clock.remaining(Side.WHITE, 65_000));
+        clock.update(game, true, false, 6_500);
+        assertEquals(900_000 - 2_000 + 10_000, clock.remaining(Side.WHITE, 6_500));
         assertEquals(Side.BLACK, clock.running());
+    }
+
+    @Test
+    public void gameClock_thePlayersTimeRunsOnceTheGraceIsOver() {
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        ChessGame game = answered(clock); // counted at 1 s
+        clock.update(game, true, true, 5_000);
+        assertNull(clock.running());
+        // Looked at a little late: the time runs from when the grace was over, at 6 s.
+        clock.update(game, true, true, 6_400);
+        assertTrue(clock.isCarryingOut());
+        assertEquals(Side.WHITE, clock.running());
+        assertEquals(900_000 - 400, clock.remaining(Side.WHITE, 6_400));
+        // Thinking with the move not made, then answering on the screen, costs that time.
+        clock.update(game, true, true, 60_000);
+        clock.update(game, true, false, 61_000);
+        game.applyUciMove("g1f3");
+        clock.update(game, true, false, 61_000);
+        assertEquals(900_000 - 55_000 + 10_000, clock.remaining(Side.WHITE, 61_000));
+    }
+
+    @Test
+    public void gameClock_timeAwayDuringTheGraceIsNotCharged() {
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        ChessGame game = answered(clock); // counted at 1 s
+        clock.update(game, false, true, 2_000); // away
+        clock.update(game, true, true, 30_000); // back long after the grace
+        assertEquals(Side.WHITE, clock.running());
+        assertEquals(900_000, clock.remaining(Side.WHITE, 30_000));
     }
 
     @Test

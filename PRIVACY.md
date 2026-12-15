@@ -64,8 +64,9 @@ Google, under the terms of that backup service, not of MoveAPiece.
 - **PGN files you import**, only the file you pick in the system's file
   picker.
 - **Your electronic chess board**, if you connect one: the positions of
-  the pieces, the board's buttons and its battery level, over Bluetooth or,
-  for a DGT e-Board, over USB. This is used only to play the game on
+  the pieces, the board's buttons and its battery level, and the times of
+  a DGT clock on a DGT e-Board's cable, over Bluetooth or, for a DGT
+  e-Board, over USB. This is used only to play the game on
   screen. To find a DGT e-Board on classic Bluetooth, the app looks at the
   names of the devices paired with your phone or computer; it keeps none of
   them.

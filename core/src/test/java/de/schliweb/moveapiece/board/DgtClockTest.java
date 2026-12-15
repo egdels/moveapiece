@@ -49,7 +49,13 @@ public class DgtClockTest {
 
     private final List<byte[]> sent = new ArrayList<>();
     private final Later later = new Later();
-    private final DgtClock clock = new DgtClock(sent::add, later);
+    private final long[] now = {0};
+    private final DgtClock clock = new DgtClock(sent::add, later, () -> now[0]);
+
+    @org.junit.Before
+    public void lookForIt() {
+        clock.setOnFound(() -> {});
+    }
 
     /** The board's message with the clock's answer to {@code command}, the other way round. */
     private static PegasusFrame answer(int command, int data) {
@@ -148,7 +154,7 @@ public class DgtClockTest {
     }
 
     @Test
-    public void aMoveStaysInSightWhileNeitherTimeRuns() {
+    public void aMoveStaysInSightUntilItIsMadeOnTheBoard() {
         found(0x21);
         sent.clear();
         clock.showMove("Nf3", "g1f3", 1, PieceColor.WHITE);
@@ -156,11 +162,12 @@ public class DgtClockTest {
         clock.onFrame(answer(0x0C, 0));
         clock.showTimes(600_000, 600_000, null);
         clock.onFrame(answer(0x0A, 0));
-        // Set, but no end of the message: the move is still to be made on the board.
-        assertEquals(2, sent.size());
+        // The player's time starts while the move is still to be made: set, but the text stays.
         clock.showTimes(600_000, 600_000, PieceColor.BLACK);
         clock.onFrame(answer(0x0A, 0));
-        assertArrayEquals(DgtClock.command(0x03), sent.get(sent.size() - 1));
+        assertEquals(3, sent.size());
+        clock.endMove();
+        assertArrayEquals(DgtClock.command(0x03), sent.get(3));
     }
 
     @Test
@@ -220,6 +227,104 @@ public class DgtClockTest {
     public void timesAreCapped() {
         assertArrayEquals(new int[] {9, 59, 59}, DgtClock.hms(50L * 3600_000));
         assertArrayEquals(new int[] {0, 0, 0}, DgtClock.hms(-5));
+    }
+
+    @Test
+    public void nobodyLooksForAClockWhereItIsNotUsed() {
+        DgtClock unused = new DgtClock(sent::add, later);
+        unused.onConnected();
+        unused.onNewGame();
+        assertTrue(sent.isEmpty());
+    }
+
+    @Test
+    public void notInTheModeForComputersCountsAsNoAnswer() {
+        clock.onConnected();
+        clock.onFrame(answer(0x90, 0));
+        assertArrayEquals(DgtClock.UPDATE_WITH_CLOCK, sent.get(1));
+        assertArrayEquals(DgtClock.command(0x09), sent.get(2));
+        clock.onFrame(answer(0x90, 0));
+        assertArrayEquals(DgtClock.UPDATE_BOARD, sent.get(3));
+        assertEquals(4, sent.size());
+        assertTrue(later.waiting.isEmpty());
+    }
+
+    @Test
+    public void garbledTwiceDuringTheSearchGoesOn() {
+        clock.onConnected();
+        clock.onFrame(garbled());
+        clock.onFrame(garbled());
+        assertArrayEquals(DgtClock.UPDATE_WITH_CLOCK, sent.get(2));
+    }
+
+    @Test
+    public void aNewGameLooksAgainForAClockNotFound() {
+        clock.onConnected();
+        later.fire();
+        later.fire();
+        sent.clear();
+        clock.onNewGame();
+        assertArrayEquals(DgtClock.command(0x09), sent.get(0));
+        clock.onFrame(answer(0x09, 0x21));
+        assertEquals("DGT3000", clock.name());
+    }
+
+    @Test
+    public void aNewGameTakesAMoveShownAway() {
+        found(0x21);
+        clock.showMove("Qxf2", "d4f2", 23, PieceColor.BLACK);
+        clock.onFrame(answer(0x0C, 0));
+        sent.clear();
+        clock.onNewGame();
+        assertArrayEquals(DgtClock.command(0x03), sent.get(0));
+    }
+
+    @Test
+    public void anAnswerToAnotherCommandDoesNotLetTheNextOneGo() {
+        found(0x21);
+        sent.clear();
+        clock.showMove("e5", "e7e5", 1, PieceColor.BLACK);
+        clock.endMove();
+        clock.onFrame(answer(0x88, 0)); // a button pressed on the clock
+        assertEquals(1, sent.size());
+        clock.onFrame(answer(0x0C, 0));
+        assertEquals(2, sent.size());
+    }
+
+    @Test
+    public void timesAreWorkedOutWhenTheyGoOut() {
+        found(0x21);
+        clock.showMove("e5", "e7e5", 1, PieceColor.BLACK);
+        sent.clear();
+        clock.showTimes(60_000, 30_000, PieceColor.WHITE); // at 0 s, waits for the move's answer
+        now[0] = 1_500;
+        later.fire(); // no answer to the move
+        assertArrayEquals(DgtClock.command(0x0A, 0, 0, 59, 0, 0, 30, 0x01), sent.get(0));
+    }
+
+    @Test
+    public void newerTimesReplaceThoseNotYetSent() {
+        found(0x21);
+        clock.showMove("e5", "e7e5", 1, PieceColor.BLACK);
+        sent.clear();
+        clock.showTimes(60_000, 30_000, PieceColor.WHITE);
+        clock.showTimes(50_000, 30_000, PieceColor.BLACK);
+        clock.onFrame(answer(0x0C, 0));
+        assertArrayEquals(DgtClock.command(0x0A, 0, 0, 50, 0, 0, 30, 0x02), sent.get(0));
+        clock.onFrame(answer(0x0A, 0));
+        assertEquals(1, sent.size()); // the move stays in sight: no end of the message
+    }
+
+    @Test
+    public void stopHoldsTheTimesWhereTheyAre() {
+        found(0x21);
+        clock.showTimes(60_000, 30_000, PieceColor.WHITE);
+        clock.onFrame(answer(0x0A, 0));
+        clock.onFrame(answer(0x03, 0));
+        sent.clear();
+        now[0] = 10_000;
+        clock.stop();
+        assertArrayEquals(DgtClock.command(0x0A, 0, 0, 50, 0, 0, 30, 0x04), sent.get(0));
     }
 
     @Test

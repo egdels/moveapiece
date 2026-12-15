@@ -1,4 +1,5 @@
-* Analysis says which of your mistakes were avoidable, and Practice Mistakes starts with them.
-* With a clock, Maia takes its time like a person: quick on clear moves, longer on hard ones.
-* With a connected board, no clock runs while you make the engine's move.
+* Analysis says which mistakes were avoidable; practice starts with them.
+* With a clock, Maia takes its time like a person.
+* With a board, you get 5 seconds to make the engine's move before your clock runs.
+* A DGT3000 or DGT XL on a DGT e-Board shows the times and the engine's move.
 * Practice Mistakes: other good moves count on the first move too.

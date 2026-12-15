@@ -72,4 +72,14 @@ public class MaiaThinkingTimeTest {
         assertEquals(0, MaiaThinkingTime.millis(0.5, 40, MINUTE, 0, random));
         assertEquals(0, MaiaThinkingTime.millis(0.5, 40, MINUTE, -5, random));
     }
+
+    @Test
+    public void openingPly_aSetUpPositionWithoutAllPiecesIsPastTheOpening() {
+        String start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+        assertEquals(5, MaiaThinkingTime.openingPly(start, 0, 5));
+        assertEquals(81, MaiaThinkingTime.openingPly(start, 80, 1));
+        assertEquals(
+                MaiaThinkingTime.PAST_THE_OPENING,
+                MaiaThinkingTime.openingPly("8/5k2/8/8/8/3K4/8/4R3 w - - 0 1", 0, 0));
+    }
 }

@@ -263,6 +263,14 @@ public class MainActivity extends AppCompatActivity
     private boolean maiaFailed;
 
     private Runnable pendingMaiaMove;
+
+    /**
+     * When {@link #pendingMaiaMove} is due (elapsed realtime); while the app is not in front, how
+     * much of its pause is left instead: Maia's thinking stands with her clock.
+     */
+    private long pendingMaiaMoveDue;
+
+    private boolean pendingMaiaMoveHeld;
     private long maiaRequestStartElapsedMs;
 
     /** How sure Maia was of the move it last answered with, see {@link MaiaThinkingTime}. */
@@ -742,6 +750,12 @@ public class MainActivity extends AppCompatActivity
     protected void onStart() {
         super.onStart();
         inFront = true;
+        if (pendingMaiaMove != null && pendingMaiaMoveHeld) {
+            pendingMaiaMoveHeld = false;
+            long left = pendingMaiaMoveDue;
+            pendingMaiaMoveDue = SystemClock.elapsedRealtime() + left;
+            maiaMoveHandler.postDelayed(pendingMaiaMove, left);
+        }
         if (binding != null) {
             // The clock goes on where it stood. The end shows if the time ran out on the way out.
             checkClock();
@@ -758,8 +772,19 @@ public class MainActivity extends AppCompatActivity
         super.onStop();
         inFront = false;
         clockHandler.removeCallbacks(clockTick);
+        if (pendingMaiaMove != null && !pendingMaiaMoveHeld) {
+            // Maia's move waits for the app to be back, as her clock does.
+            maiaMoveHandler.removeCallbacks(pendingMaiaMove);
+            pendingMaiaMoveHeld = true;
+            pendingMaiaMoveDue = Math.max(0, pendingMaiaMoveDue - SystemClock.elapsedRealtime());
+        }
         if (binding != null) {
             checkClock(); // stands while the app is not in front
+            BoardClock clock = boardClock();
+            if (clock != null) {
+                clock.stop(); // as the board's does; set anew once the app is back
+            }
+            boardClockShown = null;
             saveGame();
         }
     }
@@ -2890,6 +2915,7 @@ public class MainActivity extends AppCompatActivity
         clockHandler.removeCallbacks(clockTick);
         if (!hasClock()) {
             binding.clockRow.setVisibility(android.view.View.GONE);
+            showBoardClock(false); // stops the board's, should it still run
             return;
         }
         binding.clockRow.setVisibility(android.view.View.VISIBLE);
@@ -2915,7 +2941,15 @@ public class MainActivity extends AppCompatActivity
             clock.setOnFound(
                     () -> {
                         boardClockShown = null;
-                        if (binding != null && hasClock()) {
+                        if (binding == null || destroyed) {
+                            return;
+                        }
+                        Toast.makeText(
+                                        this,
+                                        getString(R.string.board_clock_found, clock.name()),
+                                        Toast.LENGTH_SHORT)
+                                .show();
+                        if (hasClock()) {
                             showBoardClock(true);
                         }
                     });
@@ -2937,8 +2971,17 @@ public class MainActivity extends AppCompatActivity
      */
     private void showBoardClock(boolean force) {
         BoardClock clock = boardClock();
-        if (clock == null || !hasClock()) {
+        if (clock == null) {
             boardClockShown = null;
+            return;
+        }
+        if (!hasClock()) {
+            if (boardClockShown != null) {
+                // Left for a game without a clock, puzzles or the trainer: the board's stops too.
+                boardClockShown = null;
+                clock.stop();
+                clock.endMove();
+            }
             return;
         }
         Side running = gameClock.running();
@@ -3282,6 +3325,7 @@ public class MainActivity extends AppCompatActivity
                         if (probabilities != null) {
                             humanMoves = new HumanMoves(uciMoves, rating, probabilities);
                         }
+                        showReportWaitingForMaia();
                     }
                     asked.shutdown();
                 });
@@ -3292,6 +3336,27 @@ public class MainActivity extends AppCompatActivity
         if (humanMovesEngine != null) {
             humanMovesEngine.shutdown();
             humanMovesEngine = null;
+        }
+        if (reportWaitingForMaia != null) {
+            maiaMoveHandler.removeCallbacks(reportWaitingForMaia);
+            reportWaitingForMaia = null;
+        }
+    }
+
+    /**
+     * How long a finished analysis waits for Maia's answer, should it come first: Maia loading for
+     * the first time after an install can take a while.
+     */
+    private static final long REPORT_WAIT_FOR_MAIA_MS = 8_000;
+
+    /** The report, held back until Maia has answered or {@link #REPORT_WAIT_FOR_MAIA_MS} passed. */
+    private Runnable reportWaitingForMaia;
+
+    private void showReportWaitingForMaia() {
+        Runnable report = reportWaitingForMaia;
+        if (report != null) {
+            maiaMoveHandler.removeCallbacks(report);
+            report.run();
         }
     }
 
@@ -4749,12 +4814,14 @@ public class MainActivity extends AppCompatActivity
                 humanMoves != null && humanMoves.uciMoves().equals(uciMoves)
                         ? MistakeInsight.judge(
                                 found,
+                                uciMoves,
                                 evals,
                                 searchFlow.postGameCandidates(),
                                 humanMoves.probabilities(),
                                 humanMoves.rating())
                         : found;
         StringBuilder flaggedMoves = new StringBuilder();
+        List<Integer> listedMistakes = new ArrayList<>();
         for (PostGameReport.FlaggedMove move : analysis.flaggedMoves()) {
             if (!sides.contains(move.ply() % 2 == 0 ? Side.WHITE : Side.BLACK)) {
                 // Against Stockfish or Maia the list is the player's; the opponent's slips are
@@ -4773,7 +4840,11 @@ public class MainActivity extends AppCompatActivity
                             // As the note after a move says it: what the move gave away.
                             signedPawns(move.lossPawns())));
             flaggedMoves.append(verdictText(mistakes, move.ply() - game.startPly()));
+            if (move.quality() == MoveQuality.MISTAKE || move.quality() == MoveQuality.BLUNDER) {
+                listedMistakes.add(move.ply() - game.startPly());
+            }
         }
+        int allHard = MistakeInsight.allHard(mistakes, listedMistakes);
         StringBuilder report = new StringBuilder();
         int avoidable = MistakeInsight.avoidable(mistakes);
         if (avoidable > 0) {
@@ -4785,10 +4856,10 @@ public class MainActivity extends AppCompatActivity
                                     avoidable,
                                     humanMoves.rating()));
             report.append("\n\n");
-        } else if (MistakeInsight.allHard(mistakes)) {
+        } else if (allHard > 0) {
             report.append(
                     getString(
-                            mistakes.size() == 1
+                            allHard == 1
                                     ? R.string.analysis_hard_mistake
                                     : R.string.analysis_hard_mistakes_all,
                             humanMoves.rating()));
@@ -5964,6 +6035,25 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onPostGameReport(List<String> uciMoves, List<Integer> evals) {
+        if (humanMovesEngine != null) {
+            // Maia has yet to answer: the report waits for it a little.
+            Runnable report =
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            if (reportWaitingForMaia == this) {
+                                reportWaitingForMaia = null;
+                                stopAskingMaia(); // too late now, should it still be asked
+                                if (!destroyed) {
+                                    onPostGameReport(uciMoves, evals);
+                                }
+                            }
+                        }
+                    };
+            reportWaitingForMaia = report;
+            maiaMoveHandler.postDelayed(report, REPORT_WAIT_FOR_MAIA_MS);
+            return;
+        }
         showPostGameReport(uciMoves, evals, humanMoves);
         if (!isGameOver()) {
             // The game was still live when the analysis started, and starting it cancelled
@@ -6308,7 +6398,8 @@ public class MainActivity extends AppCompatActivity
             targetMs =
                     MaiaThinkingTime.millis(
                             maiaTopProbability,
-                            game.startPly() + game.moveCount(),
+                            MaiaThinkingTime.openingPly(
+                                    game.startFen(), game.startPly(), game.moveCount()),
                             gameClock.control().minutes() * 60_000L,
                             gameClock.remaining(game.sideToMove(), SystemClock.elapsedRealtime()),
                             ThreadLocalRandom.current());
@@ -6326,11 +6417,18 @@ public class MainActivity extends AppCompatActivity
         }
         Runnable action = () -> finishMaiaMove(bestMoveUci);
         pendingMaiaMove = action;
-        maiaMoveHandler.postDelayed(action, remainingMs);
+        pendingMaiaMoveHeld = !inFront;
+        if (inFront) {
+            pendingMaiaMoveDue = SystemClock.elapsedRealtime() + remainingMs;
+            maiaMoveHandler.postDelayed(action, remainingMs);
+        } else {
+            pendingMaiaMoveDue = remainingMs;
+        }
     }
 
     private void finishMaiaMove(String bestMoveUci) {
         pendingMaiaMove = null;
+        pendingMaiaMoveHeld = false;
         if (destroyed || maiaSearchGeneration != searchFlow.generation()) {
             // Stale: a new game/PGN import/... reset the game while this pause was running.
             return;
@@ -6347,6 +6445,7 @@ public class MainActivity extends AppCompatActivity
             maiaMoveHandler.removeCallbacks(pendingMaiaMove);
             pendingMaiaMove = null;
         }
+        pendingMaiaMoveHeld = false;
     }
 
     @Override

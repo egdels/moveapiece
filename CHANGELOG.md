@@ -12,12 +12,15 @@ candidates (`-rc`) and test tags are not listed.
 
 ### Added
 
-- Analyze Game, in both apps: the report says which of your mistakes were
-  avoidable and which were hard to see. Maia estimates how many players
+- Analyze Game, in both apps: the report says which of the mistakes it
+  lists were avoidable and which were hard to see. Maia estimates how many players
   would have found a good move: players of Maia's rating in a game against
   it, otherwise players rated 1500 on Lichess. "Practice Mistakes" starts
   with the avoidable ones and usually says after a solution how many
   players find a good move there. Not for Chess960 games.
+- Android: a DGT3000 or DGT XL on the cable of a DGT e-Board shows the
+  game's times and the engine's move until it is made on the board. The
+  app's clock stays the one that counts.
 
 ### Changed
 
@@ -25,14 +28,15 @@ candidates (`-rc`) and test tags are not listed.
   quick where the move is clear, longer where it is not, and faster when
   its time runs short. Without a clock it answers as before.
 - In a game with a clock on a connected board, in both apps, neither clock
-  runs while you make the engine's move on the board. Before, that was
-  taken off the engine's time.
+  runs for up to 5 seconds while you make the engine's move on the board;
+  then yours does. Before, that was taken off the engine's time.
 - Desktop: in a game against Stockfish or Maia the report lists your
   mistakes only, as on Android; the opponent's are marked in the move
   history.
 - Practice Mistakes: a mistake on the game's first move now accepts other
   good moves too, like every other mistake.
-- Privacy policy: names Maia's network file next to Stockfish's.
+- Privacy policy: names Maia's network file next to Stockfish's, and the
+  times read from a DGT clock on a DGT e-Board.
 
 ## [1.13.0] - 2026-12-15
 

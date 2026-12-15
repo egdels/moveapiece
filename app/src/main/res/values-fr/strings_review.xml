@@ -11,6 +11,7 @@
     <string name="dialog_replace_game_message">La partie en cours n’est pas conservée.</string>
     <string name="action_replace">Remplacer</string>
     <string name="board_bluetooth_off">Le Bluetooth est désactivé</string>
+    <string name="board_clock_found">Pendule %1$s connectée : elle affiche les temps de la partie</string>
     <string name="board_no_board_found">Aucun échiquier trouvé. Est-il allumé et à proximité ?</string>
     <string name="board_permission_settings_message">Pour connecter un échiquier, l’application a besoin de l’autorisation « Appareils à proximité ». Vous pouvez l’accorder dans les paramètres de l’application.</string>
     <string name="action_open_settings">Ouvrir les paramètres</string>

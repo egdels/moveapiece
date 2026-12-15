@@ -211,8 +211,8 @@ public class DgtGameBridge {
             rawBoard = null;
             turned = false;
             orientationKnown = false;
+            clockAsked = false;
             initialize();
-            clock.onConnected();
         } else {
             clock.onDisconnected();
         }
@@ -231,8 +231,11 @@ public class DgtGameBridge {
         write(PegasusCommands.encodeTrademarkRequest());
         write(PegasusCommands.encodeBoardStateRequest());
         write(PegasusCommands.encodeUpdateMode());
-        // Then the clock, see DgtClock#onConnected.
+        // The clock once the board has answered, see onDump.
     }
+
+    /** Whether the clock was asked for since the connection was made, see {@link #onDump}. */
+    private boolean clockAsked;
 
     /** The clock on the board's cable, if one answers: see {@link BoardClock#name}. */
     public BoardClock clock() {
@@ -246,6 +249,11 @@ public class DgtGameBridge {
     }
 
     private void onDump(BoardState state) {
+        if (!clockAsked) {
+            // The board is up and answering: now the clock on its cable, see DgtClock#onConnected.
+            clockAsked = true;
+            clock.onConnected();
+        }
         BoardState board = state;
         for (int i = 0; i < BoardState.SQUARE_COUNT; i++) {
             if (!isPiece(board.pieceCodeAt(i))) {
@@ -410,14 +418,17 @@ public class DgtGameBridge {
 
     public void resetForNewGame() {
         flow.resetForNewGame();
+        clock.onNewGame();
     }
 
     public void resetForNewGame(String startFen) {
         flow.resetForNewGame(startFen);
+        clock.onNewGame();
     }
 
     public void syncBoardToPosition(String fen) {
         flow.syncBoardToPosition(fen);
+        clock.endMove(); // a move waiting to be made there is no more
     }
 
     /** See {@link PhysicalBoardBridge#setResting}. */

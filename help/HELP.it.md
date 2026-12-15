@@ -19,7 +19,8 @@ successiva.
   a mossa. Contro un programma il tuo tempo scorre dalla tua prima mossa
   ogni volta che tocca a te, anche in una posizione precedente;
   l’orologio del programma scorre mentre pensa. Mentre esegui la sua
-  mossa su una scacchiera collegata, entrambi gli orologi sono fermi.
+  mossa su una scacchiera collegata, entrambi gli orologi restano fermi fino a 5
+  secondi; poi scorre il tuo.
   Con l’orologio Maia pensa più a lungo alle mosse difficili che a
   quelle chiare, come fanno le persone. Tra due giocatori l’orologio
   parte con la prima mossa del Bianco e si ferma in una posizione
@@ -98,7 +99,7 @@ successiva.
   c’è una stima chiara. Maia lo stima in base a come si gioca su
   Lichess: in una partita contro Maia per giocatori con il punteggio di
   Maia, altrimenti per giocatori con punteggio 1500 su Lichess.
-  L’esercizio comincia dagli errori evitabili; degli altri, quelli
+  L’esercizio comincia dagli errori evitabili; in ogni gruppo, quelli
   commessi quando una parte era già molto in vantaggio vengono per
   ultimi. Dopo una soluzione dice di solito quanti giocatori trovano lì
   una buona mossa. In Chess960 tutto questo manca.
@@ -254,7 +255,11 @@ tramite Bluetooth, e con le classiche DGT e-Board tramite USB o Bluetooth.
 - **DGT e-Board** (USB o Bluetooth): la scacchiera riconosce ogni pezzo;
   una posizione disposta su di essa può essere ripresa come su una
   Chessnut. Non ha LED: la risposta dell’avversario e le case da sistemare
-  compaiono solo sullo schermo. Su Android, collega una scacchiera USB
+  compaiono sullo schermo. Su Android, un DGT3000 o un DGT XL collegato al cavo della scacchiera
+  mostra anche i tempi della partita e la risposta dell’avversario
+  finché non è sulla scacchiera: imposta il DGT3000 sull’opzione 25 e
+  accendilo prima di collegare la scacchiera o di iniziare una nuova
+  partita. Il tempo del Bianco è a sinistra; decide l’orologio dell’app. Su Android, collega una scacchiera USB
   (con un adattatore OTG) e consenti a MoveAPiece di usarla; il pulsante
   della scacchiera si collega poi direttamente. Una scacchiera Bluetooth
   si associa una volta nelle impostazioni Bluetooth di Android e poi

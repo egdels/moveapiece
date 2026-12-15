@@ -18,7 +18,8 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   per zet. Tegen een programma loopt je tijd vanaf je eerste zet zodra
   je aan zet bent, ook in een eerdere stelling; de klok van het
   programma loopt terwijl het nadenkt. Terwijl je zijn zet op een
-  verbonden bord uitvoert, staan beide klokken stil. Met een klok denkt
+  verbonden bord uitvoert, staan beide klokken tot 5
+  seconden stil; daarna loopt de jouwe. Met een klok denkt
   Maia langer na over moeilijke zetten dan over duidelijke, net als
   mensen. Tussen twee spelers start de klok met de eerste zet van wit en
   staat hij stil in een eerdere stelling. Hij staat ook stil zolang de
@@ -95,7 +96,7 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   ertussenin of is er geen duidelijke schatting. Maia schat dat op basis
   van hoe mensen op Lichess spelen: in een partij tegen Maia voor
   spelers met haar rating, anders voor spelers met rating 1500 op
-  Lichess. Het oefenen begint met de vermijdbare fouten; van de andere
+  Lichess. Het oefenen begint met de vermijdbare fouten; in elke groep
   komen die het laatst waarbij één kant al ver voor stond. Na een
   oplossing staat er meestal bij hoeveel spelers daar een goede zet
   vinden. Bij Chess960 ontbreekt dit alles.
@@ -249,7 +250,11 @@ via Bluetooth, en met de klassieke DGT e-Boards via USB of Bluetooth.
 - **DGT e-Board** (USB of Bluetooth): het bord herkent elk stuk; een
   stelling die erop is opgezet kan worden overgenomen zoals bij een
   Chessnut. Het heeft geen leds: het antwoord van de tegenstander en de
-  velden die moeten worden rechtgezet staan alleen op het scherm. Sluit op
+  velden die moeten worden rechtgezet staan op het scherm. Op Android toont een DGT3000 of DGT XL aan de kabel van het bord ook
+  de tijden van de partij en het antwoord van de tegenstander, tot het
+  op het bord staat: zet de DGT3000 op optie 25 en zet hem aan voordat
+  je het bord verbindt of een nieuwe partij begint. De tijd van wit
+  staat links; de klok van de app beslist. Sluit op
   Android een USB-bord aan (met een OTG-adapter) en sta MoveAPiece toe het
   te gebruiken; de bordknop maakt dan direct verbinding. Een
   Bluetooth-bord koppel je één keer in de Bluetooth-instellingen van

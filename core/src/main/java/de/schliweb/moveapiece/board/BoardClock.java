@@ -19,13 +19,16 @@ public interface BoardClock {
     /** The clock's name to show, such as "DGT3000"; null while no clock has answered. */
     String name();
 
-    /** Runs {@code onFound} when a clock answers: the times are to be shown there from then on. */
+    /**
+     * Runs {@code onFound} when a clock answers: the times are to be shown there from then on.
+     * Until this is set, no clock is looked for.
+     */
     void setOnFound(Runnable onFound);
 
     /**
      * Sets both times, rounded up to the second, and lets {@code running}'s time run there; null
-     * for neither. Back to the times if a move was shown, unless neither runs: a move waiting to be
-     * made on the board stays in sight.
+     * for neither. A move shown stays in sight until {@link #endMove}: it waits to be made on the
+     * board, whoever's time runs meanwhile.
      */
     void showTimes(long whiteMs, long blackMs, PieceColor running);
 
@@ -37,4 +40,10 @@ public interface BoardClock {
 
     /** Back to showing the times, after {@link #showMove}. */
     void endMove();
+
+    /**
+     * Stops the time running there where it stands, as when the game is left for one without a
+     * clock or the app is not in front; a move shown stays.
+     */
+    void stop();
 }

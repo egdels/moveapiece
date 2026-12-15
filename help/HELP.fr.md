@@ -20,7 +20,8 @@ souvient pour la prochaine fois.
   votre premier coup chaque fois que c’est à vous de jouer, aussi dans
   une position antérieure ; la pendule du programme court pendant qu’il
   réfléchit. Pendant que vous jouez son coup sur un échiquier connecté,
-  les deux pendules sont arrêtées. Avec une pendule, Maia réfléchit plus
+  les deux pendules restent arrêtées jusqu’à 5
+  secondes ; ensuite la vôtre tourne. Avec une pendule, Maia réfléchit plus
   longtemps aux coups difficiles qu’aux coups évidents, comme le font
   les humains. Entre deux joueurs, la pendule démarre avec le premier
   coup des Blancs et s’arrête dans une position antérieure. Elle
@@ -101,8 +102,8 @@ souvient pour la prochaine fois.
   deux, ou il n’y a pas d’estimation claire. Maia l’estime d’après la
   façon dont on joue sur Lichess : dans une partie contre Maia, pour des
   joueurs de son classement, sinon pour des joueurs classés 1500 sur
-  Lichess. L’entraînement commence par les erreurs évitables ; parmi les
-  autres, celles commises alors qu’un camp avait déjà une grande avance
+  Lichess. L’entraînement commence par les erreurs évitables ; dans
+  chaque groupe, celles commises alors qu’un camp avait déjà une grande avance
   viennent en dernier. Après une solution, il indique le plus souvent
   combien de joueurs trouvent un bon coup à cet endroit. Rien de tout
   cela en Chess960.
@@ -271,7 +272,12 @@ Bluetooth.
 - **DGT e-Board** (USB ou Bluetooth) : l’échiquier reconnaît chaque pièce
   ; une position mise en place dessus peut être reprise comme sur un
   Chessnut. Il n’a pas de LED : la réponse de l’adversaire et les cases à
-  corriger s’affichent seulement à l’écran. Sous Android, branchez un
+  corriger s’affichent à l’écran. Sous Android, une DGT3000 ou une DGT XL reliée au câble de l’échiquier
+  affiche en plus les temps de la partie et la réponse de l’adversaire
+  jusqu’à ce qu’elle soit jouée sur l’échiquier : réglez la DGT3000 sur
+  l’option 25 et allumez-la avant de connecter l’échiquier ou de
+  commencer une nouvelle partie. Le temps des Blancs est à gauche ;
+  c’est la pendule de l’application qui décide. Sous Android, branchez un
   échiquier USB (avec un adaptateur OTG) et autorisez MoveAPiece à
   l’utiliser ; le bouton de l’échiquier s’y connecte alors directement. Un
   échiquier Bluetooth s’appaire une fois dans les réglages Bluetooth
