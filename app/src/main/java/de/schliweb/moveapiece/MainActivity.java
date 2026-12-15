@@ -2930,6 +2930,9 @@ public class MainActivity extends AppCompatActivity
 
     // ---- A clock on the physical board (a DGT3000 on a DGT e-Board) ----------------------
 
+    /** The clock last announced as connected, see {@link #attachBoardClock}. */
+    private String boardClockAnnounced;
+
     /** What the board's clock was last told, see {@link #showBoardClock}; null for nothing yet. */
     private String boardClockShown;
 
@@ -2944,13 +2947,20 @@ public class MainActivity extends AppCompatActivity
                         if (binding == null || destroyed) {
                             return;
                         }
-                        Toast.makeText(
-                                        this,
-                                        getString(R.string.board_clock_found, clock.name()),
-                                        Toast.LENGTH_SHORT)
-                                .show();
+                        if (!clock.name().equals(boardClockAnnounced)) {
+                            // Once per clock, not at every new connection to the same one.
+                            boardClockAnnounced = clock.name();
+                            Toast.makeText(
+                                            this,
+                                            getString(R.string.board_clock_found, clock.name()),
+                                            Toast.LENGTH_SHORT)
+                                    .show();
+                        }
                         if (hasClock()) {
                             showBoardClock(true);
+                        }
+                        if (board.isGuideActive()) {
+                            showMoveOnBoardClock(); // found while the move waits for the board
                         }
                     });
         }
@@ -3286,6 +3296,12 @@ public class MainActivity extends AppCompatActivity
         refreshBoard();
     }
 
+    /**
+     * Puts Maia's answer into the analysis report while it is open: the analysis does not wait for
+     * Maia, should Stockfish be done first. Null while no report is open.
+     */
+    private Runnable reportUpdate;
+
     /** What players of {@code rating} would have played in each position of {@code uciMoves}. */
     private record HumanMoves(
             List<String> uciMoves, int rating, List<java.util.Map<String, Float>> probabilities) {}
@@ -3325,7 +3341,9 @@ public class MainActivity extends AppCompatActivity
                         if (probabilities != null) {
                             humanMoves = new HumanMoves(uciMoves, rating, probabilities);
                         }
-                        showReportWaitingForMaia();
+                        if (reportUpdate != null) {
+                            reportUpdate.run(); // the open report gets Maia's word
+                        }
                     }
                     asked.shutdown();
                 });
@@ -3336,27 +3354,6 @@ public class MainActivity extends AppCompatActivity
         if (humanMovesEngine != null) {
             humanMovesEngine.shutdown();
             humanMovesEngine = null;
-        }
-        if (reportWaitingForMaia != null) {
-            maiaMoveHandler.removeCallbacks(reportWaitingForMaia);
-            reportWaitingForMaia = null;
-        }
-    }
-
-    /**
-     * How long a finished analysis waits for Maia's answer, should it come first: Maia loading for
-     * the first time after an install can take a while.
-     */
-    private static final long REPORT_WAIT_FOR_MAIA_MS = 8_000;
-
-    /** The report, held back until Maia has answered or {@link #REPORT_WAIT_FOR_MAIA_MS} passed. */
-    private Runnable reportWaitingForMaia;
-
-    private void showReportWaitingForMaia() {
-        Runnable report = reportWaitingForMaia;
-        if (report != null) {
-            maiaMoveHandler.removeCallbacks(report);
-            report.run();
         }
     }
 
@@ -4779,8 +4776,8 @@ public class MainActivity extends AppCompatActivity
     }
 
     /**
-     * @param humanMoves what Maia said about the game, or null; the same when a rotation opens the
-     *     report again, even if Maia has answered since
+     * @param humanMoves what Maia said about the game, or null; should it come while the report is
+     *     open, it is put in then (see {@link #reportUpdate})
      */
     private void showPostGameReport(
             List<String> uciMoves, List<Integer> evals, HumanMoves humanMoves) {
@@ -4810,13 +4807,94 @@ public class MainActivity extends AppCompatActivity
                         sanMoves,
                         sides,
                         bookPlies);
+        List<List<de.schliweb.moveapiece.analysis.MoveCandidate>> candidates =
+                searchFlow.postGameCandidates();
+        ReportContent content =
+                reportContent(
+                        uciMoves,
+                        evals,
+                        humanMoves,
+                        found,
+                        candidates,
+                        sides,
+                        analysis,
+                        opening,
+                        sanMoves);
+        // The mistakes to practise, in their order: Maia's answer may still change it.
+        java.util.concurrent.atomic.AtomicReference<List<MistakePractice.Mistake>> practice =
+                new java.util.concurrent.atomic.AtomicReference<>(content.mistakes());
+        MaterialAlertDialogBuilder builder =
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.analysis_dialog_title)
+                        .setMessage(content.text())
+                        .setPositiveButton(R.string.action_ok, null);
+        if (!content.mistakes().isEmpty()) {
+            builder.setNeutralButton(
+                    R.string.action_practice_mistakes,
+                    (d, w) -> startMistakePractice(practice.get()));
+        }
+        AlertDialog shown = builder.show();
+        currentDialog = shown;
+        reportDialog = shown;
+        Runnable update =
+                () -> {
+                    if (!shown.isShowing()) {
+                        return;
+                    }
+                    ReportContent now =
+                            reportContent(
+                                    uciMoves,
+                                    evals,
+                                    MainActivity.this.humanMoves,
+                                    found,
+                                    candidates,
+                                    sides,
+                                    analysis,
+                                    opening,
+                                    sanMoves);
+                    practice.set(now.mistakes());
+                    shown.setMessage(now.text());
+                };
+        reportUpdate = update;
+        shown.setOnDismissListener(
+                d -> {
+                    if (reportUpdate == update) {
+                        reportUpdate = null;
+                    }
+                    if (binding == null || destroyed) {
+                        return;
+                    }
+                    checkClock(); // goes on, see updateClock
+                    showClock();
+                });
+        checkClock();
+        showClock();
+        // Maia's answer as it is by then, should it have come since.
+        reopenOnRotation(
+                shown, () -> showPostGameReport(uciMoves, evals, MainActivity.this.humanMoves));
+    }
+
+    /** The report's text, and the mistakes to practise in their order. */
+    private record ReportContent(String text, List<MistakePractice.Mistake> mistakes) {}
+
+    /** What the report says, with Maia's word on the mistakes if {@code humanMoves} has it. */
+    private ReportContent reportContent(
+            List<String> uciMoves,
+            List<Integer> evals,
+            HumanMoves humanMoves,
+            List<MistakePractice.Mistake> found,
+            List<List<de.schliweb.moveapiece.analysis.MoveCandidate>> candidates,
+            java.util.Set<Side> sides,
+            PostGameReport analysis,
+            OpeningMatch opening,
+            List<String> sanMoves) {
         List<MistakePractice.Mistake> mistakes =
                 humanMoves != null && humanMoves.uciMoves().equals(uciMoves)
                         ? MistakeInsight.judge(
                                 found,
                                 uciMoves,
                                 evals,
-                                searchFlow.postGameCandidates(),
+                                candidates,
                                 humanMoves.probabilities(),
                                 humanMoves.rating())
                         : found;
@@ -4879,28 +4957,7 @@ public class MainActivity extends AppCompatActivity
                 flaggedMoves.length() > 0
                         ? getString(R.string.analysis_flagged_moves_header) + "\n" + flaggedMoves
                         : getString(R.string.analysis_no_flagged_moves));
-        MaterialAlertDialogBuilder builder =
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.analysis_dialog_title)
-                        .setMessage(report.toString())
-                        .setPositiveButton(R.string.action_ok, null);
-        if (!mistakes.isEmpty()) {
-            builder.setNeutralButton(
-                    R.string.action_practice_mistakes, (d, w) -> startMistakePractice(mistakes));
-        }
-        currentDialog = builder.show();
-        reportDialog = currentDialog;
-        currentDialog.setOnDismissListener(
-                d -> {
-                    if (binding == null || destroyed) {
-                        return;
-                    }
-                    checkClock(); // goes on, see updateClock
-                    showClock();
-                });
-        checkClock();
-        showClock();
-        reopenOnRotation(currentDialog, () -> showPostGameReport(uciMoves, evals, humanMoves));
+        return new ReportContent(report.toString(), mistakes);
     }
 
     /** What to add to a flagged move: that it was avoidable or hard to see, or nothing. */
@@ -6035,25 +6092,6 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onPostGameReport(List<String> uciMoves, List<Integer> evals) {
-        if (humanMovesEngine != null) {
-            // Maia has yet to answer: the report waits for it a little.
-            Runnable report =
-                    new Runnable() {
-                        @Override
-                        public void run() {
-                            if (reportWaitingForMaia == this) {
-                                reportWaitingForMaia = null;
-                                stopAskingMaia(); // too late now, should it still be asked
-                                if (!destroyed) {
-                                    onPostGameReport(uciMoves, evals);
-                                }
-                            }
-                        }
-                    };
-            reportWaitingForMaia = report;
-            maiaMoveHandler.postDelayed(report, REPORT_WAIT_FOR_MAIA_MS);
-            return;
-        }
         showPostGameReport(uciMoves, evals, humanMoves);
         if (!isGameOver()) {
             // The game was still live when the analysis started, and starting it cancelled

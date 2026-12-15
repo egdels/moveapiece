@@ -328,6 +328,34 @@ public class DgtClockTest {
     }
 
     @Test
+    public void anAnswerAfterTheSearchGaveUpTurnsTheClocksMessagesBackOn() {
+        clock.onConnected();
+        later.fire();
+        later.fire();
+        assertArrayEquals(DgtClock.UPDATE_BOARD, sent.get(sent.size() - 1));
+        clock.onFrame(answer(0x09, 0x21));
+        assertEquals("DGT3000", clock.name());
+        assertArrayEquals(DgtClock.UPDATE_WITH_CLOCK, sent.get(sent.size() - 1));
+    }
+
+    @Test
+    public void endsOfMessagesDoNotPileUpWithoutAnswers() {
+        found(0x21);
+        clock.showMove("e5", "e7e5", 1, PieceColor.BLACK); // goes out, no answer comes
+        sent.clear();
+        clock.endMove();
+        for (int i = 0; i < 5; i++) {
+            clock.showTimes(60_000 - i, 60_000, PieceColor.WHITE);
+        }
+        later.fire();
+        later.fire();
+        later.fire();
+        // The newest times and one end; then nothing is left.
+        assertEquals(2, sent.size());
+        assertArrayEquals(DgtClock.command(0x03), sent.get(1));
+    }
+
+    @Test
     public void otherMessagesAreNotTheClocks() {
         assertFalse(clock.onFrame(new PegasusFrame(0x8E, new byte[] {0, 5})));
         assertTrue(

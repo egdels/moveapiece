@@ -121,10 +121,14 @@ public record MistakeInsight(double chance, boolean atLeast, int rating, Verdict
         boolean allGood = true;
         boolean noneAMistake = true;
         for (MoveCandidate candidate : candidates) {
+            if (candidate.uci().equals(played)) {
+                // The mistake itself: neither one of the other sound moves nor a line that says
+                // the moves not searched are worse.
+                continue;
+            }
             double probability = probabilities.getOrDefault(candidate.uci(), 0f);
             boolean good = MistakePractice.isAccepted(best, candidate);
-            boolean noMistake =
-                    !candidate.uci().equals(played) && (good || !isMistake(best, candidate));
+            boolean noMistake = good || !isMistake(best, candidate);
             chance += good ? probability : 0;
             noMistakeChance += noMistake ? probability : 0;
             allGood &= good;

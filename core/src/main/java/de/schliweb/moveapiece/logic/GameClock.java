@@ -63,6 +63,15 @@ public final class GameClock {
     /** How long both clocks stand at most while the opponent's move is made on the board. */
     public static final long CARRY_OUT_GRACE_MS = 5_000;
 
+    /**
+     * How far back the player's time may be started once the grace is over: as far as the clock was
+     * looked at shortly before, not across a gap such as the computer's sleep.
+     */
+    private static final long BACKDATE_MAX_MS = 2_000;
+
+    /** Whether the game was over at the last update. */
+    private boolean over;
+
     /** Whether the flag fell with the other side unable to mate, see {@link #drawnOnTime}. */
     private boolean drawn;
 
@@ -156,6 +165,7 @@ public final class GameClock {
      */
     public boolean update(ChessGame game, boolean going, boolean onBoardPending, long now) {
         if (clock.flagged() != null) {
+            carryingOut = false; // nothing runs any more, nothing to wait for
             return false;
         }
         int ply = game.moveCount();
@@ -176,21 +186,27 @@ public final class GameClock {
         lastNow = now;
         lastGoing = going;
         if (clock.flagged() != null) {
+            carryingOut = false;
             return flagFell(game);
         }
+        over = isOver(game, atEnd, line);
         long graceEnd = carryingOutSince + CARRY_OUT_GRACE_MS;
         boolean standing = carryingOut && now < graceEnd;
         Side wanted =
                 going
                                 && (atEnd || game.sideToMove() == player)
                                 && !standing
-                                && !isOver(game, atEnd, line)
+                                && !over
                                 && begun(game, player)
                         ? game.sideToMove()
                         : null;
         if (begun(game, player)) {
             long from = now;
-            if (wanted != null && carryingOut && clock.running() != wanted && previousGoing) {
+            if (wanted != null
+                    && carryingOut
+                    && clock.running() != wanted
+                    && previousGoing
+                    && now - previousNow <= BACKDATE_MAX_MS) {
                 // The time ran out while the clock was looked at less often than every moment:
                 // the player's starts when it ran out, not at this look.
                 from = Math.min(now, Math.max(graceEnd, previousNow));
@@ -202,7 +218,11 @@ public final class GameClock {
         } else {
             clock.stop(now);
         }
-        return clock.flagged() != null && flagFell(game);
+        if (clock.flagged() != null) {
+            carryingOut = false;
+            return flagFell(game);
+        }
+        return false;
     }
 
     /**
@@ -211,7 +231,7 @@ public final class GameClock {
      * go on in time.
      */
     public boolean isCarryingOut() {
-        return carryingOut;
+        return carryingOut && !over && clock.flagged() == null;
     }
 
     /** Lets {@code side}'s clock run, or go on running; null for neither. */
@@ -243,6 +263,7 @@ public final class GameClock {
      */
     public void pause(long at) {
         clock.pause(at);
+        lastGoing = false; // the time since is not to be charged by starting it earlier
     }
 
     /**

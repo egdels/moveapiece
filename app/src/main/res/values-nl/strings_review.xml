@@ -11,7 +11,7 @@
     <string name="dialog_replace_game_message">De lopende partij wordt niet bewaard.</string>
     <string name="action_replace">Vervangen</string>
     <string name="board_bluetooth_off">Bluetooth staat uit</string>
-    <string name="board_clock_found">Klok %1$s verbonden: hij toont de tijden van de partij</string>
+    <string name="board_clock_found">Klok %1$s verbonden</string>
     <string name="board_no_board_found">Geen bord gevonden. Staat het aan en is het dichtbij?</string>
     <string name="board_permission_settings_message">Om een bord te verbinden heeft de app de toestemming voor apparaten in de buurt nodig. Je kunt die in de app-instellingen geven.</string>
     <string name="action_open_settings">Instellingen openen</string>

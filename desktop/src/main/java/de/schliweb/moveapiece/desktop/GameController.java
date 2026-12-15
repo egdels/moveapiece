@@ -2259,7 +2259,9 @@ final class GameController
                         if (probabilities != null) {
                             humanMoves = new HumanMoves(uciMoves, rating, probabilities);
                         }
-                        showReportWaitingForMaia();
+                        if (reportUpdate != null) {
+                            reportUpdate.run(); // the open report gets Maia's word
+                        }
                     }
                     asked.shutdown();
                 });
@@ -2271,25 +2273,13 @@ final class GameController
             humanMovesEngine.shutdown();
             humanMovesEngine = null;
         }
-        if (reportWaitingForMaia != null) {
-            reportWaitingForMaia.stop();
-            reportWaitingForMaia = null;
-        }
     }
 
-    /** How long a finished analysis waits for Maia's answer, should it come first. */
-    private static final Duration REPORT_WAIT_FOR_MAIA = Duration.seconds(8);
-
-    /** The report, held back until Maia has answered or {@link #REPORT_WAIT_FOR_MAIA} passed. */
-    private PauseTransition reportWaitingForMaia;
-
-    private void showReportWaitingForMaia() {
-        PauseTransition report = reportWaitingForMaia;
-        if (report != null) {
-            report.stop();
-            report.getOnFinished().handle(null);
-        }
-    }
+    /**
+     * Puts Maia's answer into the analysis report while it is open: the analysis does not wait for
+     * Maia, should Stockfish be done first. Null while no report is open.
+     */
+    private Runnable reportUpdate;
 
     /** A click on the analysis progress: stops it and lets the game go on where it stands. */
     private void cancelGameAnalysis() {
@@ -2362,13 +2352,104 @@ final class GameController
                         sanMoves,
                         practiceSides(),
                         bookPlies);
+        List<MistakePractice.Mistake> found = mistakes;
+        List<List<de.schliweb.moveapiece.analysis.MoveCandidate>> candidates =
+                searchFlow.postGameCandidates();
+        ReportContent content =
+                reportContent(uciMoves, evals, found, candidates, analysis, opening, sanMoves);
+        mistakes = content.mistakes();
+        // The mistakes to practise, in their order: Maia's answer may still change it.
+        java.util.concurrent.atomic.AtomicReference<List<MistakePractice.Mistake>> practice =
+                new java.util.concurrent.atomic.AtomicReference<>(mistakes);
+        String reportText = content.text();
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.initOwner(stage);
+        alert.setTitle(Messages.get("analysis_dialog_title"));
+        alert.setHeaderText(null);
+        TextArea reportArea = new TextArea(reportText);
+        reportArea.setEditable(false);
+        reportArea.setWrapText(true);
+        // Not focusable from the keyboard: a focused text area keeps Esc to itself, and the
+        // report is only to be read.
+        reportArea.setFocusTraversable(false);
+        reportArea.setPrefSize(420, 320);
+        alert.getDialogPane().setContent(reportArea);
+        ButtonType practiceType =
+                new ButtonType(
+                        // At the left edge, as a dialog's extra button, not alone in the middle.
+                        Messages.get("action_practice_mistakes"), ButtonBar.ButtonData.LEFT);
+        if (!mistakes.isEmpty()) {
+            // A hidden CLOSE keeps Esc, the window's close button and the board's NEW GAME button
+            // (closeCurrentModal) working: JavaFX only closes a dialog that way when it has a
+            // single button or one with the CANCEL_CLOSE role - see the training-complete dialog.
+            alert.getButtonTypes().setAll(practiceType, ButtonType.OK, ButtonType.CLOSE);
+        }
+        Styles.apply(alert.getDialogPane());
+        javafx.scene.Node hiddenClose = alert.getDialogPane().lookupButton(ButtonType.CLOSE);
+        if (hiddenClose != null) {
+            hiddenClose.setVisible(false);
+            hiddenClose.setManaged(false);
+        }
+        // A hidden button is no cancel button for Esc, so Esc closes the report by hand - as it
+        // did when OK was its only button.
+        alert.getDialogPane()
+                .addEventFilter(
+                        javafx.scene.input.KeyEvent.KEY_PRESSED,
+                        event -> {
+                            if (event.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
+                                event.consume();
+                                alert.setResult(ButtonType.CLOSE);
+                                alert.close();
+                            }
+                        });
+        Runnable update =
+                () -> {
+                    ReportContent now =
+                            reportContent(
+                                    uciMoves,
+                                    evals,
+                                    found,
+                                    candidates,
+                                    analysis,
+                                    opening,
+                                    sanMoves);
+                    practice.set(now.mistakes());
+                    reportArea.setText(now.text());
+                };
+        reportUpdate = update;
+        Optional<ButtonType> choice;
+        try {
+            choice = showTracked(alert);
+        } finally {
+            if (reportUpdate == update) {
+                reportUpdate = null;
+            }
+        }
+        if (choice.isPresent() && choice.get() == practiceType) {
+            startMistakePractice(practice.get());
+        }
+    }
+
+    /** The report's text, and the mistakes to practise in their order. */
+    private record ReportContent(String text, List<MistakePractice.Mistake> mistakes) {}
+
+    /** What the report says, with Maia's word on the mistakes if she has answered. */
+    private ReportContent reportContent(
+            List<String> uciMoves,
+            List<Integer> evals,
+            List<MistakePractice.Mistake> found,
+            List<List<de.schliweb.moveapiece.analysis.MoveCandidate>> candidates,
+            PostGameReport analysis,
+            OpeningMatch opening,
+            List<String> sanMoves) {
+        List<MistakePractice.Mistake> mistakes = found;
         if (humanMoves != null && humanMoves.uciMoves().equals(uciMoves)) {
             mistakes =
                     MistakeInsight.judge(
                             mistakes,
                             uciMoves,
                             evals,
-                            searchFlow.postGameCandidates(),
+                            candidates,
                             humanMoves.probabilities(),
                             humanMoves.rating());
         }
@@ -2421,50 +2502,7 @@ final class GameController
                 flaggedMoves.length() > 0
                         ? Messages.get("analysis_flagged_moves_header") + "\n" + flaggedMoves
                         : Messages.get("analysis_no_flagged_moves"));
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.initOwner(stage);
-        alert.setTitle(Messages.get("analysis_dialog_title"));
-        alert.setHeaderText(null);
-        TextArea reportArea = new TextArea(report.toString());
-        reportArea.setEditable(false);
-        reportArea.setWrapText(true);
-        // Not focusable from the keyboard: a focused text area keeps Esc to itself, and the
-        // report is only to be read.
-        reportArea.setFocusTraversable(false);
-        reportArea.setPrefSize(420, 320);
-        alert.getDialogPane().setContent(reportArea);
-        ButtonType practiceType =
-                new ButtonType(
-                        // At the left edge, as a dialog's extra button, not alone in the middle.
-                        Messages.get("action_practice_mistakes"), ButtonBar.ButtonData.LEFT);
-        if (!mistakes.isEmpty()) {
-            // A hidden CLOSE keeps Esc, the window's close button and the board's NEW GAME button
-            // (closeCurrentModal) working: JavaFX only closes a dialog that way when it has a
-            // single button or one with the CANCEL_CLOSE role - see the training-complete dialog.
-            alert.getButtonTypes().setAll(practiceType, ButtonType.OK, ButtonType.CLOSE);
-        }
-        Styles.apply(alert.getDialogPane());
-        javafx.scene.Node hiddenClose = alert.getDialogPane().lookupButton(ButtonType.CLOSE);
-        if (hiddenClose != null) {
-            hiddenClose.setVisible(false);
-            hiddenClose.setManaged(false);
-        }
-        // A hidden button is no cancel button for Esc, so Esc closes the report by hand - as it
-        // did when OK was its only button.
-        alert.getDialogPane()
-                .addEventFilter(
-                        javafx.scene.input.KeyEvent.KEY_PRESSED,
-                        event -> {
-                            if (event.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
-                                event.consume();
-                                alert.setResult(ButtonType.CLOSE);
-                                alert.close();
-                            }
-                        });
-        Optional<ButtonType> choice = showTracked(alert);
-        if (choice.isPresent() && choice.get() == practiceType) {
-            startMistakePractice(mistakes);
-        }
+        return new ReportContent(report.toString(), mistakes);
     }
 
     /** What to add to a flagged move: that it was avoidable or hard to see, or nothing. */
@@ -5109,21 +5147,6 @@ final class GameController
 
     @Override
     public void onPostGameReport(List<String> uciMoves, List<Integer> evals) {
-        if (humanMovesEngine != null) {
-            // Maia has yet to answer: the report waits for it a little.
-            PauseTransition report = new PauseTransition(REPORT_WAIT_FOR_MAIA);
-            report.setOnFinished(
-                    e -> {
-                        if (reportWaitingForMaia == report) {
-                            reportWaitingForMaia = null;
-                            stopAskingMaia(); // too late now, should it still be asked
-                            onPostGameReport(uciMoves, evals);
-                        }
-                    });
-            reportWaitingForMaia = report;
-            report.play();
-            return;
-        }
         showPostGameReport(uciMoves, evals);
         if (!isGameOver()) {
             // The game was still live when the analysis started, and starting it cancelled

@@ -11,7 +11,7 @@
     <string name="dialog_replace_game_message">Die laufende Partie wird nicht aufbewahrt.</string>
     <string name="action_replace">Ersetzen</string>
     <string name="board_bluetooth_off">Bluetooth ist ausgeschaltet</string>
-    <string name="board_clock_found">Uhr %1$s verbunden: sie zeigt die Zeiten der Partie</string>
+    <string name="board_clock_found">Uhr %1$s verbunden</string>
     <string name="board_no_board_found">Kein Brett gefunden. Ist es eingeschaltet und in der Nähe?</string>
     <string name="board_permission_settings_message">Zum Verbinden eines Bretts braucht die App die Berechtigung für Geräte in der Nähe. Du kannst sie in den App-Einstellungen erlauben.</string>
     <string name="action_open_settings">Einstellungen öffnen</string>

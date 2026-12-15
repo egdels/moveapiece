@@ -300,6 +300,27 @@ public class MistakePracticeTest {
     }
 
     @Test
+    public void judge_thePlayedMoveDoesNotHideThatTheOthersAreSound() {
+        Mistake one = scholarsMateMistakes(Set.of(Side.BLACK)).get(0);
+        List<Mistake> mistakes =
+                List.of(new Mistake(one.puzzle(), 0, "1.", "c", MoveQuality.MISTAKE, null));
+        // Best a, b a little worse but sound, c played; more legal moves not searched.
+        List<List<MoveCandidate>> candidates =
+                List.of(
+                        List.of(
+                                new MoveCandidate("a", 120),
+                                new MoveCandidate("b", 20),
+                                new MoveCandidate("c", 20)));
+        List<Map<String, Float>> chances =
+                List.of(Map.of("a", 0.1f, "b", 0.05f, "c", 0.7f, "d", 0.15f));
+        assertNull(
+                MistakeInsight.judge(
+                                mistakes, List.of("c"), List.of(0, 0), candidates, chances, 1500)
+                        .get(0)
+                        .insight());
+    }
+
+    @Test
     public void find_turnsTheBlunderIntoAPuzzleFromThePreviousMove() {
         List<Mistake> mistakes = scholarsMateMistakes(Set.of(Side.BLACK));
 

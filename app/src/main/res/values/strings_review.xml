@@ -11,7 +11,7 @@
     <string name="dialog_replace_game_message">The game in progress is not kept.</string>
     <string name="action_replace">Replace</string>
     <string name="board_bluetooth_off">Bluetooth is switched off</string>
-    <string name="board_clock_found">Clock %1$s connected: it shows the game\'s times</string>
+    <string name="board_clock_found">Clock %1$s connected</string>
     <string name="board_no_board_found">No board found. Is it switched on and close by?</string>
     <string name="board_permission_settings_message">To connect a board, the app needs the permission for nearby devices. You can allow it in the app settings.</string>
     <string name="action_open_settings">Open Settings</string>

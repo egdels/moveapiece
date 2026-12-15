@@ -7,6 +7,7 @@ package de.schliweb.moveapiece.logic;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -441,6 +442,39 @@ public class GameClockTest {
         clock.update(game, true, true, 30_000); // back long after the grace
         assertEquals(Side.WHITE, clock.running());
         assertEquals(900_000, clock.remaining(Side.WHITE, 30_000));
+    }
+
+    @Test
+    public void gameClock_aLongGapIsNotChargedOnceTheGraceIsOver() {
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        ChessGame game = answered(clock); // counted at 1 s
+        clock.update(game, true, true, 3_000);
+        // The computer sleeps, the next look is an hour later.
+        clock.update(game, true, true, 3_603_000);
+        assertEquals(Side.WHITE, clock.running());
+        assertEquals(900_000, clock.remaining(Side.WHITE, 3_603_000));
+    }
+
+    @Test
+    public void gameClock_aPauseIsNotChargedOnceTheGraceIsOver() {
+        GameClock clock = new GameClock(WITH_INCREMENT, Side.WHITE);
+        ChessGame game = answered(clock); // counted at 1 s
+        clock.update(game, true, true, 5_900);
+        clock.pause(5_900); // the sleep, noticed
+        clock.update(game, true, true, 6_500);
+        assertEquals(900_000, clock.remaining(Side.WHITE, 6_500));
+    }
+
+    @Test
+    public void gameClock_noWaitForTheBoardOnceTheFlagFell() {
+        GameClock clock = new GameClock(TEN, Side.WHITE);
+        ChessGame game = answered(clock); // counted at 1 s
+        assertTrue(clock.isCarryingOut());
+        clock.update(game, true, true, 5_000);
+        clock.update(game, true, true, 6_500); // the player's time runs
+        clock.update(game, true, true, 10 * 60_000 + 7_000); // out of time while not making it
+        assertNotNull(clock.flagged());
+        assertFalse(clock.isCarryingOut());
     }
 
     @Test

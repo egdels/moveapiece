@@ -97,6 +97,10 @@ public final class DgtClock implements BoardClock {
 
     private boolean connected;
     private Search search = Search.DONE;
+
+    /** The search gave up and put the board back into its usual update mode. */
+    private boolean fellBack;
+
     private String name;
     private boolean xl;
     private boolean whiteLeft = true;
@@ -167,6 +171,7 @@ public final class DgtClock implements BoardClock {
     }
 
     private void lookForClock() {
+        fellBack = false;
         if (onFound == null) {
             search = Search.DONE;
             return;
@@ -232,6 +237,11 @@ public final class DgtClock implements BoardClock {
 
     private void found(int version) {
         search = Search.DONE; // the board stays in the mode the clock answered in
+        if (fellBack) {
+            // The answer came after the search had given up: its messages are wanted after all.
+            fellBack = false;
+            board.accept(UPDATE_WITH_CLOCK);
+        }
         int main = version >> 4;
         xl = main != 2;
         String found = xl ? "DGT XL" : "DGT3000";
@@ -250,8 +260,11 @@ public final class DgtClock implements BoardClock {
             return;
         }
         last = new Times(whiteMs, blackMs, running, clockMs.getAsLong());
-        // Times not yet sent are out of date now.
+        // Times not yet sent are out of date now, and so are the ends of their messages.
         queue.removeIf(Times.class::isInstance);
+        if (!moveShown) {
+            queue.removeIf(DgtClock::isEndDisplay);
+        }
         queue.add(last);
         if (!moveShown) {
             // Some clocks only show the new times once a message is ended.
@@ -373,7 +386,14 @@ public final class DgtClock implements BoardClock {
 
     // ------------------------------------------------------------ one at a time
 
+    private static boolean isEndDisplay(Object command) {
+        return command instanceof byte[] bytes && Arrays.equals(bytes, command(END_DISPLAY));
+    }
+
     private void send(byte[] command) {
+        if (isEndDisplay(command) && isEndDisplay(queue.peekLast())) {
+            return; // one end is enough
+        }
         queue.add(command);
         if (waitingFor == null) {
             next();
@@ -400,6 +420,7 @@ public final class DgtClock implements BoardClock {
         if (search == Search.WITH_CLOCK_MODE) {
             LOG.info("clock: none found, back to the board's usual update mode");
             search = Search.DONE;
+            fellBack = true;
             board.accept(UPDATE_BOARD);
         }
         next();
