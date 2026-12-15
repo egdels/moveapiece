@@ -1,0 +1,205 @@
+/*
+ * Copyright (C) 2026 Christian Kierdorf
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package de.schliweb.moveapiece.board;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import de.schliweb.pegasus.core.chess.PieceColor;
+import de.schliweb.pegasus.core.protocol.PegasusFrame;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.Test;
+
+public class DgtClockTest {
+
+    /** Delayed actions wait until {@link #fire} runs them. */
+    private static final class Later implements BoardScheduler {
+        final List<Runnable> waiting = new ArrayList<>();
+
+        @Override
+        public void post(Runnable action) {
+            action.run();
+        }
+
+        @Override
+        public Task postDelayed(Runnable action, long delayMs) {
+            waiting.add(action);
+            return () -> waiting.remove(action);
+        }
+
+        @Override
+        public void shutdown() {
+            waiting.clear();
+        }
+
+        void fire() {
+            for (Runnable action : new ArrayList<>(waiting)) {
+                waiting.remove(action);
+                action.run();
+            }
+        }
+    }
+
+    private final List<byte[]> sent = new ArrayList<>();
+    private final Later later = new Later();
+    private final DgtClock clock = new DgtClock(sent::add, later);
+
+    /** The board's message with the clock's answer to {@code command}, the other way round. */
+    private static PegasusFrame answer(int command, int data) {
+        byte[] m = new byte[7];
+        m[0] = (byte) (0x0A | ((data & 0x80) >> 3));
+        m[1] = 0x10;
+        m[2] = (byte) (command & 0x7F);
+        m[3] = (byte) (0x0A | ((command & 0x80) >> 2));
+        m[4] = (byte) (data & 0x7F);
+        return new PegasusFrame(DgtClock.BWTIME, m);
+    }
+
+    private static PegasusFrame garbled() {
+        byte[] m = {0x0A, 0x11, 0x0A, 0x0A, 0, 0, 0};
+        return new PegasusFrame(DgtClock.BWTIME, m);
+    }
+
+    private void found(int version) {
+        clock.onConnected();
+        assertArrayEquals(DgtClock.command(0x09), sent.get(sent.size() - 1));
+        clock.onFrame(answer(0x09, version));
+    }
+
+    @Test
+    public void aDgt3000AnswersWithVersionTwo() {
+        int[] calls = {0};
+        clock.setOnFound(() -> calls[0]++);
+        found(0x21);
+        assertEquals("DGT3000", clock.name());
+        assertEquals(1, calls[0]);
+    }
+
+    @Test
+    public void anOlderVersionIsADgtXl() {
+        found(0x12);
+        assertEquals("DGT XL", clock.name());
+    }
+
+    @Test
+    public void withoutAnAnswerThereIsNoClockAndNothingIsSent() {
+        clock.onConnected();
+        later.fire();
+        sent.clear();
+        clock.showTimes(60_000, 60_000, PieceColor.WHITE);
+        clock.showMove("Nf3", "g1f3", 1, PieceColor.WHITE);
+        assertNull(clock.name());
+        assertTrue(sent.isEmpty());
+    }
+
+    @Test
+    public void timesGoOutWhiteOnTheLeftAndOneCommandAtATime() {
+        found(0x21);
+        sent.clear();
+        clock.showTimes(3_725_001, 59_000, PieceColor.BLACK);
+        // 1:02:06 (a started second counts) on the left, 0:00:59 on the right, which runs.
+        assertEquals(1, sent.size());
+        assertArrayEquals(DgtClock.command(0x0A, 1, 2, 6, 0, 0, 59, 0x02), sent.get(0));
+        clock.onFrame(answer(0x0A, 0));
+        assertEquals(2, sent.size());
+        assertArrayEquals(DgtClock.command(0x03), sent.get(1));
+    }
+
+    @Test
+    public void blackOnTheLeftIfSoPlaced() {
+        found(0x21);
+        clock.setWhiteLeft(false);
+        sent.clear();
+        clock.showTimes(10_000, 20_000, PieceColor.WHITE);
+        assertArrayEquals(DgtClock.command(0x0A, 0, 0, 20, 0, 0, 10, 0x02), sent.get(0));
+    }
+
+    @Test
+    public void aMoveStaysInSightWhileNeitherTimeRuns() {
+        found(0x21);
+        sent.clear();
+        clock.showMove("Nf3", "g1f3", 1, PieceColor.WHITE);
+        assertArrayEquals(DgtClock.asciiText("1.Nf3"), sent.get(0));
+        clock.onFrame(answer(0x0C, 0));
+        clock.showTimes(600_000, 600_000, null);
+        clock.onFrame(answer(0x0A, 0));
+        // Set, but no end of the message: the move is still to be made on the board.
+        assertEquals(2, sent.size());
+        clock.showTimes(600_000, 600_000, PieceColor.BLACK);
+        clock.onFrame(answer(0x0A, 0));
+        assertArrayEquals(DgtClock.command(0x03), sent.get(sent.size() - 1));
+    }
+
+    @Test
+    public void endMoveOnlyAfterAMove() {
+        found(0x21);
+        sent.clear();
+        clock.endMove();
+        assertTrue(sent.isEmpty());
+        clock.showMove("e5", "e7e5", 1, PieceColor.BLACK);
+        clock.onFrame(answer(0x0C, 0));
+        clock.endMove();
+        assertArrayEquals(DgtClock.command(0x03), sent.get(sent.size() - 1));
+    }
+
+    @Test
+    public void aCommandWithoutAnswerDoesNotHoldUpTheNext() {
+        found(0x21);
+        sent.clear();
+        clock.showMove("e5", "e7e5", 1, PieceColor.BLACK);
+        clock.endMove();
+        assertEquals(1, sent.size());
+        later.fire();
+        assertEquals(2, sent.size());
+    }
+
+    @Test
+    public void aGarbledCommandIsSentOnceMore() {
+        found(0x21);
+        sent.clear();
+        clock.showMove("e5", "e7e5", 1, PieceColor.BLACK);
+        clock.onFrame(garbled());
+        assertEquals(2, sent.size());
+        assertArrayEquals(sent.get(0), sent.get(1));
+        clock.onFrame(garbled()); // not a third time
+        assertEquals(2, sent.size());
+    }
+
+    @Test
+    public void theXlShowsTheSquares() {
+        found(0x12);
+        sent.clear();
+        clock.showMove("Nf3", "g1f3", 1, PieceColor.WHITE);
+        // "g1 f3 ": right to left in each half of three places.
+        assertArrayEquals(
+                DgtClock.command(0x01, 0x00, 0x06, 0x3D, 0x00, 0x4F, 0x71, 0, 0), sent.get(0));
+    }
+
+    @Test
+    public void moveTexts() {
+        assertEquals("12.Nf3", DgtClock.moveText("Nf3", 12, PieceColor.WHITE));
+        assertEquals("12...Nf3", DgtClock.moveText("Nf3", 12, PieceColor.BLACK));
+        assertEquals("12..Nxe4", DgtClock.moveText("Nxe4", 12, PieceColor.BLACK));
+        assertEquals("exd8=Q+", DgtClock.moveText("exd8=Q+", 40, PieceColor.WHITE));
+    }
+
+    @Test
+    public void timesAreCapped() {
+        assertArrayEquals(new int[] {9, 59, 59}, DgtClock.hms(50L * 3600_000));
+        assertArrayEquals(new int[] {0, 0, 0}, DgtClock.hms(-5));
+    }
+
+    @Test
+    public void otherMessagesAreNotTheClocks() {
+        assertFalse(clock.onFrame(new PegasusFrame(0x8E, new byte[] {0, 5})));
+        assertTrue(
+                clock.onFrame(new PegasusFrame(DgtClock.BWTIME, new byte[] {1, 2, 3, 4, 5, 6, 7})));
+    }
+}

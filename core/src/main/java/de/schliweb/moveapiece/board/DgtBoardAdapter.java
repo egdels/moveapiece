@@ -195,4 +195,9 @@ public final class DgtBoardAdapter implements PhysicalBoardBridge {
     public void selectCandidate(String uci) {
         // Piece identity makes every completed move unique; nothing is ever pending.
     }
+
+    @Override
+    public BoardClock clock() {
+        return bridge.clock();
+    }
 }

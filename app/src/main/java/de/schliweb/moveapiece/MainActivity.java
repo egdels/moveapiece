@@ -62,6 +62,7 @@ import de.schliweb.moveapiece.board.AndroidBoardScheduler;
 import de.schliweb.moveapiece.board.AndroidDgtBluetoothTransport;
 import de.schliweb.moveapiece.board.AndroidDgtUsbTransport;
 import de.schliweb.moveapiece.board.BatteryLevel;
+import de.schliweb.moveapiece.board.BoardClock;
 import de.schliweb.moveapiece.board.ChessnutBoardAdapter;
 import de.schliweb.moveapiece.board.ChessnutGameBridge;
 import de.schliweb.moveapiece.board.DgtBoardAdapter;
@@ -475,6 +476,7 @@ public class MainActivity extends AppCompatActivity
                             }
                         });
         board = createBoardBridge(boardType);
+        attachBoardClock();
         maybeStartPegasusRecording();
         connectUsbBoardIfPluggedIn(getIntent());
         blePermissionLauncher =
@@ -1535,6 +1537,7 @@ public class MainActivity extends AppCompatActivity
         boardType = type;
         settings.setBoardType(type);
         board = createBoardBridge(type);
+        attachBoardClock();
         maybeStartPegasusRecording();
         updatePegasusButtonLabel(board.getConnectionState());
         updatePegasusMismatchText();
@@ -1650,6 +1653,7 @@ public class MainActivity extends AppCompatActivity
             if (guided) {
                 board.guideEngineMove(uci);
                 if (board.isGuideActive()) {
+                    showMoveOnBoardClock();
                     engineMoveSoundPending = true;
                     engineMoveWasCapture = wasCapture;
                 } else {
@@ -2039,6 +2043,10 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onEngineMoveGuidanceComplete() {
+        BoardClock clock = boardClock();
+        if (clock != null) {
+            clock.endMove(); // the times again, see showBoardClock
+        }
         if (mode == GameMode.PUZZLE) {
             return;
         }
@@ -2888,9 +2896,96 @@ public class MainActivity extends AppCompatActivity
         long now = SystemClock.elapsedRealtime();
         showClockFace(binding.clockPlayer, gameClock.firstShown(), now);
         showClockFace(binding.clockOpponent, gameClock.firstShown().flip(), now);
+        showBoardClock(false);
         if (inFront && (gameClock.running() != null || gameClock.isCarryingOut())) {
             clockHandler.postDelayed(clockTick, CLOCK_TICK_MS);
         }
+    }
+
+    // ---- A clock on the physical board (a DGT3000 on a DGT e-Board) ----------------------
+
+    /** What the board's clock was last told, see {@link #showBoardClock}; null for nothing yet. */
+    private String boardClockShown;
+
+    /** Once a clock on the new board answers, it shows the game's times. */
+    private void attachBoardClock() {
+        boardClockShown = null;
+        BoardClock clock = board.clock();
+        if (clock != null) {
+            clock.setOnFound(
+                    () -> {
+                        boardClockShown = null;
+                        if (binding != null && hasClock()) {
+                            showBoardClock(true);
+                        }
+                    });
+        }
+    }
+
+    /** The clock on the connected board, once it has answered; null otherwise. */
+    private BoardClock boardClock() {
+        if (board == null || board.getConnectionState() != ConnectionState.CONNECTED) {
+            return null;
+        }
+        BoardClock clock = board.clock();
+        return clock != null && clock.name() != null ? clock : null;
+    }
+
+    /**
+     * Sets the board's clock to the app's when something changed there: a move, a side's time
+     * starting or stopping. In between it counts by itself; the app's clock is the one that counts.
+     */
+    private void showBoardClock(boolean force) {
+        BoardClock clock = boardClock();
+        if (clock == null || !hasClock()) {
+            boardClockShown = null;
+            return;
+        }
+        Side running = gameClock.running();
+        String state =
+                running
+                        + "|"
+                        + game.moveCount()
+                        + "|"
+                        + game.toFen()
+                        + "|"
+                        + gameClock.flagged()
+                        + "|"
+                        + gameClock.control();
+        if (!force && state.equals(boardClockShown)) {
+            return;
+        }
+        boardClockShown = state;
+        long now = SystemClock.elapsedRealtime();
+        clock.showTimes(
+                gameClock.remaining(Side.WHITE, now),
+                gameClock.remaining(Side.BLACK, now),
+                running == null
+                        ? null
+                        : running == Side.WHITE
+                                ? de.schliweb.pegasus.core.chess.PieceColor.WHITE
+                                : de.schliweb.pegasus.core.chess.PieceColor.BLACK);
+    }
+
+    /** The engine's move just made in the game, on the board's clock until it is on the board. */
+    private void showMoveOnBoardClock() {
+        BoardClock clock = boardClock();
+        if (clock == null || game.moveCount() == 0) {
+            return;
+        }
+        String[] tokens = game.toSan().trim().split("\\s+");
+        String san = tokens[tokens.length - 1];
+        String[] fen = game.toFen().split(" ");
+        // The side that moved is not the side to move; after Black's move the number went up.
+        boolean whiteMoved = game.sideToMove() == Side.BLACK;
+        int number = Integer.parseInt(fen[5]) - (whiteMoved ? 0 : 1);
+        clock.showMove(
+                san,
+                game.lastMoveUci(),
+                Math.max(1, number),
+                whiteMoved
+                        ? de.schliweb.pegasus.core.chess.PieceColor.WHITE
+                        : de.schliweb.pegasus.core.chess.PieceColor.BLACK);
     }
 
     /**

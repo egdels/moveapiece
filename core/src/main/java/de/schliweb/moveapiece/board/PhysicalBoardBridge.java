@@ -103,6 +103,11 @@ public interface PhysicalBoardBridge {
      */
     default void playNewGameArmedSound() {}
 
+    /** A chess clock that came with the board, see {@link BoardClock}; null if it can have none. */
+    default BoardClock clock() {
+        return null;
+    }
+
     /**
      * Keeps the board's lights dark while a photo of it is taken, and brings back afterwards what
      * they should show by then. Boards whose lights do not get into the picture do nothing.

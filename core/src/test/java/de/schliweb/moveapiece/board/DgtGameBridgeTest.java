@@ -166,7 +166,35 @@ public class DgtGameBridgeTest {
         assertArrayEquals(PegasusCommands.encodeReset(), nextWrite());
         assertArrayEquals(PegasusCommands.encodeTrademarkRequest(), nextWrite());
         assertArrayEquals(PegasusCommands.encodeBoardStateRequest(), nextWrite());
-        assertArrayEquals(PegasusCommands.encodeUpdateMode(), nextWrite());
+        assertArrayEquals(DgtGameBridge.UPDATE_WITH_CLOCK, nextWrite());
+        // Then whether a clock hangs on the board's cable.
+        assertArrayEquals(DgtClock.command(0x09), nextWrite());
+    }
+
+    @Test
+    public void aDgt3000OnTheBoardsCable_answersAndShowsTheTimes() throws InterruptedException {
+        DgtGameBridge bridge = connectedBridge();
+        for (int i = 0; i < 5; i++) {
+            nextWrite(); // the start sequence, and the question for a clock
+        }
+        // The clock's answer to the question for its version, 2.1, as the board passes it on.
+        transport.feed(
+                DgtGameBridge.SERIAL,
+                new byte[] {(byte) 0x8D, 0, 10, 0x0A, 0x10, 0x09, 0x0A, 0x21, 0, 0});
+        String[] name = new String[1];
+        for (int tries = 0; tries < 50 && name[0] == null; tries++) {
+            main.runSync(() -> name[0] = bridge.clock().name());
+            Thread.sleep(20);
+        }
+        assertEquals("DGT3000", name[0]);
+        main.runSync(
+                () ->
+                        bridge.clock()
+                                .showTimes(
+                                        300_000,
+                                        300_000,
+                                        de.schliweb.pegasus.core.chess.PieceColor.WHITE));
+        assertArrayEquals(DgtClock.command(0x0A, 0, 5, 0, 0, 5, 0, 0x01), nextWrite());
     }
 
     @Test
@@ -224,8 +252,8 @@ public class DgtGameBridgeTest {
         transport.feed(DgtGameBridge.SERIAL, field(index("e2"), PieceCodes.EMPTY));
         transport.feed(DgtGameBridge.SERIAL, field(index("e4"), PieceCodes.WPAWN));
         assertEquals("move:e2e4", nextMove());
-        for (int i = 0; i < 4; i++) {
-            nextWrite(); // the start sequence
+        for (int i = 0; i < 5; i++) {
+            nextWrite(); // the start sequence, and the question for a clock
         }
 
         boolean[] active = new boolean[1];
