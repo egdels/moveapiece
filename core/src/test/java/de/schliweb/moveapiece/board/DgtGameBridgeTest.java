@@ -166,7 +166,7 @@ public class DgtGameBridgeTest {
         assertArrayEquals(PegasusCommands.encodeReset(), nextWrite());
         assertArrayEquals(PegasusCommands.encodeTrademarkRequest(), nextWrite());
         assertArrayEquals(PegasusCommands.encodeBoardStateRequest(), nextWrite());
-        assertArrayEquals(DgtGameBridge.UPDATE_WITH_CLOCK, nextWrite());
+        assertArrayEquals(PegasusCommands.encodeUpdateMode(), nextWrite());
         // Then whether a clock hangs on the board's cable.
         assertArrayEquals(DgtClock.command(0x09), nextWrite());
     }

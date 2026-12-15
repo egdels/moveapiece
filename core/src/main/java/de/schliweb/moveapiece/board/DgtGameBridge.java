@@ -224,20 +224,15 @@ public class DgtGameBridge {
 
     /**
      * The classic start: reset (the board then sends nothing until asked), the whole board once,
-     * then a field update for every change, and the answers of a clock on the board's cable.
+     * then a field update for every change.
      */
     private void initialize() {
         write(PegasusCommands.encodeReset());
         write(PegasusCommands.encodeTrademarkRequest());
         write(PegasusCommands.encodeBoardStateRequest());
-        write(UPDATE_WITH_CLOCK);
+        write(PegasusCommands.encodeUpdateMode());
+        // Then the clock, see DgtClock#onConnected.
     }
-
-    /**
-     * Field updates, and the clock's messages whenever its times change; unlike the update mode for
-     * the board alone, the clock's answers to commands then come through as well.
-     */
-    static final byte[] UPDATE_WITH_CLOCK = {0x4B};
 
     /** The clock on the board's cable, if one answers: see {@link BoardClock#name}. */
     public BoardClock clock() {

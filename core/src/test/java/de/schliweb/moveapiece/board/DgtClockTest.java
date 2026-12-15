@@ -89,8 +89,34 @@ public class DgtClockTest {
     }
 
     @Test
+    public void withoutAnAnswerTheClocksMessagesAreTriedThenTheBoardGoesBack() {
+        clock.onConnected();
+        assertEquals(1, sent.size());
+        later.fire();
+        assertArrayEquals(DgtClock.UPDATE_WITH_CLOCK, sent.get(1));
+        assertArrayEquals(DgtClock.command(0x09), sent.get(2));
+        later.fire();
+        assertArrayEquals(DgtClock.UPDATE_BOARD, sent.get(3));
+        assertEquals(4, sent.size());
+        later.fire();
+        assertEquals(4, sent.size());
+        assertNull(clock.name());
+    }
+
+    @Test
+    public void aClockAnsweringOnlyWithItsMessagesOnKeepsThatMode() {
+        clock.onConnected();
+        later.fire();
+        clock.onFrame(answer(0x09, 0x21));
+        assertEquals("DGT3000", clock.name());
+        later.fire();
+        assertEquals(3, sent.size()); // never back to the usual mode
+    }
+
+    @Test
     public void withoutAnAnswerThereIsNoClockAndNothingIsSent() {
         clock.onConnected();
+        later.fire();
         later.fire();
         sent.clear();
         clock.showTimes(60_000, 60_000, PieceColor.WHITE);

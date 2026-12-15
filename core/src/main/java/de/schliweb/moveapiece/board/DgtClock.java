@@ -54,6 +54,27 @@ public final class DgtClock implements BoardClock {
     /** The answer that a command is not possible: the clock is not in the mode for computers. */
     private static final int NOT_IN_MODE = 0x90;
 
+    /** The board's update mode for its squares alone, the one every DGT e-Board knows. */
+    static final byte[] UPDATE_BOARD = {0x44};
+
+    /**
+     * The update mode for the squares and the clock's messages whenever its times change. Not in
+     * DGT's description of the board protocol; PicoChess uses it with a clock on the board.
+     */
+    static final byte[] UPDATE_WITH_CLOCK = {0x4B};
+
+    /** How far the question for a clock has come after connecting. */
+    private enum Search {
+        /** Asked in the board's usual update mode. */
+        PLAIN,
+        /** No answer there: asked once more in the update mode with the clock's messages. */
+        WITH_CLOCK_MODE,
+        /** Answered, or given up and back in the usual update mode. */
+        DONE
+    }
+
+    private Search search = Search.DONE;
+
     private final Consumer<byte[]> board;
     private final BoardScheduler scheduler;
     private Runnable onFound;
@@ -90,7 +111,12 @@ public final class DgtClock implements BoardClock {
         return name;
     }
 
-    /** A new connection to the board: forgets the clock and asks whether one is there. */
+    /**
+     * A new connection to the board, already in its usual update mode: forgets the clock and asks
+     * whether one is there. Without an answer the board is switched to the update mode with the
+     * clock's messages and asked again; without an answer there either, it goes back to the usual
+     * mode, so that a board without a clock is left as it always was.
+     */
     public void onConnected() {
         queue.clear();
         waitingFor = null;
@@ -98,11 +124,13 @@ public final class DgtClock implements BoardClock {
         name = null;
         xl = false;
         moveShown = false;
+        search = Search.PLAIN;
         send(command(VERSION));
     }
 
     /** The connection is gone: nothing more goes out. */
     public void onDisconnected() {
+        search = Search.DONE;
         queue.clear();
         waitingFor = null;
         cancelTimeout();
@@ -138,6 +166,7 @@ public final class DgtClock implements BoardClock {
                 return;
             }
         } else if (ack1 == VERSION) {
+            search = Search.DONE; // the board stays in the mode the clock answered in
             int main = ack2 >> 4;
             xl = main != 2;
             String found = xl ? "DGT XL" : "DGT3000";
@@ -286,6 +315,25 @@ public final class DgtClock implements BoardClock {
         }
     }
 
+    /** No answer in time: on to the next command, or the next step of looking for a clock. */
+    private void onTimeout() {
+        timeout = null;
+        if (search == Search.PLAIN) {
+            LOG.info("clock: no answer, asking again with the clock's messages on");
+            search = Search.WITH_CLOCK_MODE;
+            waitingFor = null;
+            board.accept(UPDATE_WITH_CLOCK);
+            write(command(VERSION));
+            return;
+        }
+        if (search == Search.WITH_CLOCK_MODE) {
+            LOG.info("clock: none found, back to the board's usual update mode");
+            search = Search.DONE;
+            board.accept(UPDATE_BOARD);
+        }
+        next();
+    }
+
     private void next() {
         cancelTimeout();
         waitingFor = null;
@@ -301,7 +349,7 @@ public final class DgtClock implements BoardClock {
         waitingFor = command;
         LOG.fine(() -> "clock: " + Arrays.toString(command));
         board.accept(command);
-        timeout = scheduler.postDelayed(this::next, ACK_TIMEOUT_MS);
+        timeout = scheduler.postDelayed(this::onTimeout, ACK_TIMEOUT_MS);
     }
 
     private void cancelTimeout() {
