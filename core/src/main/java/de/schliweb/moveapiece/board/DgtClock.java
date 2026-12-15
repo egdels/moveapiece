@@ -24,6 +24,10 @@ import java.util.logging.Logger;
  *
  * <p>White's time is on the left, unless {@link #setWhiteLeft} says otherwise.
  *
+ * <p>The commands, the clock's answers and the DGT XL's segment codes follow PicoChess
+ * (github.com/JohanSjoblom/picochess, dgt/board.py), see THIRD-PARTY-NOTICES.md; DGT's own
+ * description of the board protocol does not cover the clock.
+ *
  * <p>Main thread only, like {@link DgtGameBridge}.
  */
 public final class DgtClock implements BoardClock {

@@ -239,6 +239,14 @@ labels, separately verified against real Pegasus hardware:
 No binaries from either project are included in this repository or in the
 built app; nothing beyond the protocol facts above was reused.
 
+The support for a DGT3000 or DGT XL clock on a DGT e-Board (`DgtClock` in
+`core`) was likewise written from protocol facts found in
+[picochess](https://github.com/JohanSjoblom/picochess) (`dgt/board.py`,
+`dgt/util.py`), GPL-3.0: the clock message and its command bytes, the
+update modes that pass the clock's messages on, the layout of the clock's
+answers, and the DGT XL's seven-segment codes. No source code was copied or
+translated.
+
 ## Chessnut board integration
 
 `chessnut-core/` and the `chessnut/` packages in `app/` and `desktop/` are
