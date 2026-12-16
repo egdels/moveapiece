@@ -260,7 +260,7 @@ por Bluetooth, y con los DGT e-Board clásicos por USB o Bluetooth.
   además los tiempos de la partida y la respuesta del rival hasta que
   esté en el tablero: pon el DGT3000 en la opción 25 y enciéndelo antes
   de conectar el tablero o de empezar una partida nueva. El tiempo de
-  las blancas está a la izquierda; decide el reloj de la app. En Android, conecta un tablero USB (con un
+  las blancas está a la izquierda; decide el reloj de la app: una jugada en el tablero lo cambia; la palanca y los botones del reloj no hacen nada. En Android, conecta un tablero USB (con un
   adaptador OTG) y permite que MoveAPiece lo use; el botón del tablero se
   conecta entonces directamente. Un tablero Bluetooth se empareja una vez
   en los ajustes de Bluetooth de Android y después aparece arriba en la

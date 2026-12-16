@@ -263,7 +263,7 @@ oder Bluetooth.
   außerdem die Zeiten der Partie und die Antwort des Gegners, bis sie
   auf dem Brett steht: Stelle die DGT3000 auf Option 25 und schalte sie
   ein, bevor du das Brett verbindest oder eine neue Partie startest. Die
-  Zeit von Weiß steht links; es entscheidet die Uhr der App.
+  Zeit von Weiß steht links; es entscheidet die Uhr der App: Ein Zug auf dem Brett schaltet sie um, Hebel und Knöpfe der Uhr bewirken nichts.
   Unter Android steckst du ein USB-Brett an (mit
   OTG-Adapter) und erlaubst MoveAPiece den Zugriff; der Brett-Knopf
   verbindet dann direkt. Ein Bluetooth-Brett koppelst du einmal in den

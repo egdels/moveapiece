@@ -259,7 +259,7 @@ tramite Bluetooth, e con le classiche DGT e-Board tramite USB o Bluetooth.
   mostra anche i tempi della partita e la risposta dell’avversario
   finché non è sulla scacchiera: imposta il DGT3000 sull’opzione 25 e
   accendilo prima di collegare la scacchiera o di iniziare una nuova
-  partita. Il tempo del Bianco è a sinistra; decide l’orologio dell’app. Su Android, collega una scacchiera USB
+  partita. Il tempo del Bianco è a sinistra; decide l’orologio dell’app: una mossa sulla scacchiera lo fa scattare, la leva e i pulsanti dell’orologio non fanno nulla. Su Android, collega una scacchiera USB
   (con un adattatore OTG) e consenti a MoveAPiece di usarla; il pulsante
   della scacchiera si collega poi direttamente. Una scacchiera Bluetooth
   si associa una volta nelle impostazioni Bluetooth di Android e poi

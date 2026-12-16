@@ -254,7 +254,7 @@ via Bluetooth, en met de klassieke DGT e-Boards via USB of Bluetooth.
   de tijden van de partij en het antwoord van de tegenstander, tot het
   op het bord staat: zet de DGT3000 op optie 25 en zet hem aan voordat
   je het bord verbindt of een nieuwe partij begint. De tijd van wit
-  staat links; de klok van de app beslist. Sluit op
+  staat links; de klok van de app beslist: een zet op het bord schakelt hem om, de hendel en de knoppen van de klok doen niets. Sluit op
   Android een USB-bord aan (met een OTG-adapter) en sta MoveAPiece toe het
   te gebruiken; de bordknop maakt dan direct verbinding. Een
   Bluetooth-bord koppel je één keer in de Bluetooth-instellingen van

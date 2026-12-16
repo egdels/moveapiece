@@ -277,7 +277,7 @@ Bluetooth.
   jusqu’à ce qu’elle soit jouée sur l’échiquier : réglez la DGT3000 sur
   l’option 25 et allumez-la avant de connecter l’échiquier ou de
   commencer une nouvelle partie. Le temps des Blancs est à gauche ;
-  c’est la pendule de l’application qui décide. Sous Android, branchez un
+  c’est la pendule de l’application qui décide : un coup joué sur l’échiquier la bascule, le levier et les boutons de la pendule ne font rien. Sous Android, branchez un
   échiquier USB (avec un adaptateur OTG) et autorisez MoveAPiece à
   l’utiliser ; le bouton de l’échiquier s’y connecte alors directement. Un
   échiquier Bluetooth s’appaire une fois dans les réglages Bluetooth

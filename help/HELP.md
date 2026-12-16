@@ -238,7 +238,7 @@ Bluetooth.
   shows the game's times and the opponent's reply until it is on the
   board: set the DGT3000 to option 25 and switch it on before you connect
   the board or start a new game. White's time is on the left; the app's
-  clock is the one that decides. On Android, plug a USB board in (with an OTG adapter)
+  clock is the one that decides: a move on the board switches it, the clock's lever and buttons do nothing. On Android, plug a USB board in (with an OTG adapter)
   and allow MoveAPiece to use it; the board button then connects to it
   directly. A Bluetooth board is paired once in Android's Bluetooth
   settings and then appears at the top of the list. On the desktop, both
