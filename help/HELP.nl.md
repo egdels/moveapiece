@@ -19,9 +19,8 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   je aan zet bent, ook in een eerdere stelling; de klok van het
   programma loopt terwijl het nadenkt. Terwijl je zijn zet op een
   verbonden bord uitvoert, staan beide klokken tot 5
-  seconden stil; daarna loopt de jouwe. Met een klok denkt
-  Maia langer na over moeilijke zetten dan over duidelijke, net als
-  mensen. Tussen twee spelers start de klok met de eerste zet van wit en
+  seconden stil; daarna loopt de jouwe, of de zet nu staat of niet. Met een klok denkt
+  Maia langer na over moeilijke zetten dan over duidelijke, net als mensen, en sneller als de tijd opraakt. Tussen twee spelers start de klok met de eerste zet van wit en
   staat hij stil in een eerdere stelling. Hij staat ook stil zolang de
   app niet op de voorgrond is (in de desktop-app: zolang het venster
   geminimaliseerd is). Wie door zijn tijd heen is, verliest, tenzij de

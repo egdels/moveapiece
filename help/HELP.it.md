@@ -20,9 +20,9 @@ successiva.
   ogni volta che tocca a te, anche in una posizione precedente;
   l’orologio del programma scorre mentre pensa. Mentre esegui la sua
   mossa su una scacchiera collegata, entrambi gli orologi restano fermi fino a 5
-  secondi; poi scorre il tuo.
+  secondi; poi scorre il tuo, che la mossa sia fatta o no.
   Con l’orologio Maia pensa più a lungo alle mosse difficili che a
-  quelle chiare, come fanno le persone. Tra due giocatori l’orologio
+  quelle chiare, come fanno le persone, e più in fretta quando il tempo stringe. Tra due giocatori l’orologio
   parte con la prima mossa del Bianco e si ferma in una posizione
   precedente. Si ferma anche mentre l’app non è in primo piano (nell’app
   desktop: mentre la sua finestra è ridotta a icona). Chi finisce il

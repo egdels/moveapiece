@@ -20,8 +20,8 @@ la próxima vez.
   jugada siempre que te toca, también en una posición anterior; el reloj
   del programa corre mientras piensa. Mientras haces su jugada en un
   tablero conectado, ambos relojes se paran hasta 5
-  segundos; luego corre el tuyo. Con reloj, Maia piensa
-  más las jugadas difíciles que las claras, como hacen las personas.
+  segundos; luego corre el tuyo, esté hecha o no. Con reloj, Maia piensa
+  más las jugadas difíciles que las claras, como hacen las personas, y más rápido cuando le queda poco tiempo.
   Entre dos jugadores el reloj empieza con la primera jugada de las
   blancas y se detiene en una posición anterior. También se detiene
   mientras la app no está en primer plano (en la aplicación de

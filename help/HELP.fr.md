@@ -21,9 +21,8 @@ souvient pour la prochaine fois.
   une position antérieure ; la pendule du programme court pendant qu’il
   réfléchit. Pendant que vous jouez son coup sur un échiquier connecté,
   les deux pendules restent arrêtées jusqu’à 5
-  secondes ; ensuite la vôtre tourne. Avec une pendule, Maia réfléchit plus
-  longtemps aux coups difficiles qu’aux coups évidents, comme le font
-  les humains. Entre deux joueurs, la pendule démarre avec le premier
+  secondes ; ensuite la vôtre tourne, que le coup soit joué ou non. Avec une pendule, Maia réfléchit plus
+  longtemps aux coups difficiles qu’aux coups évidents, comme le font les humains, et plus vite quand le temps presse. Entre deux joueurs, la pendule démarre avec le premier
   coup des Blancs et s’arrête dans une position antérieure. Elle
   s’arrête aussi tant que l’app n’est pas au premier plan (dans
   l’application de bureau : tant que sa fenêtre est réduite). Qui n’a

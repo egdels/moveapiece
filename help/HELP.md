@@ -17,8 +17,8 @@ the New Game dialog, and the app remembers it for next time.
   move. Against an engine your time runs from your first move whenever
   it is your turn, also at an earlier position; the engine's clock runs
   while it thinks. While you make its move on a connected board, both
-  clocks stand for up to 5 seconds; then yours runs. With a clock Maia takes longer over hard moves than over
-  clear ones, as people do. Between two players the clock starts with
+  clocks stand for up to 5 seconds; then yours runs, made or not. With a clock Maia takes longer over hard moves than over
+  clear ones, as people do, and faster when its time runs short. Between two players the clock starts with
   White's first move and stands at an earlier position. It also stands
   while the app is not in front (in the desktop app: while its window is
   minimized). Who runs out of time loses, unless the other side has

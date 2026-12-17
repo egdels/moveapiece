@@ -29,7 +29,7 @@ candidates (`-rc`) and test tags are not listed.
   its time runs short. Without a clock it answers as before.
 - In a game with a clock on a connected board, in both apps, neither clock
   runs for up to 5 seconds while you make the engine's move on the board;
-  then yours does. Before, that was taken off the engine's time.
+  then yours does. Before, the engine's clock ran until the move stood on the board.
 - Desktop: in a game against Stockfish or Maia the report lists your
   mistakes only, as on Android; the opponent's are marked in the move
   history.

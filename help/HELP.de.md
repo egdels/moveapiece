@@ -20,9 +20,8 @@ nächste Mal.
   Zug, wann immer du am Zug bist, auch in einer früheren Stellung; die
   Uhr des Programms läuft, während es nachdenkt. Solange du seinen Zug
   auf einem verbundenen Brett ausführst, stehen beide Uhren bis zu 5 Sekunden;
-  dann läuft deine. Mit Uhr
-  denkt Maia über schwierige Züge länger nach als über klare, wie
-  Menschen auch. Zwischen zwei Spielern startet die Uhr mit dem ersten
+  dann läuft deine, ob der Zug steht oder nicht. Mit Uhr
+  denkt Maia über schwierige Züge länger nach als über klare, wie Menschen auch, und schneller, wenn die Zeit knapp wird. Zwischen zwei Spielern startet die Uhr mit dem ersten
   Zug von Weiß und steht in einer früheren Stellung. Sie steht auch,
   solange die App nicht im Vordergrund ist (in der Desktop-App: solange
   ihr Fenster minimiert ist). Wem die Zeit ausgeht, der verliert, außer
