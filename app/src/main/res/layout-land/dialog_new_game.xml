@@ -32,15 +32,14 @@
     android:paddingTop="8dp"
     android:paddingBottom="8dp">
 
-    <!-- Column split. The right column gets slightly more room because the
-         strength slider and the opening spinner want width; the opponent
-         radios on the left are short labels. -->
+    <!-- Column split. The left part holds the opponents in two columns; the
+         dialog is made wide for this (MainActivity#widenNewGameDialog). -->
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/columnGuideline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.46" />
+        app:layout_constraintGuide_percent="0.54" />
 
     <!-- Left column: opponent. -->
 
@@ -53,11 +52,12 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- RadioGroup must stay a RadioGroup (a LinearLayout subclass) for its
-         built-in mutual-exclusivity behavior; only the outer form container
-         here is ConstraintLayout. -->
-    <RadioGroup
+    <!-- Two columns of opponents, so that all of them are on screen where the
+         height is short. Still a RadioGroup (GridRadioGroup only places its
+         buttons differently), for its built-in mutual exclusivity. -->
+    <de.schliweb.moveapiece.ui.GridRadioGroup
         android:id="@+id/opponentGroup"
+        app:columns="2"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/opponentLabel"
@@ -100,7 +100,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/opponent_endgames" />
-    </RadioGroup>
+    </de.schliweb.moveapiece.ui.GridRadioGroup>
 
     <!-- Right column: colour, then whatever the chosen opponent needs.
          Top-aligned with the opponent label, 16dp clear of the guideline. -->

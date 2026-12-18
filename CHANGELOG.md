@@ -24,6 +24,7 @@ candidates (`-rc`) and test tags are not listed.
 
 ### Changed
 
+- Android: in landscape the New Game dialog shows the opponents in two columns, so that all of them and the current choice are on screen without scrolling.
 - Maia now runs on the NCNN library, built from source with each app,
   instead of ONNX Runtime; in the Android app the reading of a position
   from a photo does too. Maia plays the same moves and a photo is read as

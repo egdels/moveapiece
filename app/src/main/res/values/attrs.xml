@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- See de.schliweb.moveapiece.ui.GridRadioGroup. -->
+    <declare-styleable name="GridRadioGroup">
+        <attr name="columns" format="integer" />
+    </declare-styleable>
+</resources>

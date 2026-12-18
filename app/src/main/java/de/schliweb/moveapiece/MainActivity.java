@@ -2586,6 +2586,7 @@ public class MainActivity extends AppCompatActivity
                                 })
                         .setNegativeButton(R.string.action_cancel, null)
                         .show();
+        widenNewGameDialog(currentDialog);
         keepNewGameDialogHeight(dialogBinding);
         if (onCancel != null) {
             currentDialog.setOnCancelListener(d -> onCancel.run());
@@ -2606,6 +2607,28 @@ public class MainActivity extends AppCompatActivity
                                 MaiaRatings.ALL.get(dialogBinding.maiaRatingSeekBar.getProgress()),
                                 chosenClock(dialogBinding),
                                 onCancel));
+    }
+
+    /** The widest the New Game dialog gets in landscape, see {@link #widenNewGameDialog}. */
+    private static final int NEW_GAME_DIALOG_LANDSCAPE_WIDTH_DP = 740;
+
+    /**
+     * In landscape the New Game dialog shows the opponents in two columns next to their settings
+     * (layout-land/dialog_new_game.xml) and needs more width for that than a dialog gets by itself.
+     */
+    private void widenNewGameDialog(android.app.Dialog dialog) {
+        android.view.Window window = dialog.getWindow();
+        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        if (window == null
+                || getResources().getConfiguration().orientation
+                        != android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+            return;
+        }
+        int wanted = Math.round(NEW_GAME_DIALOG_LANDSCAPE_WIDTH_DP * metrics.density);
+        int margin = Math.round(32 * metrics.density);
+        window.setLayout(
+                Math.min(wanted, metrics.widthPixels - 2 * margin),
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT);
     }
 
     /**

@@ -35,7 +35,7 @@
     <!-- RadioGroup must stay a RadioGroup (a LinearLayout subclass) for its
          built-in mutual-exclusivity behavior; only the outer form container
          here is ConstraintLayout. -->
-    <RadioGroup
+    <de.schliweb.moveapiece.ui.GridRadioGroup
         android:id="@+id/opponentGroup"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -79,7 +79,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/opponent_endgames" />
-    </RadioGroup>
+    </de.schliweb.moveapiece.ui.GridRadioGroup>
 
     <TextView
         android:id="@+id/colorLabel"
