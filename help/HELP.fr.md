@@ -138,8 +138,8 @@ souvient pour la prochaine fois.
 - **Progression** dans le menu montre votre classement de problèmes et,
   pour chaque ouverture et chaque couleur, si sa ligne principale est
   acquise – ou, si vous jouez les variantes, combien d’entre elles le
-  sont –, ainsi que les finales réussies. Chacun peut y être
-  réinitialisé.
+  sont –, ainsi que les finales réussies. Chacun de ces
+  éléments peut y être réinitialisé.
 - La **Bibliothèque d’ouvertures** dans le menu montre chaque ouverture
   coup par coup, sans partie, avec ses variantes au choix. Sa recherche trouve aussi les
   variantes, par leur nom dans la langue de l’application ou en
@@ -192,33 +192,37 @@ souvient pour la prochaine fois.
 
 ## Finales
 
-- **Finales** dans Nouvelle partie pose une position d’une finale
-  élémentaire, que vous jouez contre Stockfish à pleine force. La
+- **Finales** dans Nouvelle partie met en place une position d’une
+  finale élémentaire, que vous jouez contre Stockfish à pleine force. La
   position décide de votre couleur ; c’est à vous de jouer.
-- Choisissez la finale dans la liste sous l’échiquier. Il y en a dix :
+- Choisissez la finale dans la liste sous les boutons. Il y en a dix :
   dame contre roi, tour contre roi, roi et pion (gagner, et tenir la
-  nulle contre lui), dame contre un pion sur la septième rangée (gagner,
-  et tenir la nulle avec le pion), la position de Lucena et celle de
-  Philidor, deux fous contre roi, et fou et cavalier contre roi.
-- La ligne au-dessus de l’échiquier dit ce qu’il faut faire : mater le
-  roi, gagner la finale ou tenir la nulle. Une finale à gagner est
-  réussie quand l’adversaire est mat ou n’a plus que son roi contre
-  votre dame ou votre tour ; la nulle est tenue quand la partie est
-  nulle ou que vous avez joué 30 coups sans perdre. Une nulle là où il
-  fallait gagner, être maté ou n’avoir plus que le roi contre une dame
-  ou une tour la termine comme non réussie.
-- Les mats partent chaque fois d’une nouvelle position au hasard ; les
-  autres finales d’une position connue, déplacée sur l’échiquier, en
+  nulle contre eux), dame contre un pion en septième (gagner, et tenir la
+  nulle avec le pion), la position de Lucena et celle de Philidor, deux
+  fous contre roi, et fou et cavalier contre roi.
+- La ligne d’état dit ce qu’il faut faire : mater le roi, gagner la
+  finale ou tenir la nulle. Une finale à gagner est réussie quand
+  l’adversaire est mat ou n’a plus que son roi contre votre dame ou votre
+  tour et ne peut pas la prendre. La nulle est tenue quand la partie est
+  nulle, ou quand vous avez joué 30 coups et que Stockfish, avec sa
+  réponse au dernier, ne voit pas de gain ; s’il en voit un, la finale
+  continue. Une nulle là où il fallait gagner, être maté ou n’avoir plus
+  que le roi contre une dame ou une tour que vous ne pouvez pas prendre
+  la termine comme non réussie.
+- Les mats partent chaque fois d’une nouvelle position tirée au hasard ;
+  les autres finales d’une position connue, déplacée sur l’échiquier, en
   miroir ou avec les couleurs inversées.
-- **Réessayer** repose la même position, **Finale suivante** passe à la
-  prochaine que vous n’avez pas encore réussie, et Nouvelle partie avec
-  Finales pose une nouvelle position de la même finale. Annuler
-  fonctionne aussi après la fin de la finale.
+- **Réessayer** remet la même position, dès qu’un coup a été joué.
+  **Finale suivante** passe à la prochaine que vous n’avez pas encore
+  réussie. Nouvelle partie avec le choix Finales, tant qu’une finale est
+  sur l’échiquier, met en place une nouvelle position de la même finale.
+  Annuler fonctionne aussi une fois la finale terminée.
 - Une finale réussie une fois est cochée dans la liste ; **Progression**
-  dans le menu montre les dix et peut les réinitialiser.
+  dans le menu montre les dix et peut réinitialiser les coches.
 - L’évaluation, les indices du moteur et l’analyse de la partie sont
-  désactivés dans une finale. Si vous passez à une partie ou fermez
-  l’application, la finale est conservée et revient telle qu’elle était.
+  désactivés dans une finale. Si vous commencez une partie ou fermez
+  l’application, la finale est conservée et revient telle qu’elle était
+  quand vous choisissez de nouveau Finales.
 
 ## Chess960
 

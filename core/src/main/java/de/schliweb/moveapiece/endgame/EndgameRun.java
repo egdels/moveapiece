@@ -10,6 +10,7 @@ import com.github.bhlangonijr.chesslib.PieceType;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.Square;
 import de.schliweb.moveapiece.logic.ChessGame;
+import java.util.OptionalInt;
 
 /**
  * One endgame being played: which one, the position it started from (to try it again) and the side
@@ -66,7 +67,8 @@ public final class EndgameRun {
         }
         this.endgame = endgame;
         this.startFen = startFen;
-        this.trainee = startFen.split(" ")[1].equals("b") ? Side.BLACK : Side.WHITE;
+        String[] fields = startFen.trim().split("\\s+");
+        this.trainee = fields.length > 1 && fields[1].equals("b") ? Side.BLACK : Side.WHITE;
     }
 
     public Endgame endgame() {
@@ -97,8 +99,31 @@ public final class EndgameRun {
         return Math.max(0, Endgame.HOLD_MOVES - traineeMoves(game));
     }
 
-    /** The verdict on {@code game}, which was played from {@link #startFen()}. */
+    /**
+     * From this score on, in centipawns for the opponent, a drawn endgame counts as going wrong:
+     * well above what an engine shows in a position it cannot win.
+     */
+    public static final int LOSING_SCORE_CP = 200;
+
+    /**
+     * The verdict on {@code game} by the rules alone, see {@link #result(ChessGame, OptionalInt)}.
+     */
     public Result result(ChessGame game) {
+        return result(game, OptionalInt.empty());
+    }
+
+    /**
+     * The verdict on {@code game}, which was played from {@link #startFen()}.
+     *
+     * <p>A side left with only its king against a queen or rook has lost - but not while that king
+     * is to move and can take the piece. A draw to hold counts as held once the trainee has made
+     * {@link Endgame#HOLD_MOVES} moves and the opponent has answered the last of them, unless the
+     * opponent's engine says with that answer that it is winning.
+     *
+     * @param opponentScoreCp what the opponent's engine thinks of the position after its last move,
+     *     in centipawns for the opponent; empty if it is not known
+     */
+    public Result result(ChessGame game, OptionalInt opponentScoreCp) {
         if (game.isCheckmate()) {
             // The side to move is the one mated.
             return game.sideToMove() == trainee ? Result.MISSED_MATED : Result.ACHIEVED_MATE;
@@ -108,18 +133,50 @@ public final class EndgameRun {
             return goal == EndgameGoal.HOLD ? Result.ACHIEVED_DRAW : Result.MISSED_DRAW;
         }
         Side opponent = trainee.flip();
-        if (pieces(game, trainee) == 1 && hasQueenOrRook(game, opponent)) {
-            return Result.MISSED_BARE_KING;
+        if (pieces(game, trainee) == 1 && heavyPieces(game, opponent) > 0) {
+            return canTakeLastHeavyPiece(game, trainee)
+                    ? Result.IN_PROGRESS
+                    : Result.MISSED_BARE_KING;
         }
         if (goal == EndgameGoal.WIN
                 && pieces(game, opponent) == 1
-                && hasQueenOrRook(game, trainee)) {
-            return Result.ACHIEVED_BARE_KING;
+                && heavyPieces(game, trainee) > 0) {
+            return canTakeLastHeavyPiece(game, opponent)
+                    ? Result.IN_PROGRESS
+                    : Result.ACHIEVED_BARE_KING;
         }
-        if (goal == EndgameGoal.HOLD && traineeMoves(game) >= Endgame.HOLD_MOVES) {
+        if (goal == EndgameGoal.HOLD
+                && traineeMoves(game) >= Endgame.HOLD_MOVES
+                // The opponent has answered the last of them: a move that loses at once holds
+                // nothing.
+                && game.sideToMove() == trainee
+                && !(opponentScoreCp.isPresent()
+                        && opponentScoreCp.getAsInt() >= LOSING_SCORE_CP)) {
             return Result.ACHIEVED_HELD;
         }
         return Result.IN_PROGRESS;
+    }
+
+    /**
+     * Whether {@code bare}, a side with only its king, is to move and can take the other side's
+     * only queen or rook: then nothing is decided yet.
+     */
+    private static boolean canTakeLastHeavyPiece(ChessGame game, Side bare) {
+        if (game.sideToMove() != bare || heavyPieces(game, bare.flip()) != 1) {
+            return false;
+        }
+        for (Square square : Square.values()) {
+            if (square == Square.NONE || pieceOf(game, square, bare) != PieceType.KING) {
+                continue;
+            }
+            for (Square to : game.legalDestinationsFrom(square)) {
+                PieceType taken = pieceOf(game, to, bare.flip());
+                if (taken == PieceType.QUEEN || taken == PieceType.ROOK) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static int pieces(ChessGame game, Side side) {
@@ -132,14 +189,16 @@ public final class EndgameRun {
         return count;
     }
 
-    private static boolean hasQueenOrRook(ChessGame game, Side side) {
+    /** How many queens and rooks {@code side} has. */
+    private static int heavyPieces(ChessGame game, Side side) {
+        int count = 0;
         for (Square square : Square.values()) {
             PieceType type = square == Square.NONE ? null : pieceOf(game, square, side);
             if (type == PieceType.QUEEN || type == PieceType.ROOK) {
-                return true;
+                count++;
             }
         }
-        return false;
+        return count;
     }
 
     /** The kind of {@code side}'s piece on {@code square}, or null if it has none there. */

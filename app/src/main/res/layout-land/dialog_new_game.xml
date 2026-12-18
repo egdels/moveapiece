@@ -6,8 +6,9 @@
      no visible cue that the colour choice and the strength slider are
      waiting below the fold. Side by side, the opponent list on the left
      and everything that depends on it on the right, the tallest state
-     (opening trainer: colour, opening, hint) is no taller than the four
-     opponent radios, and the whole form is on screen at once.
+     (opening trainer: colour, opening, hint) is about as tall as the
+     opponent radios, and the form is on screen at once where the height
+     allows it.
 
      Same view ids as layout/dialog_new_game.xml, so DialogNewGameBinding
      and MainActivity#updateDialogVisibility work unchanged. The ScrollView

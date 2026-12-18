@@ -40,9 +40,10 @@ app never opens a network connection either.
   reset the puzzle rating.
 - **Endgames**: which endgame you trained last, which of the ten you
   have done, and the endgame on the board - its starting position and
-  your moves -, so it comes back when you start endgames again. No
-  dates. Stored next to the settings; the Progress page shows the
-  endgames done and can erase them.
+  the moves played -, so it comes back when you start endgames again; it
+  stays until another endgame replaces it. No dates. Stored next to the
+  settings; the Progress page shows the endgames done and can erase that
+  list.
 - **The game in progress**: its moves, opponent and colour, the opening
   line you are training and how far you got, or the puzzle you are
   solving, so it picks up where it was when you open the app again. For a
@@ -52,9 +53,10 @@ app never opens a network connection either.
   desktop app also deletes a finished game, the Android app keeps it until
   the next one so that it can still be analysed. After a puzzle only
   puzzle mode itself is kept, so the next start goes on with a new puzzle.
-- **The chess engines' network files**: on Android, the networks of
-  Stockfish and Maia are unpacked from the app into its private storage
-  when they are first needed.
+- **The chess engine's network file**: on Android, Stockfish's network
+  is unpacked from the app into its private storage when it is first
+  needed. A copy of Maia's network that earlier versions kept there is
+  deleted.
 - **Games you export** in PGN, only when you ask for it: as a file where
   you choose to save it, or on Android handed to the app you pick in the
   system's share dialog.
@@ -113,10 +115,10 @@ lists only when you look for a board.
 ## Third parties
 
 The chess engines Stockfish and Maia and the network that reads a photo of
-a board are part of the app and run entirely on your device, on the NCNN
-library, which has no telemetry. The app contains no
-third-party SDKs for advertising, analytics or crash reporting, and no
-data is shared with anyone.
+a board are part of the app and run entirely on your device. Maia and the
+photo network run on the NCNN library, which has no telemetry. The app
+contains no third-party SDKs for advertising, analytics or crash
+reporting, and no data is shared with anyone.
 
 ## Children
 

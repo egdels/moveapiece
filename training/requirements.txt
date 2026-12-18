@@ -1,8 +1,7 @@
 # Python 3.12. Tooling only - nothing here is part of the Gradle build.
 #
-# onnxruntime is pinned to the version the apps ship (app/build.gradle,
-# desktop/build.gradle), so models are checked against the runtime they will
-# run on.
+# onnxruntime is the version the tests in core compare against (root
+# build.gradle); the apps themselves run the models on NCNN.
 onnxruntime==1.29.0
 numpy>=2.2
 Pillow>=12.0

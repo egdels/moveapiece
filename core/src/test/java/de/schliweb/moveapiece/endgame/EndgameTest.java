@@ -8,13 +8,16 @@ package de.schliweb.moveapiece.endgame;
 import static org.junit.Assert.assertThrows;
 
 import com.github.bhlangonijr.chesslib.Board;
+import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Side;
+import com.github.bhlangonijr.chesslib.Square;
 import de.schliweb.moveapiece.endgame.EndgameRun.Result;
 import de.schliweb.moveapiece.logic.ChessGame;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
 import org.junit.Assert;
@@ -231,6 +234,7 @@ public class EndgameTest {
             }
         }
         replies.add("a1b1");
+        replies.add("b1c1");
         for (int own = 0; own < Endgame.HOLD_MOVES; own++) {
             assertEquals(Result.IN_PROGRESS, run.result(game), "after " + own);
             assertEquals(Endgame.HOLD_MOVES - own, run.movesLeftToHold(game));
@@ -239,9 +243,91 @@ public class EndgameTest {
                 assertTrue(game.applyUciMove(replies.get(own)), replies.get(own));
             }
         }
-        assertEquals(Result.ACHIEVED_HELD, run.result(game));
+        // The last move still has to be answered.
+        assertEquals(Result.IN_PROGRESS, run.result(game), "before the last reply");
         assertEquals(0, run.movesLeftToHold(game));
+        assertTrue(game.applyUciMove(replies.get(Endgame.HOLD_MOVES - 1)));
+        assertEquals(Result.ACHIEVED_HELD, run.result(game));
+        assertEquals(Result.ACHIEVED_HELD, run.result(game, OptionalInt.empty()));
+        assertEquals(
+                Result.ACHIEVED_HELD,
+                run.result(game, OptionalInt.of(EndgameRun.LOSING_SCORE_CP - 1)),
+                "an opponent that sees no win");
+        assertEquals(
+                Result.IN_PROGRESS,
+                run.result(game, OptionalInt.of(EndgameRun.LOSING_SCORE_CP)),
+                "an opponent that is winning");
         assertFalse(run.traineeToMove(game));
+    }
+
+    @Test
+    public void aQueenThatCanBeTakenBackWinsNothing() {
+        // Queen takes the pawn next to its king: the king takes back and it is a draw.
+        String fen = "K7/6Q1/8/8/8/8/1pk5/8 w - - 0 1";
+        assertEquals(Result.IN_PROGRESS, result(Endgame.QUEEN_VS_PAWN_WIN, fen, "g7b2"));
+        assertEquals(Result.MISSED_DRAW, result(Endgame.QUEEN_VS_PAWN_WIN, fen, "g7b2 c2b2"));
+        // The pawn queens where the king takes it.
+        String pawn = "8/3kP3/8/8/8/8/8/K7 w - - 0 1";
+        assertEquals(Result.IN_PROGRESS, result(Endgame.PAWN_WIN, pawn, "e7e8q"));
+        assertEquals(Result.MISSED_DRAW, result(Endgame.PAWN_WIN, pawn, "e7e8q d7e8"));
+        // Out of the king's reach it is won.
+        assertEquals(
+                Result.ACHIEVED_BARE_KING,
+                result(Endgame.PAWN_WIN, "8/1k2P3/8/8/8/8/8/K7 w - - 0 1", "e7e8q"));
+    }
+
+    @Test
+    public void aPieceTheLoneKingCanTakeBackLosesNothing() {
+        // The rooks are traded into a drawn pawn ending.
+        String philidor = "4k3/7R/4r3/3KP3/8/8/8/8 b - - 0 1";
+        assertEquals(Result.IN_PROGRESS, result(Endgame.PHILIDOR, philidor, "e6e7 h7e7"));
+        assertEquals(Result.IN_PROGRESS, result(Endgame.PHILIDOR, philidor, "e6e7 h7e7 e8e7"));
+        // The pawn queens on a square the king takes.
+        String pawn = "8/8/8/8/8/2k5/4p3/5K2 w - - 0 1";
+        assertEquals(Result.IN_PROGRESS, result(Endgame.PAWN_HOLD, pawn, "f1f2 e2e1q"));
+        assertEquals(Result.ACHIEVED_DRAW, result(Endgame.PAWN_HOLD, pawn, "f1f2 e2e1q f2e1"));
+        // The queen takes the pawn and is taken.
+        String queen = "K7/8/8/8/8/3Q4/2p5/1k6 b - - 0 1";
+        assertEquals(Result.IN_PROGRESS, result(Endgame.QUEEN_VS_PAWN_HOLD, queen, "b1b2 d3c2"));
+        assertEquals(
+                Result.ACHIEVED_DRAW, result(Endgame.QUEEN_VS_PAWN_HOLD, queen, "b1b2 d3c2 b2c2"));
+        // Out of reach it is lost.
+        assertEquals(
+                Result.MISSED_BARE_KING,
+                result(Endgame.QUEEN_VS_PAWN_HOLD, "K7/8/8/8/8/3Q4/2p5/k7 b - - 0 1", "a1a2 d3c2"));
+    }
+
+    @Test
+    public void noFirstMoveFromATheoryPositionEndsWithTheGoalReached() {
+        // What a single move reaches is not learnt: every theory position asks for more.
+        Random random = new Random(7);
+        for (Endgame endgame : Endgame.values()) {
+            if (endgame.theory().isEmpty()) {
+                continue;
+            }
+            for (int i = 0; i < 200; i++) {
+                EndgameRun run = new EndgameRun(endgame, endgame.randomFen(random));
+                ChessGame start = play(run, "");
+                for (Square from : Square.values()) {
+                    if (from == Square.NONE || !start.hasSideToMovePieceOn(from)) {
+                        continue;
+                    }
+                    for (Square to : start.legalDestinationsFrom(from)) {
+                        ChessGame game = play(run, "");
+                        Piece promotion =
+                                game.isPromotion(from, to)
+                                        ? (run.trainee() == Side.WHITE
+                                                ? Piece.WHITE_QUEEN
+                                                : Piece.BLACK_QUEEN)
+                                        : Piece.NONE;
+                        assertTrue(game.applyMove(from, to, promotion));
+                        assertFalse(
+                                run.result(game).isAchieved(),
+                                endgame + " " + run.startFen() + " " + from + to);
+                    }
+                }
+            }
+        }
     }
 
     @Test

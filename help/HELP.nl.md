@@ -129,8 +129,8 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   verkeerd veld als afwijking en is het geen fout.
 - **Voortgang** in het menu toont je puzzelrating en per opening en
   kleur of de hoofdvariant zit – of, als je varianten speelt, hoeveel
-  daarvan –, en de eindspelen die je zijn gelukt. Elk kun je daar
-  terugzetten.
+  daarvan –, en de eindspelen die je zijn gelukt. Elk daarvan kun
+  je daar terugzetten.
 - De **Openingsbibliotheek** in het menu toont elke opening zet voor zet,
   zonder partij, met haar varianten om uit te kiezen. De zoekfunctie vindt ook de
   varianten, op hun naam in de taal van de app of in het Engels, en
@@ -183,30 +183,35 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 - **Eindspelen** in Nieuwe partij zet een stelling van een elementair
   eindspel op, die je tegen Stockfish op volle sterkte speelt. De
   stelling bepaalt je kleur; jij bent aan zet.
-- Kies het eindspel in de lijst onder het bord. Er zijn er tien: dame
+- Kies het eindspel in de lijst onder de knoppen. Er zijn er tien: dame
   tegen koning, toren tegen koning, koning en pion (winnen, en er remise
-  tegen houden), dame tegen een pion op de zevende rij (winnen, en met
+  tegen houden), dame tegen een pion op zijn zevende rij (winnen, en met
   de pion remise houden), de Lucena- en de Philidor-stelling, twee lopers
   tegen koning, en loper en paard tegen koning.
-- De regel boven het bord zegt wat er te doen is: de koning mat zetten,
-  het eindspel winnen of remise houden. Een te winnen eindspel is gelukt
-  als de tegenstander mat staat of alleen nog de koning heeft tegen jouw
-  dame of toren; remise is gehouden als de partij remise wordt of je 30
-  zetten hebt gedaan zonder te verliezen. Remise waar gewonnen moest
-  worden, mat gezet worden of met alleen je koning overblijven tegen
-  dame of toren beëindigt het als niet gelukt.
+- De statusregel zegt wat er te doen is: de koning matzetten, het
+  eindspel winnen of remise houden. Een te winnen eindspel is gelukt als
+  de tegenstander mat staat of alleen nog de koning heeft tegen jouw dame
+  of toren en die niet kan slaan. Remise is gehouden als de partij remise
+  wordt, of als je 30 zetten hebt gedaan en Stockfish met zijn antwoord
+  op de laatste geen winst ziet; ziet het die wel, dan gaat het eindspel
+  door. Remise waar gewonnen moest worden, matgezet worden of met alleen
+  je koning overblijven tegen een dame of toren die je niet kunt slaan
+  beëindigt het als niet gelukt.
 - De matvoeringen beginnen elke keer met een nieuwe willekeurige
   stelling; de andere eindspelen met een bekende stelling, over het bord
   verschoven, gespiegeld of met verwisselde kleuren.
-- **Opnieuw** zet dezelfde stelling nog eens op, **Volgend eindspel**
-  gaat naar het volgende dat je nog niet is gelukt, en Nieuwe partij met
-  Eindspelen zet een nieuwe stelling van hetzelfde eindspel op. Zet
-  terugnemen werkt ook na afloop van het eindspel.
+- **Opnieuw** zet dezelfde stelling nog eens op, zodra er een zet is
+  gespeeld. **Volgend eindspel** gaat naar het volgende dat je nog niet
+  is gelukt. Nieuwe partij met de keuze Eindspelen zet, zolang er een
+  eindspel op het bord staat, een nieuwe stelling van hetzelfde eindspel
+  op. Zet terugnemen werkt ook na afloop van het eindspel.
 - Een eindspel dat één keer is gelukt, krijgt een vinkje in de lijst;
-  **Voortgang** in het menu toont ze alle tien en kan ze terugzetten.
+  **Voortgang** in het menu toont ze alle tien en kan de vinkjes
+  terugzetten.
 - De evaluatie, de hints van de engine en de partijanalyse staan uit in
-  een eindspel. Als je naar een partij gaat of de app sluit, blijft het
-  eindspel bewaard en komt het terug zoals het was.
+  een eindspel. Als je een partij begint of de app sluit, blijft het
+  eindspel bewaard en komt het terug zoals het was wanneer je weer
+  Eindspelen kiest.
 
 ## Chess960
 

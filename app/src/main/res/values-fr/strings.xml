@@ -340,6 +340,7 @@
     <string name="endgame_mastered_format">%1$d sur %2$d réussies</string>
     <string name="status_endgame_goal_mate">Matez le roi</string>
     <string name="status_endgame_goal_win">Gagnez la finale</string>
+    <string name="status_endgame_goal_hold">Tenez la nulle</string>
     <string name="status_endgame_goal_hold_format">Tenez la nulle – encore %1$d coups</string>
     <string name="status_endgame_goal_hold_one">Tenez la nulle – encore un coup</string>
     <string name="status_endgame_done_mate">Réussi ! (mat)</string>

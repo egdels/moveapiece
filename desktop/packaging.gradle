@@ -194,6 +194,14 @@ tasks.register('generateIcons') {
     }
 }
 
+// The jar carries no *Home.properties: they name where this build put Stockfish and the native
+// libraries, an absolute path of the build machine, and are only for running from the build
+// directory (:desktop:run, tests), where the classes and resources are read unpacked. A packaged
+// app finds all of them next to its jar, see the locators (StockfishLocator, NcnnLibrary, ...).
+tasks.named('jar') {
+    exclude '*Home.properties'
+}
+
 tasks.register('prepareJpackageInput', Copy) {
     dependsOn tasks.named('jar'), tasks.named('buildStockfishHost'), tasks.named('buildNcnnHost')
     if (os.isMacOsX()) {

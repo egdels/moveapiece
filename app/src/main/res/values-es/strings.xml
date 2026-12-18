@@ -340,6 +340,7 @@
     <string name="endgame_mastered_format">%1$d de %2$d logrados</string>
     <string name="status_endgame_goal_mate">Da jaque mate al rey</string>
     <string name="status_endgame_goal_win">Gana el final</string>
+    <string name="status_endgame_goal_hold">Haz tablas</string>
     <string name="status_endgame_goal_hold_format">Haz tablas – faltan %1$d jugadas</string>
     <string name="status_endgame_goal_hold_one">Haz tablas – falta una jugada</string>
     <string name="status_endgame_done_mate">¡Logrado! (jaque mate)</string>

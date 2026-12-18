@@ -305,6 +305,14 @@ public class ChessGame {
         return true;
     }
 
+    /**
+     * Forgets the moves that could still be redone: the line ends with the position on the board.
+     * For a game in which a move played again must not bring the old reply back.
+     */
+    public void discardRedoLine() {
+        redoHistory.clear();
+    }
+
     /** Whether {@link #redoMove()} has a move to reapply. */
     public boolean canRedo() {
         return !redoHistory.isEmpty();

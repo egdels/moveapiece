@@ -1859,6 +1859,11 @@ public class MainActivity extends AppCompatActivity
             onTrainingMoveConfirmedByDetection(uci);
             return;
         }
+        if (endgameResult().isOver()) {
+            syncPegasusPosition(); // the endgame is decided: the move is put back
+            refreshBoard();
+            return;
+        }
         if (isPairedEngineMode() && game.sideToMove() == engineSide && game.canRedo()) {
             // An earlier position with the opponent to move (see jumpToPly): its move is not the
             // player's to choose. The reply it played then, made on the board, leads on in the
@@ -4757,6 +4762,11 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void maybeTriggerEngineMove() {
+        if (mode == GameMode.ENDGAME && game.sideToMove() == engineSide && game.canRedo()) {
+            // A move taken back and played again: the old reply is not waited for, Stockfish
+            // answers anew.
+            game.discardRedoLine();
+        }
         if (!isEngineDueToMove() || waitingForEngineMove || pendingMaiaMove != null) {
             // Not its turn, or its move is already on the way (Stockfish getting ready must not
             // ask Maia a second time).
@@ -5604,7 +5614,7 @@ public class MainActivity extends AppCompatActivity
     /** How the endgame on the board stands; in progress outside endgame training. */
     private EndgameRun.Result endgameResult() {
         return mode == GameMode.ENDGAME && endgameRun != null
-                ? endgameRun.result(game)
+                ? endgameRun.result(game, searchFlow.engineMoveScoreCp())
                 : EndgameRun.Result.IN_PROGRESS;
     }
 
@@ -5621,8 +5631,12 @@ public class MainActivity extends AppCompatActivity
             return;
         }
         endgameResultNoted = result;
-        if (result.isAchieved() && endgameProgress.add(endgameRun.endgame())) {
-            settings.setEndgameProgress(endgameProgress);
+        if (result.isAchieved()) {
+            // Read anew: the Progress page may have reset it while this screen was behind it.
+            endgameProgress = settings.getEndgameProgress();
+            if (endgameProgress.add(endgameRun.endgame())) {
+                settings.setEndgameProgress(endgameProgress);
+            }
         }
     }
 
@@ -5708,8 +5722,8 @@ public class MainActivity extends AppCompatActivity
     /**
      * Makes {@code run} the endgame on the board, from its start or as far as {@code played} went
      * (null for the start). Only what the Activity keeps is set, so that it can run before the
-     * views are bound; {@link #showEndgame} brings the screen up to date. False, with nothing
-     * changed, if {@code played} cannot be read.
+     * views are bound; {@link #showEndgame} brings the screen up to date. False if {@code played}
+     * cannot be read: the caller then has to put up another run, the game is no longer what it was.
      *
      * @param flipped with {@code played}: whether the board was turned
      */
@@ -5779,6 +5793,11 @@ public class MainActivity extends AppCompatActivity
                 return getString(R.string.status_endgame_goal_win);
             default:
                 int left = endgameRun.movesLeftToHold(game);
+                if (left == 0) {
+                    // The moves are made, the verdict waits for the reply - or the opponent is
+                    // winning and it goes on.
+                    return getString(R.string.status_endgame_goal_hold);
+                }
                 return left == 1
                         ? getString(R.string.status_endgame_goal_hold_one)
                         : getString(R.string.status_endgame_goal_hold_format, left);
@@ -5809,7 +5828,8 @@ public class MainActivity extends AppCompatActivity
                 names.add(endgameProgress.isMastered(endgame) ? "✓ " + name : name);
             }
             ArrayAdapter<String> adapter =
-                    new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, names);
+                    // Wrapping: the end of a long name tells "win" from "hold the draw".
+                    new ArrayAdapter<>(this, R.layout.spinner_item_wrapping, names);
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             binding.endgameSpinner.setAdapter(adapter);
         }

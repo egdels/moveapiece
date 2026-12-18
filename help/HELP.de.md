@@ -135,7 +135,7 @@ nächste Mal.
 - **Fortschritt** im Menü zeigt deine Puzzle-Wertung und für jede
   Eröffnung und Farbe, ob die Hauptvariante sitzt – oder, wenn du
   Varianten spielst, wie viele davon –, dazu die geschafften Endspiele.
-  Jedes lässt sich dort zurücksetzen.
+  Alle drei lassen sich dort einzeln zurücksetzen.
 - Die **Eröffnungsbibliothek** im Menü zeigt jede Eröffnung Zug für Zug,
   ohne Partie, mit ihren Varianten zur Auswahl. Ihre Suche findet auch die
   Varianten, nach ihren Namen in der Sprache der App oder auf
@@ -184,34 +184,39 @@ nächste Mal.
 
 ## Endspiele
 
-- **Endspiele** in Neue Partie stellt eine Stellung eines elementaren
-  Endspiels auf, die du gegen Stockfish in voller Stärke spielst. Die
-  Stellung bestimmt deine Farbe; du bist am Zug.
-- Das Endspiel wählst du in der Liste unter dem Brett. Es gibt zehn: Dame
-  gegen König, Turm gegen König, König und Bauer (gewinnen und dagegen
-  remis halten), Dame gegen einen Bauern auf der siebten Reihe (gewinnen
-  und mit dem Bauern remis halten), die Lucena- und die
+- **Endspiele** unter Neue Partie bringt eine Stellung eines elementaren
+  Endspiels aufs Brett, die du gegen Stockfish in voller Stärke spielst.
+  Die Stellung bestimmt deine Farbe; du bist am Zug.
+- Das Endspiel wählst du in der Liste unter den Knöpfen. Es gibt zehn:
+  Dame gegen König, Turm gegen König, König und Bauer (gewinnen und
+  dagegen remis halten), Dame gegen einen Bauern auf seiner siebten Reihe
+  (gewinnen und mit dem Bauern remis halten), die Lucena- und die
   Philidor-Stellung, zwei Läufer gegen König sowie Läufer und Springer
   gegen König.
-- Die Zeile über dem Brett sagt, was zu tun ist: den König matt setzen,
-  das Endspiel gewinnen oder remis halten. Ein Gewinn-Endspiel ist
-  geschafft, wenn der Gegner matt ist oder nur noch den König gegen deine
-  Dame oder deinen Turm hat; ein Remis ist gehalten, wenn die Partie
-  remis endet oder du 30 Züge gemacht hast, ohne zu verlieren. Ein Remis,
-  wo zu gewinnen war, ein Matt gegen dich oder dein blanker König gegen
-  Dame oder Turm beendet es als nicht geschafft.
+- Die Statuszeile sagt, was zu tun ist: den König matt setzen, das
+  Endspiel gewinnen oder remis halten. Ein Gewinn-Endspiel ist geschafft,
+  wenn der Gegner matt ist oder nur noch den König gegen deine Dame oder
+  deinen Turm hat und sie nicht schlagen kann. Ein Remis ist gehalten,
+  wenn die Partie remis endet oder wenn du 30 Züge gemacht hast und
+  Stockfish mit seiner Antwort auf den letzten keinen Gewinn sieht; sieht
+  es einen, geht das Endspiel weiter. Ein Remis, wo zu gewinnen war, ein
+  Matt gegen dich oder dein blanker König gegen eine Dame oder einen
+  Turm, die du nicht schlagen kannst, beendet es als nicht geschafft.
 - Die Mattführungen beginnen jedes Mal mit einer neuen Zufallsstellung;
   die anderen Endspiele mit einer bekannten Stellung, auf dem Brett
   verschoben, gespiegelt oder mit vertauschten Farben.
-- **Nochmal** stellt dieselbe Stellung noch einmal auf, **Nächstes
-  Endspiel** geht zum nächsten, das du noch nicht geschafft hast, und
-  Neue Partie mit Endspiele stellt eine neue Stellung desselben Endspiels
-  auf. Zurücknehmen geht auch nach dem Ende des Endspiels.
+- **Nochmal** bringt dieselbe Stellung noch einmal aufs Brett, sobald ein
+  Zug gespielt ist. **Nächstes Endspiel** geht zum nächsten, das du noch
+  nicht geschafft hast. Neue Partie mit der Wahl Endspiele bringt,
+  solange ein Endspiel auf dem Brett steht, eine neue Stellung desselben
+  Endspiels. Zurücknehmen geht auch nach dem Ende des Endspiels.
 - Ein einmal geschafftes Endspiel bekommt in der Liste einen Haken;
-  **Fortschritt** im Menü zeigt alle zehn und kann sie zurücksetzen.
+  **Fortschritt** im Menü zeigt alle zehn und kann die Haken
+  zurücksetzen.
 - Die Bewertung, die Tipps der Engine und die Partieanalyse sind im
-  Endspiel aus. Wenn du zu einer Partie wechselst oder die App schließt,
-  bleibt das Endspiel erhalten und kommt so zurück, wie es war.
+  Endspiel aus. Wenn du eine Partie beginnst oder die App schließt,
+  bleibt das Endspiel erhalten und kommt so zurück, wie es war, wenn du
+  wieder Endspiele wählst.
 
 ## Chess960
 

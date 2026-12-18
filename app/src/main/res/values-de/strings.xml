@@ -339,6 +339,7 @@
     <string name="endgame_mastered_format">%1$d von %2$d geschafft</string>
     <string name="status_endgame_goal_mate">Setze matt</string>
     <string name="status_endgame_goal_win">Gewinne das Endspiel</string>
+    <string name="status_endgame_goal_hold">Halte remis</string>
     <string name="status_endgame_goal_hold_format">Halte remis – noch %1$d Züge</string>
     <string name="status_endgame_goal_hold_one">Halte remis – noch ein Zug</string>
     <string name="status_endgame_done_mate">Geschafft! (Matt)</string>

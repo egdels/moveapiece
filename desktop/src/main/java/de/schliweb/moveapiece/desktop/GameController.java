@@ -1154,6 +1154,9 @@ final class GameController
                         (obs, old, chosen) -> {
                             if (chosen != null) {
                                 chooseEndgame(chosen);
+                                // Not left on the list: there every arrow key would put up
+                                // another endgame.
+                                boardCanvas.requestFocus();
                             }
                         });
         retryEndgameButton.setOnAction(e -> retryEndgame());
@@ -1462,6 +1465,11 @@ final class GameController
     }
 
     private void maybeStartEngineMove() {
+        if (mode == Mode.ENDGAME && game.sideToMove() != humanSide && game.canRedo()) {
+            // A move taken back and played again: the old reply is not waited for, Stockfish
+            // answers anew.
+            game.discardRedoLine();
+        }
         if (!isEngineDueToMove()) {
             return;
         }
@@ -1678,6 +1686,11 @@ final class GameController
         checkClock();
         if (lostOnTime()) {
             syncPegasusPosition(); // too late: the time ran out
+            refresh();
+            return;
+        }
+        if (endgameResult().isOver()) {
+            syncPegasusPosition(); // the endgame is decided: the move is put back
             refresh();
             return;
         }
@@ -2285,7 +2298,8 @@ final class GameController
         boolean hasMoves = game.totalPlyCount() > 0;
         // In puzzle mode the game is the puzzle's position (or a practised mistake's), not one to
         // pass on.
-        exportItem.setDisable(!hasMoves || mode == Mode.PUZZLE);
+        // Nor is an endgame's: a position to practise, with moves taken back in it.
+        exportItem.setDisable(!hasMoves || mode == Mode.PUZZLE || mode == Mode.ENDGAME);
         analyzeGameItem.setDisable(
                 searchFlow.isPostGameAnalysisRunning()
                         || !engineReady
@@ -2812,7 +2826,7 @@ final class GameController
     /** How the endgame on the board stands; in progress outside endgame training. */
     private EndgameRun.Result endgameResult() {
         return mode == Mode.ENDGAME && endgameRun != null
-                ? endgameRun.result(game)
+                ? endgameRun.result(game, searchFlow.engineMoveScoreCp())
                 : EndgameRun.Result.IN_PROGRESS;
     }
 
@@ -2922,8 +2936,8 @@ final class GameController
 
     /**
      * Makes {@code run} the endgame on the board, from its start or as far as {@code played} went
-     * (null for the start); the screen is not brought up to date here. False, with nothing changed,
-     * if {@code played} cannot be read.
+     * (null for the start); the screen is not brought up to date here. False if {@code played}
+     * cannot be read: the caller then has to put up another run, the game is no longer what it was.
      *
      * @param flipped with {@code played}: whether the board was turned
      */
@@ -2981,11 +2995,16 @@ final class GameController
                         case MATE -> Messages.get("status_endgame_goal_mate");
                         case WIN -> Messages.get("status_endgame_goal_win");
                         case HOLD ->
-                                endgameRun.movesLeftToHold(game) == 1
-                                        ? Messages.get("status_endgame_goal_hold_one")
-                                        : Messages.get(
-                                                "status_endgame_goal_hold_format",
-                                                endgameRun.movesLeftToHold(game));
+                                switch (endgameRun.movesLeftToHold(game)) {
+                                    // The moves are made, the verdict waits for the reply - or
+                                    // the opponent is winning and it goes on.
+                                    case 0 -> Messages.get("status_endgame_goal_hold");
+                                    case 1 -> Messages.get("status_endgame_goal_hold_one");
+                                    default ->
+                                            Messages.get(
+                                                    "status_endgame_goal_hold_format",
+                                                    endgameRun.movesLeftToHold(game));
+                                };
                     };
             case ACHIEVED_MATE -> Messages.get("status_endgame_done_mate");
             case ACHIEVED_BARE_KING -> Messages.get("status_endgame_done_bare_king");
@@ -5061,14 +5080,15 @@ final class GameController
         }
         searchFlow.abandonPendingSearches();
         game.restore(imported.snapshot());
-        // A game that was over in the file is shown as such, without the game-over dialog.
-        markGameOverAlertSeen();
         trainingFlow.stop();
         stopPuzzles();
         trainingSession = null;
         newGameStarted = false;
         gameClock = null;
         mode = Mode.HUMAN_VS_HUMAN;
+        // A game that was over in the file is shown as such, without the game-over dialog. Asked
+        // only now: in the mode left, an endgame's rules would judge the imported game.
+        markGameOverAlertSeen();
         humanSide = Side.WHITE;
         boardFlipped = false;
         boardCanvas.setFlipped(false);

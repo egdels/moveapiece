@@ -289,7 +289,7 @@ public final class BoardPhotoFlow {
                         bitmap.recycle();
                         Photo photo = Photo.upright(w, h, pixels, Photo.jpegOrientation(jpeg));
                         reading = recognizer().read(photo);
-                    } catch (Exception | OutOfMemoryError e) {
+                    } catch (Exception | OutOfMemoryError | LinkageError e) {
                         Log.w(TAG, "reading the photo failed", e);
                     }
                     final byte[] photoBytes = jpeg;

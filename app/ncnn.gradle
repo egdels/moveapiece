@@ -13,8 +13,11 @@
  *  - One fixed generator (Unix Makefiles), so that the order in which objects reach the linker
  *    does not depend on whether the build machine has ninja.
  *  - The result does depend on the NDK and on the cmake version: the NDK is the one app/build.gradle
- *    pins, cmake should be ncnnCmakeVersion. Another cmake gives a library that works the same
- *    but is not byte-identical; the build says so.
+ *    pins, cmake has to be ncnnCmakeVersion (Android SDK package "cmake;<version>"). Another
+ *    cmake gives a library that works the same but is not byte-identical, so the build refuses
+ *    it; -PncnnAnyCmake allows it for a build that need not match a release.
+ *  - Builds running at the same time (two checkouts) wait for each other: they share the fixed
+ *    directory.
  */
 
 def ncnnSdkDir = System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
@@ -80,6 +83,9 @@ def ncnnTasks = []
         inputs.dir(ncnnBridgeDir)
         inputs.property('ndkVersion', android.ndkVersion)
         inputs.property('apiLevel', ncnnApiLevel)
+        // A library built with another cmake is built again once the pinned one is asked for.
+        inputs.property('cmakeVersion', ncnnCmakeVersion)
+        inputs.property('anyCmake', project.hasProperty('ncnnAnyCmake'))
         outputs.file(outFile)
 
         doLast {
@@ -95,9 +101,21 @@ def ncnnTasks = []
             def version = ncnnRun([cmake, '--version'], rootDir, env)[0].replace('cmake version ', '')
             // The Android SDK's cmake reports its version with a build suffix ("3.31.6-g38307f9").
             if (version.split('-')[0] != ncnnCmakeVersion) {
-                logger.warn("NCNN: cmake is ${version}, releases are built with ${ncnnCmakeVersion} - "
-                        + "the library will differ from a release build.")
+                def message = "NCNN: cmake is ${version}, releases are built with ${ncnnCmakeVersion} - "
+                if (!project.hasProperty('ncnnAnyCmake')) {
+                    throw new GradleException(message + "the library would differ from a release "
+                            + "build. Install the Android SDK package \"cmake;${ncnnCmakeVersion}\", "
+                            + "name it with -PncnnCmake=<path>, or pass -PncnnAnyCmake for a build "
+                            + "that need not match a release.")
+                }
+                logger.warn(message + "the library will differ from a release build.")
             }
+
+            // One build at a time in the fixed directory, also across checkouts.
+            ncnnWorkRoot.mkdirs()
+            def lockFile = new RandomAccessFile(new File(ncnnWorkRoot, "lock-${abi}"), 'rw')
+            def lock = lockFile.channel.lock()
+            try {
 
             // Only what the build reads, at a fixed place; no .git, so NCNN cannot pick up a
             // version from the checkout state.
@@ -139,6 +157,10 @@ def ncnnTasks = []
                      '--remove-section=.note.gnu.build-id', '-o', outFile.absolutePath,
                      new File(buildDir, ncnnLibName).absolutePath], buildDir, env)
             [srcRoot, buildDir].each { it.deleteDir() }
+            } finally {
+                lock.release()
+                lockFile.close()
+            }
         }
     }
     ncnnTasks << t

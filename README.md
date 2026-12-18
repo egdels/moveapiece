@@ -138,8 +138,11 @@ binary, to keep the APK size down — see `app/stockfish.gradle`.
 
 Bit-identical, reproducible output is a hard requirement of the Android
 build: NDK/build-tools/compileSdk/targetSdk are pinned exactly, the native
-build uses fixed parallelism and disables the linker build-id, and no
-native library is stripped. Verify locally with two independent clean
+build uses fixed parallelism and disables the linker build-id, and Gradle's
+packaging strips no native library (the NCNN library is stripped once, by
+its own build). That library also depends on the cmake version, so its build
+asks for the pinned one, the Android SDK package named in `app/ncnn.gradle`,
+and stops with any other unless `-PncnnAnyCmake` is given. Verify locally with two independent clean
 builds:
 
 ```sh

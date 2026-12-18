@@ -339,6 +339,7 @@
     <string name="endgame_mastered_format">%1$d van %2$d gelukt</string>
     <string name="status_endgame_goal_mate">Zet de koning mat</string>
     <string name="status_endgame_goal_win">Win het eindspel</string>
+    <string name="status_endgame_goal_hold">Houd remise</string>
     <string name="status_endgame_goal_hold_format">Houd remise – nog %1$d zetten</string>
     <string name="status_endgame_goal_hold_one">Houd remise – nog één zet</string>
     <string name="status_endgame_done_mate">Gelukt! (mat)</string>

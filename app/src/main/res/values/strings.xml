@@ -346,6 +346,7 @@
     <string name="endgame_mastered_format">%1$d of %2$d mastered</string>
     <string name="status_endgame_goal_mate">Checkmate the king</string>
     <string name="status_endgame_goal_win">Win the endgame</string>
+    <string name="status_endgame_goal_hold">Hold the draw</string>
     <string name="status_endgame_goal_hold_format">Hold the draw – %1$d moves to go</string>
     <string name="status_endgame_goal_hold_one">Hold the draw – one move to go</string>
     <string name="status_endgame_done_mate">Done! (checkmate)</string>

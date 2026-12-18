@@ -185,33 +185,36 @@ successiva.
 
 ## Finali
 
-- **Finali** in Nuova partita mette una posizione di un finale
+- **Finali** in Nuova partita propone una posizione di un finale
   elementare, che giochi contro Stockfish a piena forza. La posizione
   decide il tuo colore; tocca a te muovere.
-- Scegli il finale nell’elenco sotto la scacchiera. Sono dieci: donna
-  contro re, torre contro re, re e pedone (vincere, e tenere la patta
-  contro di esso), donna contro un pedone in settima (vincere, e tenere
-  la patta con il pedone), la posizione di Lucena e quella di Philidor,
-  due alfieri contro re, e alfiere e cavallo contro re.
-- La riga sopra la scacchiera dice che cosa fare: dare matto al re,
-  vincere il finale o tenere la patta. Un finale da vincere è riuscito
-  quando l’avversario è matto o gli resta solo il re contro la tua donna
-  o la tua torre; la patta è tenuta quando la partita finisce patta o hai
-  fatto 30 mosse senza perdere. Una patta dove bisognava vincere,
-  prendere matto o restare con il solo re contro donna o torre lo
+- Scegli il finale nell’elenco sotto i pulsanti. Sono dieci: donna contro
+  re, torre contro re, re e pedone (vincere, e fare patta contro re e
+  pedone), donna contro un pedone in settima (vincere, e fare patta con
+  il pedone), la posizione di Lucena e quella di Philidor, due alfieri
+  contro re, e alfiere e cavallo contro re.
+- La riga di stato dice che cosa fare: dare matto al re, vincere il
+  finale o fare patta. Un finale da vincere è riuscito quando
+  l’avversario è matto o gli resta solo il re contro la tua donna o la
+  tua torre e non può catturarla. La patta è raggiunta quando la partita
+  finisce patta, o quando hai fatto 30 mosse e Stockfish, con la sua
+  risposta all’ultima, non vede una vittoria; se la vede, il finale
+  continua. Una patta dove bisognava vincere, prendere matto o restare
+  con il solo re contro una donna o una torre che non puoi catturare lo
   termina come non riuscito.
 - I matti partono ogni volta da una nuova posizione casuale; gli altri
   finali da una posizione nota, spostata sulla scacchiera, specchiata o
   con i colori scambiati.
-- **Riprova** rimette la stessa posizione, **Finale successivo** passa al
-  prossimo che non ti è ancora riuscito, e Nuova partita con Finali mette
-  una nuova posizione dello stesso finale. Annulla funziona anche dopo la
-  fine del finale.
+- **Riprova** ripropone la stessa posizione, appena è stata giocata una
+  mossa. **Finale successivo** passa al prossimo che non ti è ancora
+  riuscito. Nuova partita con Finali scelto, mentre un finale è sulla
+  scacchiera, propone una nuova posizione dello stesso finale. Annulla
+  funziona anche a finale concluso.
 - Un finale riuscito una volta è spuntato nell’elenco; **Progressi** nel
-  menu li mostra tutti e dieci e può azzerarli.
+  menu li mostra tutti e dieci e può azzerare le spunte.
 - La valutazione, i suggerimenti del motore e l’analisi della partita
-  sono disattivati in un finale. Se passi a una partita o chiudi l’app,
-  il finale resta e torna com’era.
+  sono disattivati in un finale. Se inizi una partita o chiudi l’app, il
+  finale resta e torna com’era quando scegli di nuovo Finali.
 
 ## Chess960
 

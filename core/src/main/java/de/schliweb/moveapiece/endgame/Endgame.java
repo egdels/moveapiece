@@ -11,7 +11,8 @@ import java.util.Set;
 
 /**
  * The endgames to train, the easiest first. Every theory position and every shift allowed for it
- * was checked with Stockfish: the goal can be reached from it, and not by the first move alone.
+ * was checked with Stockfish: the goal can be reached from it. That no first move reaches it alone
+ * is checked by a test.
  */
 public enum Endgame {
     /** King and queen against king. */

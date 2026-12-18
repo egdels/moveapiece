@@ -17,9 +17,10 @@ candidates (`-rc`) and test tags are not listed.
   queen, rook, two bishops and bishop and knight, king and pawn, queen
   against a pawn on its seventh rank, the Lucena and the Philidor
   position. The app says what is to be done (checkmate, win, or hold the
-  draw for 30 moves) and whether it was; "Try Again" sets the same
-  position once more, "Next Endgame" goes to the next one not done yet.
-  The Progress page lists the endgames done and can reset them.
+  draw) and whether it was; a draw counts as held after 30 moves if
+  Stockfish sees no win then. "Try Again" sets the same position once
+  more, "Next Endgame" goes to the next one not done yet. The Progress
+  page lists the endgames done and can reset them.
 
 ### Changed
 
@@ -30,6 +31,13 @@ candidates (`-rc`) and test tags are not listed.
   desktop app about 15 MB.
 - Desktop: the app no longer starts itself a second time to switch off
   ONNX Runtime's telemetry; that library is gone from both apps.
+- Android: Maia's network is read straight from the app and no longer
+  copied into its storage; the copy earlier versions made is deleted.
+- Building the Android app needs the cmake version named in
+  `app/ncnn.gradle`; with another one the build stops, unless
+  `-PncnnAnyCmake` is given.
+- Privacy policy: names what endgame training stores, NCNN in place of
+  ONNX Runtime, and that Maia's network is no longer unpacked on Android.
 
 ## [1.14.0] - 2026-12-17
 

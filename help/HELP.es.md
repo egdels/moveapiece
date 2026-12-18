@@ -185,33 +185,37 @@ la próxima vez.
 
 ## Finales
 
-- **Finales** en Partida nueva pone una posición de un final básico, que
-  juegas contra Stockfish a plena fuerza. La posición decide tu color; te
-  toca mover.
-- Elige el final en la lista debajo del tablero. Hay diez: dama contra
-  rey, torre contra rey, rey y peón (ganar, y hacer tablas contra él),
-  dama contra un peón en séptima (ganar, y hacer tablas con el peón), la
-  posición de Lucena y la de Philidor, dos alfiles contra rey, y alfil y
-  caballo contra rey.
-- La línea sobre el tablero dice qué hay que hacer: dar mate al rey,
-  ganar el final o mantener las tablas. Un final que hay que ganar está
-  logrado cuando el rival recibe mate o solo le queda el rey contra tu
-  dama o tu torre; las tablas están mantenidas cuando la partida acaba en
-  tablas o has hecho 30 jugadas sin perder. Unas tablas donde había que
-  ganar, recibir mate o quedarte solo con el rey contra dama o torre lo
-  terminan como no logrado.
+- **Finales** en Partida nueva plantea una posición de un final básico,
+  que juegas contra Stockfish a plena fuerza. La posición decide tu
+  color; te toca mover.
+- Elige el final en la lista debajo de los botones. Hay diez: dama contra
+  rey, torre contra rey, rey y peón (ganar, y hacer tablas contra
+  ellos), dama contra un peón en séptima (ganar, y hacer tablas con el
+  peón), la posición de Lucena y la de Philidor, dos alfiles contra rey,
+  y alfil y caballo contra rey.
+- La línea de estado dice qué hay que hacer: dar mate al rey, ganar el
+  final o hacer tablas. Un final que hay que ganar está logrado cuando el
+  rival recibe mate o solo le queda el rey contra tu dama o tu torre y no
+  puede capturarla. Las tablas se dan por logradas cuando la partida
+  acaba en tablas, o cuando has hecho 30 jugadas y Stockfish, con su
+  respuesta a la última, no ve victoria; si la ve, el final continúa.
+  Unas tablas donde había que ganar, recibir mate o quedarte solo con el
+  rey contra una dama o una torre que no puedes capturar lo terminan como
+  no logrado.
 - Los mates empiezan cada vez desde una nueva posición al azar; los demás
   finales, desde una posición conocida, desplazada por el tablero,
-  reflejada o con los colores cambiados.
-- **Otra vez** pone de nuevo la misma posición, **Siguiente final** pasa
-  al siguiente que aún no has logrado, y Partida nueva con Finales pone
-  una posición nueva del mismo final. Deshacer funciona también después
-  de terminar el final.
+  reflejada o con los colores invertidos.
+- **Otra vez** vuelve a plantear la misma posición, en cuanto se ha
+  jugado una jugada. **Siguiente final** pasa al siguiente que aún no has
+  logrado. Partida nueva con Finales elegido, mientras hay un final en el
+  tablero, plantea una posición nueva del mismo final. Deshacer funciona
+  también una vez terminado el final.
 - Un final logrado una vez queda marcado en la lista; **Progreso** en el
-  menú muestra los diez y puede restablecerlos.
+  menú muestra los diez y puede restablecer las marcas.
 - La evaluación, las pistas del motor y el análisis de la partida están
-  desactivados en un final. Si pasas a una partida o cierras la
-  aplicación, el final se conserva y vuelve tal como estaba.
+  desactivados en un final. Si empiezas una partida o cierras la
+  aplicación, el final se conserva y vuelve tal como estaba cuando eliges
+  Finales de nuevo.
 
 ## Chess960
 

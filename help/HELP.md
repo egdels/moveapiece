@@ -124,8 +124,8 @@ the New Game dialog, and the app remembers it for next time.
   is no mistake.
 - **Progress** in the menu shows your puzzle rating and, for each opening
   and color, whether its main line is solid – or, if you play
-  variations, how many of them are, and the endgames you have done. Each
-  can be reset there.
+  variations, how many of them are – and the endgames you have done.
+  Each of the three can be reset there.
 - The **Opening Library** in the menu shows each opening move by move,
   without a game, with its variations to choose from. Its search finds
   the variations too, by their names in the app's language or in
@@ -172,29 +172,32 @@ the New Game dialog, and the app remembers it for next time.
 - **Endgames** in New Game sets a position of a basic endgame, which you
   play against Stockfish at full strength. The position decides which
   color you play; it is your move.
-- Choose the endgame in the list under the board. There are ten: queen
+- Choose the endgame in the list below the buttons. There are ten: queen
   against king, rook against king, king and pawn (to win, and to hold the
-  draw against it), queen against a pawn on its seventh rank (to win, and
-  to hold the draw with the pawn), the Lucena and the Philidor position,
-  two bishops against king, and bishop and knight against king.
-- The line above the board says what is to be done: checkmate the king,
-  win the endgame, or hold the draw. An endgame to win is done when the
-  opponent is mated or has only the king left against your queen or rook;
-  a draw is held when the game is drawn or you have made 30 moves without
-  losing. A draw where you had to win, being mated, or being left with
-  only your king against a queen or rook ends it as not done.
+  draw against them), queen against a pawn on its seventh rank (to win,
+  and to hold the draw with the pawn), the Lucena and the Philidor
+  position, two bishops against king, and bishop and knight against king.
+- The status line says what is to be done: checkmate the king, win the
+  endgame, or hold the draw. An endgame to win is done when the opponent
+  is mated or has only the king left against your queen or rook and
+  cannot take it. A draw is held when the game is drawn, or when you
+  have made 30 moves and Stockfish, with its reply to the last of them,
+  sees no win; if it does, the endgame goes on. A draw where you had to
+  win, being mated, or being left with only your king against a queen or
+  rook you cannot take ends it as not done.
 - The mates start from a new random position each time; the other
   endgames from a known position, moved along the board, mirrored or with
   the colors swapped.
-- **Try Again** sets the same position once more, **Next Endgame** goes
-  to the next one you have not done yet, and New Game with Endgames
-  chosen sets a new position of the same endgame. Undo also works after
-  the endgame has ended.
+- **Try Again** sets the same position once more, as soon as a move has
+  been played. **Next Endgame** goes to the next one you have not done
+  yet. New Game with Endgames chosen, while an endgame is on the board,
+  sets a new position of the same endgame. Undo also works after the
+  endgame has ended.
 - An endgame you have done once is ticked in the list; **Progress** in
-  the menu shows all ten and can reset them.
+  the menu shows all ten and can reset the ticks.
 - The evaluation, the engine's hints and the game analysis are off in an
-  endgame. When you leave for a game or close the app, the endgame is
-  kept and comes back as it was.
+  endgame. When you start a game or close the app, the endgame is kept
+  and comes back as it was when you choose Endgames again.
 
 ## Chess960
 

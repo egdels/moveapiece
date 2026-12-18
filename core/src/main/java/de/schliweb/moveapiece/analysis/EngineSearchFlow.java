@@ -387,6 +387,9 @@ public final class EngineSearchFlow {
         supersedeHint();
         PendingSearch search = newSearch(purpose);
         pendingSearches.add(search);
+        if (purpose == SearchPurpose.REAL_MOVE) {
+            realMoveScoreCp = OptionalInt.empty();
+        }
         setStrengthFor(purpose);
         engine.setChess960(game.isChess960());
         engine.setPosition(game.startFen(), game.toUciMoveList());
@@ -770,8 +773,31 @@ public final class EngineSearchFlow {
                 }
                 return;
             default:
+                engineMoveScoreCp = realMoveScoreCp;
+                engineMoveScoreMoveCount = search.moveCount + 1;
                 host.onEngineMove(move);
         }
+    }
+
+    /** What a forced mate counts as in {@link #engineMoveScoreCp()}. */
+    public static final int MATE_SCORE_CP = 100_000;
+
+    /** The score the search for the engine's own move last reported, for the engine's side. */
+    private OptionalInt realMoveScoreCp = OptionalInt.empty();
+
+    private OptionalInt engineMoveScoreCp = OptionalInt.empty();
+    private int engineMoveScoreMoveCount = -1;
+
+    /**
+     * What the engine thought of the position when it chose the move that was played last, in
+     * centipawns for the engine's side ({@link #MATE_SCORE_CP} for a mate it sees); empty if the
+     * last move is not one it has just searched for (a move taken back and redone, a game taken up
+     * again).
+     */
+    public OptionalInt engineMoveScoreCp() {
+        return game.moveCount() == engineMoveScoreMoveCount && !game.canRedo()
+                ? engineMoveScoreCp
+                : OptionalInt.empty();
     }
 
     /** To be called with every "info" line the engine reports. */
@@ -789,7 +815,20 @@ public final class EngineSearchFlow {
             return;
         }
         if (search.purpose == SearchPurpose.REAL_MOVE) {
-            // The score of a search at the opponent's limited strength; see startEngineMoveSearch.
+            // The score of a search at the opponent's strength, which may be limited (see
+            // startEngineMoveSearch): not an evaluation to show, only kept for the opponent's own
+            // view of its move (see engineMoveScoreCp).
+            if (UciInfoParser.parseMultiPv(infoLine).orElse(1) == 1) {
+                OptionalInt moveMate = UciInfoParser.parseScoreMate(infoLine);
+                OptionalInt moveCp = UciInfoParser.parseScoreCp(infoLine);
+                if (moveMate.isPresent()) {
+                    realMoveScoreCp =
+                            OptionalInt.of(
+                                    moveMate.getAsInt() > 0 ? MATE_SCORE_CP : -MATE_SCORE_CP);
+                } else if (moveCp.isPresent()) {
+                    realMoveScoreCp = moveCp;
+                }
+            }
             return;
         }
         OptionalInt mate = UciInfoParser.parseScoreMate(infoLine);

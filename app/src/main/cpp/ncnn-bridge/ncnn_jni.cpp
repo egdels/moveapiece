@@ -112,7 +112,9 @@ JNIEXPORT jlong JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeLoadMemor
     env->GetByteArrayRegion(bin, 0, binSize, static_cast<jbyte*>(loaded->weights));
     const unsigned char* start = static_cast<const unsigned char*>(loaded->weights);
     const unsigned char* at = start;
-    ncnn::DataReaderFromMemory reader(at);
+    // Bounded: weights shorter than the description asks for end the loading, they are not read
+    // past their end.
+    ncnn::DataReaderFromMemory reader(at, static_cast<size_t>(binSize));
     // A model whose layers do not use up the weights exactly is not the one the description is for.
     if (loaded->net.load_param_mem(text.c_str()) != 0 || loaded->net.load_model(reader) != 0 ||
         at - start != binSize) {
@@ -134,8 +136,16 @@ JNIEXPORT void JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeDestroy(JN
 // output, flattened the same way.
 JNIEXPORT jobjectArray JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeRun(
         JNIEnv* env, jclass, jlong handle, jobjectArray inputs, jintArray inputDims, jobjectArray outputNames) {
+    if (handle == 0 || !inputs || !inputDims || !outputNames) {
+        throwIllegalState(env, "no network or nothing to run it on");
+        return nullptr;
+    }
     ncnn::Net* net = &reinterpret_cast<Loaded*>(handle)->net;
     const jsize inputCount = env->GetArrayLength(inputs);
+    if (env->GetArrayLength(inputDims) < inputCount * 3) {
+        throwIllegalState(env, "three dimensions are needed for each network input");
+        return nullptr;
+    }
     std::vector<jint> dims(static_cast<size_t>(inputCount) * 3);
     env->GetIntArrayRegion(inputDims, 0, inputCount * 3, dims.data());
 
@@ -145,6 +155,10 @@ JNIEXPORT jobjectArray JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeRu
         const int height = dims[i * 3 + 1];
         const int width = dims[i * 3 + 2];
         jfloatArray values = static_cast<jfloatArray>(env->GetObjectArrayElement(inputs, i));
+        if (!values) {
+            throwIllegalState(env, "a network input is missing");
+            return nullptr;
+        }
         ncnn::Mat in;
         if (channels > 0) {
             in.create(width, height, channels);
@@ -167,6 +181,9 @@ JNIEXPORT jobjectArray JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeRu
             const jsize count = height > 0 ? static_cast<jsize>(height) * width : width;
             env->GetFloatArrayRegion(values, 0, count, static_cast<float*>(in));
         }
+        if (env->ExceptionCheck()) {
+            return nullptr;  // fewer values than the dimensions ask for
+        }
         env->DeleteLocalRef(values);
         const std::string name = "in" + std::to_string(i);
         if (extractor.input(name.c_str(), in) != 0) {
@@ -177,9 +194,15 @@ JNIEXPORT jobjectArray JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeRu
 
     const jsize outputCount = env->GetArrayLength(outputNames);
     jclass floatArrayClass = env->FindClass("[F");
+    if (!floatArrayClass) return nullptr;  // an error is pending
     jobjectArray result = env->NewObjectArray(outputCount, floatArrayClass, nullptr);
+    if (!result) return nullptr;  // OutOfMemoryError is pending
     for (jsize i = 0; i < outputCount; i++) {
         jstring nameString = static_cast<jstring>(env->GetObjectArrayElement(outputNames, i));
+        if (!nameString) {
+            throwIllegalState(env, "a network output has no name");
+            return nullptr;
+        }
         ncnn::Mat out;
         {
             ScopedUtf name(env, nameString);
