@@ -35,7 +35,7 @@ final class MaiaMoveIndexer {
     /**
      * Added to a Chess960 castle's logit. Calibrated on human Chess960 games so that Maia castles
      * about as often as the players did, at unchanged move-matching accuracy; tied to this mapping
-     * and to maia3-5m.onnx, see MAIA_PROVENANCE.md.
+     * and to the Maia-3 5M model, see MAIA_PROVENANCE.md.
      */
     static final float CHESS960_CASTLE_BONUS = 1f;
 

@@ -25,7 +25,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import de.schliweb.chessnut.core.game.InvalidPositionException;
 import de.schliweb.moveapiece.R;
 import de.schliweb.moveapiece.ui.BoardView;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;

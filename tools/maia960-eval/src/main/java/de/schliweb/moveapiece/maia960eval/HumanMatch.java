@@ -87,8 +87,7 @@ public final class HumanMatch {
                 Path.of(
                         a.getOrDefault(
                                 "model",
-                                "desktop/src/main/resources/de/schliweb/moveapiece/desktop/"
-                                        + "maia/maia3-5m.onnx"));
+                                "tools/maia960-eval/maia3-5m.onnx"));
         Map<CastleVariant, Tally> tallies = new LinkedHashMap<>();
         for (String v :
                 a.getOrDefault(

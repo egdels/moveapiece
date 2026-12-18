@@ -53,8 +53,7 @@ record Config(
                 Path.of(
                         a.getOrDefault(
                                 "model",
-                                "desktop/src/main/resources/de/schliweb/moveapiece/desktop/"
-                                        + "maia/maia3-5m.onnx")),
+                                "tools/maia960-eval/maia3-5m.onnx")),
                 a.getOrDefault("stockfish", sfDir + "/stockfish"),
                 a.getOrDefault("net", sfDir + "/nn-1a298aa575a0.nnue"),
                 Long.parseLong(a.getOrDefault("seed", "960")),

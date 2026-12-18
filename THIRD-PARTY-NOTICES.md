@@ -30,52 +30,34 @@ dependency is added, removed or changes its license.
 | dbus-java-core / dbus-java-transport-native-unixsocket 5.2.0 (`desktop`, transitive/direct deps of bluez-dbus above) | MIT | https://github.com/hypfvieh/dbus-java |
 | SLF4J API 2.0.18 (`desktop`, transitive dependency of dbus-java-core above) | MIT | https://www.slf4j.org/ |
 | jSerialComm 2.11.4 (`desktop`, serial ports for DGT e-Boards on USB or classic Bluetooth; small native library per OS inside the jar) | Apache 2.0 (dual-licensed with LGPL 3) | https://github.com/Fazecast/jSerialComm |
-| ONNX Runtime (`desktop` only: runs the Maia neural network there - see below; `core` only compiles against its API, `compileOnly`, in `OnnxMaiaNetwork` and `OnnxPieceClassifier`, and `desktop` supplies the `onnxruntime` JVM artifact, 1.29.0 on Apple Silicon/Linux/Windows hosts and 1.16.3 when built on an Intel Mac (`ext.onnxruntimeVersion` in the root `build.gradle`; osx-x64 natives were dropped from 1.24.0 onward and 1.17.0+ requires macOS 13.3). The Android app does not contain it) | MIT | https://github.com/microsoft/onnxruntime |
-| NCNN (`app` only: runs the Maia neural network and the piece recogniser there - see below; `app/src/main/cpp/ncnn`, git submodule, pinned to tag `20261020`, commit `7e36d25cb153092ba87a60530455c7376fedf452`; sources not modified) | BSD 3-Clause; contains math routines under the zlib License (`neon_mathfun.h`, `sse_mathfun.h`, `avx_mathfun.h`) | https://github.com/Tencent/ncnn |
-| LLVM libc++ and OpenMP runtime of the Android NDK (linked statically into `libmoveapiece_ncnn.so`) | Apache 2.0 with LLVM Exceptions | https://llvm.org |
+| NCNN (runs the Maia neural network in both apps and the piece recogniser in the Android app - see below; `app/src/main/cpp/ncnn`, git submodule, pinned to tag `20261020`, commit `7e36d25cb153092ba87a60530455c7376fedf452`; sources not modified) | BSD 3-Clause; contains math routines under the zlib License (`neon_mathfun.h`, `sse_mathfun.h`, `avx_mathfun.h`) | https://github.com/Tencent/ncnn |
+| LLVM libc++ and OpenMP runtime of the Android NDK (linked statically into the Android app's `libmoveapiece_ncnn.so`) | Apache 2.0 with LLVM Exceptions | https://llvm.org |
+| GCC runtime libraries libstdc++ and libgcc (linked statically into the desktop app's NCNN library on Linux and Windows) | GPLv3 with the GCC Runtime Library Exception | https://gcc.gnu.org |
+| winpthreads of MinGW-w64 (linked statically into the desktop app's NCNN library on Windows) | MIT and BSD 3-Clause | https://www.mingw-w64.org |
+| ONNX Runtime (in neither app: `core` compiles against its API, `compileOnly`, in `OnnxMaiaNetwork` and `OnnxPieceClassifier`, which the tests of `core` and the tools `tools/maia960-eval` and `training/collector` use; `onnxruntime` JVM artifact 1.29.0, 1.16.3 when built on an Intel Mac, see `ext.onnxruntimeVersion` in the root `build.gradle`) | MIT | https://github.com/microsoft/onnxruntime |
 
-### NCNN (Android)
+### NCNN
 
-Built from source by `app/ncnn.gradle` for every ABI: CPU only, single
-precision arithmetic only, reduced to the layers of the two bundled networks
-(`app/src/main/cpp/ncnn-bridge/ncnn_config.cmake`), and linked statically into
-`app/src/main/jniLibs/<ABI>/libmoveapiece_ncnn.so` together with the JNI bridge
-`app/src/main/cpp/ncnn-bridge/ncnn_jni.cpp`, which `NcnnNet` (Java) talks to.
-NCNN makes no network calls and contains no telemetry.
+Built from source for each app, reduced to what the bundled networks need:
+CPU only, single precision arithmetic only, the layers of the two networks
+(`app/src/main/cpp/ncnn-bridge/ncnn_config.cmake`), and linked statically with
+the JNI bridge `app/src/main/cpp/ncnn-bridge/ncnn_jni.cpp` into one library
+that a class named `NcnnNet` in each app talks to. NCNN makes no network calls
+and contains no telemetry.
 
-The Android app ran both networks on ONNX Runtime before
-(`onnxruntime-android`), whose telemetry had to be stripped from the merged
-manifest. That library is gone from the app; `app/src/main/AndroidManifest.xml`
-still strips `INTERNET` and `ACCESS_NETWORK_STATE`, should any library ever
-declare them.
+- Android: `app/ncnn.gradle` builds `libmoveapiece_ncnn.so` for every ABI
+  into `app/src/main/jniLibs/<ABI>/`, with OpenMP for the piece recogniser.
+- Desktop: `desktop/ncnn.gradle` builds the library for the host (cmake
+  project `desktop/src/main/native/ncnn`), without OpenMP; the package ships
+  it next to the app's jars, in `native/`.
 
-### ONNX Runtime's bundled telemetry (desktop, disabled)
-
-Microsoft's "1DS"/OneCollector telemetry system (`onnxruntime/core/platform/
-posix/telemetry.cc` on macOS/Linux) is compiled into the shared native
-`libonnxruntime` core of the JVM `onnxruntime` artifact:
-`OrtEnvironment.getEnvironment()` starts it unconditionally, evidenced by a
-`Failed to persist telemetry device ID` warning and a per-install UUID it
-tries to write to disk on every run that loads a Maia model (see the
-now-removed `:memory:.ses` `.gitignore` entry). MoveAPiece has no use for
-this - it stays fully offline on every platform.
-Two changes address this:
-
-- `OnnxMaiaNetwork` and `OnnxPieceClassifier` (`:core`) call the
-  official `OrtEnvironment.setTelemetry(false)` right after
-  `OrtEnvironment.getEnvironment()` - the documented API for disabling
-  telemetry *event collection/sending*. It doesn't suppress the device-ID
-  bootstrap above (that already runs by the time this call executes).
-- Desktop's jpackage entry point (`desktop/.../Launcher.java`, not
-  `DesktopApp` - see its Javadoc) actually prevents the bootstrap: it
-  re-execs itself once with the `ORT_DISABLE_TELEMETRY=1` environment
-  variable set (a real OS env var the native library reads via `getenv()`
-  before any Java code runs, so it can't be set from within the same
-  process after the fact) before continuing into `DesktopApp.main()`.
-  Verified against a real `jpackageAppImage` build: neither the warning nor
-  the device-ID file appear, the app starts and plays normally, and the
-  relaunch is invisible - it only affects the packaged app, not
-  `:desktop:run` dev mode, which goes through `DesktopApp` directly.
+Both apps ran Maia on ONNX Runtime before, whose telemetry had to be switched
+off: the Android app stripped a provider and two permissions from the merged
+manifest, the desktop app started itself a second time with
+`ORT_DISABLE_TELEMETRY=1`. Neither app contains that library any more, and
+both measures are gone with it; `app/src/main/AndroidManifest.xml` still
+strips `INTERNET` and `ACCESS_NETWORK_STATE`, should any library ever declare
+them.
 
 ## NNUE evaluation network
 
@@ -120,15 +102,15 @@ same network as an ONNX file, for the tests of `core` and the tools in
 
 ## Maia neural network (human-like opponent, desktop and Android)
 
-The same weights in the format of each platform's library, as an
-alternative, human-like opponent to Stockfish - see
-`GameController#startMaiaGame` (desktop) and `MainActivity#loadMaiaEngine`
-(Android). The rating to play at is an input of the model:
+One model in both apps, run via NCNN (see above) as an alternative,
+human-like opponent to Stockfish - see `GameController#startMaiaGame`
+(desktop) and `MainActivity#loadMaiaEngine` (Android). The rating to play at
+is an input of the model:
 
-- `desktop/src/main/resources/de/schliweb/moveapiece/desktop/maia/maia3-5m.onnx`,
-  run via ONNX Runtime
-- `app/src/main/assets/maia/maia3-5m.ncnn.param` and `maia3-5m.ncnn.bin`, run
-  via NCNN
+- `app/src/main/assets/maia/maia3-5m.ncnn.param` and `maia3-5m.ncnn.bin`; the
+  desktop build copies the two files from there into its resources
+- `tools/maia960-eval/maia3-5m.onnx`: the same network as an ONNX file, for
+  the measurements of that tool; in neither app
 
 - Source: the Maia-3 5M weights published by the University of Toronto
   CSSLab (https://github.com/CSSLab/maia3,

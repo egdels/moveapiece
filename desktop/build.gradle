@@ -52,7 +52,6 @@ tasks.named('run', JavaExec) {
                 systemProperty name, value
             }
         }
-        environment 'ORT_DISABLE_TELEMETRY', '1'
     }
 }
 
@@ -66,11 +65,8 @@ dependencies {
     // Chessnut Air support; protocol and game flow live in :chessnut-core.
     implementation project(':chessnut-core')
     implementation project(':chesslib')
-    // MaiaEngine (in :core) only compiles against the ai.onnxruntime.* API there (compileOnly,
-    // see core/build.gradle) - this module supplies the actual desktop JVM runtime. Version is
-    // host-dependent (Intel Mac vs. everything else) - see ext.onnxruntimeVersion in the root
-    // build.gradle.
-    implementation "com.microsoft.onnxruntime:onnxruntime:${rootProject.ext.onnxruntimeVersion}"
+    // Maia runs on NCNN, through a native library this module builds itself (ncnn.gradle); the
+    // ONNX Runtime classes that :core still compiles against are for tools and tests only.
     // Linux only (see LinuxPegasusBleTransport's Javadoc) - unlike the
     // macOS/Windows transports, BlueZ's whole D-Bus API is reachable from
     // pure Java, so no native bridge is needed there at all. Both are
@@ -112,6 +108,7 @@ tasks.named('processResources') {
 }
 
 apply from: 'stockfish.gradle'
+apply from: 'ncnn.gradle'
 apply from: 'pegasus-ble-macos.gradle'
 apply from: 'pegasus-ble-windows.gradle'
 apply from: 'packaging.gradle'

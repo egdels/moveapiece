@@ -119,6 +119,9 @@ public class MaiaNcnnGoldenTest {
             }
         }
         assertTrue("suspiciously few reference cases: " + cases, cases > 400);
-        assertEquals(mismatches.size() + " of " + cases + " differ: " + mismatches, 0, mismatches.size());
+        assertEquals(
+                mismatches.size() + " of " + cases + " differ: " + mismatches,
+                0,
+                mismatches.size());
     }
 }

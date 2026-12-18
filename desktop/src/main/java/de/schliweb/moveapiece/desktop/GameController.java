@@ -50,6 +50,7 @@ import de.schliweb.moveapiece.logic.PgnGames;
 import de.schliweb.moveapiece.logic.PgnText;
 import de.schliweb.moveapiece.logic.TimeControl;
 import de.schliweb.moveapiece.logic.UciMoves;
+import de.schliweb.moveapiece.ncnn.NcnnMaiaNetwork;
 import de.schliweb.moveapiece.puzzle.MistakeInsight;
 import de.schliweb.moveapiece.puzzle.MistakePractice;
 import de.schliweb.moveapiece.puzzle.Puzzle;
@@ -2249,7 +2250,7 @@ final class GameController
         MaiaEngine asked = new MaiaEngine(Platform::runLater);
         humanMovesEngine = asked;
         asked.setElo(rating);
-        asked.start(GameController::openMaiaModel);
+        asked.startWith(NcnnMaiaNetwork::fromResources);
         asked.moveProbabilities(
                 game.startFen(),
                 uciMoves,
@@ -2723,7 +2724,7 @@ final class GameController
     }
 
     /**
-     * Starts a fresh Human vs Maia game with the human playing the given side, loading the ONNX
+     * Starts a fresh Human vs Maia game with the human playing the given side, loading the NCNN
      * model for {@code rating} (one of {@link MaiaRatings#ALL}) fresh - unlike {@link #engine}
      * (Stockfish), which is started once in the constructor and lives for the app's whole lifetime,
      * a Maia network's "strength" is fixed at load time, not a UCI option on a running instance, so
@@ -2860,17 +2861,9 @@ final class GameController
                     }
                 });
         loadedEngine.setElo(rating);
-        // Read on the engine's own thread: 21 MB would hold up the window. A model that cannot be
+        // Read on the engine's own thread: 20 MB would hold up the window. A model that cannot be
         // read arrives as onEngineError.
-        loadedEngine.start(GameController::openMaiaModel);
-    }
-
-    private static InputStream openMaiaModel() throws FileNotFoundException {
-        InputStream in = GameController.class.getResourceAsStream(MaiaRatings.MODEL_RESOURCE);
-        if (in == null) {
-            throw new FileNotFoundException(MaiaRatings.MODEL_RESOURCE);
-        }
-        return in;
+        loadedEngine.startWith(NcnnMaiaNetwork::fromResources);
     }
 
     /**

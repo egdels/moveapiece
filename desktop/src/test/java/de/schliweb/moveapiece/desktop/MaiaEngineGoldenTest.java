@@ -12,10 +12,8 @@ import static org.junit.Assert.fail;
 
 import de.schliweb.moveapiece.engine.MaiaEngine;
 import de.schliweb.moveapiece.engine.MaiaEngineListener;
-import de.schliweb.moveapiece.engine.MaiaRatings;
+import de.schliweb.moveapiece.ncnn.NcnnMaiaNetwork;
 import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -32,10 +30,10 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * Runs {@link MaiaEngine} end to end through ONNX Runtime and compares its move with the one the
- * reference PyTorch implementation picks for the same game and rating. The expectations live in
- * {@code maia3_golden.txt}, written by {@code tools/maia3/export_onnx.py} (see MAIA_PROVENANCE.md);
- * only moves that lead the runner-up by at least five percentage points are in there.
+ * Runs {@link MaiaEngine} end to end through NCNN and compares its move with the one the reference
+ * PyTorch implementation picks for the same game and rating. The expectations live in {@code
+ * maia3_golden.txt}, written by {@code tools/maia3/export_onnx.py} (see MAIA_PROVENANCE.md); only
+ * moves that lead the runner-up by at least five percentage points are in there.
  *
  * <p>The games cover openings, castling, a repeated position, promotions that are and are not the
  * best move, an en passant capture on offer, and a batch of random move sequences, each at five
@@ -80,13 +78,7 @@ public class MaiaEngineGoldenTest {
                         moves.add("(error)");
                     }
                 });
-        try (InputStream model =
-                MaiaEngineGoldenTest.class.getResourceAsStream(MaiaRatings.MODEL_RESOURCE)) {
-            if (model == null) {
-                throw new IOException("Missing test resource: " + MaiaRatings.MODEL_RESOURCE);
-            }
-            engine.start(model);
-        }
+        engine.startWith(NcnnMaiaNetwork::fromResources);
         if (!ready.await(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
             fail("engine did not become ready in time");
         }

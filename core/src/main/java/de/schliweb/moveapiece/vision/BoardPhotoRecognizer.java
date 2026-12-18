@@ -11,7 +11,6 @@ import de.schliweb.moveapiece.logic.ChessGame;
 import de.schliweb.pegasus.core.chess.PieceColor;
 import de.schliweb.pegasus.core.protocol.BoardState;
 import de.schliweb.pegasus.core.protocol.PieceCodes;
-import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

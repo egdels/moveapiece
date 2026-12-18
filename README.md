@@ -105,7 +105,7 @@ choose.
 | Chess rules | [chesslib](https://github.com/bhlangonijr/chesslib) (Apache 2.0), bundled as source with two fixes offered upstream until a release contains them, see [third_party/chesslib](third_party/chesslib/README.md) |
 | Engine | [Stockfish](https://github.com/official-stockfish/Stockfish) (GPLv3), built from source, driven over UCI through `ProcessBuilder` — via the NDK on Android, via the host's native toolchain (Makefile `COMP=gcc`/`clang`/`mingw`) on desktop |
 | Tactics puzzles | A selection from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0) in `puzzles/puzzles.csv`, built by `tools/puzzle-export/`, see [PUZZLE_PROVENANCE.md](PUZZLE_PROVENANCE.md); every puzzle is played through the app's own chess model by a test |
-| Human-like opponent | [Maia-3](https://github.com/CSSLab/maia3) (AGPL-3.0, the 5M model converted for each platform's library, see [MAIA_PROVENANCE.md](MAIA_PROVENANCE.md)), one bundled network that takes the rating as an input (offered: 800–2400), run in-process via [NCNN](https://github.com/Tencent/ncnn) (BSD 3-Clause, built from source) on Android and via [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) on desktop — a single forward pass per move, no subprocess/UCI involved unlike Stockfish |
+| Human-like opponent | [Maia-3](https://github.com/CSSLab/maia3) (AGPL-3.0, the 5M model converted for NCNN, see [MAIA_PROVENANCE.md](MAIA_PROVENANCE.md)), one bundled network that takes the rating as an input (offered: 800–2400), run in-process via [NCNN](https://github.com/Tencent/ncnn) (BSD 3-Clause, built from source for each app) — a single forward pass per move, no subprocess/UCI involved unlike Stockfish |
 | Physical boards | DGT Pegasus: vendored from a companion project's `core`/BLE-transport modules (GPLv3, own code — see [Third-Party Notices](THIRD-PARTY-NOTICES.md)). Chessnut (Air family): `chessnut-core`, own implementation of the board's BLE protocol, verified byte by byte against a real Chessnut Air with the capture tool in `tools/chessnut-sniffer/` (protocol notes there), plus piece-identity-based move detection on top of `pegasus-core`'s chess model. Transport implementations (shared by both boards through a per-board GATT profile): Android (`android.bluetooth.*`), desktop/macOS (CoreBluetooth via a small in-house Objective-C/JNI bridge, `desktop/src/main/native/macos/`), desktop/Windows (Windows Runtime `Windows.Devices.Bluetooth` via a small in-house C++/WinRT/JNI bridge, `desktop/src/main/native/windows/`, MSVC-built), desktop/Linux ([bluez-dbus](https://github.com/hypfvieh/bluez-dbus)/[dbus-java](https://github.com/hypfvieh/dbus-java), both MIT — pure Java, no native code, since BlueZ's GATT client API is fully reachable over D-Bus). No third-party dependency for macOS/Windows: the one mature cross-platform BLE library (SimpleBLE) is BUSL-1.1-licensed, not GPL/FOSS |
 | License | GPLv3 (required by the Stockfish dependency); the bundled Maia-3 network and the sound effects are AGPLv3, see [Third-Party Notices](THIRD-PARTY-NOTICES.md) |
 
@@ -210,6 +210,12 @@ every push; `.github/workflows/release.yml` builds the same legs on a version
 tag and attaches the installers (plus the signed Android APKs) to the GitHub
 Release.
 
+On every platform, the build compiles the NCNN library that runs Maia
+(`desktop/ncnn.gradle`, `desktop/src/main/native/ncnn/`) from the `ncnn`
+submodule — needs `cmake` and a C++ compiler: Xcode's Command Line Tools on
+macOS, `build-essential` on Linux, and on Windows the MinGW toolchain that
+Stockfish is built with.
+
 On macOS, the build additionally compiles a small Objective-C/JNI bridge to
 CoreBluetooth for the physical-board feature (`desktop/pegasus-ble-macos.gradle`,
 `desktop/src/main/native/macos/`) — needs Xcode's Command Line Tools (`clang`)
@@ -237,7 +243,7 @@ toolchains in the same job, see `desktop.yml`'s comments on that step).
 trainer library, Maia's position encoding/policy decoding and the two
 physical-board bridges (against a fake transport) shared by both apps; `:chessnut-core:test` covers the Chessnut protocol (against frames
 captured from the real board) and the identity-based move detection; `:desktop:test` additionally golden-tests `MaiaEngine`'s actual
-ONNX Runtime output against the reference PyTorch implementation for several
+NCNN output against the reference PyTorch implementation for several
 hundred positions (multi-ply history, castling, repetition, promotion) at five
 ratings from 800 to 2400; `:app:connectedDebugAndroidTest` covers the
 Android-only pieces (`StockfishEngine` against a real subprocess, `BoardView`

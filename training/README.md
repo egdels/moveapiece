@@ -321,10 +321,10 @@ manifest (`--check`). `recognise.py` and `evaluate.py` take the NCNN model too
 - **Hardswish and Hardsigmoid are written out with basic operations.** ONNX
   Runtime 1.29.0 for the JVM on macOS arm64 returned zeros for the Hardswish
   operator, and the network then answered the same for every picture.
-- **ONNX Runtime version**: `requirements.txt` pins the version the desktop
-  app ships (1.29.0), and `pnnx` and `ncnn` to the release of the NCNN the
-  Android app builds, so the exported network is checked against the runtime
-  it runs on.
+- **Versions**: `requirements.txt` pins `pnnx` and `ncnn` to the release of
+  the NCNN the Android app builds, so the exported network is checked against
+  the runtime it runs on, and ONNX Runtime to the version the tests of `core`
+  use (1.29.0).
 
 ---
 

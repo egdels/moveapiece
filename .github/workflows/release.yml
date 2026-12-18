@@ -187,10 +187,6 @@ jobs:
           - os: macos-latest
             shell: bash
             asset: macos-arm64
-          # Intel Mac: ext.onnxruntimeVersion in the root build.gradle resolves
-          # to ONNX Runtime 1.16.3 here (last version whose osx-x64 natives
-          # load on macOS 12), 1.29.0 on every other leg - so this asset is
-          # the only one that ships the older ONNX Runtime.
           - os: macos-15-intel
             shell: bash
             asset: macos-x86_64
@@ -209,10 +205,8 @@ jobs:
         with:
           distribution: temurin
           # See desktop.yml: jpackage bundles its app-image runtime from
-          # whichever JDK runs it, javafx 24.0.2's class files need 22+, and
-          # on Windows the JDK's bundled MSVC runtime must be new enough for
-          # onnxruntime.dll to initialize (Temurin 22's is not) - so a
-          # currently maintained release, and the same one desktop.yml
+          # whichever JDK runs it, and javafx 24.0.2's class files need 22+ -
+          # so a currently maintained release, and the same one desktop.yml
           # verifies with.
           java-version: "25"
 
@@ -223,7 +217,7 @@ jobs:
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
-          install: mingw-w64-x86_64-toolchain make xz
+          install: mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake make xz
           path-type: inherit
 
       # See desktop.yml: MSVC + C++/WinRT, not MinGW, for the Pegasus BLE
@@ -247,11 +241,11 @@ jobs:
 
       - name: Install build tools (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y build-essential xz-utils fakeroot
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake xz-utils fakeroot
 
       - name: Install build tools (macOS)
         if: runner.os == 'macOS'
-        run: brew install xz
+        run: brew install xz cmake
 
       - name: Build desktop DEB (Linux)
         if: runner.os == 'Linux'

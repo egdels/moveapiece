@@ -1,0 +1,151 @@
+/*
+ * Builds the desktop app's NCNN library for the host: NCNN (the git submodule
+ * app/src/main/cpp/ncnn, the same sources the Android app builds) linked
+ * statically with the JNI bridge into one shared library, which NcnnNet
+ * (de.schliweb.moveapiece.ncnn in :desktop) loads to run Maia. The cmake
+ * project is src/main/native/ncnn/CMakeLists.txt; see there for what the
+ * library contains and why it is built without OpenMP.
+ *
+ * Needs cmake and a C++ compiler on the host: the Xcode command line tools
+ * on macOS, build-essential on Linux, and on Windows the MinGW toolchain
+ * that stockfish.gradle uses too (cmake itself from PATH or from MSYS2).
+ *
+ * Driven directly with ProcessBuilder, same rationale as stockfish.gradle's
+ * header comment.
+ */
+
+def os = org.gradle.internal.os.OperatingSystem.current()
+def exeSuffix = os.isWindows() ? '.exe' : ''
+
+def ncnnSrcDir = file("$rootDir/app/src/main/cpp/ncnn")
+def ncnnBridgeDir = file("$rootDir/app/src/main/cpp/ncnn-bridge")
+def ncnnProjectDir = file("$projectDir/src/main/native/ncnn")
+def ncnnBuildDir = layout.buildDirectory.dir('ncnn-build').get().asFile
+def ncnnOutDir = layout.buildDirectory.dir('native-ncnn').get().asFile
+def ncnnLibName = System.mapLibraryName('moveapiece_ncnn')
+def ncnnLibFile = new File(ncnnOutDir, ncnnLibName)
+def javaHome = System.getProperty('java.home')
+
+// Consumed by packaging.gradle, which bundles the library into the jpackage
+// image next to the app's own jar - see NcnnLibrary's Javadoc.
+project.ext.ncnnLib = ncnnLibFile
+project.ext.ncnnLibName = ncnnLibName
+
+// Where the tools are: PATH, and on Windows also an MSYS2 install, found the
+// way stockfish.gradle finds it.
+def pathDirs = (System.getenv('PATH') ?: '').split(java.util.regex.Pattern.quote(File.pathSeparator))
+        .findAll { it }.collect { new File(it) }
+def msys2Dirs = !os.isWindows() ? [] :
+        [findProperty('msys2.root'), System.getenv('MSYS2_ROOT'), 'C:\\msys64']
+                .findAll { it }.collect { file(it.toString()) }
+                .collectMany { [new File(it, 'mingw64/bin'), new File(it, 'usr/bin')] }
+def findTool = { String name ->
+    (pathDirs + msys2Dirs).collect { new File(it, name + exeSuffix) }.find { it.isFile() }
+}
+def needTool = { String name ->
+    def tool = findTool(name)
+    if (tool == null) {
+        def where = os.isWindows()
+                ? "Install MSYS2 (https://www.msys2.org) with 'pacman -S mingw-w64-x86_64-toolchain " +
+                        "mingw-w64-x86_64-cmake', or put it on PATH."
+                : (os.isMacOsX()
+                        ? 'Install the Xcode command line tools and cmake (for example with Homebrew).'
+                        : 'Install build-essential and cmake.')
+        throw new GradleException("'${name}' was not found; the NCNN library of the desktop app needs it. ${where}")
+    }
+    tool
+}
+
+def runNcnnTool = { List<String> cmd, File workDir ->
+    def pb = new ProcessBuilder(cmd.collect { it.toString() })
+    pb.directory(workDir)
+    if (msys2Dirs) {
+        // The compiler finds its own parts (cc1plus, as, ld) through PATH.
+        def env = pb.environment()
+        def path = (msys2Dirs*.absolutePath + [System.getenv('PATH') ?: '']).join(File.pathSeparator)
+        env.keySet().removeAll { it.equalsIgnoreCase('PATH') }
+        env.put('PATH', path)
+    }
+    pb.redirectErrorStream(true)
+    Process proc = pb.start()
+    // Only what went wrong is worth showing: the compiler's own warnings about NCNN fill pages.
+    def output = new StringBuilder()
+    proc.inputStream.eachLine { output.append(it).append('\n') }
+    int exitCode = proc.waitFor()
+    if (exitCode != 0) {
+        logger.error(output.toString())
+        throw new GradleException("Command failed (${exitCode}): ${cmd.join(' ')}")
+    }
+}
+
+tasks.register('buildNcnnHost') {
+    inputs.files(fileTree(ncnnSrcDir) {
+        include 'CMakeLists.txt', 'cmake/**', 'src/**'
+    }).withPropertyName('ncnnSources').withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(ncnnBridgeDir).withPropertyName('ncnnBridge')
+    inputs.dir(ncnnProjectDir).withPropertyName('ncnnProject')
+    inputs.property('javaHome', javaHome)
+    outputs.file(ncnnLibFile)
+
+    doLast {
+        if (!new File(ncnnSrcDir, 'CMakeLists.txt').isFile()) {
+            throw new GradleException("${ncnnSrcDir} is empty; run 'git submodule update --init'")
+        }
+        def cmake = needTool('cmake')
+        delete ncnnBuildDir
+        ncnnBuildDir.mkdirs()
+        def configure = [cmake.absolutePath, '-S', ncnnProjectDir.absolutePath, '-B', ncnnBuildDir.absolutePath,
+                         '-DCMAKE_BUILD_TYPE=Release',
+                         "-DJAVA_HOME_DIR=${javaHome.replace('\\', '/')}".toString()]
+        if (os.isWindows()) {
+            configure += ['-G', 'MinGW Makefiles',
+                          "-DCMAKE_MAKE_PROGRAM=${needTool('mingw32-make').absolutePath.replace('\\', '/')}".toString(),
+                          "-DCMAKE_CXX_COMPILER=${needTool('g++').absolutePath.replace('\\', '/')}".toString()]
+        } else {
+            configure += ['-G', 'Unix Makefiles']
+            if (os.isMacOsX()) {
+                // For the processor of the JVM that runs the build, like the Stockfish binary and
+                // the Java runtime jpackage bundles; not for an older system than the app runs on.
+                def arm = System.getProperty('os.arch') in ['aarch64', 'arm64']
+                configure += ["-DCMAKE_OSX_ARCHITECTURES=${arm ? 'arm64' : 'x86_64'}".toString(),
+                              "-DCMAKE_OSX_DEPLOYMENT_TARGET=${arm ? '11.0' : '10.15'}".toString()]
+            }
+        }
+        runNcnnTool(configure, ncnnBuildDir)
+        runNcnnTool([cmake.absolutePath, '--build', ncnnBuildDir.absolutePath,
+                     '--target', 'moveapiece_ncnn', '--parallel', '4'], ncnnBuildDir)
+
+        def built = new File(ncnnBuildDir, ncnnLibName)
+        if (!built.isFile()) {
+            throw new GradleException("The NCNN build did not produce ${built}")
+        }
+        ncnnOutDir.mkdirs()
+        ncnnLibFile.bytes = built.bytes
+        delete ncnnBuildDir
+    }
+}
+
+// Exposed to NcnnLibrary via a generated properties file, like
+// stockfish.gradle's writeStockfishHomeProperties.
+def ncnnHomeProps = layout.buildDirectory.file('generated-ncnn/ncnnHome.properties').get().asFile
+tasks.register('writeNcnnHomeProperties') {
+    dependsOn 'buildNcnnHost'
+    inputs.property('home', ncnnOutDir.absolutePath)
+    outputs.file(ncnnHomeProps)
+    doLast {
+        ncnnHomeProps.parentFile.mkdirs()
+        def escaped = ncnnOutDir.absolutePath.replace('\\', '\\\\')
+        ncnnHomeProps.text = "ncnn.home=${escaped}\nncnn.lib=${ncnnLibName}\n"
+    }
+}
+
+sourceSets.main.resources.srcDirs += ncnnHomeProps.parentFile
+
+tasks.matching { it.name == 'processResources' }.configureEach {
+    dependsOn 'writeNcnnHomeProperties'
+    // The Maia model is in the repository once, as the Android app's asset.
+    from("$rootDir/app/src/main/assets/maia") {
+        include '*.ncnn.param', '*.ncnn.bin'
+        into 'de/schliweb/moveapiece/ncnn/maia'
+    }
+}

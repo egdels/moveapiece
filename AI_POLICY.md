@@ -70,9 +70,8 @@ service, not to anything else (see the [README](README.md)).
 The app does bundle three kinds of neural networks, all run entirely
 on-device: the optional [Maia](https://github.com/CSSLab/maia3)
 opponent, one pre-trained network (AGPL-3.0, shipped as a model file) that
-predicts human-like moves via a single forward pass per move - on NCNN in the
-Android app, on ONNX Runtime in the desktop app, with ONNX Runtime's built-in
-telemetry disabled (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)); Stockfish's own
+predicts human-like moves via a single forward pass per move on the NCNN
+library (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)); Stockfish's own
 NNUE evaluation networks, which are part of any modern Stockfish build; and
 the piece recogniser, a small image model trained for this project that reads
 the pieces from a photo of a board (see

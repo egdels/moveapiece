@@ -23,9 +23,21 @@ is. The full license texts and notices follow at the end.
 - **Apache Commons Lang**, used by chesslib. Copyright 2001-2025 The Apache
   Software Foundation. Apache License 2.0, with the notice below.
   https://github.com/apache/commons-lang
+- **NCNN**, which runs the Maia network and, in the Android app, the piece
+  recogniser. Copyright (C) 2017 Tencent. BSD 3-Clause License. It contains
+  math routines under the zlib License: Copyright (C) 2011 and 2007 Julien
+  Pommier, Copyright (C) 2012 Giovanni Garberoglio, Fondazione Bruno Kessler
+  and University of Trento. https://github.com/Tencent/ncnn. The library
+  contains the C++ runtime of the compiler it is built with: in the Android
+  app the **LLVM** C++ and OpenMP runtime libraries (Apache License 2.0 with
+  LLVM Exceptions, https://llvm.org), in the desktop app for Linux and
+  Windows the **GCC** runtime libraries (GNU General Public License,
+  version 3, with the GCC Runtime Library Exception, https://gcc.gnu.org)
+  and for Windows **winpthreads** of the MinGW-w64 project (MIT License and
+  BSD 3-Clause License, https://www.mingw-w64.org).
 - **Maia-3**, the neural network of the human-like opponent, by the CSSLab at
   the University of Toronto, converted for MoveAPiece to the format of the
-  library that runs it (ONNX in the desktop app, NCNN in the Android app). GNU
+  NCNN library, which runs it. GNU
   Affero General Public License, version 3. https://github.com/CSSLab/maia3
 - **Tactics puzzles**, about 20,000 puzzles selected from the Lichess puzzle
   database. Released into the public domain by lichess.org under CC0 1.0.
@@ -56,13 +68,6 @@ is. The full license texts and notices follow at the end.
   Apache License 2.0. https://developer.android.com/jetpack/androidx
 - **libyuv**, contained in CameraX. Copyright 2011 The LibYuv Project
   Authors. BSD 3-Clause License. https://chromium.googlesource.com/libyuv/libyuv
-- **NCNN**, which runs the Maia network and the piece recogniser. Copyright
-  (C) 2017 Tencent. BSD 3-Clause License. It contains math routines under the
-  zlib License: Copyright (C) 2011 and 2007 Julien Pommier, Copyright (C) 2012
-  Giovanni Garberoglio, Fondazione Bruno Kessler and University of Trento.
-  https://github.com/Tencent/ncnn. The library is built together with the
-  **LLVM** C++ and OpenMP runtime libraries of the Android NDK. Apache
-  License 2.0 with LLVM Exceptions. https://llvm.org
 - **Piece recogniser**, the network that reads the position of a DGT
   Pegasus from a photo of the board, trained for MoveAPiece. Copyright (C)
   2026 Christian Kierdorf. GNU General Public License, version 3. It was
@@ -99,8 +104,6 @@ is. The full license texts and notices follow at the end.
   the OpenJDK project, under the GNU General Public License, version 2, with
   the Classpath Exception. Its own license files ship with it, in the legal
   folder of the runtime. https://openjdk.org
-- **ONNX Runtime**, which runs the Maia network. Copyright (c) Microsoft
-  Corporation. MIT License. https://github.com/microsoft/onnxruntime
 - **bluez-dbus**, Bluetooth on Linux. Copyright (c) 2017 David M. MIT License.
   https://github.com/hypfvieh/bluez-dbus
 - **dbus-java**, used by bluez-dbus. Copyright (c) 2005-2006 Matthew Johnson,
@@ -2057,32 +2060,6 @@ exception as provided by Oracle in the LICENSE file that accompanied this code."
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
-```
-
-## MIT License: ONNX Runtime
-
-```
-MIT License
-
-Copyright (c) Microsoft Corporation
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 ```
 
 ## MIT License: bluez-dbus

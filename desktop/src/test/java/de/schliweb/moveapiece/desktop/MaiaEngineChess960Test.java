@@ -10,10 +10,8 @@ import static org.junit.Assert.fail;
 
 import de.schliweb.moveapiece.engine.MaiaEngine;
 import de.schliweb.moveapiece.engine.MaiaEngineListener;
-import de.schliweb.moveapiece.engine.MaiaRatings;
 import de.schliweb.moveapiece.logic.Chess960;
-import java.io.IOException;
-import java.io.InputStream;
+import de.schliweb.moveapiece.ncnn.NcnnMaiaNetwork;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -66,9 +64,7 @@ public class MaiaEngineChess960Test {
                         moved.countDown();
                     }
                 });
-        try (InputStream model = openModel()) {
-            engine.start(model);
-        }
+        engine.startWith(NcnnMaiaNetwork::fromResources);
         if (!ready.await(30, TimeUnit.SECONDS)) {
             fail("engine did not become ready in time");
         }
@@ -86,14 +82,5 @@ public class MaiaEngineChess960Test {
         }
         engine.shutdown();
         return bestMove.get();
-    }
-
-    private static InputStream openModel() throws IOException {
-        InputStream in =
-                MaiaEngineChess960Test.class.getResourceAsStream(MaiaRatings.MODEL_RESOURCE);
-        if (in == null) {
-            throw new IOException("Missing test resource: " + MaiaRatings.MODEL_RESOURCE);
-        }
-        return in;
     }
 }

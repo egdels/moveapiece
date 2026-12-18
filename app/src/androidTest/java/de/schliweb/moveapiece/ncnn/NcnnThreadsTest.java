@@ -18,9 +18,9 @@ import org.junit.runner.RunWith;
 
 /**
  * The networks are used from threads that come and go: every Maia game has a thread of its own, a
- * photo is read on another. NCNN's OpenMP runtime stops the process when it is used again after
- * the last thread that used it has ended, so {@link NcnnNet} keeps all calls on one thread; these
- * tests fail by taking the test process down if it does not.
+ * photo is read on another. NCNN's OpenMP runtime stops the process when it is used again after the
+ * last thread that used it has ended, so {@link NcnnNet} keeps all calls on one thread; these tests
+ * fail by taking the test process down if it does not.
  */
 @RunWith(AndroidJUnit4.class)
 public class NcnnThreadsTest {

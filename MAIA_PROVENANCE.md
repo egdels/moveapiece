@@ -1,10 +1,10 @@
 # Maia model provenance
 
-The Maia-3 5M network is bundled twice, converted for the library that runs it
-on each platform: `maia3-5m.onnx` in
-`desktop/src/main/resources/de/schliweb/moveapiece/desktop/maia/` for ONNX
-Runtime, and `maia3-5m.ncnn.param` with `maia3-5m.ncnn.bin` in
-`app/src/main/assets/maia/` for NCNN. This file records where the network comes
+Both apps run the Maia-3 5M network as an NCNN model: `maia3-5m.ncnn.param`
+with `maia3-5m.ncnn.bin` in `app/src/main/assets/maia/`, which the desktop
+build copies into its own resources. `tools/maia960-eval/maia3-5m.onnx` is the
+same network as an ONNX file; the apps ran it on ONNX Runtime before, and the
+measurements of that tool still do. This file records where the network comes
 from and how the conversions were verified.
 
 ## Upstream source
@@ -30,7 +30,7 @@ An encoder-only transformer with one token per square (5,230,084 parameters,
 
 ## Conversion
 
-### ONNX (desktop app)
+### ONNX (the measuring tool, formerly both apps)
 
 - Tool: `tools/maia3/export_onnx.py` in this repository, run with Python 3.11
   and the package versions in `tools/maia3/requirements.txt` (PyTorch 2.14.1,
@@ -48,7 +48,7 @@ An encoder-only transformer with one token per square (5,230,084 parameters,
   Two runs on the same machine (macOS, Apple Silicon) produced the same
   bytes; other platforms or package versions were not tried.
 
-### NCNN (Android app)
+### NCNN (both apps)
 
 - Tool: `tools/maia3/export_ncnn.py` in this repository, from the same
   checkpoint and with the same Python environment as above; the converter
@@ -120,7 +120,9 @@ The same run writes
 `desktop/src/test/resources/de/schliweb/moveapiece/desktop/maia3_golden.txt`:
 the PyTorch model's top move wherever it leads the runner-up by at least five
 percentage points, 529 cases. `MaiaEngineGoldenTest` plays each of them through
-`MaiaEngine` and ONNX Runtime and expects the same move. The positions are
+`MaiaEngine` and the NCNN model, on the NCNN library the desktop build makes
+for its host, and expects the same move; `GoldenCheck` in
+`tools/maia960-eval` does the same for an ONNX file. The positions are
 eleven hand-picked lines (openings, castling, a repeated position, promotions
 that are and are not the best move, an en passant capture on offer) and
 positions from twelve random move sequences.
@@ -328,9 +330,8 @@ seconds, nor than a twentieth of the time Maia has left.
   was not measured beyond their probability of at least 10 %; the opening
   study above found 0.06 % of freely drawn first moves losing more than
   200 cp.
-- ONNX Runtime 1.16.3, which the desktop build uses on Intel Macs, loads the
-  file and returns the same result as 1.29.0, but that was checked with its
-  Apple Silicon natives; on Intel hardware only CI exercises it.
+- The desktop app's NCNN library was run on an Apple Silicon Mac; on Intel
+  Macs, Linux and Windows only CI builds and exercises it.
 - No automated Android instrumented test for the Maia UI.
-- The NCNN model was run on an arm64 emulator and on a desktop computer; the
-  32-bit ARM and the x86_64 build of the library were built but not run.
+- The Android app's NCNN library was run on an arm64 emulator; its 32-bit ARM
+  and x86_64 builds were built but not run.

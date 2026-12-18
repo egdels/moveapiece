@@ -8,12 +8,8 @@ package de.schliweb.moveapiece.engine;
 import java.util.List;
 
 /**
- * The rating levels Maia can be set to and where to find its ONNX model - see MAIA_PROVENANCE.md
- * for the model's provenance/conversion. One model serves every level; the rating is passed to it
- * with {@link MaiaEngine#setElo}. Each platform opens {@link #MODEL_RESOURCE} in its own way
- * (desktop: {@code Class#getResourceAsStream} against a classpath resource under {@code
- * desktop/src/main/resources/.../maia/}; Android: {@code AssetManager#open} against {@code
- * app/src/main/assets/maia/}), both bundling the identical file at that same relative path.
+ * The rating levels Maia can be set to. One model serves every level - see MAIA_PROVENANCE.md for
+ * its provenance and conversion; the rating is passed to it with {@link MaiaEngine#setElo}.
  */
 public final class MaiaRatings {
 
@@ -23,12 +19,6 @@ public final class MaiaRatings {
                     2100, 2200, 2300, 2400);
 
     private MaiaRatings() {}
-
-    /**
-     * Path relative to each platform's own model resource root - see the class Javadoc for how
-     * desktop and Android each resolve it to an actual {@code InputStream}.
-     */
-    public static final String MODEL_RESOURCE = "maia/maia3-5m.onnx";
 
     /**
      * Snaps {@code raw} to the closest value in {@link #ALL} (clamped to its range first) - assumes

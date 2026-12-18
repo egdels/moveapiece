@@ -19,7 +19,7 @@ to run.
 ./gradlew :desktop:prepareJpackageInput
 
 # a trial instance in the background (its PID is also written to <folder>/pid)
-ORT_DISABLE_TELEMETRY=1 java \
+java \
   -Dmoveapiece.trial=/tmp/trial-1 \
   -Dmoveapiece.trial.background=true \
   -cp "desktop/build/jpackage-input/*" de.schliweb.moveapiece.desktop.Launcher &

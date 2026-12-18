@@ -48,7 +48,7 @@ import java.util.Map;
  * <pre>
  *   java -cp "tools/maia960-eval/build/install/maia960-eval/lib/*" \
  *       de.schliweb.moveapiece.maia960eval.VariationDeviationReport \
- *       desktop/src/main/resources/de/schliweb/moveapiece/desktop/maia/maia3-5m.onnx
+ *       tools/maia960-eval/maia3-5m.onnx
  * </pre>
  */
 public final class VariationDeviationReport {

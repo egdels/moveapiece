@@ -11,9 +11,7 @@ import static org.junit.Assert.fail;
 
 import de.schliweb.moveapiece.engine.MaiaEngine;
 import de.schliweb.moveapiece.engine.MaiaEngineListener;
-import de.schliweb.moveapiece.engine.MaiaRatings;
-import java.io.IOException;
-import java.io.InputStream;
+import de.schliweb.moveapiece.ncnn.NcnnMaiaNetwork;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.BlockingQueue;
@@ -68,9 +66,7 @@ public class MaiaEngineLineDeviationTest {
                         replies.add(e);
                     }
                 });
-        try (InputStream model = openModel()) {
-            engine.start(model);
-        }
+        engine.startWith(NcnnMaiaNetwork::fromResources);
         try {
             take(replies);
             engine.setPosition(movesUci);
@@ -94,14 +90,5 @@ public class MaiaEngineLineDeviationTest {
             throw (Exception) reply;
         }
         return reply;
-    }
-
-    private static InputStream openModel() throws IOException {
-        InputStream in =
-                MaiaEngineLineDeviationTest.class.getResourceAsStream(MaiaRatings.MODEL_RESOURCE);
-        if (in == null) {
-            throw new IOException("Missing test resource: " + MaiaRatings.MODEL_RESOURCE);
-        }
-        return in;
     }
 }

@@ -12,10 +12,13 @@ candidates (`-rc`) and test tags are not listed.
 
 ### Changed
 
-- Android: Maia and the reading of a position from a photo now run on the
-  NCNN library, built from source with the app, instead of ONNX Runtime.
-  Maia plays the same moves and a photo is read as before; the download is
-  about 11 MB smaller. The desktop app is unchanged.
+- Maia now runs on the NCNN library, built from source with each app,
+  instead of ONNX Runtime; in the Android app the reading of a position
+  from a photo does too. Maia plays the same moves and a photo is read as
+  before. The Android download is about 11 MB smaller, the desktop app
+  about 50 MB.
+- Desktop: the app no longer starts itself a second time to switch off
+  ONNX Runtime's telemetry; that library is gone from both apps.
 
 ## [1.14.0] - 2026-12-17
 

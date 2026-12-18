@@ -7,8 +7,8 @@ package de.schliweb.moveapiece.engine;
 
 /**
  * The Maia-3 network behind {@link MaiaEngine}: one forward pass, whatever library computes it.
- * {@link OnnxMaiaNetwork} runs the ONNX file through ONNX Runtime; the Android app brings its own
- * implementation.
+ * Each app brings an implementation on NCNN; {@link OnnxMaiaNetwork} runs the ONNX file through
+ * ONNX Runtime, for tools.
  *
  * <p>An implementation is used from one thread at a time, the engine's.
  */
@@ -43,8 +43,8 @@ public interface MaiaNetwork extends AutoCloseable {
     }
 
     /**
-     * @param tokens the position as {@link MaiaPositionEncoder#encode} writes it: {@link
-     *     #SQUARES} rows of {@link #TOKEN_SIZE} values
+     * @param tokens the position as {@link MaiaPositionEncoder#encode} writes it: {@link #SQUARES}
+     *     rows of {@link #TOKEN_SIZE} values
      * @param selfElo rating of the side to move
      * @param opponentElo rating of the other side
      */

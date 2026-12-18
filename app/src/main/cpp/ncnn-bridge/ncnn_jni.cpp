@@ -3,18 +3,25 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// JNI bridge between de.schliweb.moveapiece.ncnn.NcnnNet and NCNN.
+// JNI bridge between de.schliweb.moveapiece.ncnn.NcnnNet and NCNN, for the Android app (which has
+// that class in :app and loads models from its assets) and for the desktop app (which has a class
+// of the same name in :desktop and loads models from memory; built by desktop/ncnn.gradle).
 //
-// One native handle is one loaded network. A network is immutable after loading, so any number of
-// threads may run it at the same time; each run gets its own extractor. Destroying a network while
-// a run is in flight is the caller's bug, the Java side excludes it with a lock.
+// One native handle is one loaded network. A network is immutable after loading; each run gets
+// its own extractor. Destroying a network while a run is in flight is the caller's bug, the Java
+// side excludes it.
 
+#ifdef __ANDROID__
 #include <android/asset_manager_jni.h>
+#endif
 #include <jni.h>
 
+#include <cstring>
 #include <string>
 #include <vector>
 
+#include "allocator.h"
+#include "datareader.h"
 #include "net.h"
 
 namespace {
@@ -29,6 +36,34 @@ struct ScopedUtf {
     }
 };
 
+// A network and, where it was loaded from memory, the weights it points into.
+struct Loaded {
+    ncnn::Net net;
+    void* weights = nullptr;
+    ~Loaded() {
+        net.clear();
+        if (weights) ncnn::fastFree(weights);
+    }
+};
+
+void configure(ncnn::Net& net, int threads) {
+    net.opt.num_threads = threads < 1 ? 1 : threads;
+    net.opt.use_vulkan_compute = false;
+    // Single precision from end to end. NCNN would otherwise switch to half precision on CPUs
+    // that offer it, and then the same position gives other numbers on another device.
+    net.opt.use_fp16_packed = false;
+    net.opt.use_fp16_storage = false;
+    net.opt.use_fp16_arithmetic = false;
+    net.opt.use_bf16_packed = false;
+    net.opt.use_bf16_storage = false;
+    net.opt.use_int8_packed = false;
+    net.opt.use_int8_storage = false;
+    net.opt.use_int8_arithmetic = false;
+    net.opt.use_int8_inference = false;
+    // Free intermediate results as soon as no later layer needs them.
+    net.opt.lightmode = true;
+}
+
 void throwIllegalState(JNIEnv* env, const std::string& message) {
     jclass cls = env->FindClass("java/lang/IllegalStateException");
     if (cls) env->ThrowNew(cls, message.c_str());
@@ -38,37 +73,59 @@ void throwIllegalState(JNIEnv* env, const std::string& message) {
 
 extern "C" {
 
+#ifdef __ANDROID__
+
 JNIEXPORT jlong JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeLoadAssets(
         JNIEnv* env, jclass, jobject assetManager, jstring paramPath, jstring binPath, jint threads) {
     AAssetManager* manager = AAssetManager_fromJava(env, assetManager);
     ScopedUtf param(env, paramPath);
     ScopedUtf bin(env, binPath);
     if (!manager || !param.chars || !bin.chars) return 0;
-    ncnn::Net* net = new ncnn::Net();
-    net->opt.num_threads = threads < 1 ? 1 : threads;
-    net->opt.use_vulkan_compute = false;
-    // Single precision from end to end. NCNN would otherwise switch to half precision on CPUs
-    // that offer it, and then the same position gives other numbers on another phone.
-    net->opt.use_fp16_packed = false;
-    net->opt.use_fp16_storage = false;
-    net->opt.use_fp16_arithmetic = false;
-    net->opt.use_bf16_packed = false;
-    net->opt.use_bf16_storage = false;
-    net->opt.use_int8_packed = false;
-    net->opt.use_int8_storage = false;
-    net->opt.use_int8_arithmetic = false;
-    net->opt.use_int8_inference = false;
-    // Free intermediate results as soon as no later layer needs them.
-    net->opt.lightmode = true;
-    if (net->load_param(manager, param.chars) != 0 || net->load_model(manager, bin.chars) != 0) {
-        delete net;
+    Loaded* loaded = new Loaded();
+    configure(loaded->net, threads);
+    if (loaded->net.load_param(manager, param.chars) != 0 || loaded->net.load_model(manager, bin.chars) != 0) {
+        delete loaded;
         return 0;
     }
-    return reinterpret_cast<jlong>(net);
+    return reinterpret_cast<jlong>(loaded);
 }
 
+#else
+
+// Loads a network from the contents of its two files. The weights are copied once, into memory
+// the network then points into for as long as it lives.
+JNIEXPORT jlong JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeLoadMemory(
+        JNIEnv* env, jclass, jbyteArray param, jbyteArray bin, jint threads) {
+    if (!param || !bin) return 0;
+    const jsize paramSize = env->GetArrayLength(param);
+    const jsize binSize = env->GetArrayLength(bin);
+    std::string text(static_cast<size_t>(paramSize), '\0');
+    env->GetByteArrayRegion(param, 0, paramSize, reinterpret_cast<jbyte*>(&text[0]));
+
+    Loaded* loaded = new Loaded();
+    configure(loaded->net, threads);
+    loaded->weights = ncnn::fastMalloc(static_cast<size_t>(binSize));
+    if (!loaded->weights) {
+        delete loaded;
+        return 0;
+    }
+    env->GetByteArrayRegion(bin, 0, binSize, static_cast<jbyte*>(loaded->weights));
+    const unsigned char* start = static_cast<const unsigned char*>(loaded->weights);
+    const unsigned char* at = start;
+    ncnn::DataReaderFromMemory reader(at);
+    // A model whose layers do not use up the weights exactly is not the one the description is for.
+    if (loaded->net.load_param_mem(text.c_str()) != 0 || loaded->net.load_model(reader) != 0 ||
+        at - start != binSize) {
+        delete loaded;
+        return 0;
+    }
+    return reinterpret_cast<jlong>(loaded);
+}
+
+#endif
+
 JNIEXPORT void JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeDestroy(JNIEnv*, jclass, jlong handle) {
-    delete reinterpret_cast<ncnn::Net*>(handle);
+    delete reinterpret_cast<Loaded*>(handle);
 }
 
 // Runs the network. Input i goes to the blob "in<i>"; `inputDims` holds three ints for each:
@@ -77,7 +134,7 @@ JNIEXPORT void JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeDestroy(JN
 // output, flattened the same way.
 JNIEXPORT jobjectArray JNICALL Java_de_schliweb_moveapiece_ncnn_NcnnNet_nativeRun(
         JNIEnv* env, jclass, jlong handle, jobjectArray inputs, jintArray inputDims, jobjectArray outputNames) {
-    ncnn::Net* net = reinterpret_cast<ncnn::Net*>(handle);
+    ncnn::Net* net = &reinterpret_cast<Loaded*>(handle)->net;
     const jsize inputCount = env->GetArrayLength(inputs);
     std::vector<jint> dims(static_cast<size_t>(inputCount) * 3);
     env->GetIntArrayRegion(inputDims, 0, inputCount * 3, dims.data());

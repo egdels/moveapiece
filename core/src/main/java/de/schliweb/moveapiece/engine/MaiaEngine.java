@@ -23,18 +23,18 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
 /**
- * Runs the Maia-3 network (CSSLab/maia3 weights, see MAIA_PROVENANCE.md) for a single "what would
- * a human of this rating play here" forward pass, no search involved. The pass itself is a {@link
- * MaiaNetwork}: ONNX Runtime with the ONNX file for the {@code start} methods that take the model,
- * or whatever {@link #startWith(MaiaNetwork.Loader)} is given. One model covers every rating: the
- * rating is an input, see {@link #setElo}.
+ * Runs the Maia-3 network (CSSLab/maia3 weights, see MAIA_PROVENANCE.md) for a single "what would a
+ * human of this rating play here" forward pass, no search involved. The pass itself is a {@link
+ * MaiaNetwork}: whatever {@link #startWith(MaiaNetwork.Loader)} is given, which is NCNN in both
+ * apps, or ONNX Runtime with an ONNX file for the {@code start} methods that take the model, which
+ * tools use. One model covers every rating: the rating is an input, see {@link #setElo}.
  *
  * <p>Unlike {@link StockfishEngine}, there is no subprocess and no UCI protocol: inference runs
  * in-process on a dedicated background executor (a forward pass takes a few milliseconds, but must
  * still not block the caller's thread), and callbacks go through {@link MaiaEngineListener} via the
  * supplied {@code mainThreadDispatcher}, same convention as {@link StockfishEngine}.
  *
- * <p>{@code MaiaEngineGoldenTest} runs this class end to end through ONNX Runtime against moves the
+ * <p>{@code MaiaEngineGoldenTest} runs this class end to end through NCNN against moves the
  * reference PyTorch implementation picks for the same games and ratings.
  *
  * <p>Once {@link #shutdown()} was called, every other method does nothing and no callback is
@@ -294,8 +294,7 @@ public class MaiaEngine {
             }
             record(position, before);
             List<Move> legalMoves = position.legalMoves();
-            float[] chances =
-                    softmax(logits(position, legalMoves, infer(before).policy));
+            float[] chances = softmax(logits(position, legalMoves, infer(before).policy));
             Map<String, Float> byMove = new HashMap<>();
             for (int i = 0; i < chances.length; i++) {
                 byMove.put(legalMoves.get(i).toString(), chances[i]);
@@ -385,12 +384,10 @@ public class MaiaEngine {
             MaiaNetwork.Output outputs = infer(history);
             // Logits in the reference implementation's order: loss, draw, win.
             float[] wdl = softmax(outputs.wdl);
-            Move chosen =
-                    chooseMove(legalMoves, outputs.policy, temperature, bookUci);
+            Move chosen = chooseMove(legalMoves, outputs.policy, temperature, bookUci);
             String bestMoveUci = chosen.toString();
             float top = 0;
-            for (float chance :
-                    softmax(logits(board, legalMoves, outputs.policy))) {
+            for (float chance : softmax(logits(board, legalMoves, outputs.policy))) {
                 top = Math.max(top, chance);
             }
             float topProbability = top;

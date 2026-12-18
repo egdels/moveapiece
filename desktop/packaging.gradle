@@ -230,43 +230,8 @@ tasks.register('generateIcons') {
     }
 }
 
-// The onnxruntime jar brings the native libraries of every platform, and for the Mac their debug
-// symbols too; together that is about a quarter of a package. A package runs on one platform only,
-// so it gets a jar with that one's libraries. Only here: `run` and the tests use the jar as it is.
-def onnxPlatform = (os.isMacOsX() ? 'osx' : os.isWindows() ? 'win' : 'linux') +
-        (System.getProperty('os.arch') in ['aarch64', 'arm64'] ? '-aarch64' : '-x64')
-
-def isOnnxRuntimeJar = { File file -> file.name.startsWith('onnxruntime-') }
-
-tasks.register('slimOnnxRuntime', Zip) {
-    def natives = 'ai/onnxruntime/native/'
-    def fullJar = configurations.runtimeClasspath.filter(isOnnxRuntimeJar)
-    from({ zipTree(fullJar.singleFile) }) {
-        exclude { file ->
-            !file.directory && file.path.startsWith(natives) &&
-                    (!file.path.startsWith("${natives}${onnxPlatform}/") || file.path.contains('.dSYM/'))
-        }
-    }
-    includeEmptyDirs = false
-    destinationDirectory = layout.buildDirectory.dir('slim-jars')
-    archiveFileName = "onnxruntime-${rootProject.ext.onnxruntimeVersion}.jar"
-    // Without them the app would start, only Maia would be missing: better no package at all.
-    doLast {
-        def names = []
-        new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
-            zip.entries().each { names << it.name }
-        }
-        ['onnxruntime', 'onnxruntime4j_jni'].each { library ->
-            def wanted = natives + onnxPlatform + '/' + System.mapLibraryName(library)
-            if (!(wanted in names)) {
-                throw new GradleException("${wanted} is not in ${archiveFileName.get()}")
-            }
-        }
-    }
-}
-
 tasks.register('prepareJpackageInput', Copy) {
-    dependsOn tasks.named('jar'), tasks.named('buildStockfishHost')
+    dependsOn tasks.named('jar'), tasks.named('buildStockfishHost'), tasks.named('buildNcnnHost')
     if (os.isMacOsX()) {
         dependsOn tasks.named('compilePegasusBleMac')
     }
@@ -282,8 +247,7 @@ tasks.register('prepareJpackageInput', Copy) {
         delete jpackageInputDir
     }
     from tasks.named('jar')
-    from configurations.runtimeClasspath.filter { !isOnnxRuntimeJar(it) }
-    from tasks.named('slimOnnxRuntime')
+    from configurations.runtimeClasspath
     // Bundle the host-built Stockfish binary + NNUE nets into the package
     // itself, at Contents/app/stockfish/ - StockfishLocator resolves them
     // there relative to its own jar at runtime. Without this, the app only
@@ -292,6 +256,12 @@ tasks.register('prepareJpackageInput', Copy) {
     // ephemeral checkout), so an installed app silently had no engine.
     from(project.ext.stockfishOutDir) {
         into 'stockfish'
+    }
+    // The NCNN library that runs Maia, into app/native/ - NcnnLibrary resolves
+    // it there relative to its own jar at runtime. See ncnn.gradle.
+    from(project.ext.ncnnLib.parentFile) {
+        into 'native'
+        include project.ext.ncnnLibName
     }
     // Bundle the compiled Pegasus BLE dylib into Contents/app/native/ -
     // PegasusBleMacLibrary resolves it there relative to its own jar at

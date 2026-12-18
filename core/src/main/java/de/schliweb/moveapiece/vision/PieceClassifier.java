@@ -7,8 +7,8 @@ package de.schliweb.moveapiece.vision;
 
 /**
  * The piece recogniser behind {@link BoardPhotoRecognizer}: the network that names the piece in a
- * window, whatever library computes it. {@link OnnxPieceClassifier} runs the ONNX file through
- * ONNX Runtime; the Android app brings its own implementation.
+ * window, whatever library computes it. {@link OnnxPieceClassifier} runs the ONNX file through ONNX
+ * Runtime; the Android app brings its own implementation.
  */
 public interface PieceClassifier extends AutoCloseable {
 
@@ -19,8 +19,8 @@ public interface PieceClassifier extends AutoCloseable {
     int CLASSES = 13;
 
     /**
-     * @param windows windows of {@link #WINDOW_SIZE} x {@link #WINDOW_SIZE}, one after
-     *     the other, each as three planes (red, green, blue) of values from 0 to 1
+     * @param windows windows of {@link #WINDOW_SIZE} x {@link #WINDOW_SIZE}, one after the other,
+     *     each as three planes (red, green, blue) of values from 0 to 1
      * @param count number of windows in {@code windows}
      * @return {@link #CLASSES} logits for each window
      */

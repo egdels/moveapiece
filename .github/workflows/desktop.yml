@@ -42,11 +42,11 @@ jobs:
           # macos-latest is Apple Silicon (arm64); this covers Intel Macs
           # (desktop/stockfish.gradle's sfArch already branches on
           # isArm/os.arch, so no code change was needed - just the runner).
-          # Note this leg also silently picks a different ONNX Runtime JVM
-          # artifact: ext.onnxruntimeVersion in the root build.gradle
-          # resolves to 1.16.3 on Intel macOS hosts (last version with
-          # osx-x64 natives that load on macOS 12), 1.29.0 everywhere else -
-          # the version actually chosen is logged at configuration time.
+          # Note this leg also picks a different ONNX Runtime JVM artifact
+          # for the tests of :core that still read the piece recogniser
+          # with it: ext.onnxruntimeVersion in the root build.gradle
+          # resolves to 1.16.3 on Intel macOS hosts, 1.29.0 everywhere else.
+          # The apps themselves no longer contain ONNX Runtime.
           - os: macos-15-intel
             shell: bash
           - os: windows-latest
@@ -74,18 +74,14 @@ jobs:
           # (UnsupportedClassVersionError at launch), even though the CI
           # build itself succeeds since packaging never loads the classes.
           #
-          # 25 (current LTS), not 22: on Windows the JDK ships its own copy
-          # of the MSVC runtime (msvcp140.dll etc.) in bin/, and the loader
-          # takes that one over System32's. ONNX Runtime's onnxruntime.dll
-          # (1.21 and later) is built against a newer MSVC runtime than the
-          # one in Temurin 22 (whose last build is 22.0.2, July 2024), so
-          # it fails to initialize under that JDK - "A dynamic link library
-          # (DLL) initialization routine failed", i.e. Maia can't start.
-          # That applies to the jpackaged runtime image just the same, so
-          # this is about the shipped MSI, not just :desktop:test. See
-          # https://github.com/microsoft/onnxruntime/issues/24287 - the
-          # maintainers' answer is "use a JDK compiled against a newer VC
-          # redist", which any currently maintained release is.
+          # 25 (current LTS), not 22: a currently maintained release. On
+          # Windows the JDK ships its own copy of the MSVC runtime
+          # (msvcp140.dll etc.) in bin/, and the loader takes that one over
+          # System32's, so a native library built against a newer MSVC
+          # runtime than the JDK's fails to initialize. That is what
+          # happened to ONNX Runtime's DLL under Temurin 22, in :core's tests
+          # (https://github.com/microsoft/onnxruntime/issues/24287), and it
+          # applies to the jpackaged runtime image just the same.
           java-version: "25"
           cache: gradle
 
@@ -96,7 +92,7 @@ jobs:
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
-          install: mingw-w64-x86_64-toolchain make xz
+          install: mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake make xz
           path-type: inherit
 
       # MSVC + C++/WinRT, not MinGW, for the Pegasus BLE bridge
@@ -125,20 +121,20 @@ jobs:
 
       - name: Install build tools (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y build-essential xz-utils fakeroot
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake xz-utils fakeroot
 
       - name: Install build tools (macOS)
         if: runner.os == 'macOS'
-        run: brew install xz
+        run: brew install xz cmake
 
       # :desktop:test includes the Maia golden tests (MaiaEngineGoldenTest,
-      # MaiaEngineSmokeTest): a real ONNX Runtime forward pass over the
-      # bundled network, checked against the reference output. Running it on
-      # every leg is what verifies the per-OS/arch onnxruntime natives
-      # (including the 1.16.3 fallback on Intel macOS, see the matrix
-      # comment above) actually load and agree - not just that they package.
-      # It also triggers buildStockfishHost (via processResources), which
-      # the jpackage step below then finds up to date.
+      # MaiaEngineSmokeTest): a real NCNN forward pass over the bundled
+      # network, checked against the reference output. Running it on every
+      # leg is what verifies that the NCNN library this leg builds
+      # (desktop/ncnn.gradle) actually loads and agrees - not just that it
+      # packages. It also triggers buildStockfishHost and buildNcnnHost
+      # (via processResources), which the jpackage step below then finds
+      # up to date.
       - name: Run core and desktop unit tests
         run: ./gradlew --no-daemon :core:test :desktop:test
 

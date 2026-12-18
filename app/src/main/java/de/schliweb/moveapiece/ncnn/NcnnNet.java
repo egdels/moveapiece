@@ -20,12 +20,12 @@ import java.util.concurrent.Future;
  * {@code in1}, ... and the outputs {@code out0}, {@code out1}, ... in the order the original model
  * declared them.
  *
- * <p>Any thread may load, run and close a network; the work itself is done on one thread that
- * lives as long as the process, one call after the other. NCNN's worker threads come from the
- * OpenMP runtime, which shuts down when the last thread that used it ends and does not survive
- * being started a second time - it stops the process. With every call on the same thread, that
- * thread is the only one the runtime ever sees and it never ends. All arithmetic is single
- * precision, on the CPU.
+ * <p>Any thread may load, run and close a network; the work itself is done on one thread that lives
+ * as long as the process, one call after the other. NCNN's worker threads come from the OpenMP
+ * runtime, which shuts down when the last thread that used it ends and does not survive being
+ * started a second time - it stops the process. With every call on the same thread, that thread is
+ * the only one the runtime ever sees and it never ends. All arithmetic is single precision, on the
+ * CPU.
  */
 public final class NcnnNet implements AutoCloseable {
 
