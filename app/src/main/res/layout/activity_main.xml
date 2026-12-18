@@ -276,7 +276,7 @@
     </LinearLayout>
 
     <!-- Endgame training only (see MainActivity#updateEndgameControls): the same
-         position once more or the next endgame, and how many are done. -->
+         position once more or another one of the same endgame, and how many are done. -->
     <LinearLayout
         android:id="@+id/endgameRow"
         android:layout_width="0dp"
@@ -306,11 +306,11 @@
                 android:text="@string/action_endgame_retry" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/nextEndgameButton"
+                android:id="@+id/newEndgamePositionButton"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/action_endgame_next" />
+                android:text="@string/action_endgame_new_position" />
 
         </LinearLayout>
 

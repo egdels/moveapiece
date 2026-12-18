@@ -337,7 +337,7 @@
     <!-- Endgame training -->
     <string name="opponent_endgames">Finales</string>
     <string name="action_endgame_retry">Otra vez</string>
-    <string name="action_endgame_next">Siguiente final</string>
+    <string name="action_endgame_new_position">Nueva posición</string>
     <string name="endgame_mastered_format">%1$d de %2$d logrados</string>
     <string name="status_endgame_goal_mate">Da jaque mate al rey</string>
     <string name="status_endgame_goal_win">Gana el final</string>

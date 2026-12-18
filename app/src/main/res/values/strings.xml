@@ -343,7 +343,7 @@
     <!-- Endgame training -->
     <string name="opponent_endgames">Endgames</string>
     <string name="action_endgame_retry">Try Again</string>
-    <string name="action_endgame_next">Next Endgame</string>
+    <string name="action_endgame_new_position">New Position</string>
     <string name="endgame_mastered_format">%1$d of %2$d mastered</string>
     <string name="status_endgame_goal_mate">Checkmate the king</string>
     <string name="status_endgame_goal_win">Win the endgame</string>

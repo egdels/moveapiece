@@ -189,10 +189,8 @@ the New Game dialog, and the app remembers it for next time.
   endgames from a known position, moved along the board, mirrored or with
   the colors swapped.
 - **Try Again** sets the same position once more, as soon as a move has
-  been played. **Next Endgame** goes to the next one you have not done
-  yet. New Game with Endgames chosen, while an endgame is on the board,
-  sets a new position of the endgame chosen
-  there. Undo also works after the
+  been played. **New Position** sets another position of the same endgame. To
+  train another endgame, choose it in New Game. Undo also works after the
   endgame has ended.
 - An endgame you have done once is ticked in the list; **Progress** in
   the menu shows all ten and can reset the ticks.

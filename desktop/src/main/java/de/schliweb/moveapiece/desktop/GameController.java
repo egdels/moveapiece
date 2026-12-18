@@ -440,16 +440,17 @@ final class GameController
     /** The endgame on the board; only read in {@link Mode#ENDGAME}. */
     private EndgameRun endgameRun;
 
-    /** Which endgame is trained. A change puts a new position up (see {@link #chooseEndgame}). */
+    /** Which endgame is trained; chosen in the New Game dialog. */
     private Endgame endgameChoice = Settings.getLastEndgame();
 
     private EndgameProgress endgameProgress = Settings.getEndgameProgress();
     private final Button retryEndgameButton = new Button(Messages.get("action_endgame_retry"));
-    private final Button nextEndgameButton = new Button(Messages.get("action_endgame_next"));
+    private final Button newEndgamePositionButton =
+            new Button(Messages.get("action_endgame_new_position"));
     private final Label endgameMasteredLabel = new Label();
     // One below the other: side by side the buttons do not fit in every language.
     private final VBox endgameBox =
-            new VBox(8, retryEndgameButton, nextEndgameButton, endgameMasteredLabel);
+            new VBox(8, retryEndgameButton, newEndgamePositionButton, endgameMasteredLabel);
 
     /** What {@link #saveGame} last kept of the endgame, so that it is not written again. */
     private Settings.SavedEndgame lastSavedEndgame;
@@ -1116,9 +1117,9 @@ final class GameController
         puzzleBox.setVisible(false);
         puzzleBox.managedProperty().bind(puzzleBox.visibleProperty());
         retryEndgameButton.setOnAction(e -> retryEndgame());
-        nextEndgameButton.setOnAction(e -> nextEndgame());
+        newEndgamePositionButton.setOnAction(e -> startEndgame());
         retryEndgameButton.setMaxWidth(Double.MAX_VALUE);
-        nextEndgameButton.setMaxWidth(Double.MAX_VALUE);
+        newEndgamePositionButton.setMaxWidth(Double.MAX_VALUE);
         endgameMasteredLabel.getStyleClass().add("secondary-label");
         endgameBox.setVisible(false);
         endgameBox.managedProperty().bind(endgameBox.visibleProperty());
@@ -2851,28 +2852,6 @@ final class GameController
         leaveForEndgame();
         setUpEndgame(endgameRun, null, false);
         showEndgame();
-    }
-
-    /** The first endgame after this one that is not mastered yet. */
-    private void nextEndgame() {
-        Endgame next = Endgame.next(endgameChoice, endgameProgress.mastered());
-        if (next == endgameChoice) {
-            startEndgame(); // the only one not mastered yet is this one: a new position of it
-        } else {
-            chooseEndgame(next);
-        }
-    }
-
-    /** Another endgame is to be trained: a new position of it, if endgames are on the board. */
-    private void chooseEndgame(Endgame endgame) {
-        if (endgame == endgameChoice) {
-            return;
-        }
-        endgameChoice = endgame;
-        Settings.setLastEndgame(endgame);
-        if (mode == Mode.ENDGAME) {
-            startEndgame();
-        }
     }
 
     /** Forgets which endgames were done; the endgame on the board goes on. */

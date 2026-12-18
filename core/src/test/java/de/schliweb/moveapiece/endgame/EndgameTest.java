@@ -331,7 +331,7 @@ public class EndgameTest {
     }
 
     @Test
-    public void progressAndWhatComesNext() {
+    public void progressAndKeys() {
         EndgameProgress progress = new EndgameProgress();
         assertTrue(progress.add(Endgame.ROOK_MATE));
         assertFalse(progress.add(Endgame.ROOK_MATE));
@@ -340,12 +340,6 @@ public class EndgameTest {
         assertEquals(progress.mastered(), EndgameProgress.fromKey("kr-k nonsense kq-k").mastered());
         assertTrue(EndgameProgress.fromKey(null).isEmpty());
         assertTrue(EndgameProgress.fromKey("").isEmpty());
-        assertEquals(Endgame.QUEEN_MATE, Endgame.next(null, Set.of()));
-        assertEquals(Endgame.PAWN_WIN, Endgame.next(Endgame.QUEEN_MATE, progress.mastered()));
-        assertEquals(
-                Endgame.PAWN_WIN, Endgame.next(Endgame.BISHOP_KNIGHT_MATE, progress.mastered()));
-        assertEquals(
-                Endgame.PAWN_WIN, Endgame.next(Endgame.ROOK_MATE, EnumSet.allOf(Endgame.class)));
         Set<String> keys = new HashSet<>();
         for (Endgame endgame : Endgame.values()) {
             assertTrue(keys.add(endgame.key()));

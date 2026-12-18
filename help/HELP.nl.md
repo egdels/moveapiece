@@ -202,10 +202,8 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
   stelling; de andere eindspelen met een bekende stelling, over het bord
   verschoven, gespiegeld of met verwisselde kleuren.
 - **Opnieuw** zet dezelfde stelling nog eens op, zodra er een zet is
-  gespeeld. **Volgend eindspel** gaat naar het volgende dat je nog niet
-  is gelukt. Nieuwe partij met de keuze Eindspelen zet, zolang er een
-  eindspel op het bord staat, een nieuwe stelling van het daar gekozen
-  eindspel op. Zet terugnemen werkt ook na afloop van het eindspel.
+  gespeeld. **Nieuwe stelling** zet een andere stelling van hetzelfde eindspel
+  op. Een ander eindspel kies je bij Nieuwe partij. Zet terugnemen werkt ook na afloop van het eindspel.
 - Een eindspel dat één keer is gelukt, krijgt een vinkje in de lijst;
   **Voortgang** in het menu toont ze alle tien en kan de vinkjes
   terugzetten.

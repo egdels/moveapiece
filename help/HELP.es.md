@@ -207,9 +207,8 @@ la próxima vez.
   finales, desde una posición conocida, desplazada por el tablero,
   reflejada o con los colores invertidos.
 - **Otra vez** vuelve a plantear la misma posición, en cuanto se ha
-  jugado una jugada. **Siguiente final** pasa al siguiente que aún no has
-  logrado. Partida nueva con Finales elegido, mientras hay un final en el
-  tablero, plantea una posición nueva del final elegido allí. Deshacer funciona
+  jugado una jugada. **Nueva posición** plantea otra posición del mismo final. Para
+  entrenar otro final, elígelo en Partida nueva. Deshacer funciona
   también una vez terminado el final.
 - Un final logrado una vez queda marcado en la lista; **Progreso** en el
   menú muestra los diez y puede restablecer las marcas.

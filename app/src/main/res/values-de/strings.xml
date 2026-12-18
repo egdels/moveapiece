@@ -336,7 +336,7 @@
     <!-- Endgame training -->
     <string name="opponent_endgames">Endspiele</string>
     <string name="action_endgame_retry">Nochmal</string>
-    <string name="action_endgame_next">Nächstes Endspiel</string>
+    <string name="action_endgame_new_position">Neue Stellung</string>
     <string name="endgame_mastered_format">%1$d von %2$d geschafft</string>
     <string name="status_endgame_goal_mate">Setze matt</string>
     <string name="status_endgame_goal_win">Gewinne das Endspiel</string>

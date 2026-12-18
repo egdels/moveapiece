@@ -19,7 +19,7 @@ candidates (`-rc`) and test tags are not listed.
   position; which one is chosen in the New Game dialog. The app says what
   is to be done (checkmate, win, or hold the draw) and whether it was; a draw counts as held after 30 moves if
   Stockfish sees no win then. "Try Again" sets the same position once
-  more, "Next Endgame" goes to the next one not done yet. The Progress
+  more, "New Position" another one of the same endgame. The Progress
   page lists the endgames done and can reset them.
 
 ### Changed

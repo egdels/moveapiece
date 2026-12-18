@@ -214,10 +214,8 @@ souvient pour la prochaine fois.
   les autres finales d’une position connue, déplacée sur l’échiquier, en
   miroir ou avec les couleurs inversées.
 - **Réessayer** remet la même position, dès qu’un coup a été joué.
-  **Finale suivante** passe à la prochaine que vous n’avez pas encore
-  réussie. Nouvelle partie avec le choix Finales, tant qu’une finale est
-  sur l’échiquier, met en place une nouvelle position de la finale
-  choisie là.
+  **Nouvelle position** met en place une autre position de la même
+  finale. Pour une autre finale, choisissez-la dans Nouvelle partie.
   Annuler fonctionne aussi une fois la finale terminée.
 - Une finale réussie une fois est cochée dans la liste ; **Progression**
   dans le menu montre les dix et peut réinitialiser les coches.

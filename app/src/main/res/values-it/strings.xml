@@ -337,7 +337,7 @@
     <!-- Endgame training -->
     <string name="opponent_endgames">Finali</string>
     <string name="action_endgame_retry">Riprova</string>
-    <string name="action_endgame_next">Finale successivo</string>
+    <string name="action_endgame_new_position">Nuova posizione</string>
     <string name="endgame_mastered_format">%1$d di %2$d riusciti</string>
     <string name="status_endgame_goal_mate">Dai scacco matto al re</string>
     <string name="status_endgame_goal_win">Vinci il finale</string>

@@ -336,7 +336,7 @@
     <!-- Endgame training -->
     <string name="opponent_endgames">Eindspelen</string>
     <string name="action_endgame_retry">Opnieuw</string>
-    <string name="action_endgame_next">Volgend eindspel</string>
+    <string name="action_endgame_new_position">Nieuwe stelling</string>
     <string name="endgame_mastered_format">%1$d van %2$d gelukt</string>
     <string name="status_endgame_goal_mate">Zet de koning mat</string>
     <string name="status_endgame_goal_win">Win het eindspel</string>

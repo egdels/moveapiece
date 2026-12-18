@@ -207,10 +207,9 @@ nächste Mal.
   die anderen Endspiele mit einer bekannten Stellung, auf dem Brett
   verschoben, gespiegelt oder mit vertauschten Farben.
 - **Nochmal** bringt dieselbe Stellung noch einmal aufs Brett, sobald ein
-  Zug gespielt ist. **Nächstes Endspiel** geht zum nächsten, das du noch
-  nicht geschafft hast. Neue Partie mit der Wahl Endspiele bringt,
-  solange ein Endspiel auf dem Brett steht, eine neue Stellung des dort
-  gewählten Endspiels. Zurücknehmen geht auch nach dem Ende des Endspiels.
+  Zug gespielt ist. **Neue Stellung** bringt eine andere Stellung desselben
+  Endspiels. Ein anderes Endspiel wählst du unter Neue Partie.
+  Zurücknehmen geht auch nach dem Ende des Endspiels.
 - Ein einmal geschafftes Endspiel bekommt in der Liste einen Haken;
   **Fortschritt** im Menü zeigt alle zehn und kann die Haken
   zurücksetzen.

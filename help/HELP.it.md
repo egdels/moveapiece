@@ -207,9 +207,8 @@ successiva.
   finali da una posizione nota, spostata sulla scacchiera, specchiata o
   con i colori scambiati.
 - **Riprova** ripropone la stessa posizione, appena è stata giocata una
-  mossa. **Finale successivo** passa al prossimo che non ti è ancora
-  riuscito. Nuova partita con Finali scelto, mentre un finale è sulla
-  scacchiera, propone una nuova posizione del finale scelto lì. Annulla
+  mossa. **Nuova posizione** propone un’altra posizione dello stesso finale.
+  Per un altro finale, sceglilo in Nuova partita. Annulla
   funziona anche a finale concluso.
 - Un finale riuscito una volta è spuntato nell’elenco; **Progressi** nel
   menu li mostra tutti e dieci e può azzerare le spunte.

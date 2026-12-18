@@ -179,7 +179,7 @@ public class MainActivity extends AppCompatActivity
     /** The endgame on the board; only read in {@link GameMode#ENDGAME}. */
     private EndgameRun endgameRun;
 
-    /** Which endgame is trained. A change puts a new position up (see {@link #chooseEndgame}). */
+    /** Which endgame is trained; chosen in the New Game dialog. */
     private Endgame endgameChoice = Endgame.values()[0];
 
     private EndgameProgress endgameProgress = new EndgameProgress();
@@ -1082,7 +1082,7 @@ public class MainActivity extends AppCompatActivity
         binding.showSolutionButton.setOnClickListener(v -> puzzleFlow.showSolution());
         binding.nextPuzzleButton.setOnClickListener(v -> nextPuzzle());
         binding.retryEndgameButton.setOnClickListener(v -> retryEndgame());
-        binding.nextEndgameButton.setOnClickListener(v -> nextEndgame());
+        binding.newEndgamePositionButton.setOnClickListener(v -> startEndgame());
         binding.pegasusButton.setOnClickListener(v -> onPegasusButtonClicked());
         binding.pegasusMismatchText.setOnClickListener(v -> onMismatchBannerClicked());
         boardButtonDefaultIconTint = binding.pegasusButton.getIconTint();
@@ -5724,28 +5724,6 @@ public class MainActivity extends AppCompatActivity
         leaveForEndgame();
         setUpEndgame(endgameRun, null, false);
         showEndgame();
-    }
-
-    /** The first endgame after this one that is not mastered yet. */
-    private void nextEndgame() {
-        Endgame next = Endgame.next(endgameChoice, endgameProgress.mastered());
-        if (next == endgameChoice) {
-            startEndgame(); // the only one not mastered yet is this one: a new position of it
-        } else {
-            chooseEndgame(next);
-        }
-    }
-
-    /** Another endgame is to be trained: a new position of it, if endgames are on the board. */
-    private void chooseEndgame(Endgame endgame) {
-        if (endgame == endgameChoice) {
-            return;
-        }
-        endgameChoice = endgame;
-        settings.setLastEndgame(endgame);
-        if (mode == GameMode.ENDGAME) {
-            startEndgame();
-        }
     }
 
     /** What has to stop before an endgame's position goes on the board. */

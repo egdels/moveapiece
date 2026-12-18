@@ -7,7 +7,6 @@ package de.schliweb.moveapiece.endgame;
 
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 
 /**
  * The endgames to train, the easiest first. Every theory position and every shift allowed for it
@@ -113,21 +112,5 @@ public enum Endgame {
             case BISHOP_KNIGHT_MATE -> EndgameBoard.randomMate("BN", random);
             default -> EndgameBoard.fromTheory(theory, random);
         };
-    }
-
-    /**
-     * The endgame to offer after {@code current} (which may be null): the first one after it that
-     * is not mastered yet, going round; if all are, the one after it.
-     */
-    public static Endgame next(Endgame current, Set<Endgame> mastered) {
-        Endgame[] all = values();
-        int from = current == null ? -1 : current.ordinal();
-        for (int step = 1; step <= all.length; step++) {
-            Endgame candidate = all[(from + step) % all.length];
-            if (!mastered.contains(candidate)) {
-                return candidate;
-            }
-        }
-        return all[(from + 1) % all.length];
     }
 }
