@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Christian Kierdorf
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The piece recogniser: network (PyTorch) and inference (ONNX Runtime).
+"""The piece recogniser: network (PyTorch) and inference (ONNX Runtime, NCNN).
 
 Model contract:
 
@@ -83,13 +83,24 @@ def softmax(logits: np.ndarray) -> np.ndarray:
 
 
 class PieceRecogniser:
-    """A recogniser for windows: an exported model (.onnx, .ort) on ONNX Runtime, as the apps
-    will run it, or a checkpoint (.pt) on PyTorch."""
+    """A recogniser for windows: an exported model on ONNX Runtime (.onnx, .ort) or on NCNN
+    (.ncnn.param, with its .ncnn.bin beside it), as the apps run it, or a checkpoint (.pt) on
+    PyTorch."""
 
     def __init__(self, model_path: str | Path, threads: int = 2):
         model_path = Path(model_path)
-        self.session = self.model = None
-        if model_path.suffix == ".pt":
+        self.session = self.model = self.net = None
+        if model_path.name.endswith(".ncnn.param"):
+            import ncnn
+
+            self.net = ncnn.Net()
+            # Single precision throughout, as the app sets it.
+            self.net.opt.use_fp16_packed = self.net.opt.use_fp16_storage = self.net.opt.use_fp16_arithmetic = False
+            self.net.opt.num_threads = threads
+            weights = str(model_path)[: -len("param")] + "bin"
+            if self.net.load_param(str(model_path)) != 0 or self.net.load_model(weights) != 0:
+                raise ValueError(f"NCNN cannot load {model_path}")
+        elif model_path.suffix == ".pt":
             self.device = pick_device()
             self.model = load_checkpoint(model_path).to(self.device).eval()
         else:
@@ -104,7 +115,17 @@ class PieceRecogniser:
         out = []
         for start in range(0, len(windows), batch):
             x = windows_to_input(windows[start : start + batch])
-            if self.session is not None:
+            if self.net is not None:
+                import ncnn
+
+                # NCNN takes one window at a time.
+                rows = []
+                for window in x:
+                    extractor = self.net.create_extractor()
+                    extractor.input("in0", ncnn.Mat(window).clone())
+                    rows.append(np.array(extractor.extract("out0")[1]))
+                logits = np.stack(rows)
+            elif self.session is not None:
                 (logits,) = self.session.run(["logits"], {"input": x})
             else:
                 import torch

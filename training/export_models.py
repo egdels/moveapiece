@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Christian Kierdorf
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Exports a recogniser checkpoint for ONNX Runtime, which the apps already ship.
+"""Exports a recogniser checkpoint for ONNX Runtime and for NCNN.
 
   piece_recogniser.onnx        FP32, opset 17 (6.1 MB)
   piece_recogniser.fp16.onnx   weights as float16, float32 in and out (3.1 MB)
   piece_recogniser.ort         ORT format of the FP32 model
+  piece_recogniser.ncnn.param  the NCNN model the Android app ships: made from the FP32 file,
+  piece_recogniser.ncnn.bin    weights stored as float16 (3.1 MB), computed in float32
 
-With --check, FP32 and FP16 are compared on the windows of the photos of a
-manifest: how often they name the same piece and how long a board takes.
+With --check, they are compared on the windows of the photos of a manifest:
+how often they name the same piece as FP32 and how long a board takes.
 (INT8 static quantisation was tried and collapses this network; it is not
 offered.)
 
@@ -108,6 +110,27 @@ def convert_ort(onnx_path: Path) -> Path | None:
         return ort_path
 
 
+def convert_ncnn(onnx_path: Path, out_dir: Path) -> Path:
+    """FP32 ONNX -> NCNN with pnnx; the weights are stored in half precision (fp16=1), which
+    halves the file as it does for the FP16 ONNX file."""
+    import subprocess
+    import sys
+
+    beside = Path(sys.executable).with_name("pnnx")
+    pnnx = str(beside) if beside.exists() else shutil.which("pnnx")
+    if not pnnx:
+        raise SystemExit("pnnx not found; install requirements.txt")
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copy2(onnx_path, Path(tmp) / "model.onnx")
+        subprocess.run(
+            [pnnx, "model.onnx", f"inputshape=[1,3,{WINDOW_SIZE},{WINDOW_SIZE}]", "fp16=1"],
+            cwd=tmp, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        for suffix in (".ncnn.param", ".ncnn.bin"):
+            shutil.copy2(Path(tmp) / f"model{suffix}", out_dir / f"{NAME}{suffix}")
+    return out_dir / f"{NAME}.ncnn.param"
+
+
 def check(paths: list[Path], manifest: Path, photos: int) -> list[dict]:
     from manifest import load_manifest
     from piece_windows import board_windows
@@ -150,9 +173,11 @@ def main(argv=None) -> int:
     export_onnx(args.checkpoint, fp32)
     convert_fp16(fp32, fp16)
     ort_path = convert_ort(fp32)
-    paths = [p for p in (fp32, fp16, ort_path) if p is not None]
+    ncnn_param = convert_ncnn(fp32, args.out)
+    paths = [p for p in (fp32, fp16, ort_path, ncnn_param) if p is not None]
     for path in paths:
-        print(f"{path.name}: {path.stat().st_size / 1e6:.2f} MB")
+        size = path.with_name(f"{NAME}.ncnn.bin").stat().st_size if path == ncnn_param else path.stat().st_size
+        print(f"{path.name}: {size / 1e6:.2f} MB")
     if args.check:
         rows = check(paths, args.check, args.check_photos)
         (args.out / "export_report.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")

@@ -54,7 +54,6 @@ import java.util.concurrent.Executors;
 public final class BoardPhotoFlow {
 
     private static final String TAG = "BoardPhotoFlow";
-    private static final String MODEL_ASSET = "vision/piece_recogniser.onnx";
     private static final String PHOTO_FOLDER = "board-photos";
 
     /** Photos are decoded at no more than about this many pixels on the longer side. */
@@ -146,7 +145,11 @@ public final class BoardPhotoFlow {
                 .hasSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY)) {
             return false;
         }
-        try (InputStream in = context.getAssets().open(MODEL_ASSET)) {
+        try (InputStream in =
+                context.getAssets()
+                        .open(
+                                de.schliweb.moveapiece.ncnn.NcnnPieceClassifier.MODEL_ASSET
+                                        + ".ncnn.param")) {
             return true;
         } catch (IOException e) {
             return false;
@@ -299,14 +302,10 @@ public final class BoardPhotoFlow {
 
     private BoardPhotoRecognizer recognizer() throws Exception {
         if (recognizer == null) {
-            try (InputStream in = activity.getAssets().open(MODEL_ASSET)) {
-                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-                byte[] buffer = new byte[1 << 16];
-                for (int n = in.read(buffer); n > 0; n = in.read(buffer)) {
-                    bytes.write(buffer, 0, n);
-                }
-                recognizer = new BoardPhotoRecognizer(bytes.toByteArray());
-            }
+            recognizer =
+                    new BoardPhotoRecognizer(
+                            de.schliweb.moveapiece.ncnn.NcnnPieceClassifier.fromAssets(
+                                    activity.getAssets()));
         }
         return recognizer;
     }

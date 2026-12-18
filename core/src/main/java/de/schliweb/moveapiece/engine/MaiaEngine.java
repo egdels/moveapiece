@@ -5,24 +5,17 @@
 
 package de.schliweb.moveapiece.engine;
 
-import ai.onnxruntime.OnnxTensor;
-import ai.onnxruntime.OnnxValue;
-import ai.onnxruntime.OrtEnvironment;
-import ai.onnxruntime.OrtException;
-import ai.onnxruntime.OrtSession;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.FloatBuffer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -30,9 +23,11 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
 /**
- * Runs the Maia-3 network (CSSLab/maia3 weights, converted to ONNX - see MAIA_PROVENANCE.md) via
- * ONNX Runtime for a single "what would a human of this rating play here" forward pass, no search
- * involved. One model covers every rating: the rating is an input, see {@link #setElo}.
+ * Runs the Maia-3 network (CSSLab/maia3 weights, see MAIA_PROVENANCE.md) for a single "what would
+ * a human of this rating play here" forward pass, no search involved. The pass itself is a {@link
+ * MaiaNetwork}: ONNX Runtime with the ONNX file for the {@code start} methods that take the model,
+ * or whatever {@link #startWith(MaiaNetwork.Loader)} is given. One model covers every rating: the
+ * rating is an input, see {@link #setElo}.
  *
  * <p>Unlike {@link StockfishEngine}, there is no subprocess and no UCI protocol: inference runs
  * in-process on a dedicated background executor (a forward pass takes a few milliseconds, but must
@@ -49,11 +44,6 @@ public class MaiaEngine {
 
     private static final String START_FEN =
             "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-    private static final String POLICY_OUTPUT_NAME = "policy";
-    private static final String WDL_OUTPUT_NAME = "wdl";
-    private static final String TOKENS_INPUT_NAME = "tokens";
-    private static final String SELF_ELO_INPUT_NAME = "self_elo";
-    private static final String OPPONENT_ELO_INPUT_NAME = "oppo_elo";
 
     /** The range the reference implementation accepts for a rating. */
     private static final int MIN_ELO = 0;
@@ -64,8 +54,8 @@ public class MaiaEngine {
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
     private final Random random;
 
-    private OrtEnvironment environment;
-    private OrtSession session;
+    // Touched only on ioExecutor.
+    private MaiaNetwork network;
     private volatile MaiaEngineListener listener;
     private volatile boolean shuttingDown;
     private volatile int elo = 1500;
@@ -166,39 +156,25 @@ public class MaiaEngine {
     }
 
     private void createSession(byte[] modelBytes) {
-        createSession(modelBytes, null);
+        open(() -> OnnxMaiaNetwork.fromBytes(modelBytes));
     }
 
     private void createSession(String modelPath) {
-        createSession(null, modelPath);
+        open(() -> OnnxMaiaNetwork.fromFile(modelPath));
     }
 
-    /** From {@code modelBytes}, or the file at {@code modelPath} if those are null. */
-    private void createSession(byte[] modelBytes, String modelPath) {
+    /**
+     * Starts the engine on a network of the caller's making: {@code loader} runs on the engine's
+     * own thread, so this can be called on the main thread. Ready or not is reported as for {@link
+     * #start(ModelSource)}. Call once.
+     */
+    public void startWith(MaiaNetwork.Loader loader) {
+        execute(() -> open(loader));
+    }
+
+    private void open(MaiaNetwork.Loader loader) {
         try {
-            environment = OrtEnvironment.getEnvironment();
-            // ONNX Runtime's native core bundles Microsoft's cross-platform "1DS"
-            // telemetry system (see THIRD-PARTY-NOTICES.md) - on by default, so it's
-            // turned off explicitly rather than relying on the app never opting in.
-            // Confirmed via OrtEnvironment#setTelemetry's OrtException signature
-            // that this call can itself fail; letting Maia continue to work even
-            // then is more important than telemetry actually being off, so a failure
-            // here is swallowed rather than treated like a fatal engine-start error.
-            try {
-                environment.setTelemetry(false);
-            } catch (OrtException ignored) {
-                // Best-effort; native telemetry staying on is not worth failing
-                // Maia's startup over.
-            }
-            try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
-                // One pass is too short to gain from more, and Stockfish may be searching by the
-                // clock at the same time.
-                options.setIntraOpNumThreads(1);
-                session =
-                        modelBytes != null
-                                ? environment.createSession(modelBytes, options)
-                                : environment.createSession(modelPath, options);
-            }
+            network = loader.load();
             resetReplayState();
             post(MaiaEngineListener::onReady);
         } catch (Exception e) {
@@ -206,13 +182,11 @@ public class MaiaEngine {
         } catch (OutOfMemoryError e) {
             notifyError(new IOException("Not enough memory for the Maia model", e));
         } catch (LinkageError e) {
-            // OrtEnvironment.getEnvironment() is where ONNX Runtime extracts and
-            // loads its native library, and that fails with an
-            // UnsatisfiedLinkError / ExceptionInInitializerError - an Error, not an
-            // Exception. Left uncaught it silently kills this executor thread: the
-            // listener never sees onReady *or* onEngineError, so the UI (and any
-            // test) just waits forever. Surface it as a reported startup failure
-            // instead.
+            // Loading the network is where its native library is extracted and loaded, and
+            // that fails with an UnsatisfiedLinkError / ExceptionInInitializerError - an
+            // Error, not an Exception. Left uncaught it silently kills this executor thread:
+            // the listener never sees onReady *or* onEngineError, so the UI (and any test)
+            // just waits forever. Surface it as a reported startup failure instead.
             notifyError(nativeLoadFailure(e));
         }
     }
@@ -294,8 +268,8 @@ public class MaiaEngine {
                 () -> {
                     List<Map<String, Float>> game;
                     try {
-                        game = session == null ? null : probabilitiesOf(startFen, movesUci);
-                    } catch (OrtException | RuntimeException | LinkageError | OutOfMemoryError e) {
+                        game = network == null ? null : probabilitiesOf(startFen, movesUci);
+                    } catch (Exception | LinkageError | OutOfMemoryError e) {
                         game = null;
                     }
                     List<Map<String, Float>> found = game;
@@ -309,7 +283,7 @@ public class MaiaEngine {
     }
 
     private List<Map<String, Float>> probabilitiesOf(String startFen, List<String> movesUci)
-            throws OrtException {
+            throws Exception {
         Board position = new Board();
         position.loadFromFen(startFen);
         Deque<int[]> before = new ArrayDeque<>();
@@ -321,7 +295,7 @@ public class MaiaEngine {
             record(position, before);
             List<Move> legalMoves = position.legalMoves();
             float[] chances =
-                    softmax(logits(position, legalMoves, infer(before).get(POLICY_OUTPUT_NAME)));
+                    softmax(logits(position, legalMoves, infer(before).policy));
             Map<String, Float> byMove = new HashMap<>();
             for (int i = 0; i < chances.length; i++) {
                 byMove.put(legalMoves.get(i).toString(), chances[i]);
@@ -341,12 +315,8 @@ public class MaiaEngine {
         shuttingDown = true;
         submit(
                 () -> {
-                    if (session != null) {
-                        try {
-                            session.close();
-                        } catch (OrtException ignored) {
-                            // Nothing to recover - the session is going away either way.
-                        }
+                    if (network != null) {
+                        network.close();
                     }
                 });
         ioExecutor.shutdown();
@@ -389,25 +359,11 @@ public class MaiaEngine {
         history.addLast(MaiaPositionEncoder.placement(position));
     }
 
-    /** One forward pass for the last position of {@code positions}: the model's outputs by name. */
-    private Map<String, float[]> infer(Deque<int[]> positions) throws OrtException {
+    /** One forward pass for the last position of {@code positions}. */
+    private MaiaNetwork.Output infer(Deque<int[]> positions) throws Exception {
         float[] tokens = MaiaPositionEncoder.encode(new ArrayList<>(positions));
-        float[] rating = {elo};
-        long[] tokenShape = {1, MaiaPositionEncoder.SQUARES, MaiaPositionEncoder.TOKEN_SIZE};
-        try (OnnxTensor input =
-                        OnnxTensor.createTensor(environment, FloatBuffer.wrap(tokens), tokenShape);
-                OnnxTensor selfElo = OnnxTensor.createTensor(environment, rating);
-                OnnxTensor opponentElo = OnnxTensor.createTensor(environment, rating)) {
-            Map<String, OnnxTensor> inputs = new HashMap<>();
-            inputs.put(TOKENS_INPUT_NAME, input);
-            inputs.put(SELF_ELO_INPUT_NAME, selfElo);
-            inputs.put(OPPONENT_ELO_INPUT_NAME, opponentElo);
-            try (OrtSession.Result result = session.run(inputs)) {
-                return Map.of(
-                        POLICY_OUTPUT_NAME, extractRow(result, POLICY_OUTPUT_NAME),
-                        WDL_OUTPUT_NAME, extractRow(result, WDL_OUTPUT_NAME));
-            }
-        }
+        float rating = elo;
+        return network.evaluate(tokens, rating, rating);
     }
 
     private static float[] logits(Board position, List<Move> legalMoves, float[] policy) {
@@ -426,15 +382,15 @@ public class MaiaEngine {
                 return;
             }
 
-            Map<String, float[]> outputs = infer(history);
+            MaiaNetwork.Output outputs = infer(history);
             // Logits in the reference implementation's order: loss, draw, win.
-            float[] wdl = softmax(outputs.get(WDL_OUTPUT_NAME));
+            float[] wdl = softmax(outputs.wdl);
             Move chosen =
-                    chooseMove(legalMoves, outputs.get(POLICY_OUTPUT_NAME), temperature, bookUci);
+                    chooseMove(legalMoves, outputs.policy, temperature, bookUci);
             String bestMoveUci = chosen.toString();
             float top = 0;
             for (float chance :
-                    softmax(logits(board, legalMoves, outputs.get(POLICY_OUTPUT_NAME)))) {
+                    softmax(logits(board, legalMoves, outputs.policy))) {
                 top = Math.max(top, chance);
             }
             float topProbability = top;
@@ -446,8 +402,8 @@ public class MaiaEngine {
         } catch (Exception e) {
             notifyError(e);
         } catch (LinkageError e) {
-            // Same reasoning as in start(): lazily-initialized ONNX Runtime classes can still
-            // fail to link here, and an Error must not silently swallow the reply.
+            // Same reasoning as in open(): lazily-initialized classes of the network's library
+            // can still fail to link here, and an Error must not silently swallow the reply.
             notifyError(nativeLoadFailure(e));
         }
     }
@@ -474,16 +430,6 @@ public class MaiaEngine {
             }
         }
         return legalMoves.get(bestAt);
-    }
-
-    private static float[] extractRow(OrtSession.Result result, String outputName)
-            throws OrtException {
-        Optional<OnnxValue> value = result.get(outputName);
-        if (!value.isPresent()) {
-            throw new IllegalStateException("Model has no output named " + outputName);
-        }
-        float[][] batch = (float[][]) value.get().getValue();
-        return batch[0];
     }
 
     private static float[] softmax(float[] logits) {
@@ -518,7 +464,7 @@ public class MaiaEngine {
     }
 
     private static IllegalStateException nativeLoadFailure(LinkageError e) {
-        return new IllegalStateException("ONNX Runtime native library failed to load: " + e, e);
+        return new IllegalStateException("Maia's native library failed to load: " + e, e);
     }
 
     private interface ListenerAction {

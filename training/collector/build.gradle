@@ -70,10 +70,10 @@ dependencies {
 }
 
 def copyModel = tasks.register('copyModel', Copy) {
-    // The recogniser of the app, as it lies in the repository.
-    from(rootProject.file('app/src/main/assets/vision')) {
-        include 'piece_recogniser.onnx'
-        rename { 'piece_recogniser.fp16.onnx' }
+    // The recogniser as it lies in the repository: the ONNX file the app's NCNN model is made
+    // from, with its weights in half precision.
+    from(rootProject.file('training')) {
+        include 'piece_recogniser.fp16.onnx'
     }
     into layout.buildDirectory.dir('model-assets')
 }

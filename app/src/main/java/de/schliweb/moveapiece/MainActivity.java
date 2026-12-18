@@ -6335,86 +6335,32 @@ public class MainActivity extends AppCompatActivity
 
     /** Has {@code engineToStart} load the model the app brings along. */
     private void startMaia(MaiaEngine engineToStart) {
-        // From a file ONNX Runtime reads itself, copied out of the APK once on the engine's own
-        // thread: 21 MB through the Java heap would not fit a phone with a small heap limit, and
-        // would hold up the screen. A model that cannot be read arrives as onEngineError.
+        // NCNN reads the model straight from the APK's assets, on the engine's own thread: its
+        // 20 MB never pass through the Java heap, where they would not fit a phone with a small
+        // heap limit. A model that cannot be read arrives as onEngineError.
         android.content.res.AssetManager assets = getAssets();
-        File folder = new File(getNoBackupFilesDir(), "maia");
-        long installed;
-        try {
-            // Changes with every install or update of the app, and with it the model.
-            installed = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
-        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
-            installed = 0;
-        }
-        String version = Long.toString(installed);
-        engineToStart.startFromFile(() -> maiaModelFile(assets, folder, version).getAbsolutePath());
+        File formerCopy = new File(getNoBackupFilesDir(), "maia");
+        engineToStart.startWith(
+                () -> {
+                    removeFormerMaiaCopy(formerCopy);
+                    return de.schliweb.moveapiece.ncnn.NcnnMaiaNetwork.fromAssets(assets);
+                });
     }
 
     /**
-     * The Maia model as a file in {@code folder}, copied from the APK's assets the first time and
-     * again after each install or update ({@code version}); older copies are removed. One engine at
-     * a time: two would write the same copy.
+     * Earlier versions copied the model out of the APK into {@code folder}, 21 MB that nothing
+     * reads any more.
      */
-    private static synchronized File maiaModelFile(
-            android.content.res.AssetManager assets, File folder, String version)
-            throws IOException {
-        String name = "maia-" + version + ".onnx";
-        File file = new File(folder, name);
-        // The length the copy had when it was finished; a copy cut short or damaged since then
-        // (a power cut before it reached the disk) is made again instead of failing forever.
-        File done = new File(folder, name + ".length");
-        if (file.isFile() && done.isFile()) {
-            try (InputStream in = new java.io.FileInputStream(done)) {
-                byte[] text = new byte[32];
-                int n = in.read(text);
-                if (n > 0
-                        && Long.parseLong(
-                                        new String(
-                                                        text,
-                                                        0,
-                                                        n,
-                                                        java.nio.charset.StandardCharsets.US_ASCII)
-                                                .trim())
-                                == file.length()) {
-                    return file;
-                }
-            } catch (NumberFormatException | IOException e) {
-                // copied again below
-            }
-        }
-        if (!folder.isDirectory() && !folder.mkdirs()) {
-            throw new IOException("Cannot create " + folder);
-        }
+    private static void removeFormerMaiaCopy(File folder) {
         File[] old = folder.listFiles();
         if (old != null) {
-            for (File other : old) {
+            for (File file : old) {
                 //noinspection ResultOfMethodCallIgnored
-                other.delete();
+                file.delete();
             }
         }
-        File partial = new File(folder, name + ".part");
-        try (InputStream in = assets.open(MaiaRatings.MODEL_RESOURCE);
-                java.io.FileOutputStream out = new java.io.FileOutputStream(partial)) {
-            byte[] buffer = new byte[64 * 1024];
-            int read;
-            while ((read = in.read(buffer)) != -1) {
-                out.write(buffer, 0, read);
-            }
-            out.getFD().sync();
-        }
-        if (!partial.renameTo(file)) {
-            //noinspection ResultOfMethodCallIgnored
-            partial.delete();
-            throw new IOException("Cannot write " + file);
-        }
-        try (java.io.FileOutputStream out = new java.io.FileOutputStream(done)) {
-            out.write(
-                    Long.toString(file.length())
-                            .getBytes(java.nio.charset.StandardCharsets.US_ASCII));
-            out.getFD().sync();
-        }
-        return file;
+        //noinspection ResultOfMethodCallIgnored
+        folder.delete();
     }
 
     /**

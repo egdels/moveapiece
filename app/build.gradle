@@ -167,6 +167,10 @@ android {
         main {
             jniLibs.srcDirs = ['src/main/jniLibs']
         }
+        androidTest {
+            // The reference moves of the desktop's MaiaEngineGoldenTest, for MaiaNcnnGoldenTest.
+            assets.srcDirs += ['../desktop/src/test/resources/de/schliweb/moveapiece/desktop']
+        }
     }
 
     packagingOptions {
@@ -264,12 +268,9 @@ dependencies {
     // Platform-agnostic chess/engine/opening-trainer logic shared with the
     // desktop app; see :core and its build.gradle.
     implementation project(':core')
-    // MaiaEngine (in :core) only compiles against the ai.onnxruntime.* API there (compileOnly, see
-    // core/build.gradle) - this is the Android-specific runtime artifact (AAR, bundles natives for
-    // arm64-v8a/armeabi-v7a/x86_64, matching ndk.abiFilters above), not the desktop JVM's
-    // `onnxruntime` artifact that :desktop uses instead. Same MIT license, same version, same
-    // ai.onnxruntime.* Java API - see THIRD-PARTY-NOTICES.md.
-    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.29.0'
+    // Maia and the piece recogniser run on NCNN, built from source by ncnn.gradle; :core's ONNX
+    // Runtime classes (OnnxMaiaNetwork, OnnxPieceClassifier) are for the desktop app and are not
+    // used here, so there is no ONNX Runtime in the APK.
     // Live camera picture for reading a position from a photo of the board (BoardCameraActivity).
     // Apache 2.0. CameraX brings some 25
     // further libraries along (Guava, Dagger, Media3 among them, and libyuv as native code); they
@@ -284,3 +285,4 @@ dependencies {
 }
 
 apply from: 'stockfish.gradle'
+apply from: 'ncnn.gradle'

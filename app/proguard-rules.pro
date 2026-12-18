@@ -4,10 +4,10 @@
 # names also leaves stack traces readable without a mapping file.
 -dontobfuscate
 
-# ONNX Runtime's native library (libonnxruntime4j_jni.so) calls back into its
-# Java classes via JNI. The AAR's own consumer rules only keep the telemetry
-# classes, so keep the whole API surface from being shrunk away.
--keep class ai.onnxruntime.** { *; }
+# :core's ONNX Runtime classes (OnnxMaiaNetwork, OnnxPieceClassifier) belong to the
+# desktop app; here Maia and the piece recogniser run on NCNN and ONNX Runtime
+# is not in the APK.
+-dontwarn ai.onnxruntime.**
 
 # No optimization, shrinking only. When optimizing, R8 moves static code into
 # its record desugaring class com.android.tools.r8.RecordTag: unboxed enum

@@ -10,7 +10,7 @@ final class TestBoards {
 
     /** The piece recogniser the app ships, as it lies in the repository. */
     static final java.io.File SHIPPED_RECOGNISER =
-            new java.io.File("../app/src/main/assets/vision/piece_recogniser.onnx");
+            new java.io.File("../training/piece_recogniser.fp16.onnx");
 
     private TestBoards() {}
 

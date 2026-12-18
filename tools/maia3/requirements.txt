@@ -5,3 +5,7 @@ onnxruntime==1.30.0
 numpy==2.4.6
 chess==1.11.2
 huggingface_hub==2.1.1
+# NCNN model for the Android app (export_ncnn.py): the converter and, to check its result, the
+# runtime - the versions of the NCNN the app builds (app/src/main/cpp/ncnn).
+pnnx==20261020
+ncnn==1.0.20261020

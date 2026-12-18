@@ -5,10 +5,6 @@
 
 package de.schliweb.moveapiece.vision;
 
-import ai.onnxruntime.OnnxTensor;
-import ai.onnxruntime.OrtEnvironment;
-import ai.onnxruntime.OrtException;
-import ai.onnxruntime.OrtSession;
 import de.schliweb.chessnut.core.game.InvalidPositionException;
 import de.schliweb.chessnut.core.game.PhysicalPosition;
 import de.schliweb.moveapiece.logic.ChessGame;
@@ -27,7 +23,7 @@ import java.util.logging.Logger;
  * <ol>
  *   <li>the playing area, from the frame of the board ({@link BoardFrameFinder});
  *   <li>one upright window per square ({@link PieceWindows});
- *   <li>the piece in every window, by a small network run with ONNX Runtime;
+ *   <li>the piece in every window, by a small network ({@link PieceClassifier});
  *   <li>the occupancy and the usual pieces per side give the position ({@link PositionDecoder}).
  * </ol>
  *
@@ -42,8 +38,6 @@ import java.util.logging.Logger;
 public final class BoardPhotoRecognizer implements AutoCloseable {
 
     private static final Logger LOG = Logger.getLogger("BoardPhotoRecognizer");
-
-    private static final int BATCH = 16;
 
     /**
      * Squares whose piece the network is less sure of than this are reported as uncertain.
@@ -62,8 +56,7 @@ public final class BoardPhotoRecognizer implements AutoCloseable {
      */
     private static final double KEPT_BESIDE = 0.26;
 
-    private final OrtEnvironment environment;
-    private final OrtSession session;
+    private final PieceClassifier classifier;
 
     /** What the network makes of one photo; several of one position can be read together. */
     public static final class Reading {
@@ -130,15 +123,15 @@ public final class BoardPhotoRecognizer implements AutoCloseable {
      * @param model the piece recogniser as an ONNX file (input "input": windows of 224 x 224, RGB,
      *     0..1; output "logits": 13 classes)
      */
-    public BoardPhotoRecognizer(byte[] model) throws OrtException {
-        environment = OrtEnvironment.getEnvironment();
-        try {
-            // No telemetry: the app makes no network calls (see THIRD-PARTY-NOTICES.md).
-            environment.setTelemetry(false);
-        } catch (OrtException e) {
-            // Best effort, as for Maia: not worth failing over.
-        }
-        session = environment.createSession(model, new OrtSession.SessionOptions());
+    public BoardPhotoRecognizer(byte[] model) throws Exception {
+        this(new OnnxPieceClassifier(model));
+    }
+
+    /**
+     * @param classifier the piece recogniser; closed with this object
+     */
+    public BoardPhotoRecognizer(PieceClassifier classifier) {
+        this.classifier = classifier;
     }
 
     /**
@@ -149,7 +142,7 @@ public final class BoardPhotoRecognizer implements AutoCloseable {
      * @param occupied {@code occupied[rank][file]}: whether the board reports a piece on the
      *     square, rank 0 being the first rank and file 0 the a-file
      */
-    public Result recognize(Photo photo, boolean[][] occupied) throws OrtException {
+    public Result recognize(Photo photo, boolean[][] occupied) throws Exception {
         Reading reading = read(photo);
         return reading == null ? null : recognize(Collections.singletonList(reading), occupied);
     }
@@ -164,7 +157,7 @@ public final class BoardPhotoRecognizer implements AutoCloseable {
      * better than either alone, in the starting position as well (see {@code
      * training/EVALUATION.md}).
      */
-    public Reading read(Photo photo) throws OrtException {
+    public Reading read(Photo photo) throws Exception {
         long start = System.nanoTime();
         BoardFrameFinder.Result area = BoardFrameFinder.find(photo);
         long found = System.nanoTime();
@@ -330,7 +323,7 @@ public final class BoardPhotoRecognizer implements AutoCloseable {
      * <p>Not exact - a square or two can be wrong - but enough to notice that a board shows a quite
      * different position from the one expected.
      */
-    public boolean[][] seenOccupied(Photo photo) throws OrtException {
+    public boolean[][] seenOccupied(Photo photo) throws Exception {
         BoardFrameFinder.Result area = BoardFrameFinder.find(photo);
         if (area == null) {
             return null;
@@ -350,20 +343,11 @@ public final class BoardPhotoRecognizer implements AutoCloseable {
     }
 
     /** Class probabilities for the 64 windows. */
-    private double[][] classify(float[] windows) throws OrtException {
-        int perWindow = 3 * PieceWindows.SIZE * PieceWindows.SIZE;
+    private double[][] classify(float[] windows) throws Exception {
+        float[][] logits = classifier.logits(windows, 64);
         double[][] out = new double[64][];
-        for (int start = 0; start < 64; start += BATCH) {
-            long[] shape = {BATCH, 3, PieceWindows.SIZE, PieceWindows.SIZE};
-            FloatBuffer buffer = FloatBuffer.wrap(windows, start * perWindow, BATCH * perWindow);
-            try (OnnxTensor input = OnnxTensor.createTensor(environment, buffer, shape);
-                    OrtSession.Result result =
-                            session.run(Collections.singletonMap("input", input))) {
-                float[][] logits = (float[][]) result.get("logits").get().getValue();
-                for (int i = 0; i < BATCH; i++) {
-                    out[start + i] = softmax(logits[i]);
-                }
-            }
+        for (int i = 0; i < 64; i++) {
+            out[i] = softmax(logits[i]);
         }
         return out;
     }
@@ -386,7 +370,7 @@ public final class BoardPhotoRecognizer implements AutoCloseable {
     }
 
     @Override
-    public void close() throws OrtException {
-        session.close();
+    public void close() {
+        classifier.close();
     }
 }

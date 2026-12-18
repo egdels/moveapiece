@@ -1,10 +1,11 @@
 # Maia model provenance
 
-`maia3-5m.onnx`, bundled in
-`desktop/src/main/resources/de/schliweb/moveapiece/desktop/maia/` and
-`app/src/main/assets/maia/` (byte-identical copies), is the Maia-3 5M network
-converted to ONNX. This file records where it comes from and how the
-conversion was verified.
+The Maia-3 5M network is bundled twice, converted for the library that runs it
+on each platform: `maia3-5m.onnx` in
+`desktop/src/main/resources/de/schliweb/moveapiece/desktop/maia/` for ONNX
+Runtime, and `maia3-5m.ncnn.param` with `maia3-5m.ncnn.bin` in
+`app/src/main/assets/maia/` for NCNN. This file records where the network comes
+from and how the conversions were verified.
 
 ## Upstream source
 
@@ -29,6 +30,8 @@ An encoder-only transformer with one token per square (5,230,084 parameters,
 
 ## Conversion
 
+### ONNX (desktop app)
+
 - Tool: `tools/maia3/export_onnx.py` in this repository, run with Python 3.11
   and the package versions in `tools/maia3/requirements.txt` (PyTorch 2.14.1,
   legacy TorchScript exporter, opset 17)
@@ -44,6 +47,39 @@ An encoder-only transformer with one token per square (5,230,084 parameters,
   `f72550295eaaf66d8d8c94c5554cf5c3742dfd07f153d758b0d7baf0206ec589`.
   Two runs on the same machine (macOS, Apple Silicon) produced the same
   bytes; other platforms or package versions were not tried.
+
+### NCNN (Android app)
+
+- Tool: `tools/maia3/export_ncnn.py` in this repository, from the same
+  checkpoint and with the same Python environment as above; the converter
+  `pnnx` and the `ncnn` Python package are pinned in
+  `tools/maia3/requirements.txt` to the release of the NCNN the app builds
+  (`app/src/main/cpp/ncnn`).
+- Command:
+  `python export_ncnn.py --maia3-repo <maia3 checkout> --out maia3-5m`
+- NCNN cannot run the network as the reference implementation writes it: its
+  converter leaves operations behind that NCNN has no layer for. The script
+  therefore writes the network out again from the same weights, in operations
+  NCNN has, with the interface below unchanged:
+  - the attention is spelled out (three projections, the bias matrix added
+    before the softmax) instead of `torch.nn.MultiheadAttention` with a mask;
+  - the bias matrix comes from one matrix product with the shared weight
+    instead of an einsum;
+  - the two rating embeddings are folded into the first projection, which is
+    linear in them;
+  - the 256 promotion slots are cut out of the move matrix in one piece
+    instead of being picked one by one;
+  - `torch.nn.RMSNorm` is written out as for ONNX.
+  The weights are untouched apart from that folding, and are stored and
+  computed in single precision.
+- Result: `maia3-5m.ncnn.param`, 25,278 bytes, SHA-256
+  `2dcd96322453876f2e0661938637f055b10263fee02af953b4666fc18f194f40`, and
+  `maia3-5m.ncnn.bin`, 20,460,904 bytes, SHA-256
+  `ed8b736b170a4f9222f2c8ff04b8f166d28b7b8634d93e9182ff6ac14c50c390`.
+  Two runs on the same machine (macOS, Apple Silicon) produced the same
+  bytes; other platforms or package versions were not tried.
+- NCNN names the inputs `in0`, `in1`, `in2` and the outputs `out0`, `out1`,
+  in the order below, and has no batch dimension.
 
 Interface:
 
@@ -88,6 +124,18 @@ percentage points, 529 cases. `MaiaEngineGoldenTest` plays each of them through
 eleven hand-picked lines (openings, castling, a repeated position, promotions
 that are and are not the best move, an en passant capture on offer) and
 positions from twelve random move sequences.
+
+`export_ncnn.py` compares twice: the rewritten network with the original in
+PyTorch, and the NCNN model, run by NCNN, with the original again - on the
+same 131 positions at the same five ratings, in half of the cases with a
+different rating for the opponent. The largest difference between any two
+logits was 2.0e-05 and 2.5e-05, and the script stops above 1e-3 or if NCNN
+prefers another move anywhere.
+
+`MaiaNcnnGoldenTest` (an instrumented test of the Android app) plays the 529
+cases of `maia3_golden.txt` through `MaiaEngine` and the NCNN model as the app
+ships it, and expects the same move with the same probability to three
+places. It passed on an emulator (arm64).
 
 `MaiaEngineSmokeTest` checks the starting position (e2e4, 64 % at 1500);
 `MaiaMoveIndexerTest` and `MaiaPositionEncoderTest` cover the move slots and
@@ -284,3 +332,5 @@ seconds, nor than a twentieth of the time Maia has left.
   file and returns the same result as 1.29.0, but that was checked with its
   Apple Silicon natives; on Intel hardware only CI exercises it.
 - No automated Android instrumented test for the Maia UI.
+- The NCNN model was run on an arm64 emulator and on a desktop computer; the
+  32-bit ARM and the x86_64 build of the library were built but not run.

@@ -12,6 +12,9 @@ inputs:
   ndk-version:
     description: Android NDK
     default: "28.0.13004108"
+  cmake-version:
+    description: cmake for the NCNN library (app/ncnn.gradle names the same version)
+    default: "3.31.6"
   build-tools-version:
     description: Android build tools
     default: "36.1.0"
@@ -46,4 +49,4 @@ runs:
 
     - name: Install pinned SDK components
       shell: bash
-      run: sdkmanager --install "platforms;${{ inputs.platform-version }}" "build-tools;${{ inputs.build-tools-version }}" "ndk;${{ inputs.ndk-version }}"
+      run: sdkmanager --install "platforms;${{ inputs.platform-version }}" "build-tools;${{ inputs.build-tools-version }}" "ndk;${{ inputs.ndk-version }}" "cmake;${{ inputs.cmake-version }}"

@@ -1,17 +1,31 @@
 # Piece recogniser provenance
 
-`piece_recogniser.onnx` in `app/src/main/assets/vision/` is the network that
-says which piece stands on a square in a photo of a DGT Pegasus (reading a
-position from a photo, Android app). This file records
+`piece_recogniser.ncnn.param` with `piece_recogniser.ncnn.bin` in
+`app/src/main/assets/vision/` is the network that says which piece stands on a
+square in a photo of a DGT Pegasus (reading a position from a photo, Android
+app). `training/piece_recogniser.fp16.onnx` is the same network as an ONNX
+file, for the tests of `core` and the tools in `training/`. This file records
 everything that went into it. How it was trained is described in
 [training/README.md](training/README.md), how it is measured in
 [training/EVALUATION.md](training/EVALUATION.md).
 
 ## The file
 
-- `piece_recogniser.onnx`: 3,154,640 bytes, SHA-256
-  `8855683ed1a969328ae3f1749012240480f300e86d6a415c0f1d6769dfb573a1`
-- MobileNetV3-Small with 13 outputs, ONNX opset 17, weights as float16
+- `piece_recogniser.ncnn.param`: 10,769 bytes, SHA-256
+  `a56e64ff75ecc37f91584c87d3c274392ab738462928107913b973e06b8ed9f0`;
+  `piece_recogniser.ncnn.bin`: 3,070,452 bytes, SHA-256
+  `533590bc458daf48795a634af4cb88c8bcfe3ce1a0c7e8737a0888f6ae93d561`.
+  The NCNN model the app runs: weights stored as float16, computed in float32
+- `training/piece_recogniser.fp16.onnx`: 3,154,640 bytes, SHA-256
+  `8855683ed1a969328ae3f1749012240480f300e86d6a415c0f1d6769dfb573a1`.
+  ONNX opset 17, weights as float16
+- Both come from the same export (`training/export_models.py`), which writes
+  the network in single precision first (`piece_recogniser.onnx`, SHA-256
+  `22470841af5162d1a0964dede2befecd464b9105483a8df064ef3b72c364bcb5`, not in
+  the repository) and makes the two files above from it. On the 156 labelled
+  photos of `samples/boards.jsonl` the two read the same position every time;
+  the largest difference of a class probability was 0.007
+- MobileNetV3-Small with 13 outputs
 - Exported from the run `new_replay_plus_played` (checkpoint
   SHA-256 `457d4f23a9e52d4c0938227404e642f0a66bd89fb95f50aaf65ef30ecbfb3f22`)
 - Licence: GPL-3.0-or-later, like the rest of this repository; start weights

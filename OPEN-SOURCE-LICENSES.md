@@ -23,10 +23,9 @@ is. The full license texts and notices follow at the end.
 - **Apache Commons Lang**, used by chesslib. Copyright 2001-2025 The Apache
   Software Foundation. Apache License 2.0, with the notice below.
   https://github.com/apache/commons-lang
-- **ONNX Runtime**, which runs the Maia network. Copyright (c) Microsoft
-  Corporation. MIT License. https://github.com/microsoft/onnxruntime
 - **Maia-3**, the neural network of the human-like opponent, by the CSSLab at
-  the University of Toronto, converted to the ONNX format for MoveAPiece. GNU
+  the University of Toronto, converted for MoveAPiece to the format of the
+  library that runs it (ONNX in the desktop app, NCNN in the Android app). GNU
   Affero General Public License, version 3. https://github.com/CSSLab/maia3
 - **Tactics puzzles**, about 20,000 puzzles selected from the Lichess puzzle
   database. Released into the public domain by lichess.org under CC0 1.0.
@@ -57,6 +56,13 @@ is. The full license texts and notices follow at the end.
   Apache License 2.0. https://developer.android.com/jetpack/androidx
 - **libyuv**, contained in CameraX. Copyright 2011 The LibYuv Project
   Authors. BSD 3-Clause License. https://chromium.googlesource.com/libyuv/libyuv
+- **NCNN**, which runs the Maia network and the piece recogniser. Copyright
+  (C) 2017 Tencent. BSD 3-Clause License. It contains math routines under the
+  zlib License: Copyright (C) 2011 and 2007 Julien Pommier, Copyright (C) 2012
+  Giovanni Garberoglio, Fondazione Bruno Kessler and University of Trento.
+  https://github.com/Tencent/ncnn. The library is built together with the
+  **LLVM** C++ and OpenMP runtime libraries of the Android NDK. Apache
+  License 2.0 with LLVM Exceptions. https://llvm.org
 - **Piece recogniser**, the network that reads the position of a DGT
   Pegasus from a photo of the board, trained for MoveAPiece. Copyright (C)
   2026 Christian Kierdorf. GNU General Public License, version 3. It was
@@ -93,6 +99,8 @@ is. The full license texts and notices follow at the end.
   the OpenJDK project, under the GNU General Public License, version 2, with
   the Classpath Exception. Its own license files ship with it, in the legal
   folder of the runtime. https://openjdk.org
+- **ONNX Runtime**, which runs the Maia network. Copyright (c) Microsoft
+  Corporation. MIT License. https://github.com/microsoft/onnxruntime
 - **bluez-dbus**, Bluetooth on Linux. Copyright (c) 2017 David M. MIT License.
   https://github.com/hypfvieh/bluez-dbus
 - **dbus-java**, used by bluez-dbus. Copyright (c) 2005-2006 Matthew Johnson,
@@ -2247,4 +2255,80 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## BSD 3-Clause License: NCNN
+
+```
+Copyright (C) 2017 Tencent. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+Neither the name of [copyright holder] nor the names of its contributors may
+be used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## zlib License: math routines in NCNN
+
+```
+neon_mathfun.h  Copyright (C) 2011 Julien Pommier
+sse_mathfun.h   Copyright (C) 2007 Julien Pommier
+avx_mathfun.h   Copyright (C) 2012 Giovanni Garberoglio
+                Interdisciplinary Laboratory for Computational Science (LISC)
+                Fondazione Bruno Kessler and University of Trento
+
+This software is provided 'as-is', without any express or implied warranty.
+In no event will the authors be held liable for any damages arising from the
+use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software in a
+   product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+```
+
+## LLVM Exceptions to the Apache License, version 2.0
+
+The LLVM runtime libraries are under the Apache License, version 2.0 (above),
+with these exceptions:
+
+```
+As an exception, if, as a result of your compiling your source code, portions
+of this Software are embedded into an Object form of such source code, you
+may redistribute such embedded portions in such Object form without complying
+with the conditions of Sections 4(a), 4(b) and 4(d) of the License.
+
+In addition, if you combine or link compiled forms of this Software with
+software that is licensed under the GPLv2 ("Combined Software") and if a
+court of competent jurisdiction determines that the patent provision (Section
+3), the indemnity provision (Section 9) or other Section of the License
+conflicts with the conditions of the GPLv2, you may retroactively and
+prospectively choose to deem waived or otherwise exclude such Section(s) of
+the License, but only in their entirety and only with respect to the Combined
+Software.
 ```

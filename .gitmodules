@@ -1,3 +1,6 @@
 [submodule "app/src/main/cpp/stockfish"]
 	path = app/src/main/cpp/stockfish
 	url = https://github.com/official-stockfish/Stockfish.git
+[submodule "app/src/main/cpp/ncnn"]
+	path = app/src/main/cpp/ncnn
+	url = https://github.com/Tencent/ncnn

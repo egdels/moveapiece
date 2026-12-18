@@ -16,6 +16,10 @@ torchvision>=0.24
 onnx>=1.20
 onnxscript>=0.5
 onnxconverter-common>=1.16
+# NCNN model for the Android app (export_models.py) and running it here (piece_model.py); the
+# versions of the NCNN the app builds (app/src/main/cpp/ncnn).
+pnnx==20261020
+ncnn==1.0.20261020
 
 # Legality check of recognised positions (evaluate.py); GPL-3.0-or-later
 chess>=1.11

@@ -5,8 +5,9 @@ that says which piece stands on a square in a photo of a DGT Pegasus. MoveAPiece
 uses it to take a position over from a board that senses only which squares are
 occupied, by photographing it.
 
-Only the exported **ONNX** network is in the repository
-(`app/src/main/assets/vision/piece_recogniser.onnx`). Photos, videos, generated
+Only the exported network is in the repository: the NCNN model the app runs
+(`app/src/main/assets/vision/piece_recogniser.ncnn.param` and `.ncnn.bin`) and
+the same network as an ONNX file (`piece_recogniser.fp16.onnx` in this folder). Photos, videos, generated
 images and checkpoints are **not redistributed**; where a step cannot be
 repeated from the repository alone, this document says so.
 
@@ -57,8 +58,8 @@ of one position can be laid on each other before step 4.
   terms of access allow only non-commercial research and educational use; see
   [BOARD_VISION_PROVENANCE.md](../BOARD_VISION_PROVENANCE.md), "The start
   weights".
-- **Shipped form**: ONNX opset 17, weights as float16 with float32 in and out,
-  3.15 MB. Hardswish and Hardsigmoid are written out with basic operations (see
+- **Shipped form**: an NCNN model with its weights stored as float16 and
+  computed in float32, 3.1 MB; made from the ONNX export (opset 17). Hardswish and Hardsigmoid are written out with basic operations (see
   section 8).
 
 The network knows the pieces the Pegasus comes with. Another set of pieces needs
@@ -311,28 +312,36 @@ python export_models.py --checkpoint runs/new_replay_plus_played/checkpoints/bes
 ```
 
 Writes `piece_recogniser.onnx` (FP32, opset 17, 6.2 MB), `piece_recogniser.fp16.onnx`
-(weights as float16, 3.15 MB) and `piece_recogniser.ort`, and compares their
-answers with the checkpoint's on photos of a manifest (`--check`).
+(weights as float16, 3.15 MB), `piece_recogniser.ort` and the NCNN model
+`piece_recogniser.ncnn.param` / `.ncnn.bin` (made from the FP32 file with `pnnx`,
+weights stored as float16, 3.1 MB), and compares their answers on photos of a
+manifest (`--check`). `recognise.py` and `evaluate.py` take the NCNN model too
+(`--model .../piece_recogniser.ncnn.param`).
 
 - **Hardswish and Hardsigmoid are written out with basic operations.** ONNX
   Runtime 1.29.0 for the JVM on macOS arm64 returned zeros for the Hardswish
   operator, and the network then answered the same for every picture.
-- **ONNX Runtime version**: `requirements.txt` pins the version the apps ship
-  (1.29.0), so the exported network is checked against the runtime it runs on.
+- **ONNX Runtime version**: `requirements.txt` pins the version the desktop
+  app ships (1.29.0), and `pnnx` and `ncnn` to the release of the NCNN the
+  Android app builds, so the exported network is checked against the runtime
+  it runs on.
 
 ---
 
 ## 9) Integration into MoveAPiece
 
 ```bash
-cp runs/new_replay_plus_played/export/piece_recogniser.fp16.onnx \
-    ../app/src/main/assets/vision/piece_recogniser.onnx
+cp runs/new_replay_plus_played/export/piece_recogniser.ncnn.param \
+    runs/new_replay_plus_played/export/piece_recogniser.ncnn.bin \
+    ../app/src/main/assets/vision/
+cp runs/new_replay_plus_played/export/piece_recogniser.fp16.onnx .
 ```
 
 - `core`, package `de.schliweb.moveapiece.vision`: the chain in Java
   (`BoardFrameFinder`, `PieceWindows`, `BoardPhotoRecognizer`,
-  `PositionDecoder`, `PhotoGuide`), run with ONNX Runtime, which the apps
-  already ship for Maia.
+  `PositionDecoder`, `PhotoGuide`); the network itself is a `PieceClassifier`:
+  NCNN in the Android app (`NcnnPieceClassifier`), ONNX Runtime in the tests
+  of `core` (`OnnxPieceClassifier`).
 - `app`: `BoardCameraActivity` (live picture, guidance, automatic photo) and
   `BoardPhotoFlow` (check dialog). A photo is read on the device and not kept;
   only debug builds keep the photos with what was read from them, as material
@@ -372,7 +381,7 @@ cp runs/new_replay_plus_played/export/piece_recogniser.fp16.onnx \
 |--------|--------------|
 | `find_board_frame.py` | playing area from the frame of the board; measures itself against hand-made labels |
 | `piece_windows.py` | the windows around the squares |
-| `piece_model.py` | the network and its use with ONNX Runtime |
+| `piece_model.py` | the network and its use with ONNX Runtime and NCNN |
 | `decode.py` | position from what the network sees, the occupancy and the usual pieces |
 | `recognise.py` | the whole chain for one photo: photo and occupancy in, position out |
 | `extract_piece_cutouts.py` | cut-outs from the videos of the single pieces |
@@ -384,7 +393,7 @@ cp runs/new_replay_plus_played/export/piece_recogniser.fp16.onnx \
 | `manifest_of_played_positions.py` | manifest of the collector app's photos of played positions |
 | `pretrain_on_videos.py` | stage 1 |
 | `finetune_on_boards.py` | stages 2 and 3 |
-| `export_models.py` | export for ONNX Runtime |
+| `export_models.py` | export for ONNX Runtime and NCNN |
 | `evaluate.py` | the chain against a manifest, with pictures of what went wrong |
 | `evaluation/*.py` | the measurements of EVALUATION.md |
 | `squares.py`, `quad.py`, `manifest.py` | shared: classes and squares, quadrilaterals, manifests |

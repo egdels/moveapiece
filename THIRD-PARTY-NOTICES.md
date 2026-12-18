@@ -30,43 +30,42 @@ dependency is added, removed or changes its license.
 | dbus-java-core / dbus-java-transport-native-unixsocket 5.2.0 (`desktop`, transitive/direct deps of bluez-dbus above) | MIT | https://github.com/hypfvieh/dbus-java |
 | SLF4J API 2.0.18 (`desktop`, transitive dependency of dbus-java-core above) | MIT | https://www.slf4j.org/ |
 | jSerialComm 2.11.4 (`desktop`, serial ports for DGT e-Boards on USB or classic Bluetooth; small native library per OS inside the jar) | Apache 2.0 (dual-licensed with LGPL 3) | https://github.com/Fazecast/jSerialComm |
-| ONNX Runtime (runs the Maia neural network - see below; `core` only compiles against its API, `compileOnly` - `desktop` supplies the `onnxruntime` JVM artifact, 1.29.0 on Apple Silicon/Linux/Windows hosts and 1.16.3 when built on an Intel Mac (`ext.onnxruntimeVersion` in the root `build.gradle`; osx-x64 natives were dropped from 1.24.0 onward and 1.17.0+ requires macOS 13.3), and `app` the `onnxruntime-android` AAR at 1.29.0, since the two platforms need genuinely different native binaries) | MIT | https://github.com/microsoft/onnxruntime |
+| ONNX Runtime (`desktop` only: runs the Maia neural network there - see below; `core` only compiles against its API, `compileOnly`, in `OnnxMaiaNetwork` and `OnnxPieceClassifier`, and `desktop` supplies the `onnxruntime` JVM artifact, 1.29.0 on Apple Silicon/Linux/Windows hosts and 1.16.3 when built on an Intel Mac (`ext.onnxruntimeVersion` in the root `build.gradle`; osx-x64 natives were dropped from 1.24.0 onward and 1.17.0+ requires macOS 13.3). The Android app does not contain it) | MIT | https://github.com/microsoft/onnxruntime |
+| NCNN (`app` only: runs the Maia neural network and the piece recogniser there - see below; `app/src/main/cpp/ncnn`, git submodule, pinned to tag `20261020`, commit `7e36d25cb153092ba87a60530455c7376fedf452`; sources not modified) | BSD 3-Clause; contains math routines under the zlib License (`neon_mathfun.h`, `sse_mathfun.h`, `avx_mathfun.h`) | https://github.com/Tencent/ncnn |
+| LLVM libc++ and OpenMP runtime of the Android NDK (linked statically into `libmoveapiece_ncnn.so`) | Apache 2.0 with LLVM Exceptions | https://llvm.org |
 
-### ONNX Runtime's bundled telemetry (disabled on both platforms)
+### NCNN (Android)
 
-`onnxruntime-android`'s own `AndroidManifest.xml` declares `INTERNET` and
-`ACCESS_NETWORK_STATE`, plus an auto-init `ContentProvider`
-(`ai.onnxruntime.TelemetryInitializer`) that unconditionally builds an
-`HttpClient` for Microsoft's proprietary "1DS" telemetry pipeline at process
-start - collecting `Settings.Secure.ANDROID_ID`, manufacturer, model, app
-version, OS version, and timezone. MoveAPiece has no use for this (it stays
-fully offline on every platform) and doesn't want it running regardless, so
-`app/src/main/AndroidManifest.xml` strips both permissions and the provider
-via `tools:node="remove"`. Verified this doesn't affect Maia itself: ONNX
-Runtime's own native log confirms a graceful fallback
-(`telemetry.cc:453 Initialize: Android telemetry is unavailable because the
-1DS Java HttpClient was not initialized`), and inference otherwise runs
-unchanged - `OrtEnvironment`/`OrtSession` load the native library themselves
-on demand, independent of the removed provider.
+Built from source by `app/ncnn.gradle` for every ABI: CPU only, single
+precision arithmetic only, reduced to the layers of the two bundled networks
+(`app/src/main/cpp/ncnn-bridge/ncnn_config.cmake`), and linked statically into
+`app/src/main/jniLibs/<ABI>/libmoveapiece_ncnn.so` together with the JNI bridge
+`app/src/main/cpp/ncnn-bridge/ncnn_jni.cpp`, which `NcnnNet` (Java) talks to.
+NCNN makes no network calls and contains no telemetry.
 
-The same "1DS"/OneCollector telemetry system (`onnxruntime/core/platform/
+The Android app ran both networks on ONNX Runtime before
+(`onnxruntime-android`), whose telemetry had to be stripped from the merged
+manifest. That library is gone from the app; `app/src/main/AndroidManifest.xml`
+still strips `INTERNET` and `ACCESS_NETWORK_STATE`, should any library ever
+declare them.
+
+### ONNX Runtime's bundled telemetry (desktop, disabled)
+
+Microsoft's "1DS"/OneCollector telemetry system (`onnxruntime/core/platform/
 posix/telemetry.cc` on macOS/Linux) is compiled into the shared native
-`libonnxruntime` core, so desktop's plain JVM `onnxruntime` artifact - no
-Android manifest, no `INTERNET` permission concept - has it too, just
-reached differently: `OrtEnvironment.getEnvironment()` starts it
-unconditionally, evidenced by a `Failed to persist telemetry device ID`
-warning and a per-install UUID it tries to write to disk on every run that
-loads a Maia model (see the now-removed `:memory:.ses` `.gitignore` entry).
+`libonnxruntime` core of the JVM `onnxruntime` artifact:
+`OrtEnvironment.getEnvironment()` starts it unconditionally, evidenced by a
+`Failed to persist telemetry device ID` warning and a per-install UUID it
+tries to write to disk on every run that loads a Maia model (see the
+now-removed `:memory:.ses` `.gitignore` entry). MoveAPiece has no use for
+this - it stays fully offline on every platform.
 Two changes address this:
 
-- `MaiaEngine.start()` (`:core`, shared by desktop and Android) calls the
+- `OnnxMaiaNetwork` and `OnnxPieceClassifier` (`:core`) call the
   official `OrtEnvironment.setTelemetry(false)` right after
   `OrtEnvironment.getEnvironment()` - the documented API for disabling
   telemetry *event collection/sending*. It doesn't suppress the device-ID
-  bootstrap above (that already runs by the time this call executes), but
-  it is defense-in-depth on Android too, in case the native telemetry
-  system ever starts there independently of the removed
-  `TelemetryInitializer` provider.
+  bootstrap above (that already runs by the time this call executes).
 - Desktop's jpackage entry point (`desktop/.../Launcher.java`, not
   `DesktopApp` - see its Javadoc) actually prevents the bootstrap: it
   re-execs itself once with the `ORT_DISABLE_TELEMETRY=1` environment
@@ -100,9 +99,12 @@ Gradle task) and is extracted to app-private storage at first launch by
 
 ## Piece recogniser (reading a position from a photo, Android)
 
-`app/src/main/assets/vision/piece_recogniser.onnx`, run via ONNX Runtime (see
-above): says which piece stands on a square in a photo of a DGT Pegasus - see
-`BoardPhotoFlow` (Android) and `BoardPhotoRecognizer` (`core`).
+`app/src/main/assets/vision/piece_recogniser.ncnn.param` and
+`piece_recogniser.ncnn.bin`, run via NCNN (see above): says which piece stands
+on a square in a photo of a DGT Pegasus - see `BoardPhotoFlow` (Android) and
+`BoardPhotoRecognizer` (`core`). `training/piece_recogniser.fp16.onnx` is the
+same network as an ONNX file, for the tests of `core` and the tools in
+`training/`; it is in no app.
 
 - Source: trained for MoveAPiece on our own photos and videos of the board and
   its pieces; pipeline in `training/`, everything that went into the file with
@@ -118,25 +120,27 @@ above): says which piece stands on a square in a photo of a DGT Pegasus - see
 
 ## Maia neural network (human-like opponent, desktop and Android)
 
-One file, byte-identical in both places, run via ONNX Runtime (see above) as
-an alternative, human-like opponent to Stockfish - see
+The same weights in the format of each platform's library, as an
+alternative, human-like opponent to Stockfish - see
 `GameController#startMaiaGame` (desktop) and `MainActivity#loadMaiaEngine`
 (Android). The rating to play at is an input of the model:
 
-- `desktop/src/main/resources/de/schliweb/moveapiece/desktop/maia/maia3-5m.onnx`
-- `app/src/main/assets/maia/maia3-5m.onnx`
+- `desktop/src/main/resources/de/schliweb/moveapiece/desktop/maia/maia3-5m.onnx`,
+  run via ONNX Runtime
+- `app/src/main/assets/maia/maia3-5m.ncnn.param` and `maia3-5m.ncnn.bin`, run
+  via NCNN
 
 - Source: the Maia-3 5M weights published by the University of Toronto
   CSSLab (https://github.com/CSSLab/maia3,
   https://huggingface.co/UofTCSSLab/Maia3-5M), converted to ONNX with
-  `tools/maia3/export_onnx.py`
+  `tools/maia3/export_onnx.py` and to NCNN with `tools/maia3/export_ncnn.py`
 - License: AGPL-3.0 (the license of the `maia3` repository, which its model
   card names for code and weights). GPLv3 section 13 and AGPLv3 section 13
   allow combining the two; the model file stays under AGPL-3.0, and whoever
   runs a modified MoveAPiece for others over a network has to offer them the
   source.
 - Full provenance (upstream revisions, SHA-256 of the original checkpoint and
-  of the converted file, the model's interface, and how the conversion was
+  of the converted files, the model's interface, and how the conversion was
   verified against the PyTorch original): see `MAIA_PROVENANCE.md`
 
 `desktop/src/test/resources/de/schliweb/moveapiece/desktop/maia3_golden.txt`

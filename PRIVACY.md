@@ -108,10 +108,10 @@ lists only when you look for a board.
 ## Third parties
 
 The chess engines Stockfish and Maia and the network that reads a photo of
-a board are part of the app and run entirely on your device. The ONNX
-Runtime library that runs the two networks comes with
-telemetry of its own; MoveAPiece switches it off on every platform, and on
-Android the permissions it would need are removed. The app contains no
+a board are part of the app and run entirely on your device. In the
+desktop app, the ONNX Runtime library that runs Maia comes with telemetry of
+its own; MoveAPiece switches it off. The Android app does not contain that
+library: its networks run on NCNN, which has no telemetry. The app contains no
 third-party SDKs for advertising, analytics or crash reporting, and no
 data is shared with anyone.
 
