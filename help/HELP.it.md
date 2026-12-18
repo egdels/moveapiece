@@ -188,7 +188,8 @@ successiva.
 - **Finali** in Nuova partita propone una posizione di un finale
   elementare, che giochi contro Stockfish a piena forza. La posizione
   decide il tuo colore; tocca a te muovere.
-- Scegli il finale nell’elenco sotto i pulsanti. Sono dieci: donna contro
+- Scegli il finale nella stessa finestra, nell’elenco che compare
+  scegliendo Finali. Sono dieci: donna contro
   re, torre contro re, re e pedone (vincere, e fare patta contro re e
   pedone), donna contro un pedone in settima (vincere, e fare patta con
   il pedone), la posizione di Lucena e quella di Philidor, due alfieri
@@ -208,7 +209,7 @@ successiva.
 - **Riprova** ripropone la stessa posizione, appena è stata giocata una
   mossa. **Finale successivo** passa al prossimo che non ti è ancora
   riuscito. Nuova partita con Finali scelto, mentre un finale è sulla
-  scacchiera, propone una nuova posizione dello stesso finale. Annulla
+  scacchiera, propone una nuova posizione del finale scelto lì. Annulla
   funziona anche a finale concluso.
 - Un finale riuscito una volta è spuntato nell’elenco; **Progressi** nel
   menu li mostra tutti e dieci e può azzerare le spunte.

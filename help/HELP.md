@@ -172,8 +172,8 @@ the New Game dialog, and the app remembers it for next time.
 - **Endgames** in New Game sets a position of a basic endgame, which you
   play against Stockfish at full strength. The position decides which
   color you play; it is your move.
-- Choose the endgame in the list below the buttons. There are ten: queen
-  against king, rook against king, king and pawn (to win, and to hold the
+- Choose the endgame in the same dialog, in the list shown once Endgames
+  is chosen. There are ten: queen against king, rook against king, king and pawn (to win, and to hold the
   draw against them), queen against a pawn on its seventh rank (to win,
   and to hold the draw with the pawn), the Lucena and the Philidor
   position, two bishops against king, and bishop and knight against king.
@@ -191,7 +191,8 @@ the New Game dialog, and the app remembers it for next time.
 - **Try Again** sets the same position once more, as soon as a move has
   been played. **Next Endgame** goes to the next one you have not done
   yet. New Game with Endgames chosen, while an endgame is on the board,
-  sets a new position of the same endgame. Undo also works after the
+  sets a new position of the endgame chosen
+  there. Undo also works after the
   endgame has ended.
 - An endgame you have done once is ticked in the list; **Progress** in
   the menu shows all ten and can reset the ticks.

@@ -188,7 +188,8 @@ public class MainActivity extends AppCompatActivity
     private Settings.SavedEndgame lastSavedEndgame;
 
     /** The endgames' ticks as the choice last showed them. */
-    private String endgameChoiceShown;
+    /** The endgame the New Game dialog showed when it was closed by a rotation; else null. */
+    private Endgame newGameDialogEndgame;
 
     private ActivityMainBinding binding;
     // Set by every dialog-showing method right after .show() (see e.g. showNewGameDialog) so
@@ -1082,21 +1083,6 @@ public class MainActivity extends AppCompatActivity
         binding.nextPuzzleButton.setOnClickListener(v -> nextPuzzle());
         binding.retryEndgameButton.setOnClickListener(v -> retryEndgame());
         binding.nextEndgameButton.setOnClickListener(v -> nextEndgame());
-        binding.endgameSpinner.setOnItemSelectedListener(
-                new android.widget.AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(
-                            android.widget.AdapterView<?> parent,
-                            View view,
-                            int position,
-                            long id) {
-                        // Also called for the choice put there by the app: that changes nothing.
-                        chooseEndgame(Endgame.values()[position]);
-                    }
-
-                    @Override
-                    public void onNothingSelected(android.widget.AdapterView<?> parent) {}
-                });
         binding.pegasusButton.setOnClickListener(v -> onPegasusButtonClicked());
         binding.pegasusMismatchText.setOnClickListener(v -> onMismatchBannerClicked());
         boardButtonDefaultIconTint = binding.pegasusButton.getIconTint();
@@ -2450,6 +2436,8 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.clockSpinner.setAdapter(clockAdapter);
         dialogBinding.clockSpinner.setSelection(TimeControl.choiceIndex(prefillClock));
 
+        fillEndgameSpinner(dialogBinding);
+
         // Pre-fill with what was last started; nothing runs until the user confirms.
         dialogBinding.opponentGroup.check(radioIdFor(dialogBinding, prefill.opponent()));
         dialogBinding.colorGroup.check(
@@ -2527,6 +2515,13 @@ public class MainActivity extends AppCompatActivity
                                                                 dialogBinding.variationsCheckBox
                                                                         .isChecked()));
                                         if (chosenMode == GameMode.ENDGAME) {
+                                            int chosen =
+                                                    dialogBinding.dialogEndgameSpinner
+                                                            .getSelectedItemPosition();
+                                            if (chosen >= 0 && chosen < Endgame.values().length) {
+                                                endgameChoice = Endgame.values()[chosen];
+                                                settings.setLastEndgame(endgameChoice);
+                                            }
                                             startEndgames();
                                         } else {
                                             startPuzzles();
@@ -2600,13 +2595,40 @@ public class MainActivity extends AppCompatActivity
         }
         reopenOnRotation(
                 currentDialog,
-                () ->
-                        showNewGameDialog(
-                                newGameDraft(dialogBinding),
-                                ELO_MIN + dialogBinding.strengthSeekBar.getProgress(),
-                                MaiaRatings.ALL.get(dialogBinding.maiaRatingSeekBar.getProgress()),
-                                chosenClock(dialogBinding),
-                                onCancel));
+                () -> {
+                    int shown = dialogBinding.dialogEndgameSpinner.getSelectedItemPosition();
+                    newGameDialogEndgame =
+                            shown >= 0 && shown < Endgame.values().length
+                                    ? Endgame.values()[shown]
+                                    : null;
+                    showNewGameDialog(
+                            newGameDraft(dialogBinding),
+                            ELO_MIN + dialogBinding.strengthSeekBar.getProgress(),
+                            MaiaRatings.ALL.get(dialogBinding.maiaRatingSeekBar.getProgress()),
+                            chosenClock(dialogBinding),
+                            onCancel);
+                });
+    }
+
+    /**
+     * The endgames in the New Game dialog, ticked once done, on the one trained last - or, after a
+     * rotation, on the one the dialog showed before it.
+     */
+    private void fillEndgameSpinner(DialogNewGameBinding dialogBinding) {
+        List<String> names = new ArrayList<>();
+        for (Endgame endgame : Endgame.values()) {
+            String name = endgameName(endgame);
+            names.add(endgameProgress.isMastered(endgame) ? "✓ " + name : name);
+        }
+        ArrayAdapter<String> adapter =
+                // Wrapping: the end of a long name tells "win" from "hold the draw".
+                new ArrayAdapter<>(this, R.layout.spinner_item_wrapping, names);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        dialogBinding.dialogEndgameSpinner.setAdapter(adapter);
+        dialogBinding.dialogEndgameLabel.setLabelFor(dialogBinding.dialogEndgameSpinner.getId());
+        Endgame shown = newGameDialogEndgame != null ? newGameDialogEndgame : endgameChoice;
+        newGameDialogEndgame = null;
+        dialogBinding.dialogEndgameSpinner.setSelection(shown.ordinal());
     }
 
     /** The widest the New Game dialog gets in landscape, see {@link #widenNewGameDialog}. */
@@ -2754,6 +2776,10 @@ public class MainActivity extends AppCompatActivity
         dialogBinding.maiaRatingSeekBar.setVisibility(maiaRatingVisibility);
         dialogBinding.openingLabel.setVisibility(openingVisibility);
         dialogBinding.openingSpinner.setVisibility(openingVisibility);
+        int endgameVisibility =
+                dialogMode == GameMode.ENDGAME ? android.view.View.VISIBLE : android.view.View.GONE;
+        dialogBinding.dialogEndgameLabel.setVisibility(endgameVisibility);
+        dialogBinding.dialogEndgameSpinner.setVisibility(endgameVisibility);
         dialogBinding.hintCheckBox.setVisibility(openingVisibility);
         dialogBinding.deviateCheckBox.setVisibility(openingVisibility);
         dialogBinding.variationsCheckBox.setVisibility(openingVisibility);
@@ -5836,28 +5862,6 @@ public class MainActivity extends AppCompatActivity
         binding.endgameRow.setVisibility(endgameMode ? View.VISIBLE : View.GONE);
         if (!endgameMode) {
             return;
-        }
-        // The ticks follow the progress: the list is made again when they change.
-        String shown =
-                getResources().getConfiguration().getLocales().toLanguageTags()
-                        + '|'
-                        + endgameProgress.key();
-        // Also for a list made anew with the layout (a rotation), which is still empty.
-        if (!shown.equals(endgameChoiceShown) || binding.endgameSpinner.getAdapter() == null) {
-            endgameChoiceShown = shown;
-            List<String> names = new ArrayList<>();
-            for (Endgame endgame : Endgame.values()) {
-                String name = endgameName(endgame);
-                names.add(endgameProgress.isMastered(endgame) ? "✓ " + name : name);
-            }
-            ArrayAdapter<String> adapter =
-                    // Wrapping: the end of a long name tells "win" from "hold the draw".
-                    new ArrayAdapter<>(this, R.layout.spinner_item_wrapping, names);
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            binding.endgameSpinner.setAdapter(adapter);
-        }
-        if (binding.endgameSpinner.getSelectedItemPosition() != endgameChoice.ordinal()) {
-            binding.endgameSpinner.setSelection(endgameChoice.ordinal());
         }
         binding.endgameMasteredText.setText(
                 getString(

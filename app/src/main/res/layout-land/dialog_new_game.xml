@@ -216,6 +216,30 @@
         app:layout_constraintStart_toEndOf="@id/columnGuideline"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Endgames only: which endgame, ticked once it was done (see
+         MainActivity#fillEndgameSpinner). -->
+    <TextView
+        android:id="@+id/dialogEndgameLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:text="@string/dialog_endgame_title"
+        android:textAppearance="?attr/textAppearanceLabelLarge"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/colorGroup"
+        app:layout_constraintStart_toEndOf="@id/columnGuideline" />
+
+    <Spinner
+        android:id="@+id/dialogEndgameSpinner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:minHeight="48dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/dialogEndgameLabel"
+        app:layout_constraintStart_toEndOf="@id/columnGuideline"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Puzzles only, in place of the colour choice (a puzzle decides the colour). -->
     <TextView
         android:id="@+id/difficultyLabel"

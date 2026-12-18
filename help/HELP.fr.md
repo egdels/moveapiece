@@ -195,7 +195,8 @@ souvient pour la prochaine fois.
 - **Finales** dans Nouvelle partie met en place une position d’une
   finale élémentaire, que vous jouez contre Stockfish à pleine force. La
   position décide de votre couleur ; c’est à vous de jouer.
-- Choisissez la finale dans la liste sous les boutons. Il y en a dix :
+- Choisissez la finale dans la même fenêtre, dans la liste qui apparaît
+  avec le choix Finales. Il y en a dix :
   dame contre roi, tour contre roi, roi et pion (gagner, et tenir la
   nulle contre eux), dame contre un pion en septième (gagner, et tenir la
   nulle avec le pion), la position de Lucena et celle de Philidor, deux
@@ -215,7 +216,8 @@ souvient pour la prochaine fois.
 - **Réessayer** remet la même position, dès qu’un coup a été joué.
   **Finale suivante** passe à la prochaine que vous n’avez pas encore
   réussie. Nouvelle partie avec le choix Finales, tant qu’une finale est
-  sur l’échiquier, met en place une nouvelle position de la même finale.
+  sur l’échiquier, met en place une nouvelle position de la finale
+  choisie là.
   Annuler fonctionne aussi une fois la finale terminée.
 - Une finale réussie une fois est cochée dans la liste ; **Progression**
   dans le menu montre les dix et peut réinitialiser les coches.

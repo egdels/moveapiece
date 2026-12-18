@@ -275,6 +275,7 @@
     <!-- Puzzles -->
     <string name="opponent_puzzles">Puzzels</string>
     <string name="dialog_difficulty_title">Moeilijkheid</string>
+    <string name="dialog_endgame_title">Eindspel</string>
     <string name="puzzle_difficulty_easier">Makkelijker</string>
     <string name="puzzle_difficulty_normal">Normaal</string>
     <string name="puzzle_difficulty_harder">Moeilijker</string>

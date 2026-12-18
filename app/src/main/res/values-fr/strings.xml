@@ -276,6 +276,7 @@
     <!-- Puzzles -->
     <string name="opponent_puzzles">Problèmes</string>
     <string name="dialog_difficulty_title">Difficulté</string>
+    <string name="dialog_endgame_title">Finale</string>
     <string name="puzzle_difficulty_easier">Plus facile</string>
     <string name="puzzle_difficulty_normal">Normal</string>
     <string name="puzzle_difficulty_harder">Plus difficile</string>

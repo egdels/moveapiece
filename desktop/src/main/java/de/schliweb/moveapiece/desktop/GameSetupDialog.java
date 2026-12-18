@@ -6,6 +6,8 @@
 package de.schliweb.moveapiece.desktop;
 
 import com.github.bhlangonijr.chesslib.Side;
+import de.schliweb.moveapiece.endgame.Endgame;
+import de.schliweb.moveapiece.endgame.EndgameProgress;
 import de.schliweb.moveapiece.logic.GameSetup;
 import de.schliweb.moveapiece.logic.Opponent;
 import de.schliweb.moveapiece.logic.TimeControl;
@@ -38,6 +40,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 /**
  * Modal "New Game" picker: opponent (human, Stockfish, Maia, the opening trainer or puzzles), which
@@ -61,7 +64,13 @@ import javafx.stage.Stage;
 final class GameSetupDialog {
 
     /** {@code clock} is the time chosen for a game; null for no clock. */
-    record Selection(GameSetup setup, OpeningLine selectedLine, TimeControl clock) {
+    record Selection(
+            GameSetup setup, OpeningLine selectedLine, TimeControl clock, Endgame endgame) {
+        /** A selection that leaves the endgame as it is. */
+        Selection(GameSetup setup, OpeningLine selectedLine, TimeControl clock) {
+            this(setup, selectedLine, clock, null);
+        }
+
         OpeningLine lineToDrill() {
             return selectedLine == null ? setup.opening() : selectedLine;
         }
@@ -77,7 +86,12 @@ final class GameSetupDialog {
      * Builds the dialog without showing it; the caller runs {@code showAndWait()} so it can keep
      * track of the open dialog (see {@code GameController#showTracked}).
      */
-    static Dialog<Selection> create(Stage owner, GameSetup initial, TimeControl initialClock) {
+    static Dialog<Selection> create(
+            Stage owner,
+            GameSetup initial,
+            TimeControl initialClock,
+            Endgame initialEndgame,
+            EndgameProgress endgameProgress) {
         List<OpeningLine> allLines = OpeningRepository.ALL;
         // Searched as in the Opening Library: by the names in the user's language and in English,
         // and by a variation's name, which lists that variation ("berlin").
@@ -190,6 +204,36 @@ final class GameSetupDialog {
                         });
         VBox openingBox = new VBox(8, searchField, listView);
 
+        // Endgames only: which endgame, ticked once it was done.
+        ComboBox<Endgame> endgameChoice = new ComboBox<>();
+        endgameChoice.getItems().setAll(Endgame.values());
+        endgameChoice.setCellFactory(list -> new EndgameCell(endgameProgress));
+        endgameChoice.setButtonCell(new EndgameCell(endgameProgress));
+        // The name also for what reads the value itself (a screen reader, a trial).
+        endgameChoice.setConverter(
+                new StringConverter<>() {
+                    @Override
+                    public String toString(Endgame endgame) {
+                        return endgame == null ? "" : GameController.endgameName(endgame);
+                    }
+
+                    @Override
+                    public Endgame fromString(String name) {
+                        for (Endgame endgame : Endgame.values()) {
+                            if (GameController.endgameName(endgame).equals(name)) {
+                                return endgame;
+                            }
+                        }
+                        return null;
+                    }
+                });
+        endgameChoice.setMaxWidth(Double.MAX_VALUE);
+        endgameChoice.setId("endgameChoice"); // for a trial
+        Label endgameLabel = new Label(Messages.get("dialog_endgame_title"));
+        endgameLabel.setLabelFor(endgameChoice);
+        VBox endgameChoiceBox = new VBox(4, endgameLabel, endgameChoice);
+        endgameChoice.getSelectionModel().select(initialEndgame);
+
         CheckBox hintsBox = new CheckBox(Messages.get("dialog_training_hint_checkbox"));
         hintsBox.setSelected(initial.hintsEnabled());
         // The text says that such drills do not count; it takes two lines (wrapped below).
@@ -253,6 +297,7 @@ final class GameSetupDialog {
                         chess960Box,
                         clockBox,
                         difficultyBox,
+                        endgameChoiceBox,
                         openingBox,
                         hintsBox,
                         variationsBox,
@@ -275,6 +320,8 @@ final class GameSetupDialog {
                     // A puzzle decides the colour itself, and so does an endgame's position.
                     colorBox.setVisible(!isHuman && !isPuzzle && !isEndgame);
                     colorBox.setManaged(!isHuman && !isPuzzle && !isEndgame);
+                    endgameChoiceBox.setVisible(isEndgame);
+                    endgameChoiceBox.setManaged(isEndgame);
                     openingBox.setVisible(isTrainer);
                     openingBox.setManaged(isTrainer);
                     hintsBox.setVisible(isTrainer);
@@ -378,7 +425,11 @@ final class GameSetupDialog {
                     TimeControl clock =
                             TimeControl.ofChoice(
                                     clockChoice.getSelectionModel().getSelectedIndex());
-                    return new Selection(setup, opening, clock);
+                    return new Selection(
+                            setup,
+                            opening,
+                            clock,
+                            opponent == Opponent.ENDGAME ? endgameChoice.getValue() : null);
                 });
 
         return dialog;
@@ -390,5 +441,27 @@ final class GameSetupDialog {
                 ? Messages.get("clock_minutes_format", control.minutes())
                 : Messages.get(
                         "clock_minutes_increment_format", control.minutes(), control.increment());
+    }
+
+    /** An endgame in the choice: its name, ticked once it was done. */
+    private static final class EndgameCell extends ListCell<Endgame> {
+        private final EndgameProgress progress;
+
+        EndgameCell(EndgameProgress progress) {
+            this.progress = progress;
+        }
+
+        @Override
+        protected void updateItem(Endgame endgame, boolean empty) {
+            super.updateItem(endgame, empty);
+            if (empty || endgame == null) {
+                setText(null);
+                return;
+            }
+            String name = GameController.endgameName(endgame);
+            boolean done = progress.isMastered(endgame);
+            setText(done ? "✓ " + name : name);
+            setAccessibleText(done ? Messages.get("endgame_done_accessible_format", name) : name);
+        }
     }
 }

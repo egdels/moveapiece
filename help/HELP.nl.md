@@ -183,7 +183,8 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 - **Eindspelen** in Nieuwe partij zet een stelling van een elementair
   eindspel op, die je tegen Stockfish op volle sterkte speelt. De
   stelling bepaalt je kleur; jij bent aan zet.
-- Kies het eindspel in de lijst onder de knoppen. Er zijn er tien: dame
+- Kies het eindspel in hetzelfde venster, in de lijst die bij de keuze
+  Eindspelen verschijnt. Er zijn er tien: dame
   tegen koning, toren tegen koning, koning en pion (winnen, en er remise
   tegen houden), dame tegen een pion op zijn zevende rij (winnen, en met
   de pion remise houden), de Lucena- en de Philidor-stelling, twee lopers
@@ -203,8 +204,8 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 - **Opnieuw** zet dezelfde stelling nog eens op, zodra er een zet is
   gespeeld. **Volgend eindspel** gaat naar het volgende dat je nog niet
   is gelukt. Nieuwe partij met de keuze Eindspelen zet, zolang er een
-  eindspel op het bord staat, een nieuwe stelling van hetzelfde eindspel
-  op. Zet terugnemen werkt ook na afloop van het eindspel.
+  eindspel op het bord staat, een nieuwe stelling van het daar gekozen
+  eindspel op. Zet terugnemen werkt ook na afloop van het eindspel.
 - Een eindspel dat één keer is gelukt, krijgt een vinkje in de lijst;
   **Voortgang** in het menu toont ze alle tien en kan de vinkjes
   terugzetten.

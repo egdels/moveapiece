@@ -187,7 +187,8 @@ nächste Mal.
 - **Endspiele** unter Neue Partie bringt eine Stellung eines elementaren
   Endspiels aufs Brett, die du gegen Stockfish in voller Stärke spielst.
   Die Stellung bestimmt deine Farbe; du bist am Zug.
-- Das Endspiel wählst du in der Liste unter den Knöpfen. Es gibt zehn:
+- Das Endspiel wählst du im selben Dialog, in der Liste, die bei der Wahl
+  Endspiele erscheint. Es gibt zehn:
   Dame gegen König, Turm gegen König, König und Bauer (gewinnen und
   dagegen remis halten), Dame gegen einen Bauern auf seiner siebten Reihe
   (gewinnen und mit dem Bauern remis halten), die Lucena- und die
@@ -208,8 +209,8 @@ nächste Mal.
 - **Nochmal** bringt dieselbe Stellung noch einmal aufs Brett, sobald ein
   Zug gespielt ist. **Nächstes Endspiel** geht zum nächsten, das du noch
   nicht geschafft hast. Neue Partie mit der Wahl Endspiele bringt,
-  solange ein Endspiel auf dem Brett steht, eine neue Stellung desselben
-  Endspiels. Zurücknehmen geht auch nach dem Ende des Endspiels.
+  solange ein Endspiel auf dem Brett steht, eine neue Stellung des dort
+  gewählten Endspiels. Zurücknehmen geht auch nach dem Ende des Endspiels.
 - Ein einmal geschafftes Endspiel bekommt in der Liste einen Haken;
   **Fortschritt** im Menü zeigt alle zehn und kann die Haken
   zurücksetzen.

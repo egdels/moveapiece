@@ -103,7 +103,6 @@ import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceDialog;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
@@ -130,7 +129,6 @@ import javafx.stage.Modality;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import javafx.util.StringConverter;
 
 /**
  * Wires a {@link ChessGame}, a {@link StockfishEngine}, a {@link MaiaEngine} and a {@link
@@ -446,18 +444,12 @@ final class GameController
     private Endgame endgameChoice = Settings.getLastEndgame();
 
     private EndgameProgress endgameProgress = Settings.getEndgameProgress();
-    private final ComboBox<Endgame> endgameChoiceBox = new ComboBox<>();
     private final Button retryEndgameButton = new Button(Messages.get("action_endgame_retry"));
     private final Button nextEndgameButton = new Button(Messages.get("action_endgame_next"));
     private final Label endgameMasteredLabel = new Label();
     // One below the other: side by side the buttons do not fit in every language.
     private final VBox endgameBox =
-            new VBox(
-                    8,
-                    endgameChoiceBox,
-                    retryEndgameButton,
-                    nextEndgameButton,
-                    endgameMasteredLabel);
+            new VBox(8, retryEndgameButton, nextEndgameButton, endgameMasteredLabel);
 
     /** What {@link #saveGame} last kept of the endgame, so that it is not written again. */
     private Settings.SavedEndgame lastSavedEndgame;
@@ -1123,42 +1115,6 @@ final class GameController
         puzzleBox.setAlignment(Pos.CENTER_LEFT);
         puzzleBox.setVisible(false);
         puzzleBox.managedProperty().bind(puzzleBox.visibleProperty());
-        endgameChoiceBox.getItems().setAll(Endgame.values());
-        endgameChoiceBox.setCellFactory(list -> new EndgameCell());
-        endgameChoiceBox.setButtonCell(new EndgameCell());
-        // The name also for what reads the value itself (a screen reader, a trial).
-        endgameChoiceBox.setConverter(
-                new StringConverter<>() {
-                    @Override
-                    public String toString(Endgame endgame) {
-                        return endgame == null ? "" : endgameName(endgame);
-                    }
-
-                    @Override
-                    public Endgame fromString(String name) {
-                        for (Endgame endgame : Endgame.values()) {
-                            if (endgameName(endgame).equals(name)) {
-                                return endgame;
-                            }
-                        }
-                        return null;
-                    }
-                });
-        endgameChoiceBox.setMaxWidth(Double.MAX_VALUE);
-        endgameChoiceBox.setAccessibleText(Messages.get("mode_endgames"));
-        endgameChoiceBox.getSelectionModel().select(endgameChoice);
-        endgameChoiceBox
-                .getSelectionModel()
-                .selectedItemProperty()
-                .addListener(
-                        (obs, old, chosen) -> {
-                            if (chosen != null) {
-                                chooseEndgame(chosen);
-                                // Not left on the list: there every arrow key would put up
-                                // another endgame.
-                                boardCanvas.requestFocus();
-                            }
-                        });
         retryEndgameButton.setOnAction(e -> retryEndgame());
         nextEndgameButton.setOnAction(e -> nextEndgame());
         retryEndgameButton.setMaxWidth(Double.MAX_VALUE);
@@ -2779,7 +2735,13 @@ final class GameController
      * stays out of it: it's a live sidebar slider on desktop, not a one-time setup choice.
      */
     private void openGameSetupDialog() {
-        showTracked(GameSetupDialog.create(stage, lastSetup, Settings.getTimeControl()))
+        showTracked(
+                        GameSetupDialog.create(
+                                stage,
+                                lastSetup,
+                                Settings.getTimeControl(),
+                                endgameChoice,
+                                endgameProgress))
                 .ifPresent(this::applyGameSetup);
     }
 
@@ -2811,7 +2773,13 @@ final class GameController
                             setup.opponentDeviates(),
                             selection.drillsExactLine());
             case PUZZLE -> startPuzzles();
-            case ENDGAME -> startEndgames();
+            case ENDGAME -> {
+                if (selection.endgame() != null) {
+                    endgameChoice = selection.endgame();
+                    Settings.setLastEndgame(endgameChoice);
+                }
+                startEndgames();
+            }
         }
     }
 
@@ -3021,32 +2989,12 @@ final class GameController
         return Messages.get("endgame_" + endgame.key().replace('-', '_'));
     }
 
-    /** An endgame in the choice: its name, ticked once it was done. */
-    private final class EndgameCell extends ListCell<Endgame> {
-        @Override
-        protected void updateItem(Endgame endgame, boolean empty) {
-            super.updateItem(endgame, empty);
-            if (empty || endgame == null) {
-                setText(null);
-                return;
-            }
-            String name = endgameName(endgame);
-            boolean done = endgameProgress.isMastered(endgame);
-            setText(done ? "✓ " + name : name);
-            setAccessibleText(done ? Messages.get("endgame_done_accessible_format", name) : name);
-        }
-    }
-
     private void updateEndgameControls() {
         boolean endgameMode = mode == Mode.ENDGAME;
         endgameBox.setVisible(endgameMode);
         if (!endgameMode) {
             return;
         }
-        if (endgameChoiceBox.getValue() != endgameChoice) {
-            endgameChoiceBox.getSelectionModel().select(endgameChoice);
-        }
-        // The ticks follow the progress: the cells are drawn again.
         String mastered =
                 Messages.get(
                         "endgame_mastered_format",
@@ -3054,8 +3002,6 @@ final class GameController
                         Endgame.values().length);
         if (!mastered.equals(endgameMasteredLabel.getText())) {
             endgameMasteredLabel.setText(mastered);
-            endgameChoiceBox.setButtonCell(new EndgameCell());
-            endgameChoiceBox.setCellFactory(list -> new EndgameCell());
         }
         // Nothing to try again before the first move.
         retryEndgameButton.setDisable(game.totalPlyCount() == 0);

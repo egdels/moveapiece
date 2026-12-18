@@ -188,7 +188,8 @@ la próxima vez.
 - **Finales** en Partida nueva plantea una posición de un final básico,
   que juegas contra Stockfish a plena fuerza. La posición decide tu
   color; te toca mover.
-- Elige el final en la lista debajo de los botones. Hay diez: dama contra
+- Elige el final en el mismo diálogo, en la lista que aparece al elegir
+  Finales. Hay diez: dama contra
   rey, torre contra rey, rey y peón (ganar, y hacer tablas contra
   ellos), dama contra un peón en séptima (ganar, y hacer tablas con el
   peón), la posición de Lucena y la de Philidor, dos alfiles contra rey,
@@ -208,7 +209,7 @@ la próxima vez.
 - **Otra vez** vuelve a plantear la misma posición, en cuanto se ha
   jugado una jugada. **Siguiente final** pasa al siguiente que aún no has
   logrado. Partida nueva con Finales elegido, mientras hay un final en el
-  tablero, plantea una posición nueva del mismo final. Deshacer funciona
+  tablero, plantea una posición nueva del final elegido allí. Deshacer funciona
   también una vez terminado el final.
 - Un final logrado una vez queda marcado en la lista; **Progreso** en el
   menú muestra los diez y puede restablecer las marcas.
