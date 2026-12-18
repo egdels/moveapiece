@@ -518,6 +518,10 @@ final class TrialDriver {
                 Trial.setNextFile(file);
                 return "the next file chooser returns " + file;
             }
+            case "endgame" -> {
+                String[] words = command.argument().trim().split("\\s+", 2);
+                return controller.trialEndgame(words[0], words.length > 1 ? words[1] : null);
+            }
             case "nofile" -> {
                 Trial.setNextFile(null);
                 return "the next file chooser is cancelled";

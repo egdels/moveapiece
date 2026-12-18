@@ -16,7 +16,9 @@ public enum Opponent {
     MAIA("maia"),
     TRAINER("trainer"),
     /** Tactics puzzles from the bundled set; the puzzle decides the colour. */
-    PUZZLE("puzzle");
+    PUZZLE("puzzle"),
+    /** Endgame training: a position of the chosen endgame against Stockfish at full strength. */
+    ENDGAME("endgame");
 
     private final String key;
 

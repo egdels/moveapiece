@@ -7,6 +7,8 @@ package de.schliweb.moveapiece;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import de.schliweb.moveapiece.endgame.Endgame;
+import de.schliweb.moveapiece.endgame.EndgameProgress;
 import de.schliweb.moveapiece.engine.MaiaRatings;
 import de.schliweb.moveapiece.logic.BoardType;
 import de.schliweb.moveapiece.logic.ChessGame;
@@ -186,6 +188,69 @@ final class Settings {
         } else {
             prefs.edit().putString(KEY_WAITING_PUZZLE, progress.toKey()).apply();
         }
+    }
+
+    // ---- Endgames ---------------------------------------------------------------------------
+
+    private static final String KEY_LAST_ENDGAME = "lastEndgame";
+    private static final String KEY_ENDGAME_PROGRESS = "endgameProgress";
+    private static final String KEY_ENDGAME_RUN_ENDGAME = "endgameRunEndgame";
+    private static final String KEY_ENDGAME_RUN_START_FEN = "endgameRunStartFen";
+    private static final String KEY_ENDGAME_RUN_UCI_MOVES = "endgameRunUciMoves";
+    private static final String KEY_ENDGAME_RUN_PLY = "endgameRunPly";
+
+    /** The endgame trained last; the first of the catalogue until one is chosen. */
+    Endgame getLastEndgame() {
+        Endgame endgame = Endgame.fromKey(prefs.getString(KEY_LAST_ENDGAME, null));
+        return endgame == null ? Endgame.values()[0] : endgame;
+    }
+
+    void setLastEndgame(Endgame endgame) {
+        prefs.edit().putString(KEY_LAST_ENDGAME, endgame.key()).apply();
+    }
+
+    /** The endgames done at least once. */
+    EndgameProgress getEndgameProgress() {
+        return EndgameProgress.fromKey(prefs.getString(KEY_ENDGAME_PROGRESS, null));
+    }
+
+    void setEndgameProgress(EndgameProgress progress) {
+        if (progress.isEmpty()) {
+            prefs.edit().remove(KEY_ENDGAME_PROGRESS).apply();
+        } else {
+            prefs.edit().putString(KEY_ENDGAME_PROGRESS, progress.key()).apply();
+        }
+    }
+
+    /** The endgame on the board when endgame training was last left: which one, and its game. */
+    record SavedEndgame(Endgame endgame, ChessGame.Snapshot game) {}
+
+    /** Null if no endgame was kept, or what was kept cannot be read. */
+    SavedEndgame getSavedEndgame() {
+        Endgame endgame = Endgame.fromKey(prefs.getString(KEY_ENDGAME_RUN_ENDGAME, null));
+        String startFen = prefs.getString(KEY_ENDGAME_RUN_START_FEN, null);
+        String uciMoves = prefs.getString(KEY_ENDGAME_RUN_UCI_MOVES, null);
+        if (endgame == null || startFen == null || uciMoves == null) {
+            return null;
+        }
+        return new SavedEndgame(
+                endgame,
+                new ChessGame.Snapshot(
+                        startFen,
+                        false,
+                        uciMoves,
+                        prefs.getInt(KEY_ENDGAME_RUN_PLY, 0),
+                        java.util.Collections.emptyMap()));
+    }
+
+    /** Keeps the endgame on the board, replacing the one kept before. */
+    void setSavedEndgame(SavedEndgame saved) {
+        prefs.edit()
+                .putString(KEY_ENDGAME_RUN_ENDGAME, saved.endgame().key())
+                .putString(KEY_ENDGAME_RUN_START_FEN, saved.game().startFen())
+                .putString(KEY_ENDGAME_RUN_UCI_MOVES, saved.game().uciMoves())
+                .putInt(KEY_ENDGAME_RUN_PLY, saved.game().ply())
+                .apply();
     }
 
     // ---- The game in progress ---------------------------------------------------------------

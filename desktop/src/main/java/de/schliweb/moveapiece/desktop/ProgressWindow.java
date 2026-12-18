@@ -6,6 +6,8 @@
 package de.schliweb.moveapiece.desktop;
 
 import com.github.bhlangonijr.chesslib.Side;
+import de.schliweb.moveapiece.endgame.Endgame;
+import de.schliweb.moveapiece.endgame.EndgameProgress;
 import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
@@ -15,6 +17,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
+import javafx.scene.AccessibleRole;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -23,6 +26,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -61,6 +65,8 @@ final class ProgressWindow {
      *     counts an opening's variations, otherwise its main line
      * @param resetPuzzles puts the puzzle rating back to its start
      * @param resetOpenings forgets the opening progress
+     * @param endgames the endgames done so far, read again after a reset
+     * @param resetEndgames forgets which endgames were done
      */
     static void show(
             Stage owner,
@@ -68,7 +74,9 @@ final class ProgressWindow {
             Supplier<TrainingProgress> progress,
             Supplier<Boolean> variations,
             Runnable resetPuzzles,
-            Runnable resetOpenings) {
+            Runnable resetOpenings,
+            Supplier<EndgameProgress> endgames,
+            Runnable resetEndgames) {
         if (open != null) {
             open.setIconified(false);
             open.toFront();
@@ -104,20 +112,50 @@ final class ProgressWindow {
         table.getColumnConstraints().setAll(nameColumn, whiteColumn, blackColumn);
         Button resetOpeningsButton = new Button(Messages.get("progress_reset_openings"));
 
-        Object[] shown = new Object[3]; // the rating, progress and variations last shown
+        Label endgamesHeading = new Label(Messages.get("mode_endgames"));
+        endgamesHeading.getStyleClass().add("section-label");
+        Label endgamesExplanation = new Label(Messages.get("progress_endgames_explanation"));
+        endgamesExplanation.setWrapText(true);
+        VBox endgameList = new VBox(6);
+        Button resetEndgamesButton = new Button(Messages.get("progress_reset_endgames"));
+
+        // The rating, progress, variations and endgames last shown.
+        Object[] shown = new Object[4];
         Runnable refresh =
                 () -> {
                     PuzzleRating rating = puzzleRating.get();
                     TrainingProgress kept = progress.get();
                     Boolean drillsVariations = variations.get();
+                    EndgameProgress done = endgames.get();
                     if (rating.equals(shown[0])
                             && kept.equals(shown[1])
-                            && drillsVariations.equals(shown[2])) {
+                            && drillsVariations.equals(shown[2])
+                            && done.key().equals(shown[3])) {
                         return;
                     }
                     shown[0] = rating;
                     shown[1] = kept;
                     shown[2] = drillsVariations;
+                    shown[3] = done.key();
+                    resetEndgamesButton.setDisable(done.isEmpty());
+                    endgameList.getChildren().clear();
+                    for (Endgame endgame : Endgame.values()) {
+                        String endgameName = GameController.endgameName(endgame);
+                        boolean mastered = done.isMastered(endgame);
+                        Label mark = new Label(mastered ? "✓" : "–");
+                        mark.setMinWidth(16);
+                        Label name = new Label(endgameName);
+                        name.setWrapText(true);
+                        HBox line = new HBox(8, mark, name);
+                        // Read as one: the name, and whether it is done.
+                        line.setAccessibleRole(AccessibleRole.TEXT);
+                        line.setAccessibleText(
+                                mastered
+                                        ? Messages.get(
+                                                "endgame_done_accessible_format", endgameName)
+                                        : endgameName);
+                        endgameList.getChildren().add(line);
+                    }
                     ratingLabel.setText(
                             Messages.get("progress_puzzle_rating_format", rating.rating()));
                     playedLabel.setText(
@@ -167,9 +205,15 @@ final class ProgressWindow {
                         openingsHeading,
                         explanation,
                         table,
-                        resetOpeningsButton);
+                        resetOpeningsButton,
+                        endgamesHeading,
+                        endgamesExplanation,
+                        endgameList,
+                        resetEndgamesButton);
         VBox.setMargin(openingsHeading, new Insets(16, 0, 0, 0));
         VBox.setMargin(resetOpeningsButton, new Insets(8, 0, 0, 0));
+        VBox.setMargin(endgamesHeading, new Insets(16, 0, 0, 0));
+        VBox.setMargin(resetEndgamesButton, new Insets(8, 0, 0, 0));
         content.setPadding(new Insets(16));
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
@@ -187,6 +231,13 @@ final class ProgressWindow {
                 e -> {
                     if (confirmed(stage, Messages.get("progress_reset_puzzles"))) {
                         resetPuzzles.run();
+                        keepPlace.accept(refresh);
+                    }
+                });
+        resetEndgamesButton.setOnAction(
+                e -> {
+                    if (confirmed(stage, Messages.get("progress_reset_endgames"))) {
+                        resetEndgames.run();
                         keepPlace.accept(refresh);
                     }
                 });

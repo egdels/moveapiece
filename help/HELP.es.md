@@ -8,7 +8,7 @@ la próxima vez.
 
 - **Partida nueva** (el primer botón) elige el rival: Stockfish, Maia,
   una segunda persona en la misma pantalla, el Entrenamiento de
-  aperturas o los Ejercicios. Ahí eliges también el color, y en la
+  aperturas, los Ejercicios o los Finales. Ahí eliges también el color, y en la
   aplicación de Android también la fuerza.
 - **Stockfish** juega con una fuerza Elo de 1320 a 3190. **Maia** juega
   como un jugador humano de la puntuación elegida, de 800 a 2400, errores
@@ -133,8 +133,8 @@ la próxima vez.
   error.
 - **Progreso** en el menú muestra tu puntuación de ejercicios y, para
   cada apertura y color, si su línea principal está dominada o, si
-  juegas las variantes, cuántas de ellas lo están. Ambos se pueden
-  restablecer allí.
+  juegas las variantes, cuántas de ellas lo están, además de los finales
+  logrados. Cada uno se puede restablecer allí.
 - La **Biblioteca de aperturas** en el menú muestra cada apertura jugada
   a jugada, sin partida, con sus variantes para elegir. Su búsqueda encuentra también las
   variantes, por sus nombres en el idioma de la aplicación o en
@@ -182,6 +182,36 @@ la próxima vez.
   terminado, el próximo inicio sigue con un ejercicio nuevo. Los cerca
   de 20.000 ejercicios proceden de la base de datos libre de ejercicios
   de Lichess.
+
+## Finales
+
+- **Finales** en Partida nueva pone una posición de un final básico, que
+  juegas contra Stockfish a plena fuerza. La posición decide tu color; te
+  toca mover.
+- Elige el final en la lista debajo del tablero. Hay diez: dama contra
+  rey, torre contra rey, rey y peón (ganar, y hacer tablas contra él),
+  dama contra un peón en séptima (ganar, y hacer tablas con el peón), la
+  posición de Lucena y la de Philidor, dos alfiles contra rey, y alfil y
+  caballo contra rey.
+- La línea sobre el tablero dice qué hay que hacer: dar mate al rey,
+  ganar el final o mantener las tablas. Un final que hay que ganar está
+  logrado cuando el rival recibe mate o solo le queda el rey contra tu
+  dama o tu torre; las tablas están mantenidas cuando la partida acaba en
+  tablas o has hecho 30 jugadas sin perder. Unas tablas donde había que
+  ganar, recibir mate o quedarte solo con el rey contra dama o torre lo
+  terminan como no logrado.
+- Los mates empiezan cada vez desde una nueva posición al azar; los demás
+  finales, desde una posición conocida, desplazada por el tablero,
+  reflejada o con los colores cambiados.
+- **Otra vez** pone de nuevo la misma posición, **Siguiente final** pasa
+  al siguiente que aún no has logrado, y Partida nueva con Finales pone
+  una posición nueva del mismo final. Deshacer funciona también después
+  de terminar el final.
+- Un final logrado una vez queda marcado en la lista; **Progreso** en el
+  menú muestra los diez y puede restablecerlos.
+- La evaluación, las pistas del motor y el análisis de la partida están
+  desactivados en un final. Si pasas a una partida o cierras la
+  aplicación, el final se conserva y vuelve tal como estaba.
 
 ## Chess960
 

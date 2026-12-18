@@ -112,6 +112,38 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="@string/progress_reset_openings" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:accessibilityHeading="true"
+                tools:targetApi="28"
+                android:text="@string/opponent_endgames"
+                android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/progress_endgames_explanation"
+                android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+            <!-- One line per endgame, added by ProgressActivity: ticked or not, and its name. -->
+            <LinearLayout
+                android:id="@+id/endgamesList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/resetEndgamesButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/progress_reset_endgames" />
         </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>

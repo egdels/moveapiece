@@ -16,6 +16,8 @@ import androidx.core.view.ViewCompat;
 import com.github.bhlangonijr.chesslib.Side;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import de.schliweb.moveapiece.databinding.ActivityProgressBinding;
+import de.schliweb.moveapiece.endgame.Endgame;
+import de.schliweb.moveapiece.endgame.EndgameProgress;
 import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningRepository;
@@ -58,6 +60,8 @@ public class ProgressActivity extends AppCompatActivity {
                 v -> confirm(R.string.progress_reset_puzzles));
         binding.resetOpeningsButton.setOnClickListener(
                 v -> confirm(R.string.progress_reset_openings));
+        binding.resetEndgamesButton.setOnClickListener(
+                v -> confirm(R.string.progress_reset_endgames));
         refresh();
         if (savedInstanceState != null && savedInstanceState.getInt(STATE_ASKING) != 0) {
             confirm(savedInstanceState.getInt(STATE_ASKING));
@@ -95,6 +99,8 @@ public class ProgressActivity extends AppCompatActivity {
                                 (dialog, which) -> {
                                     if (title == R.string.progress_reset_puzzles) {
                                         settings.setPuzzleRating(PuzzleRating.START);
+                                    } else if (title == R.string.progress_reset_endgames) {
+                                        settings.setEndgameProgress(new EndgameProgress());
                                     } else {
                                         settings.setTrainingProgress(TrainingProgress.EMPTY);
                                     }
@@ -114,6 +120,22 @@ public class ProgressActivity extends AppCompatActivity {
     }
 
     private void refresh() {
+        EndgameProgress endgames = settings.getEndgameProgress();
+        binding.resetEndgamesButton.setEnabled(!endgames.isEmpty());
+        binding.endgamesList.removeAllViews();
+        for (Endgame endgame : Endgame.values()) {
+            String name = EndgameNames.name(this, endgame);
+            boolean done = endgames.isMastered(endgame);
+            TextView line = new TextView(this);
+            String text = (done ? "✓  " : "–  ") + name;
+            line.setText(text);
+            line.setContentDescription(
+                    done ? getString(R.string.endgame_done_accessible_format, name) : name);
+            line.setTextAppearance(
+                    com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+            line.setPadding(0, 0, 0, Math.round(6 * getResources().getDisplayMetrics().density));
+            binding.endgamesList.addView(line);
+        }
         PuzzleRating rating = settings.getPuzzleRating();
         binding.puzzleRatingText.setText(
                 getString(R.string.progress_puzzle_rating_format, rating.rating()));

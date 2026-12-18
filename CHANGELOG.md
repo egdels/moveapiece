@@ -10,6 +10,17 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+### Added
+
+- Endgames, in both apps: New Game sets a position of one of ten basic
+  endgames to play against Stockfish at full strength - the mates with
+  queen, rook, two bishops and bishop and knight, king and pawn, queen
+  against a pawn on its seventh rank, the Lucena and the Philidor
+  position. The app says what is to be done (checkmate, win, or hold the
+  draw for 30 moves) and whether it was; "Try Again" sets the same
+  position once more, "Next Endgame" goes to the next one not done yet.
+  The Progress page lists the endgames done and can reset them.
+
 ## [1.14.0] - 2026-12-17
 
 ### Added

@@ -132,6 +132,7 @@ Where a command takes a window, it is written `window|...` and may be left out.
 | `answer [window\|]<button>` | a button of the newest dialog (or the named window): by its text as shown or in English; JavaFX's own `OK` `Cancel` `Yes` `No` `Close` `Apply` also in English in any language |
 | `nextfile <path>` | the next file chooser (Import PGN, Export PGN) returns this file instead of opening; the state's `filechooser` line says what was asked |
 | `nofile` | the next file chooser is cancelled (also what happens without `nextfile`) |
+| `endgame <key> [<fen>]` | endgame training with that endgame (`kq-k`, `kr-k`, `kp-k-win`, `kp-k-hold`, `kq-kp-win`, `kq-kp-hold`, `lucena`, `philidor`, `kbb-k`, `kbn-k`), from the position of the FEN (the trainee to move) or, without one, from a new position |
 
 ### Windows
 
@@ -187,7 +188,8 @@ file, so it is never half written. One `key: value` per line:
   `clock` (none, or both sides' time in ms, which side runs, which ran out),
   `evaluation`, `hint` (the move shown on the board and the alternatives), `board`
   (orientation, whether it takes moves, the selected square), `buttons` (enabled
-  states), `puzzle`, `training`, `progress` (puzzle rating and opening lines),
+  states), `endgame` (the chosen endgame, how the one on the board stands, the
+  endgames done), `puzzle`, `training`, `progress` (puzzle rating and opening lines),
   `lastsetup`, `physicalboard`
 
 ## Example session
