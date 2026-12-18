@@ -58,6 +58,15 @@ public final class EngineSearchFlow {
         /** The opening trainer never shows evaluations, hints or move grades. */
         boolean isTrainingMode();
 
+        /**
+         * Whether a hint may be asked for. As a rule not where {@link #isTrainingMode} holds;
+         * endgame training is the exception: it offers the hint, and then does not count the
+         * endgame as done.
+         */
+        default boolean offersHint() {
+            return !isTrainingMode();
+        }
+
         boolean isEvaluationEnabled();
 
         /** Whether the player could move a piece right now; a hint is only given then. */
@@ -419,7 +428,7 @@ public final class EngineSearchFlow {
      */
     public void requestHint() {
         if (!host.isEngineReady()
-                || host.isTrainingMode()
+                || !host.offersHint()
                 || hintSearch != null
                 || postGameUciMoves != null
                 || !host.isBoardInteractive()) {

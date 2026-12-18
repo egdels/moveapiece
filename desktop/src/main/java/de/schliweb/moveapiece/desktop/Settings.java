@@ -196,6 +196,7 @@ final class Settings {
     private static final String KEY_ENDGAME_PROGRESS = "endgameProgress";
     private static final String NODE_ENDGAME_RUN = "endgameRun";
     private static final String KEY_ENDGAME_RUN_ENDGAME = "endgame";
+    private static final String KEY_ENDGAME_RUN_HINTED = "hinted";
 
     /** The endgame trained last; the first of the catalogue until one is chosen. */
     static Endgame getLastEndgame() {
@@ -221,7 +222,7 @@ final class Settings {
     }
 
     /** The endgame on the board when endgame training was last left: which one, and its game. */
-    record SavedEndgame(Endgame endgame, ChessGame.Snapshot game) {}
+    record SavedEndgame(Endgame endgame, ChessGame.Snapshot game, boolean hinted) {}
 
     /** Null if no endgame was kept, or what was kept cannot be read. */
     static SavedEndgame getSavedEndgame() {
@@ -235,7 +236,8 @@ final class Settings {
         return new SavedEndgame(
                 endgame,
                 new ChessGame.Snapshot(
-                        startFen, false, uciMoves, node.getInt(KEY_GAME_PLY, 0), Map.of()));
+                        startFen, false, uciMoves, node.getInt(KEY_GAME_PLY, 0), Map.of()),
+                node.getBoolean(KEY_ENDGAME_RUN_HINTED, false));
     }
 
     /** Keeps the endgame on the board, replacing the one kept before. */
@@ -245,6 +247,7 @@ final class Settings {
         node.put(KEY_GAME_START_FEN, saved.game().startFen());
         PreferenceParts.put(node, KEY_GAME_UCI_MOVES, saved.game().uciMoves());
         node.putInt(KEY_GAME_PLY, saved.game().ply());
+        node.putBoolean(KEY_ENDGAME_RUN_HINTED, saved.hinted());
     }
 
     private static final String KEY_WAITING_PUZZLE = "waitingPuzzle";

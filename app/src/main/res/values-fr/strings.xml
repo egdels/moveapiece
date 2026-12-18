@@ -348,6 +348,7 @@
     <string name="status_endgame_done_bare_king">Réussi ! (il ne reste que le roi)</string>
     <string name="status_endgame_done_draw">Réussi ! (nulle)</string>
     <string name="status_endgame_done_held_format">Réussi ! (%1$d coups tenus)</string>
+    <string name="status_endgame_done_hinted">Réussi – avec un indice, donc non compté</string>
     <string name="status_endgame_missed_draw">Raté (nulle)</string>
     <string name="status_endgame_missed_mated">Raté (vous êtes mat)</string>
     <string name="status_endgame_missed_bare_king">Raté (il ne vous reste que le roi)</string>

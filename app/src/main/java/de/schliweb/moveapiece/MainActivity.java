@@ -674,7 +674,7 @@ public class MainActivity extends AppCompatActivity
         if (mode == GameMode.ENDGAME && endgameRun != null) {
             // Kept apart from the game, also when it is over: it comes back as it was.
             Settings.SavedEndgame kept =
-                    new Settings.SavedEndgame(endgameRun.endgame(), game.snapshot());
+                    new Settings.SavedEndgame(endgameRun.endgame(), game.snapshot(), endgameHinted);
             if (!kept.equals(lastSavedEndgame)) {
                 settings.setSavedEndgame(kept);
                 lastSavedEndgame = kept;
@@ -1076,6 +1076,9 @@ public class MainActivity extends AppCompatActivity
                         showPuzzleHint();
                     } else {
                         stockfishRestartedByItself = false;
+                        if (mode == GameMode.ENDGAME) {
+                            endgameHinted = true;
+                        }
                         searchFlow.requestHint();
                     }
                 });
@@ -4913,11 +4916,8 @@ public class MainActivity extends AppCompatActivity
         if (binding == null) {
             return;
         }
-        // No engine hint in an endgame: it would be the solution.
         int visibility =
-                mode == GameMode.TRAINING || mode == GameMode.ENDGAME
-                        ? android.view.View.GONE
-                        : android.view.View.VISIBLE;
+                mode == GameMode.TRAINING ? android.view.View.GONE : android.view.View.VISIBLE;
         binding.hintButton.setVisibility(visibility);
         if (mode == GameMode.PUZZLE) {
             // The puzzle's own line, not Stockfish: no engine needed.
@@ -4926,6 +4926,7 @@ public class MainActivity extends AppCompatActivity
         }
         binding.hintButton.setEnabled(
                 engineReady
+                        && !endgameResult().isOver()
                         && !searchFlow.isWaitingForHint()
                         && !searchFlow.isPostGameAnalysisRunning()
                         && isBoardInteractiveNow());
@@ -5667,6 +5668,12 @@ public class MainActivity extends AppCompatActivity
                 : EndgameRun.Result.IN_PROGRESS;
     }
 
+    /**
+     * Whether a hint was asked for in the endgame on the board: it is then not ticked when its goal
+     * is reached. Kept with the endgame; the same position once more starts without it.
+     */
+    private boolean endgameHinted;
+
     /** How the endgame stood when it was last looked at, see {@link #noteEndgameResult}. */
     private EndgameRun.Result endgameResultNoted = EndgameRun.Result.IN_PROGRESS;
 
@@ -5680,7 +5687,7 @@ public class MainActivity extends AppCompatActivity
             return;
         }
         endgameResultNoted = result;
-        if (result.isAchieved()) {
+        if (result.isAchieved() && !endgameHinted) {
             // Read anew: the Progress page may have reset it while this screen was behind it.
             endgameProgress = settings.getEndgameProgress();
             if (endgameProgress.add(endgameRun.endgame())) {
@@ -5743,7 +5750,11 @@ public class MainActivity extends AppCompatActivity
         } catch (IllegalArgumentException e) {
             return false;
         }
-        return setUpEndgame(run, kept.game(), flipped);
+        if (!setUpEndgame(run, kept.game(), flipped)) {
+            return false;
+        }
+        endgameHinted = kept.hinted();
+        return true;
     }
 
     /**
@@ -5762,6 +5773,7 @@ public class MainActivity extends AppCompatActivity
         }
         mode = GameMode.ENDGAME;
         endgameRun = run;
+        endgameHinted = false;
         endgameChoice = run.endgame();
         // An endgame taken up finished was ticked when it was finished.
         endgameResultNoted = run.result(game);
@@ -5795,7 +5807,11 @@ public class MainActivity extends AppCompatActivity
 
     /** What is to be done in the endgame on the board, or how it went. */
     private String endgameStatusText() {
-        switch (endgameResult()) {
+        EndgameRun.Result result = endgameResult();
+        if (result.isAchieved() && endgameHinted) {
+            return getString(R.string.status_endgame_done_hinted);
+        }
+        switch (result) {
             case ACHIEVED_MATE:
                 return getString(R.string.status_endgame_done_mate);
             case ACHIEVED_BARE_KING:
@@ -6357,6 +6373,12 @@ public class MainActivity extends AppCompatActivity
     public boolean isTrainingMode() {
         // No evaluation, engine hints or move grades in puzzles either: they would give it away.
         return isDrillMode();
+    }
+
+    @Override
+    public boolean offersHint() {
+        // An endgame offers the hint and then is not counted as done (see #endgameHinted).
+        return mode == GameMode.ENDGAME || !isDrillMode();
     }
 
     @Override

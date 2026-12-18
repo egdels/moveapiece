@@ -347,6 +347,7 @@
     <string name="status_endgame_done_bare_king">Geschafft! (nur noch der König übrig)</string>
     <string name="status_endgame_done_draw">Geschafft! (Remis)</string>
     <string name="status_endgame_done_held_format">Geschafft! (%1$d Züge gehalten)</string>
+    <string name="status_endgame_done_hinted">Geschafft – mit Tipp, zählt also nicht</string>
     <string name="status_endgame_missed_draw">Nicht geschafft (Remis)</string>
     <string name="status_endgame_missed_mated">Nicht geschafft (matt gesetzt)</string>
     <string name="status_endgame_missed_bare_king">Nicht geschafft (nur noch dein König übrig)</string>

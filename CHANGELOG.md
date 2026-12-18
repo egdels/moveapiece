@@ -17,9 +17,10 @@ candidates (`-rc`) and test tags are not listed.
   queen, rook, two bishops and bishop and knight, king and pawn, queen
   against a pawn on its seventh rank, the Lucena and the Philidor
   position; which one is chosen in the New Game dialog. The app says what
-  is to be done (checkmate, win, or hold the draw) and whether it was; a draw counts as held after 30 moves if
-  Stockfish sees no win then. "Try Again" sets the same position once
-  more, "New Position" another one of the same endgame. The Progress
+  is to be done (checkmate, win, or hold the draw) and whether it was; a
+  draw counts as held after 30 moves if Stockfish sees no win then. "Try Again" sets the same position once
+  more, "New Position" another one of the same endgame. The hint shows
+  Stockfish's move; an endgame done with it does not count. The Progress
   page lists the endgames done and can reset them.
 
 ### Changed

@@ -213,8 +213,10 @@ nächste Mal.
 - Ein einmal geschafftes Endspiel bekommt in der Liste einen Haken;
   **Fortschritt** im Menü zeigt alle zehn und kann die Haken
   zurücksetzen.
-- Die Bewertung, die Tipps der Engine und die Partieanalyse sind im
-  Endspiel aus. Wenn du eine Partie beginnst oder die App schließt,
+- Der Tipp zeigt auch im Endspiel den Zug von Stockfish. Ein mit Tipp
+  geschafftes Endspiel bekommt keinen Haken; **Nochmal** oder **Neue
+  Stellung** beginnt wieder ohne.
+- Die Bewertung und die Partieanalyse sind im Endspiel aus. Wenn du eine Partie beginnst oder die App schließt,
   bleibt das Endspiel erhalten und kommt so zurück, wie es war, wenn du
   wieder Endspiele wählst.
 

@@ -348,6 +348,7 @@
     <string name="status_endgame_done_bare_king">Riuscito! (resta solo il re)</string>
     <string name="status_endgame_done_draw">Riuscito! (patta)</string>
     <string name="status_endgame_done_held_format">Riuscito! (%1$d mosse tenute)</string>
+    <string name="status_endgame_done_hinted">Riuscito – con un suggerimento, quindi non conta</string>
     <string name="status_endgame_missed_draw">Non riuscito (patta)</string>
     <string name="status_endgame_missed_mated">Non riuscito (hai subito scacco matto)</string>
     <string name="status_endgame_missed_bare_king">Non riuscito (ti resta solo il re)</string>

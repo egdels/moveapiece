@@ -219,8 +219,11 @@ souvient pour la prochaine fois.
   Annuler fonctionne aussi une fois la finale terminée.
 - Une finale réussie une fois est cochée dans la liste ; **Progression**
   dans le menu montre les dix et peut réinitialiser les coches.
-- L’évaluation, les indices du moteur et l’analyse de la partie sont
-  désactivés dans une finale. Si vous commencez une partie ou fermez
+- L’indice montre aussi dans une finale le coup de Stockfish. Une finale
+  réussie avec un indice n’est pas cochée ; **Réessayer** ou **Nouvelle
+  position** repart sans indice.
+- L’évaluation et l’analyse de la partie sont désactivées dans une
+  finale. Si vous commencez une partie ou fermez
   l’application, la finale est conservée et revient telle qu’elle était
   quand vous choisissez de nouveau Finales.
 

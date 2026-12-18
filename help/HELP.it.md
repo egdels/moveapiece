@@ -212,8 +212,11 @@ successiva.
   funziona anche a finale concluso.
 - Un finale riuscito una volta è spuntato nell’elenco; **Progressi** nel
   menu li mostra tutti e dieci e può azzerare le spunte.
-- La valutazione, i suggerimenti del motore e l’analisi della partita
-  sono disattivati in un finale. Se inizi una partita o chiudi l’app, il
+- Il suggerimento mostra anche in un finale la mossa di Stockfish. Un
+  finale riuscito con un suggerimento non viene spuntato; **Riprova** o
+  **Nuova posizione** riparte senza.
+- La valutazione e l’analisi della partita sono disattivate in un
+  finale. Se inizi una partita o chiudi l’app, il
   finale resta e torna com’era quando scegli di nuovo Finali.
 
 ## Chess960

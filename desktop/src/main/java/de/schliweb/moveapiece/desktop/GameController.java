@@ -704,7 +704,7 @@ final class GameController
         if (mode == Mode.ENDGAME && endgameRun != null) {
             // Kept apart from the game, also when it is over: it comes back as it was.
             Settings.SavedEndgame kept =
-                    new Settings.SavedEndgame(endgameRun.endgame(), game.snapshot());
+                    new Settings.SavedEndgame(endgameRun.endgame(), game.snapshot(), endgameHinted);
             if (!kept.equals(lastSavedEndgame)) {
                 Settings.setSavedEndgame(kept);
                 lastSavedEndgame = kept;
@@ -1108,6 +1108,9 @@ final class GameController
                     } else {
                         // The player did something: a failure from here on gets a restart again.
                         stockfishRestartedByItself = false;
+                        if (mode == Mode.ENDGAME) {
+                            endgameHinted = true;
+                        }
                         searchFlow.requestHint();
                     }
                 });
@@ -2203,8 +2206,7 @@ final class GameController
     }
 
     private void updateHintButtonState() {
-        // No engine hint in an endgame: it would be the solution.
-        boolean hintOffered = mode != Mode.TRAINING && mode != Mode.ENDGAME;
+        boolean hintOffered = mode != Mode.TRAINING;
         hintButton.setVisible(hintOffered);
         hintButton.setManaged(hintOffered);
         if (mode == Mode.PUZZLE) {
@@ -2214,6 +2216,7 @@ final class GameController
         }
         hintButton.setDisable(
                 !engineReady
+                        || endgameResult().isOver()
                         || searchFlow.isWaitingForHint()
                         || searchFlow.isPostGameAnalysisRunning()
                         || !isBoardInteractiveNow());
@@ -2799,6 +2802,12 @@ final class GameController
                 : EndgameRun.Result.IN_PROGRESS;
     }
 
+    /**
+     * Whether a hint was asked for in the endgame on the board: it is then not ticked when its goal
+     * is reached. Kept with the endgame; the same position once more starts without it.
+     */
+    private boolean endgameHinted;
+
     /** How the endgame stood when it was last looked at, see {@link #noteEndgameResult}. */
     private EndgameRun.Result endgameResultNoted = EndgameRun.Result.IN_PROGRESS;
 
@@ -2812,7 +2821,7 @@ final class GameController
             return;
         }
         endgameResultNoted = result;
-        if (result.isAchieved() && endgameProgress.add(endgameRun.endgame())) {
+        if (result.isAchieved() && !endgameHinted && endgameProgress.add(endgameRun.endgame())) {
             Settings.setEndgameProgress(endgameProgress);
         }
     }
@@ -2878,7 +2887,11 @@ final class GameController
         } catch (IllegalArgumentException e) {
             return false;
         }
-        return setUpEndgame(run, kept.game(), flipped);
+        if (!setUpEndgame(run, kept.game(), flipped)) {
+            return false;
+        }
+        endgameHinted = kept.hinted();
+        return true;
     }
 
     /**
@@ -2896,6 +2909,7 @@ final class GameController
         }
         mode = Mode.ENDGAME;
         endgameRun = run;
+        endgameHinted = false;
         endgameChoice = run.endgame();
         // An endgame taken up finished was ticked when it was finished.
         endgameResultNoted = run.result(game);
@@ -2936,7 +2950,11 @@ final class GameController
 
     /** What is to be done in the endgame on the board, or how it went. */
     private String endgameStatusText() {
-        return switch (endgameResult()) {
+        EndgameRun.Result result = endgameResult();
+        if (result.isAchieved() && endgameHinted) {
+            return Messages.get("status_endgame_done_hinted");
+        }
+        return switch (result) {
             case IN_PROGRESS ->
                     switch (endgameRun.endgame().goal()) {
                         case MATE -> Messages.get("status_endgame_goal_mate");
@@ -5377,6 +5395,12 @@ final class GameController
     public boolean isTrainingMode() {
         // No evaluation, engine hints or move grades in puzzles either: they would give it away.
         return isDrillMode();
+    }
+
+    @Override
+    public boolean offersHint() {
+        // An endgame offers the hint and then is not counted as done (see #endgameHinted).
+        return mode == Mode.ENDGAME || !isDrillMode();
     }
 
     @Override

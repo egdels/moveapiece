@@ -347,6 +347,7 @@
     <string name="status_endgame_done_bare_king">Gelukt! (alleen de koning is over)</string>
     <string name="status_endgame_done_draw">Gelukt! (remise)</string>
     <string name="status_endgame_done_held_format">Gelukt! (%1$d zetten volgehouden)</string>
+    <string name="status_endgame_done_hinted">Gelukt – met een hint, dus telt het niet</string>
     <string name="status_endgame_missed_draw">Niet gelukt (remise)</string>
     <string name="status_endgame_missed_mated">Niet gelukt (je staat mat)</string>
     <string name="status_endgame_missed_bare_king">Niet gelukt (alleen je koning is over)</string>

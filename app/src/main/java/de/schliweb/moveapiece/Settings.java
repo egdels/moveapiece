@@ -198,6 +198,7 @@ final class Settings {
     private static final String KEY_ENDGAME_RUN_START_FEN = "endgameRunStartFen";
     private static final String KEY_ENDGAME_RUN_UCI_MOVES = "endgameRunUciMoves";
     private static final String KEY_ENDGAME_RUN_PLY = "endgameRunPly";
+    private static final String KEY_ENDGAME_RUN_HINTED = "endgameRunHinted";
 
     /** The endgame trained last; the first of the catalogue until one is chosen. */
     Endgame getLastEndgame() {
@@ -223,7 +224,7 @@ final class Settings {
     }
 
     /** The endgame on the board when endgame training was last left: which one, and its game. */
-    record SavedEndgame(Endgame endgame, ChessGame.Snapshot game) {}
+    record SavedEndgame(Endgame endgame, ChessGame.Snapshot game, boolean hinted) {}
 
     /** Null if no endgame was kept, or what was kept cannot be read. */
     SavedEndgame getSavedEndgame() {
@@ -240,7 +241,8 @@ final class Settings {
                         false,
                         uciMoves,
                         prefs.getInt(KEY_ENDGAME_RUN_PLY, 0),
-                        java.util.Collections.emptyMap()));
+                        java.util.Collections.emptyMap()),
+                prefs.getBoolean(KEY_ENDGAME_RUN_HINTED, false));
     }
 
     /** Keeps the endgame on the board, replacing the one kept before. */
@@ -250,6 +252,7 @@ final class Settings {
                 .putString(KEY_ENDGAME_RUN_START_FEN, saved.game().startFen())
                 .putString(KEY_ENDGAME_RUN_UCI_MOVES, saved.game().uciMoves())
                 .putInt(KEY_ENDGAME_RUN_PLY, saved.game().ply())
+                .putBoolean(KEY_ENDGAME_RUN_HINTED, saved.hinted())
                 .apply();
     }
 

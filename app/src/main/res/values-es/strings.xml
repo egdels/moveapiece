@@ -348,6 +348,7 @@
     <string name="status_endgame_done_bare_king">¡Logrado! (solo queda el rey)</string>
     <string name="status_endgame_done_draw">¡Logrado! (tablas)</string>
     <string name="status_endgame_done_held_format">¡Logrado! (%1$d jugadas resistidas)</string>
+    <string name="status_endgame_done_hinted">Logrado – con pista, así que no cuenta</string>
     <string name="status_endgame_missed_draw">No logrado (tablas)</string>
     <string name="status_endgame_missed_mated">No logrado (te han dado mate)</string>
     <string name="status_endgame_missed_bare_king">No logrado (solo te queda el rey)</string>

@@ -207,8 +207,10 @@ in het venster Nieuwe partij, en de app onthoudt het voor de volgende keer.
 - Een eindspel dat één keer is gelukt, krijgt een vinkje in de lijst;
   **Voortgang** in het menu toont ze alle tien en kan de vinkjes
   terugzetten.
-- De evaluatie, de hints van de engine en de partijanalyse staan uit in
-  een eindspel. Als je een partij begint of de app sluit, blijft het
+- De hint toont ook in een eindspel de zet van Stockfish. Een eindspel
+  dat met een hint is gelukt, krijgt geen vinkje; **Opnieuw** of
+  **Nieuwe stelling** begint weer zonder.
+- De evaluatie en de partijanalyse staan uit in een eindspel. Als je een partij begint of de app sluit, blijft het
   eindspel bewaard en komt het terug zoals het was wanneer je weer
   Eindspelen kiest.
 

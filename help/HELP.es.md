@@ -212,8 +212,11 @@ la próxima vez.
   también una vez terminado el final.
 - Un final logrado una vez queda marcado en la lista; **Progreso** en el
   menú muestra los diez y puede restablecer las marcas.
-- La evaluación, las pistas del motor y el análisis de la partida están
-  desactivados en un final. Si empiezas una partida o cierras la
+- La pista muestra también en un final la jugada de Stockfish. Un final
+  logrado con pista no queda marcado; **Otra vez** o **Nueva posición**
+  empieza de nuevo sin ella.
+- La evaluación y el análisis de la partida están desactivados en un
+  final. Si empiezas una partida o cierras la
   aplicación, el final se conserva y vuelve tal como estaba cuando eliges
   Finales de nuevo.
 

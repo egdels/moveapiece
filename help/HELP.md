@@ -194,8 +194,10 @@ the New Game dialog, and the app remembers it for next time.
   endgame has ended.
 - An endgame you have done once is ticked in the list; **Progress** in
   the menu shows all ten and can reset the ticks.
-- The evaluation, the engine's hints and the game analysis are off in an
-  endgame. When you start a game or close the app, the endgame is kept
+- The hint shows Stockfish's move in an endgame too. An endgame done
+  with a hint is not ticked; **Try Again** or **New Position** starts
+  without it.
+- The evaluation and the game analysis are off in an endgame. When you start a game or close the app, the endgame is kept
   and comes back as it was when you choose Endgames again.
 
 ## Chess960
