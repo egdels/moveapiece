@@ -38,6 +38,11 @@ app never opens a network connection either.
   show what you know and bring up the other lines more often. No dates and no moves. Stored next to the settings;
   the Progress page in the menu shows it and can erase it, as it can
   reset the puzzle rating.
+- **Endgames**: which endgame you trained last, which of the ten you
+  have done, and the endgame on the board - its starting position and
+  your moves -, so it comes back when you start endgames again. No
+  dates. Stored next to the settings; the Progress page shows the
+  endgames done and can erase them.
 - **The game in progress**: its moves, opponent and colour, the opening
   line you are training and how far you got, or the puzzle you are
   solving, so it picks up where it was when you open the app again. For a

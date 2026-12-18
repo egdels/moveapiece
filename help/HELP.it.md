@@ -7,8 +7,8 @@ successiva.
 ## Giocare
 
 - **Nuova partita** (il primo pulsante) sceglie l’avversario: Stockfish,
-  Maia, una seconda persona allo stesso schermo, l’Allenamento aperture o
-  i Problemi. Lì scegli anche il colore, e nell’app Android anche la
+  Maia, una seconda persona allo stesso schermo, l’Allenamento aperture,
+  i Problemi o i Finali. Lì scegli anche il colore, e nell’app Android anche la
   forza.
 - **Stockfish** gioca con una forza Elo da 1320 a 3190. **Maia** gioca
   come un giocatore umano con il punteggio scelto, da 800 a 2400, errori
@@ -134,7 +134,8 @@ successiva.
   e non è un errore.
 - **Progressi** nel menu mostra il tuo punteggio problemi e, per ogni
   apertura e colore, se la sua linea principale è acquisita o, se giochi
-  le varianti, quante di esse lo sono. Entrambi si possono azzerare lì.
+  le varianti, quante di esse lo sono, oltre ai finali riusciti.
+  Ognuno si può azzerare lì.
 - La **Libreria delle aperture** nel menu mostra ogni apertura mossa per
   mossa, senza partita, con le sue varianti tra cui scegliere. La sua ricerca trova anche le
   varianti, per nome nella lingua dell’app o in inglese, e apre
@@ -181,6 +182,36 @@ successiva.
   un problema concluso, l’avvio successivo prosegue con un problema
   nuovo. I circa 20.000 problemi provengono dal database libero di
   problemi di Lichess.
+
+## Finali
+
+- **Finali** in Nuova partita mette una posizione di un finale
+  elementare, che giochi contro Stockfish a piena forza. La posizione
+  decide il tuo colore; tocca a te muovere.
+- Scegli il finale nell’elenco sotto la scacchiera. Sono dieci: donna
+  contro re, torre contro re, re e pedone (vincere, e tenere la patta
+  contro di esso), donna contro un pedone in settima (vincere, e tenere
+  la patta con il pedone), la posizione di Lucena e quella di Philidor,
+  due alfieri contro re, e alfiere e cavallo contro re.
+- La riga sopra la scacchiera dice che cosa fare: dare matto al re,
+  vincere il finale o tenere la patta. Un finale da vincere è riuscito
+  quando l’avversario è matto o gli resta solo il re contro la tua donna
+  o la tua torre; la patta è tenuta quando la partita finisce patta o hai
+  fatto 30 mosse senza perdere. Una patta dove bisognava vincere,
+  prendere matto o restare con il solo re contro donna o torre lo
+  termina come non riuscito.
+- I matti partono ogni volta da una nuova posizione casuale; gli altri
+  finali da una posizione nota, spostata sulla scacchiera, specchiata o
+  con i colori scambiati.
+- **Riprova** rimette la stessa posizione, **Finale successivo** passa al
+  prossimo che non ti è ancora riuscito, e Nuova partita con Finali mette
+  una nuova posizione dello stesso finale. Annulla funziona anche dopo la
+  fine del finale.
+- Un finale riuscito una volta è spuntato nell’elenco; **Progressi** nel
+  menu li mostra tutti e dieci e può azzerarli.
+- La valutazione, i suggerimenti del motore e l’analisi della partita
+  sono disattivati in un finale. Se passi a una partita o chiudi l’app,
+  il finale resta e torna com’era.
 
 ## Chess960
 

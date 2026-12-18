@@ -30,6 +30,9 @@ import de.schliweb.moveapiece.desktop.pegasus.DesktopDgtSerialTransport;
 import de.schliweb.moveapiece.desktop.pegasus.LinuxPegasusBleTransport;
 import de.schliweb.moveapiece.desktop.pegasus.MacosPegasusBleTransport;
 import de.schliweb.moveapiece.desktop.pegasus.WindowsPegasusBleTransport;
+import de.schliweb.moveapiece.endgame.Endgame;
+import de.schliweb.moveapiece.endgame.EndgameProgress;
+import de.schliweb.moveapiece.endgame.EndgameRun;
 import de.schliweb.moveapiece.engine.EngineListener;
 import de.schliweb.moveapiece.engine.MaiaEngine;
 import de.schliweb.moveapiece.engine.MaiaEngineListener;
@@ -100,6 +103,7 @@ import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceDialog;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
@@ -126,6 +130,7 @@ import javafx.stage.Modality;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.util.StringConverter;
 
 /**
  * Wires a {@link ChessGame}, a {@link StockfishEngine}, a {@link MaiaEngine} and a {@link
@@ -157,7 +162,11 @@ final class GameController
         HUMAN_VS_STOCKFISH,
         HUMAN_VS_MAIA,
         TRAINING,
-        PUZZLE
+        PUZZLE,
+        /**
+         * Endgame training: a position of the chosen endgame against Stockfish at full strength.
+         */
+        ENDGAME
     }
 
     private static final int MOVETIME_MS = 800;
@@ -429,6 +438,30 @@ final class GameController
     private final Button nextPuzzleButton = new Button(Messages.get("action_next_puzzle"));
     private final HBox puzzleBox = new HBox(8, showSolutionButton, nextPuzzleButton);
 
+    // ---- Endgame training -------------------------------------------------------------------
+    /** The endgame on the board; only read in {@link Mode#ENDGAME}. */
+    private EndgameRun endgameRun;
+
+    /** Which endgame is trained. A change puts a new position up (see {@link #chooseEndgame}). */
+    private Endgame endgameChoice = Settings.getLastEndgame();
+
+    private EndgameProgress endgameProgress = Settings.getEndgameProgress();
+    private final ComboBox<Endgame> endgameChoiceBox = new ComboBox<>();
+    private final Button retryEndgameButton = new Button(Messages.get("action_endgame_retry"));
+    private final Button nextEndgameButton = new Button(Messages.get("action_endgame_next"));
+    private final Label endgameMasteredLabel = new Label();
+    // One below the other: side by side the buttons do not fit in every language.
+    private final VBox endgameBox =
+            new VBox(
+                    8,
+                    endgameChoiceBox,
+                    retryEndgameButton,
+                    nextEndgameButton,
+                    endgameMasteredLabel);
+
+    /** What {@link #saveGame} last kept of the endgame, so that it is not written again. */
+    private Settings.SavedEndgame lastSavedEndgame;
+
     // ---- Physical board (DGT Pegasus or Chessnut) --------------------------------
     /** The selected board's bridge; null on hosts without a transport (see createBoardBridge). */
     private PhysicalBoardBridge pegasusBridge;
@@ -675,6 +708,31 @@ final class GameController
                             clockKey()));
             return;
         }
+        if (mode == Mode.ENDGAME && endgameRun != null) {
+            // Kept apart from the game, also when it is over: it comes back as it was.
+            Settings.SavedEndgame kept =
+                    new Settings.SavedEndgame(endgameRun.endgame(), game.snapshot());
+            if (!kept.equals(lastSavedEndgame)) {
+                Settings.setSavedEndgame(kept);
+                lastSavedEndgame = kept;
+            }
+            storeSavedGame(
+                    new Settings.SavedGame(
+                            mode.name(),
+                            humanSide.name(),
+                            boardFlipped,
+                            currentMaiaRating,
+                            null,
+                            null,
+                            true,
+                            0,
+                            false,
+                            null,
+                            0,
+                            false,
+                            null));
+            return;
+        }
         if (mode == Mode.PUZZLE) {
             // A finished puzzle is kept as puzzle mode without a puzzle: the next start goes on
             // with a new one (see restorePuzzles).
@@ -773,6 +831,13 @@ final class GameController
         }
         if (savedMode == Mode.PUZZLE) {
             return restorePuzzles(saved);
+        }
+        if (savedMode == Mode.ENDGAME) {
+            Settings.SavedEndgame kept = Settings.getSavedEndgame();
+            if (kept == null || !setUpEndgame(kept, saved.flipped())) {
+                setUpEndgame(newEndgameRun(), null, false);
+            }
+            return true;
         }
         if (savedMode == Mode.TRAINING) {
             OpeningLine line =
@@ -1058,6 +1123,46 @@ final class GameController
         puzzleBox.setAlignment(Pos.CENTER_LEFT);
         puzzleBox.setVisible(false);
         puzzleBox.managedProperty().bind(puzzleBox.visibleProperty());
+        endgameChoiceBox.getItems().setAll(Endgame.values());
+        endgameChoiceBox.setCellFactory(list -> new EndgameCell());
+        endgameChoiceBox.setButtonCell(new EndgameCell());
+        // The name also for what reads the value itself (a screen reader, a trial).
+        endgameChoiceBox.setConverter(
+                new StringConverter<>() {
+                    @Override
+                    public String toString(Endgame endgame) {
+                        return endgame == null ? "" : endgameName(endgame);
+                    }
+
+                    @Override
+                    public Endgame fromString(String name) {
+                        for (Endgame endgame : Endgame.values()) {
+                            if (endgameName(endgame).equals(name)) {
+                                return endgame;
+                            }
+                        }
+                        return null;
+                    }
+                });
+        endgameChoiceBox.setMaxWidth(Double.MAX_VALUE);
+        endgameChoiceBox.setAccessibleText(Messages.get("mode_endgames"));
+        endgameChoiceBox.getSelectionModel().select(endgameChoice);
+        endgameChoiceBox
+                .getSelectionModel()
+                .selectedItemProperty()
+                .addListener(
+                        (obs, old, chosen) -> {
+                            if (chosen != null) {
+                                chooseEndgame(chosen);
+                            }
+                        });
+        retryEndgameButton.setOnAction(e -> retryEndgame());
+        nextEndgameButton.setOnAction(e -> nextEndgame());
+        retryEndgameButton.setMaxWidth(Double.MAX_VALUE);
+        nextEndgameButton.setMaxWidth(Double.MAX_VALUE);
+        endgameMasteredLabel.getStyleClass().add("secondary-label");
+        endgameBox.setVisible(false);
+        endgameBox.managedProperty().bind(endgameBox.visibleProperty());
         pegasusButton.setOnAction(e -> onPegasusButtonClicked());
         pegasusButton.setVisible(pegasusBridge != null);
         pegasusButton.setManaged(pegasusBridge != null);
@@ -1136,6 +1241,7 @@ final class GameController
                         maiaRatingSlider,
                         actionBox,
                         puzzleBox,
+                        endgameBox,
                         evalBox,
                         noteLabel,
                         movesHeading,
@@ -1772,7 +1878,8 @@ final class GameController
                 && pegasusBridge.canLoadPhysicalPosition()
                 && pegasusBridge.getConnectionState() == ConnectionState.CONNECTED
                 && mode != Mode.TRAINING
-                && mode != Mode.PUZZLE;
+                && mode != Mode.PUZZLE
+                && mode != Mode.ENDGAME;
     }
 
     /** Click on the mismatch banner: ask who is to move, then load the board's position. */
@@ -1973,6 +2080,10 @@ final class GameController
         if (closeCurrentModal != null) {
             closeCurrentModal.run();
         }
+        if (mode == Mode.ENDGAME) {
+            retryEndgame(); // the same position once more, as "Try again" on the screen
+            return;
+        }
         restartLastActivity();
     }
 
@@ -2122,8 +2233,10 @@ final class GameController
     }
 
     private void updateHintButtonState() {
-        hintButton.setVisible(mode != Mode.TRAINING);
-        hintButton.setManaged(mode != Mode.TRAINING);
+        // No engine hint in an endgame: it would be the solution.
+        boolean hintOffered = mode != Mode.TRAINING && mode != Mode.ENDGAME;
+        hintButton.setVisible(hintOffered);
+        hintButton.setManaged(hintOffered);
         if (mode == Mode.PUZZLE) {
             // The puzzle's own line, not Stockfish: no engine needed.
             hintButton.setDisable(!puzzleFlow.isHumanTurn() || puzzleHintSquare != null);
@@ -2684,6 +2797,7 @@ final class GameController
                             setup.opponentDeviates(),
                             selection.drillsExactLine());
             case PUZZLE -> startPuzzles();
+            case ENDGAME -> startEndgames();
         }
     }
 
@@ -2691,6 +2805,241 @@ final class GameController
         // A game against another opponent keeps the opening drilled before, for the next drill.
         lastSetup = setup.keepingOpeningOf(lastSetup);
         Settings.setLastGameSetup(lastSetup);
+    }
+
+    // ---- Endgame training -------------------------------------------------------------------
+
+    /** How the endgame on the board stands; in progress outside endgame training. */
+    private EndgameRun.Result endgameResult() {
+        return mode == Mode.ENDGAME && endgameRun != null
+                ? endgameRun.result(game)
+                : EndgameRun.Result.IN_PROGRESS;
+    }
+
+    /** How the endgame stood when it was last looked at, see {@link #noteEndgameResult}. */
+    private EndgameRun.Result endgameResultNoted = EndgameRun.Result.IN_PROGRESS;
+
+    /**
+     * Ticks the endgame once its goal is reached: when the verdict changes, not for as long as the
+     * finished endgame stays on the board, so that a progress reset meanwhile is not undone.
+     */
+    private void noteEndgameResult() {
+        EndgameRun.Result result = endgameResult();
+        if (result == endgameResultNoted) {
+            return;
+        }
+        endgameResultNoted = result;
+        if (result.isAchieved() && endgameProgress.add(endgameRun.endgame())) {
+            Settings.setEndgameProgress(endgameProgress);
+        }
+    }
+
+    private EndgameRun newEndgameRun() {
+        return new EndgameRun(endgameChoice, endgameChoice.randomFen(ThreadLocalRandom.current()));
+    }
+
+    /**
+     * Endgame training from the New Game dialog or the last setup: coming from another mode it
+     * takes up the endgame that was on the board when it was left, if that is still the chosen one;
+     * otherwise, and asked for from within endgame training, it puts up a new position.
+     */
+    private void startEndgames() {
+        Settings.SavedEndgame kept = mode == Mode.ENDGAME ? null : Settings.getSavedEndgame();
+        leaveForEndgame();
+        if (kept == null
+                || kept.endgame() != endgameChoice
+                || !setUpEndgame(kept, kept.game().startFen().contains(" b "))) {
+            setUpEndgame(newEndgameRun(), null, false);
+        }
+        showEndgame();
+    }
+
+    /** A new position of the chosen endgame. */
+    private void startEndgame() {
+        leaveForEndgame();
+        setUpEndgame(newEndgameRun(), null, false);
+        showEndgame();
+    }
+
+    /** The same position once more. */
+    private void retryEndgame() {
+        if (mode != Mode.ENDGAME || endgameRun == null) {
+            return;
+        }
+        leaveForEndgame();
+        setUpEndgame(endgameRun, null, false);
+        showEndgame();
+    }
+
+    /** The first endgame after this one that is not mastered yet. */
+    private void nextEndgame() {
+        Endgame next = Endgame.next(endgameChoice, endgameProgress.mastered());
+        if (next == endgameChoice) {
+            startEndgame(); // the only one not mastered yet is this one: a new position of it
+        } else {
+            chooseEndgame(next);
+        }
+    }
+
+    /** Another endgame is to be trained: a new position of it, if endgames are on the board. */
+    private void chooseEndgame(Endgame endgame) {
+        if (endgame == endgameChoice) {
+            return;
+        }
+        endgameChoice = endgame;
+        Settings.setLastEndgame(endgame);
+        if (mode == Mode.ENDGAME) {
+            startEndgame();
+        }
+    }
+
+    /** Forgets which endgames were done; the endgame on the board goes on. */
+    private void resetEndgameProgress() {
+        endgameProgress = new EndgameProgress();
+        Settings.setEndgameProgress(endgameProgress);
+        refresh();
+    }
+
+    /** What has to stop before an endgame's position goes on the board. */
+    private void leaveForEndgame() {
+        retryStockfishForPlayer();
+        searchFlow.abandonPendingSearches();
+        trainingSession = null;
+        trainingFlow.stop();
+        stopPuzzles();
+    }
+
+    /** {@link #setUpEndgame(EndgameRun, ChessGame.Snapshot, boolean)} for an endgame kept. */
+    private boolean setUpEndgame(Settings.SavedEndgame kept, boolean flipped) {
+        EndgameRun run;
+        try {
+            run = new EndgameRun(kept.endgame(), kept.game().startFen());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        return setUpEndgame(run, kept.game(), flipped);
+    }
+
+    /**
+     * Makes {@code run} the endgame on the board, from its start or as far as {@code played} went
+     * (null for the start); the screen is not brought up to date here. False, with nothing changed,
+     * if {@code played} cannot be read.
+     *
+     * @param flipped with {@code played}: whether the board was turned
+     */
+    private boolean setUpEndgame(EndgameRun run, ChessGame.Snapshot played, boolean flipped) {
+        if (played == null) {
+            game.loadFen(run.startFen());
+        } else if (!game.restore(played)) {
+            return false;
+        }
+        mode = Mode.ENDGAME;
+        endgameRun = run;
+        endgameChoice = run.endgame();
+        // An endgame taken up finished was ticked when it was finished.
+        endgameResultNoted = run.result(game);
+        humanSide = run.trainee();
+        boardFlipped = played == null ? humanSide == Side.BLACK : flipped;
+        boardCanvas.setFlipped(boardFlipped);
+        String lastMove = game.lastMoveUci();
+        if (lastMove != null) {
+            boardCanvas.setLastMove(UciMoves.from(lastMove), UciMoves.to(lastMove));
+        } else {
+            boardCanvas.setLastMove(null, null);
+        }
+        boardCanvas.setTrainingHint(null, null);
+        boardCanvas.clearSelection();
+        newGameStarted = false;
+        gameClock = null;
+        gameOverAlertShownFor = null;
+        strengthSlider.setDisable(true);
+        updateStrengthControlsVisibility();
+        scrollMoveHistoryToEnd = true;
+        return true;
+    }
+
+    /**
+     * After {@link #setUpEndgame}: the engine and the board learn the position, Stockfish moves.
+     */
+    private void showEndgame() {
+        if (engineReady) {
+            engine.newGame();
+        }
+        if (pegasusBridge != null) {
+            pegasusBridge.resetForNewGame(game.startFen());
+        }
+        refresh();
+        syncPegasusPosition();
+        maybeStartEngineMove();
+    }
+
+    /** What is to be done in the endgame on the board, or how it went. */
+    private String endgameStatusText() {
+        return switch (endgameResult()) {
+            case IN_PROGRESS ->
+                    switch (endgameRun.endgame().goal()) {
+                        case MATE -> Messages.get("status_endgame_goal_mate");
+                        case WIN -> Messages.get("status_endgame_goal_win");
+                        case HOLD ->
+                                endgameRun.movesLeftToHold(game) == 1
+                                        ? Messages.get("status_endgame_goal_hold_one")
+                                        : Messages.get(
+                                                "status_endgame_goal_hold_format",
+                                                endgameRun.movesLeftToHold(game));
+                    };
+            case ACHIEVED_MATE -> Messages.get("status_endgame_done_mate");
+            case ACHIEVED_BARE_KING -> Messages.get("status_endgame_done_bare_king");
+            case ACHIEVED_DRAW -> Messages.get("status_endgame_done_draw");
+            case ACHIEVED_HELD ->
+                    Messages.get("status_endgame_done_held_format", Endgame.HOLD_MOVES);
+            case MISSED_DRAW -> Messages.get("status_endgame_missed_draw");
+            case MISSED_MATED -> Messages.get("status_endgame_missed_mated");
+            case MISSED_BARE_KING -> Messages.get("status_endgame_missed_bare_king");
+        };
+    }
+
+    static String endgameName(Endgame endgame) {
+        return Messages.get("endgame_" + endgame.key().replace('-', '_'));
+    }
+
+    /** An endgame in the choice: its name, ticked once it was done. */
+    private final class EndgameCell extends ListCell<Endgame> {
+        @Override
+        protected void updateItem(Endgame endgame, boolean empty) {
+            super.updateItem(endgame, empty);
+            if (empty || endgame == null) {
+                setText(null);
+                return;
+            }
+            String name = endgameName(endgame);
+            boolean done = endgameProgress.isMastered(endgame);
+            setText(done ? "✓ " + name : name);
+            setAccessibleText(done ? Messages.get("endgame_done_accessible_format", name) : name);
+        }
+    }
+
+    private void updateEndgameControls() {
+        boolean endgameMode = mode == Mode.ENDGAME;
+        endgameBox.setVisible(endgameMode);
+        if (!endgameMode) {
+            return;
+        }
+        if (endgameChoiceBox.getValue() != endgameChoice) {
+            endgameChoiceBox.getSelectionModel().select(endgameChoice);
+        }
+        // The ticks follow the progress: the cells are drawn again.
+        String mastered =
+                Messages.get(
+                        "endgame_mastered_format",
+                        endgameProgress.count(),
+                        Endgame.values().length);
+        if (!mastered.equals(endgameMasteredLabel.getText())) {
+            endgameMasteredLabel.setText(mastered);
+            endgameChoiceBox.setButtonCell(new EndgameCell());
+            endgameChoiceBox.setCellFactory(list -> new EndgameCell());
+        }
+        // Nothing to try again before the first move.
+        retryEndgameButton.setDisable(game.totalPlyCount() == 0);
     }
 
     private void startHumanVsHuman() {
@@ -2958,7 +3307,7 @@ final class GameController
 
     /** Over by the rules of the game on the board, or on time. */
     private boolean isGameOver() {
-        return game.isGameOver() || lostOnTime();
+        return game.isGameOver() || lostOnTime() || endgameResult().isOver();
     }
 
     /**
@@ -3117,7 +3466,9 @@ final class GameController
      * landing between the two. Clicking a move in the history does not, see {@link #jumpToPly}.
      */
     private boolean isPairedEngineMode() {
-        return mode == Mode.HUMAN_VS_STOCKFISH || mode == Mode.HUMAN_VS_MAIA;
+        return mode == Mode.HUMAN_VS_STOCKFISH
+                || mode == Mode.HUMAN_VS_MAIA
+                || mode == Mode.ENDGAME;
     }
 
     /**
@@ -3125,7 +3476,8 @@ final class GameController
      * grades or game analysis, and a plain move history without jumping around in it.
      */
     private boolean isDrillMode() {
-        return mode == Mode.TRAINING || mode == Mode.PUZZLE;
+        // An evaluation such as "mate in 8" or a hint would give an endgame away just the same.
+        return mode == Mode.TRAINING || mode == Mode.PUZZLE || mode == Mode.ENDGAME;
     }
 
     /**
@@ -3200,6 +3552,7 @@ final class GameController
         if (updateClock()) {
             timeUp();
         }
+        noteEndgameResult();
         Piece[] pieces = new Piece[64];
         for (int i = 0; i < 64; i++) {
             pieces[i] = game.pieceAt(Square.squareAt(i));
@@ -3215,7 +3568,7 @@ final class GameController
                 && !isGameOver()) {
             // Without Stockfish the game goes on, but evaluation and Hint are gone: say why.
             status += " · " + Messages.get("status_engine_unavailable_extras");
-        } else if (engineFailed && isGameOver() && mode != Mode.PUZZLE && !isDrillMode()) {
+        } else if (engineFailed && isGameOver() && !isDrillMode()) {
             // A finished game has no move left to try again with, and its analysis is greyed out.
             status += " · " + Messages.get("status_engine_unavailable_retry");
         }
@@ -3235,15 +3588,16 @@ final class GameController
         updateHintButtonState();
         updateNoteLabel();
         updatePuzzleControls();
+        updateEndgameControls();
         showClock();
         saveGame();
         // A puzzle solved or a drill finished shows at once on a Progress page left open.
         ProgressWindow.refreshIfOpen();
 
-        // A puzzle that ends in mate ends with its own status line, not the game-over dialog.
+        // A puzzle or an endgame ends with its own status line, not the game-over dialog.
         // Opened in a pulse of its own: this refresh may run from an animation (Maia's pause),
         // where JavaFX allows no showAndWait.
-        if (isGameOver() && mode != Mode.PUZZLE && !isGameOverAlertSeen()) {
+        if (isGameOver() && mode != Mode.PUZZLE && mode != Mode.ENDGAME && !isGameOverAlertSeen()) {
             Platform.runLater(this::maybeShowGameOverAlert);
         }
     }
@@ -3276,7 +3630,7 @@ final class GameController
     }
 
     private void maybeShowGameOverAlert() {
-        if (!isGameOver() || mode == Mode.PUZZLE || isGameOverAlertSeen()) {
+        if (!isGameOver() || mode == Mode.PUZZLE || mode == Mode.ENDGAME || isGameOverAlertSeen()) {
             return;
         }
         gameOverAlertShownFor = gameOverKey();
@@ -3645,12 +3999,20 @@ final class GameController
                             && !trainingSession.isComplete()
                             && trainingSession.isHumanTurnNow();
             case PUZZLE -> puzzleFlow.isHumanTurn();
+            case ENDGAME -> game.sideToMove() == humanSide;
         };
     }
 
     private String statusText() {
         if (mode == Mode.PUZZLE && puzzleFlow.isActive()) {
             return puzzleStatusText();
+        }
+        if (mode == Mode.ENDGAME && endgameRun != null) {
+            // Without its opponent an open endgame cannot go on: say so, as in a game.
+            if (engineFailed && !isGameOver()) {
+                return Messages.get("status_engine_unavailable_retry");
+            }
+            return endgameStatusText();
         }
         if (mode == Mode.TRAINING && trainingFlow.isWrongMoveShown()) {
             // The wrong move is on the board for a moment; "Black to move" would mislead.
@@ -3810,7 +4172,9 @@ final class GameController
                 () -> {
                     trainingFlow.setProgress(TrainingProgress.EMPTY);
                     Settings.setTrainingProgress(TrainingProgress.EMPTY);
-                });
+                },
+                () -> endgameProgress,
+                this::resetEndgameProgress);
     }
 
     /**
@@ -3909,6 +4273,8 @@ final class GameController
             infoLabel.setText(moveQualityNote);
         } else if (mode == Mode.PUZZLE && puzzleFlow.puzzle() != null) {
             infoLabel.setText(puzzleInfoText(puzzleFlow.puzzle()));
+        } else if (mode == Mode.ENDGAME && endgameRun != null) {
+            infoLabel.setText(endgameName(endgameRun.endgame()));
         } else if (mode == Mode.TRAINING && trainingSession != null) {
             // Moves as chess counts them, not half-moves.
             int ply = Math.min(trainingSession.plyIndex(), trainingSession.totalPlies() - 1);
@@ -4858,6 +5224,28 @@ final class GameController
         return Map.of(moreButton.getAccessibleText(), moreMenu);
     }
 
+    /**
+     * The trial's {@code endgame} command: endgame training with the endgame kept under {@code
+     * key}, from {@code fen} (the trainee to move) or, without one, from a new position.
+     */
+    String trialEndgame(String key, String fen) {
+        Endgame endgame = Endgame.fromKey(key);
+        if (endgame == null) {
+            throw new IllegalArgumentException("no endgame " + key);
+        }
+        EndgameRun run = null;
+        if (fen != null) {
+            run = new EndgameRun(endgame, fen); // refuses a position that cannot be played
+        }
+        rememberSetup(GameSetup.of(Opponent.ENDGAME, lastSetup.side()));
+        endgameChoice = endgame;
+        Settings.setLastEndgame(endgame);
+        leaveForEndgame();
+        setUpEndgame(run == null ? newEndgameRun() : run, null, false);
+        showEndgame();
+        return "endgame " + endgame.key() + " from " + game.startFen();
+    }
+
     /** What the main window shows and what the game is, for the trial's state file. */
     /** The clock for a trial's state: "none", or both sides' time in ms, running and flagged. */
     private String trialClock() {
@@ -4887,6 +5275,7 @@ final class GameController
                     case HUMAN_VS_MAIA -> "Maia " + currentMaiaRating;
                     case HUMAN_VS_HUMAN -> "none (two players)";
                     case TRAINING, PUZZLE -> "-";
+                    case ENDGAME -> "Stockfish at full strength";
                 });
         state.put("player", humanSide.name().toLowerCase(Locale.ROOT));
         state.put("fen", game.toFen());
@@ -4955,6 +5344,17 @@ final class GameController
                         + buttonState(" redo", redoButton)
                         + buttonState(" hint", hintButton)
                         + buttonState(" flip", flipBoardButton));
+        state.put(
+                "endgame",
+                endgameChoice.key()
+                        + (mode == Mode.ENDGAME && endgameRun != null
+                                ? " "
+                                        + endgameResult()
+                                        + " left "
+                                        + endgameRun.movesLeftToHold(game)
+                                : " none")
+                        + " | mastered "
+                        + endgameProgress.key());
         if (puzzleFlow.isActive() || mode == Mode.PUZZLE) {
             Puzzle puzzle = puzzleFlow.puzzle();
             PuzzleFlow.Progress progress = puzzleFlow.progress();
@@ -5072,7 +5472,11 @@ final class GameController
 
     @Override
     public void restoreEngineStrength() {
-        engine.setStrength((int) strengthSlider.getValue());
+        if (mode == Mode.ENDGAME) {
+            engine.setFullStrength(); // an endgame is learnt against the best defence
+        } else {
+            engine.setStrength((int) strengthSlider.getValue());
+        }
     }
 
     @Override

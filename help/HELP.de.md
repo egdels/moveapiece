@@ -7,8 +7,8 @@ nächste Mal.
 ## Spielen
 
 - **Neue Partie** (der erste Knopf) wählt den Gegner: Stockfish, Maia,
-  eine zweite Person am selben Bildschirm, das Eröffnungstraining oder
-  Puzzles. Dort wählst du auch die Farbe, in der Android-App auch die
+  eine zweite Person am selben Bildschirm, das Eröffnungstraining,
+  Puzzles oder Endspiele. Dort wählst du auch die Farbe, in der Android-App auch die
   Spielstärke.
 - **Stockfish** spielt mit einer Elo-Stärke von 1320 bis 3190. **Maia**
   spielt wie ein menschlicher Spieler mit der gewählten Wertung, von 800
@@ -134,8 +134,8 @@ nächste Mal.
   Abweichung und ist kein Fehler.
 - **Fortschritt** im Menü zeigt deine Puzzle-Wertung und für jede
   Eröffnung und Farbe, ob die Hauptvariante sitzt – oder, wenn du
-  Varianten spielst, wie viele davon. Beides lässt sich dort
-  zurücksetzen.
+  Varianten spielst, wie viele davon –, dazu die geschafften Endspiele.
+  Jedes lässt sich dort zurücksetzen.
 - Die **Eröffnungsbibliothek** im Menü zeigt jede Eröffnung Zug für Zug,
   ohne Partie, mit ihren Varianten zur Auswahl. Ihre Suche findet auch die
   Varianten, nach ihren Namen in der Sprache der App oder auf
@@ -181,6 +181,37 @@ nächste Mal.
   nach einem beendeten geht es beim nächsten Start mit einem neuen
   Puzzle weiter. Die rund 20.000 Puzzles stammen aus der freien
   Puzzle-Datenbank von Lichess.
+
+## Endspiele
+
+- **Endspiele** in Neue Partie stellt eine Stellung eines elementaren
+  Endspiels auf, die du gegen Stockfish in voller Stärke spielst. Die
+  Stellung bestimmt deine Farbe; du bist am Zug.
+- Das Endspiel wählst du in der Liste unter dem Brett. Es gibt zehn: Dame
+  gegen König, Turm gegen König, König und Bauer (gewinnen und dagegen
+  remis halten), Dame gegen einen Bauern auf der siebten Reihe (gewinnen
+  und mit dem Bauern remis halten), die Lucena- und die
+  Philidor-Stellung, zwei Läufer gegen König sowie Läufer und Springer
+  gegen König.
+- Die Zeile über dem Brett sagt, was zu tun ist: den König matt setzen,
+  das Endspiel gewinnen oder remis halten. Ein Gewinn-Endspiel ist
+  geschafft, wenn der Gegner matt ist oder nur noch den König gegen deine
+  Dame oder deinen Turm hat; ein Remis ist gehalten, wenn die Partie
+  remis endet oder du 30 Züge gemacht hast, ohne zu verlieren. Ein Remis,
+  wo zu gewinnen war, ein Matt gegen dich oder dein blanker König gegen
+  Dame oder Turm beendet es als nicht geschafft.
+- Die Mattführungen beginnen jedes Mal mit einer neuen Zufallsstellung;
+  die anderen Endspiele mit einer bekannten Stellung, auf dem Brett
+  verschoben, gespiegelt oder mit vertauschten Farben.
+- **Nochmal** stellt dieselbe Stellung noch einmal auf, **Nächstes
+  Endspiel** geht zum nächsten, das du noch nicht geschafft hast, und
+  Neue Partie mit Endspiele stellt eine neue Stellung desselben Endspiels
+  auf. Zurücknehmen geht auch nach dem Ende des Endspiels.
+- Ein einmal geschafftes Endspiel bekommt in der Liste einen Haken;
+  **Fortschritt** im Menü zeigt alle zehn und kann sie zurücksetzen.
+- Die Bewertung, die Tipps der Engine und die Partieanalyse sind im
+  Endspiel aus. Wenn du zu einer Partie wechselst oder die App schließt,
+  bleibt das Endspiel erhalten und kommt so zurück, wie es war.
 
 ## Chess960
 

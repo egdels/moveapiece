@@ -332,4 +332,34 @@
     <string name="status_white_lost_on_time">Les Blancs ont perdu au temps</string>
     <string name="status_black_lost_on_time">Les Noirs ont perdu au temps</string>
     <string name="status_time_draw">Le temps est écoulé – nulle</string>
+
+    <!-- Endgame training -->
+    <string name="opponent_endgames">Finales</string>
+    <string name="action_endgame_retry">Réessayer</string>
+    <string name="action_endgame_next">Finale suivante</string>
+    <string name="endgame_mastered_format">%1$d sur %2$d réussies</string>
+    <string name="status_endgame_goal_mate">Matez le roi</string>
+    <string name="status_endgame_goal_win">Gagnez la finale</string>
+    <string name="status_endgame_goal_hold_format">Tenez la nulle – encore %1$d coups</string>
+    <string name="status_endgame_goal_hold_one">Tenez la nulle – encore un coup</string>
+    <string name="status_endgame_done_mate">Réussi ! (mat)</string>
+    <string name="status_endgame_done_bare_king">Réussi ! (il ne reste que le roi)</string>
+    <string name="status_endgame_done_draw">Réussi ! (nulle)</string>
+    <string name="status_endgame_done_held_format">Réussi ! (%1$d coups tenus)</string>
+    <string name="status_endgame_missed_draw">Raté (nulle)</string>
+    <string name="status_endgame_missed_mated">Raté (vous êtes mat)</string>
+    <string name="status_endgame_missed_bare_king">Raté (il ne vous reste que le roi)</string>
+    <string name="endgame_kq_k">Dame contre roi</string>
+    <string name="endgame_kr_k">Tour contre roi</string>
+    <string name="endgame_kp_k_win">Roi et pion : gagner</string>
+    <string name="endgame_kp_k_hold">Roi contre pion : tenir la nulle</string>
+    <string name="endgame_kq_kp_win">Dame contre pion : gagner</string>
+    <string name="endgame_kq_kp_hold">Pion contre dame : tenir la nulle</string>
+    <string name="endgame_lucena">Position de Lucena : gagner</string>
+    <string name="endgame_philidor">Position de Philidor : tenir la nulle</string>
+    <string name="endgame_kbb_k">Deux fous contre roi</string>
+    <string name="endgame_kbn_k">Fou et cavalier contre roi</string>
+    <string name="progress_endgames_explanation">Une finale est cochée dès que vous avez atteint son objectif une fois contre Stockfish à pleine force.</string>
+    <string name="progress_reset_endgames">Réinitialiser la progression des finales</string>
+    <string name="endgame_done_accessible_format">%1$s, réussie</string>
 </resources>

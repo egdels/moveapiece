@@ -74,6 +74,9 @@ import de.schliweb.moveapiece.databinding.ActivityMainBinding;
 import de.schliweb.moveapiece.databinding.DialogContinueFreePlayBinding;
 import de.schliweb.moveapiece.databinding.DialogNewGameBinding;
 import de.schliweb.moveapiece.databinding.DialogPromotionBinding;
+import de.schliweb.moveapiece.endgame.Endgame;
+import de.schliweb.moveapiece.endgame.EndgameProgress;
+import de.schliweb.moveapiece.endgame.EndgameRun;
 import de.schliweb.moveapiece.engine.EngineListener;
 import de.schliweb.moveapiece.engine.MaiaEngine;
 import de.schliweb.moveapiece.engine.MaiaEngineListener;
@@ -165,8 +168,27 @@ public class MainActivity extends AppCompatActivity
         ENGINE,
         MAIA,
         TRAINING,
-        PUZZLE
+        PUZZLE,
+        /**
+         * Endgame training: a position of the chosen endgame against Stockfish at full strength.
+         */
+        ENDGAME
     }
+
+    // ---- Endgame training -------------------------------------------------------------------
+    /** The endgame on the board; only read in {@link GameMode#ENDGAME}. */
+    private EndgameRun endgameRun;
+
+    /** Which endgame is trained. A change puts a new position up (see {@link #chooseEndgame}). */
+    private Endgame endgameChoice = Endgame.values()[0];
+
+    private EndgameProgress endgameProgress = new EndgameProgress();
+
+    /** What {@link #saveGame} last kept of the endgame, so that it is not written again. */
+    private Settings.SavedEndgame lastSavedEndgame;
+
+    /** The endgames' ticks as the choice last showed them. */
+    private String endgameChoiceShown;
 
     private ActivityMainBinding binding;
     // Set by every dialog-showing method right after .show() (see e.g. showNewGameDialog) so
@@ -468,6 +490,8 @@ public class MainActivity extends AppCompatActivity
         boardType = settings.getBoardType();
         lastSetup = settings.getLastGameSetup();
         trainingFlow.setProgress(settings.getTrainingProgress());
+        endgameChoice = settings.getLastEndgame();
+        endgameProgress = settings.getEndgameProgress();
         puzzleSession =
                 new PuzzleSession<>(
                         settings.getPuzzleRating(),
@@ -646,6 +670,31 @@ public class MainActivity extends AppCompatActivity
                             clockKey()));
             return;
         }
+        if (mode == GameMode.ENDGAME && endgameRun != null) {
+            // Kept apart from the game, also when it is over: it comes back as it was.
+            Settings.SavedEndgame kept =
+                    new Settings.SavedEndgame(endgameRun.endgame(), game.snapshot());
+            if (!kept.equals(lastSavedEndgame)) {
+                settings.setSavedEndgame(kept);
+                lastSavedEndgame = kept;
+            }
+            storeSavedGame(
+                    new Settings.SavedGame(
+                            mode.name(),
+                            engineSide.name(),
+                            boardFlipped,
+                            currentMaiaRating,
+                            null,
+                            null,
+                            true,
+                            0,
+                            false,
+                            null,
+                            0,
+                            false,
+                            null));
+            return;
+        }
         if (mode == GameMode.PUZZLE) {
             // A finished puzzle is kept as puzzle mode without a puzzle: the next start goes on
             // with a new one (see restorePuzzles).
@@ -738,6 +787,14 @@ public class MainActivity extends AppCompatActivity
             androidx.core.view.ViewCompat.requestApplyInsets(binding.getRoot());
         }
         trainingFlow.setProgress(settings.getTrainingProgress());
+        if (settings != null
+                && !endgameProgress.key().equals(settings.getEndgameProgress().key())) {
+            // Reset on the Progress page.
+            endgameProgress = settings.getEndgameProgress();
+            if (binding != null) {
+                refreshBoard();
+            }
+        }
         if (!puzzleSession.rating().equals(settings.getPuzzleRating())) {
             puzzleSession.setRating(settings.getPuzzleRating());
             if (binding != null) {
@@ -808,6 +865,13 @@ public class MainActivity extends AppCompatActivity
         }
         if (savedMode == GameMode.PUZZLE) {
             return restorePuzzles(saved);
+        }
+        if (savedMode == GameMode.ENDGAME) {
+            Settings.SavedEndgame kept = settings.getSavedEndgame();
+            if (kept == null || !setUpEndgame(kept, saved.flipped())) {
+                setUpEndgame(newEndgameRun(), null, false);
+            }
+            return true;
         }
         if (savedMode == GameMode.TRAINING) {
             OpeningLine line =
@@ -897,7 +961,7 @@ public class MainActivity extends AppCompatActivity
             board.resetForNewGame(); // puzzles leave the board alone; clears any old guide
             return;
         }
-        if (game.isChess960()) {
+        if (game.isChess960() || mode == GameMode.ENDGAME) {
             board.resetForNewGame(game.startFen());
         } else {
             board.resetForNewGame();
@@ -1016,6 +1080,23 @@ public class MainActivity extends AppCompatActivity
                 });
         binding.showSolutionButton.setOnClickListener(v -> puzzleFlow.showSolution());
         binding.nextPuzzleButton.setOnClickListener(v -> nextPuzzle());
+        binding.retryEndgameButton.setOnClickListener(v -> retryEndgame());
+        binding.nextEndgameButton.setOnClickListener(v -> nextEndgame());
+        binding.endgameSpinner.setOnItemSelectedListener(
+                new android.widget.AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(
+                            android.widget.AdapterView<?> parent,
+                            View view,
+                            int position,
+                            long id) {
+                        // Also called for the choice put there by the app: that changes nothing.
+                        chooseEndgame(Endgame.values()[position]);
+                    }
+
+                    @Override
+                    public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+                });
         binding.pegasusButton.setOnClickListener(v -> onPegasusButtonClicked());
         binding.pegasusMismatchText.setOnClickListener(v -> onMismatchBannerClicked());
         boardButtonDefaultIconTint = binding.pegasusButton.getIconTint();
@@ -1963,7 +2044,8 @@ public class MainActivity extends AppCompatActivity
         return (board.canLoadPhysicalPosition() || canPhotographBoard())
                 && board.getConnectionState() == ConnectionState.CONNECTED
                 && mode != GameMode.TRAINING
-                && mode != GameMode.PUZZLE;
+                && mode != GameMode.PUZZLE
+                && mode != GameMode.ENDGAME;
     }
 
     private boolean canPhotographBoard() {
@@ -2197,6 +2279,10 @@ public class MainActivity extends AppCompatActivity
         if (currentDialog != null && currentDialog.isShowing()) {
             currentDialog.dismiss();
         }
+        if (mode == GameMode.ENDGAME) {
+            retryEndgame(); // the same position once more, as "Try again" on the screen
+            return;
+        }
         restartLastActivity();
     }
 
@@ -2229,6 +2315,10 @@ public class MainActivity extends AppCompatActivity
             startPuzzles();
             return;
         }
+        if (restartMode == GameMode.ENDGAME) {
+            startEndgames();
+            return;
+        }
         // startNewGame takes the engine's side for ENGINE/MAIA, the human's otherwise.
         Side side =
                 restartMode == GameMode.ENGINE || restartMode == GameMode.MAIA
@@ -2256,6 +2346,8 @@ public class MainActivity extends AppCompatActivity
                 return GameMode.TRAINING;
             case PUZZLE:
                 return GameMode.PUZZLE;
+            case ENDGAME:
+                return GameMode.ENDGAME;
             default:
                 return GameMode.ENGINE;
         }
@@ -2271,6 +2363,8 @@ public class MainActivity extends AppCompatActivity
                 return Opponent.TRAINER;
             case PUZZLE:
                 return Opponent.PUZZLE;
+            case ENDGAME:
+                return Opponent.ENDGAME;
             default:
                 return Opponent.STOCKFISH;
         }
@@ -2408,12 +2502,14 @@ public class MainActivity extends AppCompatActivity
                                                     : dialogBinding.difficultyHarder.isChecked()
                                                             ? PuzzleDifficulty.HARDER
                                                             : PuzzleDifficulty.NORMAL;
-                                    if (chosenMode == GameMode.PUZZLE) {
-                                        // The puzzle decides the colour; the one in the dialog is
-                                        // kept for the other opponents.
+                                    if (chosenMode == GameMode.PUZZLE
+                                            || chosenMode == GameMode.ENDGAME) {
+                                        // The puzzle or the endgame's position decides the
+                                        // colour; the one in the dialog is kept for the other
+                                        // opponents.
                                         rememberSetup(
                                                 new GameSetup(
-                                                                Opponent.PUZZLE,
+                                                                opponentFor(chosenMode),
                                                                 chosenColor,
                                                                 null,
                                                                 dialogBinding.hintCheckBox
@@ -2425,7 +2521,11 @@ public class MainActivity extends AppCompatActivity
                                                         .withVariations(
                                                                 dialogBinding.variationsCheckBox
                                                                         .isChecked()));
-                                        startPuzzles();
+                                        if (chosenMode == GameMode.ENDGAME) {
+                                            startEndgames();
+                                        } else {
+                                            startPuzzles();
+                                        }
                                         return;
                                     }
                                     // Kept for the next puzzles, whatever is started now.
@@ -2567,6 +2667,8 @@ public class MainActivity extends AppCompatActivity
                 return dialogBinding.opponentTraining.getId();
             case PUZZLE:
                 return dialogBinding.opponentPuzzle.getId();
+            case ENDGAME:
+                return dialogBinding.opponentEndgame.getId();
             default:
                 return dialogBinding.opponentEngine.getId();
         }
@@ -2585,13 +2687,18 @@ public class MainActivity extends AppCompatActivity
         if (checkedId == dialogBinding.opponentPuzzle.getId()) {
             return GameMode.PUZZLE;
         }
+        if (checkedId == dialogBinding.opponentEndgame.getId()) {
+            return GameMode.ENDGAME;
+        }
         return GameMode.HUMAN;
     }
 
     private void updateDialogVisibility(DialogNewGameBinding dialogBinding, GameMode dialogMode) {
         // A puzzle decides the colour itself; it offers the difficulty instead.
         int colorVisibility =
-                dialogMode == GameMode.HUMAN || dialogMode == GameMode.PUZZLE
+                dialogMode == GameMode.HUMAN
+                                || dialogMode == GameMode.PUZZLE
+                                || dialogMode == GameMode.ENDGAME
                         ? android.view.View.GONE
                         : android.view.View.VISIBLE;
         int difficultyVisibility =
@@ -2817,7 +2924,7 @@ public class MainActivity extends AppCompatActivity
 
     /** Over by the rules of the game on the board, or on time. */
     private boolean isGameOver() {
-        return game.isGameOver() || lostOnTime();
+        return game.isGameOver() || lostOnTime() || endgameResult().isOver();
     }
 
     /**
@@ -3098,7 +3205,7 @@ public class MainActivity extends AppCompatActivity
      * landing between the two. Clicking a move in the history does not, see {@link #jumpToPly}.
      */
     private boolean isPairedEngineMode() {
-        return mode == GameMode.ENGINE || mode == GameMode.MAIA;
+        return mode == GameMode.ENGINE || mode == GameMode.MAIA || mode == GameMode.ENDGAME;
     }
 
     /**
@@ -3106,7 +3213,8 @@ public class MainActivity extends AppCompatActivity
      * grades or game analysis, and a plain move history without jumping around in it.
      */
     private boolean isDrillMode() {
-        return mode == GameMode.TRAINING || mode == GameMode.PUZZLE;
+        // An evaluation such as "mate in 8" or a hint would give an endgame away just the same.
+        return mode == GameMode.TRAINING || mode == GameMode.PUZZLE || mode == GameMode.ENDGAME;
     }
 
     // ---- Board <-> game glue -------------------------------------------------
@@ -3126,6 +3234,7 @@ public class MainActivity extends AppCompatActivity
             timeUp();
         }
         practiceBack.setEnabled(puzzleSession.isPractising());
+        noteEndgameResult();
         Piece[] pieces = new Piece[64];
         for (int i = 0; i < 64; i++) {
             pieces[i] = game.pieceAt(Square.squareAt(i));
@@ -3142,6 +3251,7 @@ public class MainActivity extends AppCompatActivity
         updateNoteText();
         updateHintButtonState();
         updatePuzzleControls();
+        updateEndgameControls();
         showClock();
         saveGame();
     }
@@ -3163,6 +3273,7 @@ public class MainActivity extends AppCompatActivity
         switch (mode) {
             case ENGINE:
             case MAIA:
+            case ENDGAME:
                 return game.sideToMove() != engineSide;
             case TRAINING:
                 return trainingSession != null
@@ -3191,6 +3302,8 @@ public class MainActivity extends AppCompatActivity
             info.setText(moveQualityNote);
         } else if (mode == GameMode.PUZZLE && puzzleFlow.puzzle() != null) {
             info.setText(puzzleInfoText(puzzleFlow.puzzle()));
+        } else if (mode == GameMode.ENDGAME && endgameRun != null) {
+            info.setText(endgameName(endgameRun.endgame()));
         } else if (mode == GameMode.TRAINING && trainingSession != null) {
             String name = OpeningNames.drillName(this, trainingSession.shownLine());
             // Moves as chess counts them, not half-moves.
@@ -3994,6 +4107,12 @@ public class MainActivity extends AppCompatActivity
         TextView status = binding.statusText;
         if (mode == GameMode.PUZZLE && puzzleFlow.isActive()) {
             status.setText(puzzleStatusText());
+        } else if (mode == GameMode.ENDGAME && endgameRun != null) {
+            // Without its opponent an open endgame cannot go on: say so, as in a game.
+            status.setText(
+                    engineFailed && !isGameOver()
+                            ? getString(R.string.status_engine_unavailable_retry)
+                            : endgameStatusText());
         } else if (engineFailed
                 && mode == GameMode.ENGINE
                 && !isGameOver()
@@ -4735,8 +4854,11 @@ public class MainActivity extends AppCompatActivity
         if (binding == null) {
             return;
         }
+        // No engine hint in an endgame: it would be the solution.
         int visibility =
-                mode == GameMode.TRAINING ? android.view.View.GONE : android.view.View.VISIBLE;
+                mode == GameMode.TRAINING || mode == GameMode.ENDGAME
+                        ? android.view.View.GONE
+                        : android.view.View.VISIBLE;
         binding.hintButton.setVisibility(visibility);
         if (mode == GameMode.PUZZLE) {
             // The puzzle's own line, not Stockfish: no engine needed.
@@ -5477,6 +5599,232 @@ public class MainActivity extends AppCompatActivity
                 String.format(Locale.ROOT, "%+d", delta));
     }
 
+    // ---- Endgame training -------------------------------------------------------------------
+
+    /** How the endgame on the board stands; in progress outside endgame training. */
+    private EndgameRun.Result endgameResult() {
+        return mode == GameMode.ENDGAME && endgameRun != null
+                ? endgameRun.result(game)
+                : EndgameRun.Result.IN_PROGRESS;
+    }
+
+    /** How the endgame stood when it was last looked at, see {@link #noteEndgameResult}. */
+    private EndgameRun.Result endgameResultNoted = EndgameRun.Result.IN_PROGRESS;
+
+    /**
+     * Ticks the endgame once its goal is reached: when the verdict changes, not for as long as the
+     * finished endgame stays on the board, so that a progress reset meanwhile is not undone.
+     */
+    private void noteEndgameResult() {
+        EndgameRun.Result result = endgameResult();
+        if (result == endgameResultNoted) {
+            return;
+        }
+        endgameResultNoted = result;
+        if (result.isAchieved() && endgameProgress.add(endgameRun.endgame())) {
+            settings.setEndgameProgress(endgameProgress);
+        }
+    }
+
+    private EndgameRun newEndgameRun() {
+        return new EndgameRun(endgameChoice, endgameChoice.randomFen(ThreadLocalRandom.current()));
+    }
+
+    /**
+     * Endgame training from the New Game dialog or the last setup: coming from another mode it
+     * takes up the endgame that was on the board when it was left, if that is still the chosen one;
+     * otherwise, and asked for from within endgame training, it puts up a new position.
+     */
+    private void startEndgames() {
+        Settings.SavedEndgame kept = mode == GameMode.ENDGAME ? null : settings.getSavedEndgame();
+        leaveForEndgame();
+        if (kept == null
+                || kept.endgame() != endgameChoice
+                || !setUpEndgame(kept, kept.game().startFen().contains(" b "))) {
+            setUpEndgame(newEndgameRun(), null, false);
+        }
+        showEndgame();
+    }
+
+    /** A new position of the chosen endgame. */
+    private void startEndgame() {
+        leaveForEndgame();
+        setUpEndgame(newEndgameRun(), null, false);
+        showEndgame();
+    }
+
+    /** The same position once more. */
+    private void retryEndgame() {
+        if (mode != GameMode.ENDGAME || endgameRun == null) {
+            return;
+        }
+        leaveForEndgame();
+        setUpEndgame(endgameRun, null, false);
+        showEndgame();
+    }
+
+    /** The first endgame after this one that is not mastered yet. */
+    private void nextEndgame() {
+        Endgame next = Endgame.next(endgameChoice, endgameProgress.mastered());
+        if (next == endgameChoice) {
+            startEndgame(); // the only one not mastered yet is this one: a new position of it
+        } else {
+            chooseEndgame(next);
+        }
+    }
+
+    /** Another endgame is to be trained: a new position of it, if endgames are on the board. */
+    private void chooseEndgame(Endgame endgame) {
+        if (endgame == endgameChoice) {
+            return;
+        }
+        endgameChoice = endgame;
+        settings.setLastEndgame(endgame);
+        if (mode == GameMode.ENDGAME) {
+            startEndgame();
+        }
+    }
+
+    /** What has to stop before an endgame's position goes on the board. */
+    private void leaveForEndgame() {
+        searchFlow.abandonPendingSearches();
+        restartEngineIfFailed();
+        trainingFlow.stop();
+        trainingSession = null;
+        stopPuzzles();
+    }
+
+    /** {@link #setUpEndgame(EndgameRun, ChessGame.Snapshot, boolean)} for an endgame kept. */
+    private boolean setUpEndgame(Settings.SavedEndgame kept, boolean flipped) {
+        EndgameRun run;
+        try {
+            run = new EndgameRun(kept.endgame(), kept.game().startFen());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        return setUpEndgame(run, kept.game(), flipped);
+    }
+
+    /**
+     * Makes {@code run} the endgame on the board, from its start or as far as {@code played} went
+     * (null for the start). Only what the Activity keeps is set, so that it can run before the
+     * views are bound; {@link #showEndgame} brings the screen up to date. False, with nothing
+     * changed, if {@code played} cannot be read.
+     *
+     * @param flipped with {@code played}: whether the board was turned
+     */
+    private boolean setUpEndgame(EndgameRun run, ChessGame.Snapshot played, boolean flipped) {
+        if (played == null) {
+            game.loadFen(run.startFen());
+        } else if (!game.restore(played)) {
+            return false;
+        }
+        mode = GameMode.ENDGAME;
+        endgameRun = run;
+        endgameChoice = run.endgame();
+        // An endgame taken up finished was ticked when it was finished.
+        endgameResultNoted = run.result(game);
+        engineSide = run.trainee().flip();
+        boardFlipped = played == null ? run.trainee() == Side.BLACK : flipped;
+        String lastMove = game.lastMoveUci();
+        lastMoveFrom = lastMove == null ? null : UciMoves.from(lastMove);
+        lastMoveTo = lastMove == null ? null : UciMoves.to(lastMove);
+        newGameStarted = false;
+        gameClock = null;
+        scrollMoveHistoryToEnd = true;
+        return true;
+    }
+
+    /** After {@link #setUpEndgame}: the screen, the engine and the board learn the position. */
+    private void showEndgame() {
+        setBoardFlipped(boardFlipped);
+        setLastMove(lastMoveFrom, lastMoveTo);
+        binding.boardView.setTrainingHint(null, null);
+        binding.boardView.clearSelection();
+        binding.undoButton.setEnabled(true);
+        if (engineReady) {
+            engine.newGame();
+            engine.setFullStrength();
+        }
+        board.resetForNewGame(game.startFen());
+        refreshBoard();
+        syncPegasusPosition();
+        maybeTriggerEngineMove();
+    }
+
+    /** What is to be done in the endgame on the board, or how it went. */
+    private String endgameStatusText() {
+        switch (endgameResult()) {
+            case ACHIEVED_MATE:
+                return getString(R.string.status_endgame_done_mate);
+            case ACHIEVED_BARE_KING:
+                return getString(R.string.status_endgame_done_bare_king);
+            case ACHIEVED_DRAW:
+                return getString(R.string.status_endgame_done_draw);
+            case ACHIEVED_HELD:
+                return getString(R.string.status_endgame_done_held_format, Endgame.HOLD_MOVES);
+            case MISSED_DRAW:
+                return getString(R.string.status_endgame_missed_draw);
+            case MISSED_MATED:
+                return getString(R.string.status_endgame_missed_mated);
+            case MISSED_BARE_KING:
+                return getString(R.string.status_endgame_missed_bare_king);
+            default:
+                break;
+        }
+        switch (endgameRun.endgame().goal()) {
+            case MATE:
+                return getString(R.string.status_endgame_goal_mate);
+            case WIN:
+                return getString(R.string.status_endgame_goal_win);
+            default:
+                int left = endgameRun.movesLeftToHold(game);
+                return left == 1
+                        ? getString(R.string.status_endgame_goal_hold_one)
+                        : getString(R.string.status_endgame_goal_hold_format, left);
+        }
+    }
+
+    private String endgameName(Endgame endgame) {
+        return EndgameNames.name(this, endgame);
+    }
+
+    private void updateEndgameControls() {
+        boolean endgameMode = mode == GameMode.ENDGAME;
+        binding.endgameRow.setVisibility(endgameMode ? View.VISIBLE : View.GONE);
+        if (!endgameMode) {
+            return;
+        }
+        // The ticks follow the progress: the list is made again when they change.
+        String shown =
+                getResources().getConfiguration().getLocales().toLanguageTags()
+                        + '|'
+                        + endgameProgress.key();
+        // Also for a list made anew with the layout (a rotation), which is still empty.
+        if (!shown.equals(endgameChoiceShown) || binding.endgameSpinner.getAdapter() == null) {
+            endgameChoiceShown = shown;
+            List<String> names = new ArrayList<>();
+            for (Endgame endgame : Endgame.values()) {
+                String name = endgameName(endgame);
+                names.add(endgameProgress.isMastered(endgame) ? "✓ " + name : name);
+            }
+            ArrayAdapter<String> adapter =
+                    new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, names);
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            binding.endgameSpinner.setAdapter(adapter);
+        }
+        if (binding.endgameSpinner.getSelectedItemPosition() != endgameChoice.ordinal()) {
+            binding.endgameSpinner.setSelection(endgameChoice.ordinal());
+        }
+        binding.endgameMasteredText.setText(
+                getString(
+                        R.string.endgame_mastered_format,
+                        endgameProgress.count(),
+                        Endgame.values().length));
+        // Nothing to try again before the first move.
+        binding.retryEndgameButton.setEnabled(game.totalPlyCount() > 0);
+    }
+
     private void updatePuzzleControls() {
         boolean puzzleMode = mode == GameMode.PUZZLE;
         binding.puzzleRow.setVisibility(puzzleMode ? View.VISIBLE : View.GONE);
@@ -6026,6 +6374,8 @@ public class MainActivity extends AppCompatActivity
     public void restoreEngineStrength() {
         if (mode == GameMode.ENGINE) {
             engine.setStrength(engineElo);
+        } else if (mode == GameMode.ENDGAME) {
+            engine.setFullStrength(); // an endgame is learnt against the best defence
         }
     }
 

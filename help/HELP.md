@@ -6,7 +6,7 @@ the New Game dialog, and the app remembers it for next time.
 ## Playing
 
 - **New Game** (the first button) picks the opponent: Stockfish, Maia, a
-  second person at the same screen, the Opening Trainer, or Puzzles.
+  second person at the same screen, the Opening Trainer, Puzzles, or Endgames.
   Choose your color there; in the Android app the strength too.
 - **Stockfish** plays at an Elo strength from 1320 to 3190. **Maia**
   plays like a human player of the chosen rating, from 800 to 2400,
@@ -124,7 +124,8 @@ the New Game dialog, and the app remembers it for next time.
   is no mistake.
 - **Progress** in the menu shows your puzzle rating and, for each opening
   and color, whether its main line is solid – or, if you play
-  variations, how many of them are. Both can be reset there.
+  variations, how many of them are, and the endgames you have done. Each
+  can be reset there.
 - The **Opening Library** in the menu shows each opening move by move,
   without a game, with its variations to choose from. Its search finds
   the variations too, by their names in the app's language or in
@@ -165,6 +166,35 @@ the New Game dialog, and the app remembers it for next time.
 - When the app is closed, a puzzle in progress is kept; after a finished
   one, the next start goes on with a new puzzle. The roughly 20,000
   puzzles come from the free Lichess puzzle database.
+
+## Endgames
+
+- **Endgames** in New Game sets a position of a basic endgame, which you
+  play against Stockfish at full strength. The position decides which
+  color you play; it is your move.
+- Choose the endgame in the list under the board. There are ten: queen
+  against king, rook against king, king and pawn (to win, and to hold the
+  draw against it), queen against a pawn on its seventh rank (to win, and
+  to hold the draw with the pawn), the Lucena and the Philidor position,
+  two bishops against king, and bishop and knight against king.
+- The line above the board says what is to be done: checkmate the king,
+  win the endgame, or hold the draw. An endgame to win is done when the
+  opponent is mated or has only the king left against your queen or rook;
+  a draw is held when the game is drawn or you have made 30 moves without
+  losing. A draw where you had to win, being mated, or being left with
+  only your king against a queen or rook ends it as not done.
+- The mates start from a new random position each time; the other
+  endgames from a known position, moved along the board, mirrored or with
+  the colors swapped.
+- **Try Again** sets the same position once more, **Next Endgame** goes
+  to the next one you have not done yet, and New Game with Endgames
+  chosen sets a new position of the same endgame. Undo also works after
+  the endgame has ended.
+- An endgame you have done once is ticked in the list; **Progress** in
+  the menu shows all ten and can reset them.
+- The evaluation, the engine's hints and the game analysis are off in an
+  endgame. When you leave for a game or close the app, the endgame is
+  kept and comes back as it was.
 
 ## Chess960
 

@@ -39,6 +39,10 @@ JDK's own `jpackage`.
   puzzle database, CC0), picked close to a puzzle rating that adapts after
   every puzzle, with an Easier/Normal/Harder choice, hints and the full
   solution on request
+- Train ten basic endgames against Stockfish at full strength: the mates
+  with queen, rook, two bishops and bishop and knight, king and pawn,
+  queen against pawn, the Lucena and the Philidor position - to mate, to
+  win or to hold the draw, each ticked once you have done it
 - Practise your own mistakes: after the game analysis, every mistake and
   blunder can be replayed as a puzzle, starting with the avoidable ones -
   Maia estimates how many players of a given rating find a good move there

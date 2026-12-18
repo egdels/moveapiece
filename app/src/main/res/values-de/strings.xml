@@ -331,4 +331,34 @@
     <string name="status_white_lost_on_time">Weiß hat auf Zeit verloren</string>
     <string name="status_black_lost_on_time">Schwarz hat auf Zeit verloren</string>
     <string name="status_time_draw">Die Zeit ist abgelaufen – Remis</string>
+
+    <!-- Endgame training -->
+    <string name="opponent_endgames">Endspiele</string>
+    <string name="action_endgame_retry">Nochmal</string>
+    <string name="action_endgame_next">Nächstes Endspiel</string>
+    <string name="endgame_mastered_format">%1$d von %2$d geschafft</string>
+    <string name="status_endgame_goal_mate">Setze matt</string>
+    <string name="status_endgame_goal_win">Gewinne das Endspiel</string>
+    <string name="status_endgame_goal_hold_format">Halte remis – noch %1$d Züge</string>
+    <string name="status_endgame_goal_hold_one">Halte remis – noch ein Zug</string>
+    <string name="status_endgame_done_mate">Geschafft! (Matt)</string>
+    <string name="status_endgame_done_bare_king">Geschafft! (nur noch der König übrig)</string>
+    <string name="status_endgame_done_draw">Geschafft! (Remis)</string>
+    <string name="status_endgame_done_held_format">Geschafft! (%1$d Züge gehalten)</string>
+    <string name="status_endgame_missed_draw">Nicht geschafft (Remis)</string>
+    <string name="status_endgame_missed_mated">Nicht geschafft (matt gesetzt)</string>
+    <string name="status_endgame_missed_bare_king">Nicht geschafft (nur noch dein König übrig)</string>
+    <string name="endgame_kq_k">Dame gegen König</string>
+    <string name="endgame_kr_k">Turm gegen König</string>
+    <string name="endgame_kp_k_win">König und Bauer: gewinnen</string>
+    <string name="endgame_kp_k_hold">König gegen Bauer: Remis halten</string>
+    <string name="endgame_kq_kp_win">Dame gegen Bauer: gewinnen</string>
+    <string name="endgame_kq_kp_hold">Bauer gegen Dame: Remis halten</string>
+    <string name="endgame_lucena">Lucena-Stellung: gewinnen</string>
+    <string name="endgame_philidor">Philidor-Stellung: Remis halten</string>
+    <string name="endgame_kbb_k">Zwei Läufer gegen König</string>
+    <string name="endgame_kbn_k">Läufer und Springer gegen König</string>
+    <string name="progress_endgames_explanation">Ein Endspiel ist abgehakt, sobald du sein Ziel einmal gegen Stockfish in voller Stärke erreicht hast.</string>
+    <string name="progress_reset_endgames">Endspielfortschritt zurücksetzen</string>
+    <string name="endgame_done_accessible_format">%1$s, geschafft</string>
 </resources>

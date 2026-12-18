@@ -129,7 +129,9 @@ public record GameSetup(
      * half the time (48 %, against 54 % in standard chess), lower mainly in the first moves.
      */
     public static boolean supportsChess960(Opponent opponent) {
-        return opponent != Opponent.TRAINER && opponent != Opponent.PUZZLE;
+        return opponent != Opponent.TRAINER
+                && opponent != Opponent.PUZZLE
+                && opponent != Opponent.ENDGAME;
     }
 
     /** A non-trainer setup; {@code side} is the human's colour. */

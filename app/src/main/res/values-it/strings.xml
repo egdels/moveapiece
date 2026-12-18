@@ -332,4 +332,34 @@
     <string name="status_white_lost_on_time">Il Bianco ha perso per tempo</string>
     <string name="status_black_lost_on_time">Il Nero ha perso per tempo</string>
     <string name="status_time_draw">Il tempo è scaduto – patta</string>
+
+    <!-- Endgame training -->
+    <string name="opponent_endgames">Finali</string>
+    <string name="action_endgame_retry">Riprova</string>
+    <string name="action_endgame_next">Finale successivo</string>
+    <string name="endgame_mastered_format">%1$d di %2$d riusciti</string>
+    <string name="status_endgame_goal_mate">Dai scacco matto al re</string>
+    <string name="status_endgame_goal_win">Vinci il finale</string>
+    <string name="status_endgame_goal_hold_format">Fai patta – mancano %1$d mosse</string>
+    <string name="status_endgame_goal_hold_one">Fai patta – manca una mossa</string>
+    <string name="status_endgame_done_mate">Riuscito! (scacco matto)</string>
+    <string name="status_endgame_done_bare_king">Riuscito! (resta solo il re)</string>
+    <string name="status_endgame_done_draw">Riuscito! (patta)</string>
+    <string name="status_endgame_done_held_format">Riuscito! (%1$d mosse tenute)</string>
+    <string name="status_endgame_missed_draw">Non riuscito (patta)</string>
+    <string name="status_endgame_missed_mated">Non riuscito (hai subito scacco matto)</string>
+    <string name="status_endgame_missed_bare_king">Non riuscito (ti resta solo il re)</string>
+    <string name="endgame_kq_k">Donna contro re</string>
+    <string name="endgame_kr_k">Torre contro re</string>
+    <string name="endgame_kp_k_win">Re e pedone: vincere</string>
+    <string name="endgame_kp_k_hold">Re contro pedone: fare patta</string>
+    <string name="endgame_kq_kp_win">Donna contro pedone: vincere</string>
+    <string name="endgame_kq_kp_hold">Pedone contro donna: fare patta</string>
+    <string name="endgame_lucena">Posizione di Lucena: vincere</string>
+    <string name="endgame_philidor">Posizione di Philidor: fare patta</string>
+    <string name="endgame_kbb_k">Due alfieri contro re</string>
+    <string name="endgame_kbn_k">Alfiere e cavallo contro re</string>
+    <string name="progress_endgames_explanation">Un finale è spuntato quando ne raggiungi l’obiettivo una volta contro Stockfish a piena forza.</string>
+    <string name="progress_reset_endgames">Azzera i progressi dei finali</string>
+    <string name="endgame_done_accessible_format">%1$s, riuscito</string>
 </resources>

@@ -93,6 +93,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/opponent_puzzles" />
+
+        <RadioButton
+            android:id="@+id/opponentEndgame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/opponent_endgames" />
     </RadioGroup>
 
     <!-- Right column: colour, then whatever the chosen opponent needs.

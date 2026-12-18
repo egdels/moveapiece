@@ -338,4 +338,34 @@
     <string name="status_white_lost_on_time">White lost on time</string>
     <string name="status_black_lost_on_time">Black lost on time</string>
     <string name="status_time_draw">Time is up – draw</string>
+
+    <!-- Endgame training -->
+    <string name="opponent_endgames">Endgames</string>
+    <string name="action_endgame_retry">Try Again</string>
+    <string name="action_endgame_next">Next Endgame</string>
+    <string name="endgame_mastered_format">%1$d of %2$d mastered</string>
+    <string name="status_endgame_goal_mate">Checkmate the king</string>
+    <string name="status_endgame_goal_win">Win the endgame</string>
+    <string name="status_endgame_goal_hold_format">Hold the draw – %1$d moves to go</string>
+    <string name="status_endgame_goal_hold_one">Hold the draw – one move to go</string>
+    <string name="status_endgame_done_mate">Done! (checkmate)</string>
+    <string name="status_endgame_done_bare_king">Done! (only the king is left)</string>
+    <string name="status_endgame_done_draw">Done! (draw)</string>
+    <string name="status_endgame_done_held_format">Done! (%1$d moves held)</string>
+    <string name="status_endgame_missed_draw">Not done (draw)</string>
+    <string name="status_endgame_missed_mated">Not done (checkmated)</string>
+    <string name="status_endgame_missed_bare_king">Not done (only your king is left)</string>
+    <string name="endgame_kq_k">Queen against king</string>
+    <string name="endgame_kr_k">Rook against king</string>
+    <string name="endgame_kp_k_win">King and pawn: win</string>
+    <string name="endgame_kp_k_hold">King against pawn: hold the draw</string>
+    <string name="endgame_kq_kp_win">Queen against pawn: win</string>
+    <string name="endgame_kq_kp_hold">Pawn against queen: hold the draw</string>
+    <string name="endgame_lucena">Lucena position: win</string>
+    <string name="endgame_philidor">Philidor position: hold the draw</string>
+    <string name="endgame_kbb_k">Two bishops against king</string>
+    <string name="endgame_kbn_k">Bishop and knight against king</string>
+    <string name="progress_endgames_explanation">An endgame is ticked once you have reached its goal against Stockfish at full strength.</string>
+    <string name="progress_reset_endgames">Reset Endgame Progress</string>
+    <string name="endgame_done_accessible_format">%1$s, mastered</string>
 </resources>

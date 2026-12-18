@@ -95,17 +95,20 @@ final class GameSetupDialog {
         RadioButton maiaRadio = new RadioButton(Messages.get("mode_human_vs_maia"));
         RadioButton trainerRadio = new RadioButton(Messages.get("mode_opening_trainer"));
         RadioButton puzzleRadio = new RadioButton(Messages.get("mode_puzzles"));
+        RadioButton endgameRadio = new RadioButton(Messages.get("mode_endgames"));
         humanRadio.setToggleGroup(opponentGroup);
         stockfishRadio.setToggleGroup(opponentGroup);
         maiaRadio.setToggleGroup(opponentGroup);
         trainerRadio.setToggleGroup(opponentGroup);
         puzzleRadio.setToggleGroup(opponentGroup);
+        endgameRadio.setToggleGroup(opponentGroup);
         switch (initial.opponent()) {
             case HUMAN -> humanRadio.setSelected(true);
             case STOCKFISH -> stockfishRadio.setSelected(true);
             case MAIA -> maiaRadio.setSelected(true);
             case TRAINER -> trainerRadio.setSelected(true);
             case PUZZLE -> puzzleRadio.setSelected(true);
+            case ENDGAME -> endgameRadio.setSelected(true);
         }
 
         ToggleGroup sideGroup = new ToggleGroup();
@@ -245,6 +248,7 @@ final class GameSetupDialog {
                         maiaRadio,
                         trainerRadio,
                         puzzleRadio,
+                        endgameRadio,
                         colorBox,
                         chess960Box,
                         clockBox,
@@ -267,9 +271,10 @@ final class GameSetupDialog {
                     boolean isHuman = humanRadio.isSelected();
                     boolean isTrainer = trainerRadio.isSelected();
                     boolean isPuzzle = puzzleRadio.isSelected();
-                    // A puzzle decides the colour itself.
-                    colorBox.setVisible(!isHuman && !isPuzzle);
-                    colorBox.setManaged(!isHuman && !isPuzzle);
+                    boolean isEndgame = endgameRadio.isSelected();
+                    // A puzzle decides the colour itself, and so does an endgame's position.
+                    colorBox.setVisible(!isHuman && !isPuzzle && !isEndgame);
+                    colorBox.setManaged(!isHuman && !isPuzzle && !isEndgame);
                     openingBox.setVisible(isTrainer);
                     openingBox.setManaged(isTrainer);
                     hintsBox.setVisible(isTrainer);
@@ -278,7 +283,7 @@ final class GameSetupDialog {
                     variationsBox.setManaged(isTrainer);
                     deviatesBox.setVisible(isTrainer);
                     deviatesBox.setManaged(isTrainer);
-                    boolean offersChess960 = !isTrainer && !isPuzzle;
+                    boolean offersChess960 = !isTrainer && !isPuzzle && !isEndgame;
                     chess960Box.setVisible(offersChess960);
                     chess960Box.setManaged(offersChess960);
                     boolean offersClock =
@@ -343,7 +348,9 @@ final class GameSetupDialog {
                                                     ? Opponent.MAIA
                                                     : trainerRadio.isSelected()
                                                             ? Opponent.TRAINER
-                                                            : Opponent.PUZZLE;
+                                                            : endgameRadio.isSelected()
+                                                                    ? Opponent.ENDGAME
+                                                                    : Opponent.PUZZLE;
                     Side side = whiteRadio.isSelected() ? Side.WHITE : Side.BLACK;
                     OpeningLine opening =
                             opponent == Opponent.TRAINER
