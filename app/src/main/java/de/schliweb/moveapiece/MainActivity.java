@@ -63,6 +63,7 @@ import de.schliweb.moveapiece.board.AndroidDgtBluetoothTransport;
 import de.schliweb.moveapiece.board.AndroidDgtUsbTransport;
 import de.schliweb.moveapiece.board.BatteryLevel;
 import de.schliweb.moveapiece.board.BoardClock;
+import de.schliweb.moveapiece.board.ChessconnectAdapter;
 import de.schliweb.moveapiece.board.ChessnutBoardAdapter;
 import de.schliweb.moveapiece.board.ChessnutGameBridge;
 import de.schliweb.moveapiece.board.DgtBoardAdapter;
@@ -1393,6 +1394,9 @@ public class MainActivity extends AppCompatActivity
                                     DiscoveredDevice picked = found.get(which);
                                     if (classicBoards.contains(picked)) {
                                         connectDgtBluetoothBoard(picked);
+                                    } else if (ChessconnectAdapter.isAdvertisedBy(
+                                            picked.getName(), picked.getAdvertisedServiceUuids())) {
+                                        connectDgtBleBoard(picked);
                                     } else {
                                         connectWithDetection(picked);
                                     }
@@ -1420,8 +1424,10 @@ public class MainActivity extends AppCompatActivity
                         String label = device.getName().trim();
                         boolean isBoard =
                                 BoardType.guessFromAdvertisement(
-                                                label, device.getAdvertisedServiceUuids())
-                                        != null;
+                                                        label, device.getAdvertisedServiceUuids())
+                                                != null
+                                        || ChessconnectAdapter.isAdvertisedBy(
+                                                label, device.getAdvertisedServiceUuids());
                         runOnUiThread(
                                 () -> {
                                     if (found.contains(device)) {
@@ -1605,6 +1611,14 @@ public class MainActivity extends AppCompatActivity
                             this),
                     BoardType.DGT_BLUETOOTH);
         }
+        if (type == BoardType.DGT_BLE) {
+            return new DgtBoardAdapter(
+                    new DgtGameBridge(
+                            new AndroidPegasusBleTransport(app, ChessconnectAdapter.PROFILE),
+                            new AndroidBoardScheduler(),
+                            this),
+                    BoardType.DGT_BLE);
+        }
         if (type == BoardType.CHESSNUT) {
             return new ChessnutBoardAdapter(
                     new ChessnutGameBridge(
@@ -1705,6 +1719,18 @@ public class MainActivity extends AppCompatActivity
         boardDeviceName = device.getName();
         Log.i(TAG, "DGT e-Board on Bluetooth: " + device.getName());
         applyBoardType(BoardType.DGT_BLUETOOTH);
+        board.connect(device.getAddress());
+    }
+
+    /**
+     * Connects to a DGT e-Board behind a Chessconnect Adapter: known by what the adapter
+     * advertises, so there is no type to work out.
+     */
+    private void connectDgtBleBoard(DiscoveredDevice device) {
+        detection = null;
+        boardDeviceName = device.getName();
+        Log.i(TAG, "DGT e-Board behind a Bluetooth LE adapter: " + device.getName());
+        applyBoardType(BoardType.DGT_BLE);
         board.connect(device.getAddress());
     }
 

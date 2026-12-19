@@ -22,6 +22,9 @@ candidates (`-rc`) and test tags are not listed.
   more, "New Position" another one of the same endgame. The hint shows
   Stockfish's move; an endgame done with it does not count. The Progress
   page lists the endgames done and can reset them.
+- Android: a DGT e-Board on USB connects without a cable to the device
+  through a Chessconnect Adapter on the board's port; the adapter appears
+  in the list of boards.
 
 ### Changed
 

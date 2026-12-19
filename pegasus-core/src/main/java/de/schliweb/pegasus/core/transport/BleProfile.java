@@ -57,12 +57,22 @@ public final class BleProfile {
     private final String writeServiceUuid;
     private final String writeCharacteristicUuid;
     private final List<Subscription> subscriptions;
+    private final boolean writeTypeFromProperties;
 
     public BleProfile(
             String displayName,
             String writeServiceUuid,
             String writeCharacteristicUuid,
             List<Subscription> subscriptions) {
+        this(displayName, writeServiceUuid, writeCharacteristicUuid, subscriptions, false);
+    }
+
+    private BleProfile(
+            String displayName,
+            String writeServiceUuid,
+            String writeCharacteristicUuid,
+            List<Subscription> subscriptions,
+            boolean writeTypeFromProperties) {
         if (displayName == null || displayName.isEmpty()) {
             throw new IllegalArgumentException("displayName must not be empty");
         }
@@ -73,6 +83,23 @@ public final class BleProfile {
         this.writeServiceUuid = requireUuid(writeServiceUuid);
         this.writeCharacteristicUuid = requireUuid(writeCharacteristicUuid);
         this.subscriptions = Collections.unmodifiableList(new ArrayList<>(subscriptions));
+        this.writeTypeFromProperties = writeTypeFromProperties;
+    }
+
+    /**
+     * The same profile for a device whose write characteristic may only take acknowledged writes: a
+     * transport then writes with a response where the characteristic does not offer writing without
+     * one. Without this a transport writes without a response, as the Pegasus and the Chessnut
+     * expect.
+     */
+    public BleProfile withWriteTypeFromProperties() {
+        return new BleProfile(
+                displayName, writeServiceUuid, writeCharacteristicUuid, subscriptions, true);
+    }
+
+    /** See {@link #withWriteTypeFromProperties()}. */
+    public boolean writeTypeFromProperties() {
+        return writeTypeFromProperties;
     }
 
     /** Human-readable board name for logs and error messages. */

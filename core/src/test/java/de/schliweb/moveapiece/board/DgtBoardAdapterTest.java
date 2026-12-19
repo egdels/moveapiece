@@ -23,6 +23,11 @@ public class DgtBoardAdapterTest {
                 BoardType.DGT_BLUETOOTH, new DgtBoardAdapter(null, BoardType.DGT_BLUETOOTH).type());
     }
 
+    @Test
+    public void aBoardBehindABluetoothLeAdapter_saysSo() {
+        assertEquals(BoardType.DGT_BLE, new DgtBoardAdapter(null, BoardType.DGT_BLE).type());
+    }
+
     @Test(expected = IllegalArgumentException.class)
     public void notForTheOtherBoards() {
         new DgtBoardAdapter(null, BoardType.PEGASUS);

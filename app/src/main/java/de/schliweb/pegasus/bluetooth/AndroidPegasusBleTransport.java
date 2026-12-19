@@ -339,19 +339,16 @@ public final class AndroidPegasusBleTransport implements PegasusTransport {
                     @Override
                     public boolean start() {
                         pendingWritePayload = data;
+                        // WRITE_NO_RESPONSE: captured from the official DGT app via
+                        // HCI snoop on real hardware (ATT opcode 0x52), 2026-08-16.
+                        int writeType = writeTypeFor(wc);
                         boolean ok;
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            // WRITE_NO_RESPONSE: captured from the official DGT app via
-                            // HCI snoop on real hardware (ATT opcode 0x52), 2026-08-16.
                             ok =
-                                    g.writeCharacteristic(
-                                                    wc,
-                                                    data,
-                                                    BluetoothGattCharacteristic
-                                                            .WRITE_TYPE_NO_RESPONSE)
+                                    g.writeCharacteristic(wc, data, writeType)
                                             == BluetoothStatusCodes.SUCCESS;
                         } else {
-                            wc.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE);
+                            wc.setWriteType(writeType);
                             wc.setValue(data);
                             ok = g.writeCharacteristic(wc);
                         }
@@ -367,6 +364,21 @@ public final class AndroidPegasusBleTransport implements PegasusTransport {
                     }
                 });
         // onDataSent is emitted from onCharacteristicWrite when the stack confirms.
+    }
+
+    /**
+     * Without a response, unless the profile asks to go by the characteristic and that one only
+     * takes acknowledged writes (see {@link BleProfile#withWriteTypeFromProperties()}).
+     */
+    private int writeTypeFor(BluetoothGattCharacteristic characteristic) {
+        int properties = characteristic.getProperties();
+        boolean acknowledgedOnly =
+                (properties & BluetoothGattCharacteristic.PROPERTY_WRITE) != 0
+                        && (properties & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE)
+                                == 0;
+        return profile.writeTypeFromProperties() && acknowledgedOnly
+                ? BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                : BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE;
     }
 
     // ------------------------------------------------------------------ gatt

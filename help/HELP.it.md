@@ -300,7 +300,10 @@ tramite Bluetooth, e con le classiche DGT e-Board tramite USB o Bluetooth.
   (con un adattatore OTG) e consenti a MoveAPiece di usarla; il pulsante
   della scacchiera si collega poi direttamente. Una scacchiera Bluetooth
   si associa una volta nelle impostazioni Bluetooth di Android e poi
-  compare in cima all’elenco. Sul computer, entrambi i tipi compaiono in
+  compare in cima all’elenco. Una scacchiera USB con un Chessconnect
+  Adapter sulla sua porta non ha bisogno di un cavo verso il dispositivo:
+  su Android l’adattatore compare in cima all’elenco come «Chessconnect
+  Adapter». Sul computer, entrambi i tipi compaiono in
   cima all’elenco. Su Linux, il tuo utente deve far parte del gruppo
   `dialout`, e una scacchiera Bluetooth ha bisogno di un collegamento
   `rfcomm`.

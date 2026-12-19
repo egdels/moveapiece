@@ -135,6 +135,19 @@ public class BoardTypeDetectionTest {
         assertEquals(BoardType.DGT_BLUETOOTH, BoardType.fromKey(BoardType.DGT_BLUETOOTH.key()));
     }
 
+    @Test
+    public void aBoardBehindABluetoothLeAdapter_isADgtSerialBoardAndNoCandidate() {
+        assertTrue(BoardType.DGT_BLE.isDgtSerial());
+        assertFalse(BoardType.DGT_BLE.isBluetooth());
+        assertEquals(BoardType.DGT_BLE, BoardType.fromKey(BoardType.DGT_BLE.key()));
+        // The adapter's name says nothing to the detection: it is recognised before that.
+        assertNull(BoardType.guessFromDeviceName("Chessconnect Adapter"));
+        BoardTypeDetection d = BoardTypeDetection.start("AA:BB", null, BoardType.DGT_BLE);
+        assertEquals(BoardType.PEGASUS, d.current());
+        assertEquals(BoardType.CHESSNUT, d.next());
+        assertNull(d.next());
+    }
+
     @Test(expected = IllegalArgumentException.class)
     public void start_rejectsMissingAddress() {
         BoardTypeDetection.start(null, "Chessnut Air", BoardType.PEGASUS);

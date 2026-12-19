@@ -31,7 +31,7 @@ public final class DgtBoardAdapter implements PhysicalBoardBridge {
         this(bridge, BoardType.DGT_USB);
     }
 
-    /** A board on the given link: {@link BoardType#DGT_USB} or {@link BoardType#DGT_BLUETOOTH}. */
+    /** A board on the given link: one of the types that speak the DGT serial protocol. */
     public DgtBoardAdapter(DgtGameBridge bridge, BoardType type) {
         if (!type.isDgtSerial()) {
             throw new IllegalArgumentException("not a DGT e-Board: " + type);

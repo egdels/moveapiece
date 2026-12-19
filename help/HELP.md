@@ -275,7 +275,10 @@ Bluetooth.
   clock is the one that decides: a move on the board switches it, the clock's lever and buttons do nothing. On Android, plug a USB board in (with an OTG adapter)
   and allow MoveAPiece to use it; the board button then connects to it
   directly. A Bluetooth board is paired once in Android's Bluetooth
-  settings and then appears at the top of the list. On the desktop, both
+  settings and then appears at the top of the list. A USB board with a
+  Chessconnect Adapter on its port needs no cable to the device: on
+  Android the adapter appears at the top of the list as "Chessconnect
+  Adapter". On the desktop, both
   kinds appear at the top of the list. On Linux, your user has to be in
   the `dialout` group, and a Bluetooth board needs an `rfcomm` binding.
 - Press the board button again to disconnect.
