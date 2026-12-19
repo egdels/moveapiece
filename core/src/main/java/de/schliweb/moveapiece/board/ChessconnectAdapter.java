@@ -15,12 +15,12 @@ import java.util.Locale;
  * serial bytes on over Bluetooth LE, unchanged and in both directions. To the app it is a DGT
  * e-Board ({@link DgtGameBridge}) whose bytes travel through one GATT characteristic.
  *
- * <p>The ids are the adapter's own, used with its author's consent, who calls them stable. Not yet
- * tried against a real adapter: the layout below is what a user of one reported.
+ * <p>The ids are the adapter's own, used with its author's consent, who calls them stable. The
+ * layout below was read off a real adapter; a game through one has not been played yet.
  */
 public final class ChessconnectAdapter {
 
-    /** The adapter's one service; it advertises this id. */
+    /** The adapter's one service. Seen only once connected: the adapter does not advertise it. */
     public static final String SERVICE = "4019bf5b-5fb6-458d-9ecc-0d07056d04bc";
 
     /** Written to for bytes to the board, notifies the bytes from the board. */
@@ -31,8 +31,8 @@ public final class ChessconnectAdapter {
 
     /**
      * Transport wiring. The adapter's third characteristic carries readable log text and is left
-     * alone. Whether the data characteristic takes writes without a response is not known, so the
-     * transport goes by what the characteristic offers.
+     * alone. The data characteristic only takes acknowledged writes, unlike the other boards', so
+     * the transport goes by what the characteristic offers.
      */
     public static final BleProfile PROFILE =
             new BleProfile(
@@ -47,7 +47,7 @@ public final class ChessconnectAdapter {
 
     /**
      * Whether a device found by a Bluetooth LE scan is the adapter, by its advertised name or
-     * service. Either is enough: the name may be cut short or missing in an advertisement.
+     * service. Today's adapters advertise the name only; the service is there for one that does.
      */
     public static boolean isAdvertisedBy(String deviceName, List<String> advertisedServiceUuids) {
         if (deviceName != null
