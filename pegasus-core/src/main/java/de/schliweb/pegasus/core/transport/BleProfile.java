@@ -58,13 +58,14 @@ public final class BleProfile {
     private final String writeCharacteristicUuid;
     private final List<Subscription> subscriptions;
     private final boolean writeTypeFromProperties;
+    private final boolean misplacedCccds;
 
     public BleProfile(
             String displayName,
             String writeServiceUuid,
             String writeCharacteristicUuid,
             List<Subscription> subscriptions) {
-        this(displayName, writeServiceUuid, writeCharacteristicUuid, subscriptions, false);
+        this(displayName, writeServiceUuid, writeCharacteristicUuid, subscriptions, false, false);
     }
 
     private BleProfile(
@@ -72,7 +73,8 @@ public final class BleProfile {
             String writeServiceUuid,
             String writeCharacteristicUuid,
             List<Subscription> subscriptions,
-            boolean writeTypeFromProperties) {
+            boolean writeTypeFromProperties,
+            boolean misplacedCccds) {
         if (displayName == null || displayName.isEmpty()) {
             throw new IllegalArgumentException("displayName must not be empty");
         }
@@ -84,6 +86,7 @@ public final class BleProfile {
         this.writeCharacteristicUuid = requireUuid(writeCharacteristicUuid);
         this.subscriptions = Collections.unmodifiableList(new ArrayList<>(subscriptions));
         this.writeTypeFromProperties = writeTypeFromProperties;
+        this.misplacedCccds = misplacedCccds;
     }
 
     /**
@@ -94,7 +97,34 @@ public final class BleProfile {
      */
     public BleProfile withWriteTypeFromProperties() {
         return new BleProfile(
-                displayName, writeServiceUuid, writeCharacteristicUuid, subscriptions, true);
+                displayName,
+                writeServiceUuid,
+                writeCharacteristicUuid,
+                subscriptions,
+                true,
+                misplacedCccds);
+    }
+
+    /**
+     * The same profile for a device that lists the descriptor switching a characteristic's
+     * notifications on (CCCD) under another characteristic of the same service. Where the
+     * subscribed characteristic has none of its own, a transport then writes every CCCD of a
+     * characteristic in that service that has more than one. Without this a missing CCCD fails the
+     * connection.
+     */
+    public BleProfile withMisplacedCccds() {
+        return new BleProfile(
+                displayName,
+                writeServiceUuid,
+                writeCharacteristicUuid,
+                subscriptions,
+                writeTypeFromProperties,
+                true);
+    }
+
+    /** See {@link #withMisplacedCccds()}. */
+    public boolean misplacedCccds() {
+        return misplacedCccds;
     }
 
     /** See {@link #withWriteTypeFromProperties()}. */

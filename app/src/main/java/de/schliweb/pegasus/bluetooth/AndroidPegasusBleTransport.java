@@ -80,6 +80,8 @@ public final class AndroidPegasusBleTransport implements PegasusTransport {
     private BluetoothGattCharacteristic writeCharacteristic;
     private List<BluetoothGattCharacteristic> notifyCharacteristics = new ArrayList<>();
     private int subscribedCount;
+    // CCCD writes until connected: one per characteristic, more where they are misplaced.
+    private int subscriptionWrites;
     private String currentAddress;
     private ScanCallback activeScanCallback;
     private Runnable scanTimeoutRunnable;
@@ -466,9 +468,24 @@ public final class AndroidPegasusBleTransport implements PegasusTransport {
                     }
                     notifyCharacteristics = notifies;
                     subscribedCount = 0;
-                    setState(ConnectionState.SUBSCRIBING);
+                    List<List<BluetoothGattDescriptor>> cccds = new ArrayList<>();
+                    int writes = 0;
                     for (BluetoothGattCharacteristic ch : notifies) {
-                        enableNotifications(g, ch);
+                        List<BluetoothGattDescriptor> found = cccdsFor(ch);
+                        cccds.add(found);
+                        writes += found.size();
+                    }
+                    subscriptionWrites = writes;
+                    setState(ConnectionState.SUBSCRIBING);
+                    for (int i = 0; i < notifies.size(); i++) {
+                        if (cccds.get(i).isEmpty()) {
+                            emitError(TransportError.NOTIFICATION_SETUP_FAILED, "CCCD missing");
+                            handleUnexpectedDisconnect();
+                            return;
+                        }
+                        for (BluetoothGattDescriptor cccd : cccds.get(i)) {
+                            enableNotifications(g, notifies.get(i), cccd);
+                        }
                     }
                 }
 
@@ -477,16 +494,22 @@ public final class AndroidPegasusBleTransport implements PegasusTransport {
                         BluetoothGatt g, BluetoothGattDescriptor descriptor, int status) {
                     operationQueue.operationCompleted();
                     if (PegasusUuids.CCCD.equalsIgnoreCase(descriptor.getUuid().toString())) {
-                        if (status == BluetoothGatt.GATT_SUCCESS) {
+                        // One of several misplaced CCCDs may be refused; the other may be the one.
+                        boolean misplaced =
+                                !notifyCharacteristics.contains(descriptor.getCharacteristic());
+                        if (status == BluetoothGatt.GATT_SUCCESS || misplaced) {
+                            if (status != BluetoothGatt.GATT_SUCCESS) {
+                                Log.w(TAG, "Misplaced CCCD refused, status=" + status);
+                            }
                             subscribedCount++;
                             Log.i(
                                     TAG,
                                     "Notifications enabled ("
                                             + subscribedCount
                                             + "/"
-                                            + notifyCharacteristics.size()
+                                            + subscriptionWrites
                                             + ")");
-                            if (subscribedCount < notifyCharacteristics.size()) {
+                            if (subscribedCount < subscriptionWrites) {
                                 return; // the queue starts the next subscription
                             }
                             cancelConnectTimeout();
@@ -548,7 +571,36 @@ public final class AndroidPegasusBleTransport implements PegasusTransport {
         }
     }
 
-    private void enableNotifications(BluetoothGatt g, BluetoothGattCharacteristic ch) {
+    /**
+     * The descriptors to write to switch the characteristic's notifications on: its own CCCD, or
+     * the ones misplaced under a neighbour (see {@link BleProfile#withMisplacedCccds()}). Which of
+     * those is meant for it cannot be told, so all are returned; notifications of the neighbour are
+     * not registered for and go nowhere. Empty if there is none.
+     */
+    private List<BluetoothGattDescriptor> cccdsFor(BluetoothGattCharacteristic ch) {
+        BluetoothGattDescriptor own = ch.getDescriptor(UUID.fromString(PegasusUuids.CCCD));
+        List<BluetoothGattDescriptor> result = new ArrayList<>();
+        if (own != null) {
+            result.add(own);
+        } else if (profile.misplacedCccds()) {
+            for (BluetoothGattCharacteristic other : ch.getService().getCharacteristics()) {
+                List<BluetoothGattDescriptor> found = new ArrayList<>();
+                for (BluetoothGattDescriptor d : other.getDescriptors()) {
+                    if (PegasusUuids.CCCD.equalsIgnoreCase(d.getUuid().toString())) {
+                        found.add(d);
+                    }
+                }
+                if (found.size() > 1) {
+                    addDiagnostic(found.size() + " CCCDs misplaced under " + other.getUuid());
+                    result.addAll(found);
+                }
+            }
+        }
+        return result;
+    }
+
+    private void enableNotifications(
+            BluetoothGatt g, BluetoothGattCharacteristic ch, BluetoothGattDescriptor cccd) {
         operationQueue.enqueue(
                 new GattOperationQueue.Operation() {
                     @Override
@@ -562,13 +614,6 @@ public final class AndroidPegasusBleTransport implements PegasusTransport {
                             emitError(
                                     TransportError.NOTIFICATION_SETUP_FAILED,
                                     "setCharacteristicNotification failed");
-                            handleUnexpectedDisconnect();
-                            return false;
-                        }
-                        BluetoothGattDescriptor cccd =
-                                ch.getDescriptor(UUID.fromString(PegasusUuids.CCCD));
-                        if (cccd == null) {
-                            emitError(TransportError.NOTIFICATION_SETUP_FAILED, "CCCD missing");
                             handleUnexpectedDisconnect();
                             return false;
                         }
@@ -690,6 +735,7 @@ public final class AndroidPegasusBleTransport implements PegasusTransport {
         writeCharacteristic = null;
         notifyCharacteristics = new ArrayList<>();
         subscribedCount = 0;
+        subscriptionWrites = 0;
         if (gatt != null) {
             try {
                 gatt.close();

@@ -49,11 +49,14 @@ public class ChessconnectAdapterTest {
                 ChessconnectAdapter.DATA_CHARACTERISTIC,
                 profile.subscriptions().get(0).characteristicUuid());
         assertTrue(profile.writeTypeFromProperties());
+        assertTrue(profile.misplacedCccds());
     }
 
     @Test
     public void theOtherBoardsKeepWritingWithoutAResponse() {
         assertFalse(BleProfile.PEGASUS.writeTypeFromProperties());
+        assertFalse(BleProfile.PEGASUS.misplacedCccds());
+        assertFalse(de.schliweb.chessnut.core.protocol.ChessnutUuids.PROFILE.misplacedCccds());
         assertFalse(
                 de.schliweb.chessnut.core.protocol.ChessnutUuids.PROFILE.writeTypeFromProperties());
     }

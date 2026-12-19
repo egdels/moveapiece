@@ -32,7 +32,8 @@ public final class ChessconnectAdapter {
     /**
      * Transport wiring. The adapter's third characteristic carries readable log text and is left
      * alone. The data characteristic only takes acknowledged writes, unlike the other boards', so
-     * the transport goes by what the characteristic offers.
+     * the transport goes by what the characteristic offers. The adapter lists the CCCDs of both
+     * characteristics under the log one, so the data characteristic seems to have none.
      */
     public static final BleProfile PROFILE =
             new BleProfile(
@@ -41,7 +42,8 @@ public final class ChessconnectAdapter {
                             DATA_CHARACTERISTIC,
                             Collections.singletonList(
                                     new BleProfile.Subscription(SERVICE, DATA_CHARACTERISTIC)))
-                    .withWriteTypeFromProperties();
+                    .withWriteTypeFromProperties()
+                    .withMisplacedCccds();
 
     private ChessconnectAdapter() {}
 
