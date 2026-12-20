@@ -50,12 +50,15 @@ public class ChessconnectAdapterTest {
                 profile.subscriptions().get(0).characteristicUuid());
         assertTrue(profile.writeTypeFromProperties());
         assertTrue(profile.misplacedCccds());
+        assertEquals(100, profile.pauseMs());
     }
 
     @Test
     public void theOtherBoardsKeepWritingWithoutAResponse() {
         assertFalse(BleProfile.PEGASUS.writeTypeFromProperties());
         assertFalse(BleProfile.PEGASUS.misplacedCccds());
+        assertEquals(0, BleProfile.PEGASUS.pauseMs());
+        assertEquals(0, de.schliweb.chessnut.core.protocol.ChessnutUuids.PROFILE.pauseMs());
         assertFalse(de.schliweb.chessnut.core.protocol.ChessnutUuids.PROFILE.misplacedCccds());
         assertFalse(
                 de.schliweb.chessnut.core.protocol.ChessnutUuids.PROFILE.writeTypeFromProperties());

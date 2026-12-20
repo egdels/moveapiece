@@ -39,17 +39,30 @@ public final class GattOperationQueue {
 
     private final ScheduledExecutorService scheduler;
     private final long timeoutMs;
+    private final long pauseMs;
     private final Deque<Operation> pending = new ArrayDeque<>();
     private Operation active;
     private ScheduledFuture<?> timeoutFuture;
+
+    /** Runs while the pause after an operation lasts; nothing starts before it is over. */
+    private ScheduledFuture<?> pauseFuture;
 
     public GattOperationQueue(ScheduledExecutorService scheduler) {
         this(scheduler, DEFAULT_TIMEOUT_MS);
     }
 
     public GattOperationQueue(ScheduledExecutorService scheduler, long timeoutMs) {
+        this(scheduler, timeoutMs, 0);
+    }
+
+    /**
+     * @param pauseMs how long to wait after an operation has finished before the next one starts,
+     *     for a device that cannot take them back to back; 0 for no pause.
+     */
+    public GattOperationQueue(ScheduledExecutorService scheduler, long timeoutMs, long pauseMs) {
         this.scheduler = scheduler;
         this.timeoutMs = timeoutMs;
+        this.pauseMs = pauseMs;
     }
 
     public synchronized void enqueue(Operation operation) {
@@ -62,7 +75,10 @@ public final class GattOperationQueue {
     /** Must be called from the GATT callback when the active operation finished. */
     public synchronized void operationCompleted() {
         cancelTimeout();
-        active = null;
+        if (active != null) {
+            active = null;
+            startPause();
+        }
         startNext();
     }
 
@@ -70,6 +86,10 @@ public final class GattOperationQueue {
         cancelTimeout();
         active = null;
         pending.clear();
+        if (pauseFuture != null) {
+            pauseFuture.cancel(false);
+            pauseFuture = null;
+        }
     }
 
     public synchronized boolean isIdle() {
@@ -77,7 +97,7 @@ public final class GattOperationQueue {
     }
 
     private void startNext() {
-        while (active == null && !pending.isEmpty()) {
+        while (active == null && pauseFuture == null && !pending.isEmpty()) {
             Operation next = pending.removeFirst();
             if (next.start()) {
                 active = next;
@@ -93,7 +113,25 @@ public final class GattOperationQueue {
         if (active == operation) {
             active = null;
             timeoutFuture = null;
+            startPause();
             operation.onTimeout();
+            startNext();
+        }
+    }
+
+    private void startPause() {
+        if (pauseMs <= 0) {
+            return;
+        }
+        ScheduledFuture<?>[] self = new ScheduledFuture<?>[1];
+        self[0] = scheduler.schedule(() -> pauseOver(self), pauseMs, TimeUnit.MILLISECONDS);
+        pauseFuture = self[0];
+    }
+
+    private synchronized void pauseOver(ScheduledFuture<?>[] self) {
+        // A pause cancelled too late must not end the one after it.
+        if (pauseFuture == self[0]) {
+            pauseFuture = null;
             startNext();
         }
     }

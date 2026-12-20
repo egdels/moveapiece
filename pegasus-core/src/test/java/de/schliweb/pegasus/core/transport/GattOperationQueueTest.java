@@ -125,4 +125,51 @@ public class GattOperationQueueTest {
         assertEquals(List.of("start:a"), log);
         assertTrue(queue.isIdle());
     }
+
+    @Test
+    public void pauseKeepsTheNextOperationWaiting() throws InterruptedException {
+        List<String> log = java.util.Collections.synchronizedList(new ArrayList<>());
+        GattOperationQueue queue = new GattOperationQueue(scheduler, 5000, 100);
+        CountDownLatch started = new CountDownLatch(1);
+
+        queue.enqueue(op("a", log));
+        long completed = System.nanoTime();
+        queue.operationCompleted();
+        // Enqueued while the pause lasts: waits for its end as well.
+        queue.enqueue(
+                new GattOperationQueue.Operation() {
+                    @Override
+                    public String name() {
+                        return "b";
+                    }
+
+                    @Override
+                    public boolean start() {
+                        log.add("start:b");
+                        started.countDown();
+                        return true;
+                    }
+
+                    @Override
+                    public void onTimeout() {}
+                });
+
+        assertTrue("the queue must go on after the pause", started.await(2, TimeUnit.SECONDS));
+        long waitedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - completed);
+        assertTrue("only waited " + waitedMs + " ms", waitedMs >= 100);
+        assertEquals(List.of("start:a", "start:b"), log);
+    }
+
+    @Test
+    public void clearEndsThePause() {
+        List<String> log = new ArrayList<>();
+        GattOperationQueue queue = new GattOperationQueue(scheduler, 5000, 60_000);
+
+        queue.enqueue(op("a", log));
+        queue.operationCompleted();
+        queue.clear();
+        queue.enqueue(op("b", log));
+
+        assertEquals(List.of("start:a", "start:b"), log);
+    }
 }

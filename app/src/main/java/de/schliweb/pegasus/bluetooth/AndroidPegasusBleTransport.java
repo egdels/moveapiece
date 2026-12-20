@@ -68,7 +68,7 @@ public final class AndroidPegasusBleTransport implements PegasusTransport {
     private final BleProfile profile;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
-    private final GattOperationQueue operationQueue = new GattOperationQueue(scheduler);
+    private final GattOperationQueue operationQueue;
     private final ReconnectPolicy reconnectPolicy = new ReconnectPolicy();
     private final DeviceRegistry deviceRegistry = new DeviceRegistry();
 
@@ -100,6 +100,9 @@ public final class AndroidPegasusBleTransport implements PegasusTransport {
         }
         this.context = context.getApplicationContext();
         this.profile = profile;
+        this.operationQueue =
+                new GattOperationQueue(
+                        scheduler, GattOperationQueue.DEFAULT_TIMEOUT_MS, profile.pauseMs());
     }
 
     @Override

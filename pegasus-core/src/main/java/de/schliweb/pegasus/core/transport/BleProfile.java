@@ -59,13 +59,21 @@ public final class BleProfile {
     private final List<Subscription> subscriptions;
     private final boolean writeTypeFromProperties;
     private final boolean misplacedCccds;
+    private final long pauseMs;
 
     public BleProfile(
             String displayName,
             String writeServiceUuid,
             String writeCharacteristicUuid,
             List<Subscription> subscriptions) {
-        this(displayName, writeServiceUuid, writeCharacteristicUuid, subscriptions, false, false);
+        this(
+                displayName,
+                writeServiceUuid,
+                writeCharacteristicUuid,
+                subscriptions,
+                false,
+                false,
+                0);
     }
 
     private BleProfile(
@@ -74,7 +82,8 @@ public final class BleProfile {
             String writeCharacteristicUuid,
             List<Subscription> subscriptions,
             boolean writeTypeFromProperties,
-            boolean misplacedCccds) {
+            boolean misplacedCccds,
+            long pauseMs) {
         if (displayName == null || displayName.isEmpty()) {
             throw new IllegalArgumentException("displayName must not be empty");
         }
@@ -87,6 +96,7 @@ public final class BleProfile {
         this.subscriptions = Collections.unmodifiableList(new ArrayList<>(subscriptions));
         this.writeTypeFromProperties = writeTypeFromProperties;
         this.misplacedCccds = misplacedCccds;
+        this.pauseMs = pauseMs;
     }
 
     /**
@@ -102,7 +112,8 @@ public final class BleProfile {
                 writeCharacteristicUuid,
                 subscriptions,
                 true,
-                misplacedCccds);
+                misplacedCccds,
+                pauseMs);
     }
 
     /**
@@ -119,7 +130,28 @@ public final class BleProfile {
                 writeCharacteristicUuid,
                 subscriptions,
                 writeTypeFromProperties,
-                true);
+                true,
+                pauseMs);
+    }
+
+    /**
+     * The same profile for a device that wants time between two writes: a transport then waits this
+     * long after each one has finished. Without this the next one follows at once.
+     */
+    public BleProfile withPauseMs(long milliseconds) {
+        return new BleProfile(
+                displayName,
+                writeServiceUuid,
+                writeCharacteristicUuid,
+                subscriptions,
+                writeTypeFromProperties,
+                misplacedCccds,
+                milliseconds);
+    }
+
+    /** See {@link #withPauseMs(long)}; 0 for none. */
+    public long pauseMs() {
+        return pauseMs;
     }
 
     /** See {@link #withMisplacedCccds()}. */

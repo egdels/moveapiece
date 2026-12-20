@@ -33,7 +33,8 @@ public final class ChessconnectAdapter {
      * Transport wiring. The adapter's third characteristic carries readable log text and is left
      * alone. The data characteristic only takes acknowledged writes, unlike the other boards', so
      * the transport goes by what the characteristic offers. The adapter lists the CCCDs of both
-     * characteristics under the log one, so the data characteristic seems to have none.
+     * characteristics under the log one, so the data characteristic seems to have none. The
+     * Chessconnect app leaves at least 100 ms between two writes, so the transport does too.
      */
     public static final BleProfile PROFILE =
             new BleProfile(
@@ -43,7 +44,8 @@ public final class ChessconnectAdapter {
                             Collections.singletonList(
                                     new BleProfile.Subscription(SERVICE, DATA_CHARACTERISTIC)))
                     .withWriteTypeFromProperties()
-                    .withMisplacedCccds();
+                    .withMisplacedCccds()
+                    .withPauseMs(100);
 
     private ChessconnectAdapter() {}
 
