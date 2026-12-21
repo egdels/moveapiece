@@ -19,6 +19,7 @@ import de.schliweb.moveapiece.analysis.MultiPvCandidates;
 import de.schliweb.moveapiece.analysis.OpeningDebrief;
 import de.schliweb.moveapiece.analysis.PostGameReport;
 import de.schliweb.moveapiece.board.BatteryLevel;
+import de.schliweb.moveapiece.board.ChessconnectAdapter;
 import de.schliweb.moveapiece.board.ChessnutBoardAdapter;
 import de.schliweb.moveapiece.board.ChessnutGameBridge;
 import de.schliweb.moveapiece.board.DgtBoardAdapter;
@@ -531,6 +532,20 @@ final class GameController
      * other means later (e.g. no D-Bus session reachable), not just by OS name.
      */
     private PhysicalBoardBridge createBoardBridge(BoardType type) {
+        if (type == BoardType.DGT_BLE) {
+            // A DGT e-Board behind a Chessconnect Adapter: the board's protocol over Bluetooth LE.
+            PegasusTransport transport = bleTransport(ChessconnectAdapter.PROFILE);
+            if (transport == null) {
+                return null;
+            }
+            PhysicalBoardBridge bridge =
+                    new DgtBoardAdapter(
+                            new DgtGameBridge(
+                                    transport, new FxBoardScheduler("dgt-bridge-timer"), this),
+                            type);
+            maybeStartBoardRecording(bridge, type);
+            return bridge;
+        }
         if (type.isDgtSerial()) {
             PhysicalBoardBridge bridge =
                     new DgtBoardAdapter(
@@ -544,15 +559,8 @@ final class GameController
         }
         BleProfile profile =
                 type == BoardType.CHESSNUT ? ChessnutUuids.PROFILE : BleProfile.PEGASUS;
-        PegasusTransport transport;
-        String osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        if (osName.contains("mac")) {
-            transport = new MacosPegasusBleTransport(profile);
-        } else if (osName.contains("win")) {
-            transport = new WindowsPegasusBleTransport(profile);
-        } else if (osName.contains("nux")) {
-            transport = new LinuxPegasusBleTransport(profile);
-        } else {
+        PegasusTransport transport = bleTransport(profile);
+        if (transport == null) {
             return null;
         }
         PhysicalBoardBridge bridge =
@@ -569,6 +577,19 @@ final class GameController
                                         this));
         maybeStartBoardRecording(bridge, type);
         return bridge;
+    }
+
+    /** This system's Bluetooth LE transport for {@code profile}; null where there is none. */
+    private static PegasusTransport bleTransport(BleProfile profile) {
+        String osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (osName.contains("mac")) {
+            return new MacosPegasusBleTransport(profile);
+        } else if (osName.contains("win")) {
+            return new WindowsPegasusBleTransport(profile);
+        } else if (osName.contains("nux")) {
+            return new LinuxPegasusBleTransport(profile);
+        }
+        return null;
     }
 
     /**
@@ -1465,8 +1486,9 @@ final class GameController
         }
         detection = null;
         if (pegasusBridge != null && !boardType.isBluetooth()) {
-            // The last board was a DGT e-Board on a serial port: the list's Bluetooth scan needs
-            // a Bluetooth bridge (only made here, so the permission is asked only now).
+            // The last board was a DGT e-Board on a serial port or behind an adapter: the list's
+            // Bluetooth scan needs a Bluetooth bridge (only made here, so the permission is asked
+            // only now).
             switchBoardType(BoardType.PEGASUS);
         }
         // DGT e-Boards on a serial port (USB, or paired Bluetooth) are listed first; the scan
@@ -1483,10 +1505,25 @@ final class GameController
                             BoardType serial = serialBoards.get(device.getAddress());
                             if (serial != null) {
                                 connectSerialBoard(device, serial);
+                            } else if (ChessconnectAdapter.isAdvertisedBy(
+                                    device.getName(), device.getAdvertisedServiceUuids())) {
+                                connectAdapterBoard(device);
                             } else {
                                 connectWithDetection(device);
                             }
                         });
+    }
+
+    /**
+     * Connects a DGT e-Board behind a Chessconnect Adapter: known by what the adapter advertises,
+     * so there is no type to work out.
+     */
+    private void connectAdapterBoard(DiscoveredDevice device) {
+        boardDeviceName = device.getName();
+        PhysicalBoardBridge bridge = switchBoardType(BoardType.DGT_BLE);
+        if (bridge != null) {
+            bridge.connect(device.getAddress());
+        }
     }
 
     /** Connects a DGT e-Board on a serial port: its type is known from the port, no detection. */

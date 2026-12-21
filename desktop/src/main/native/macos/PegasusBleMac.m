@@ -44,6 +44,11 @@
 @property(nonatomic, strong) NSArray<CBUUID *> *notifyCharUuids;
 @property(nonatomic, assign) NSUInteger pendingCharacteristicDiscoveries;
 @property(nonatomic, assign) NSUInteger subscribedCount;
+/* See BleProfile.withWriteTypeFromProperties()/withMisplacedCccds(). */
+@property(nonatomic, assign) BOOL writeTypeFromProperties;
+@property(nonatomic, assign) BOOL misplacedCccds;
+/* Characteristics switched on in place of a subscribed one whose CCCD is listed under them. */
+@property(nonatomic, strong) NSMutableSet<CBCharacteristic *> *standIns;
 /* startScan was called before CoreBluetooth reported its power state; run it once it does. */
 @property(nonatomic, assign) BOOL scanPending;
 /* Device a connect was requested for before the central reported its first state, see
@@ -218,6 +223,9 @@ static void reportDataSent(PegasusBleBridge *bridge, NSData *data) {
 
 /* Characteristics the profile needs from one particular service. */
 - (NSArray<CBUUID *> *)requiredCharacteristicUuidsForService:(CBUUID *)serviceUuid {
+    if (self.misplacedCccds) {
+        return nil; /* all of them: a stand-in may be needed */
+    }
     NSMutableArray<CBUUID *> *result = [NSMutableArray array];
     if ([serviceUuid isEqual:self.writeServiceUuid]) {
         [result addObject:self.writeCharUuid];
@@ -366,7 +374,15 @@ static NSString *stateErrorDetail(CBManagerState state) {
     // CoreBluetooth never calls back for this write type (unlike Android's
     // onCharacteristicWrite, which fires for both types) - report success
     // immediately; the reply, if any, arrives separately as a notification.
-    [peripheral writeValue:data forCharacteristic:characteristic type:CBCharacteristicWriteWithoutResponse];
+    // A device whose characteristic takes acknowledged writes only (the
+    // Chessconnect Adapter) gets those; didWriteValueForCharacteristic
+    // reports a failure.
+    CBCharacteristicWriteType type = CBCharacteristicWriteWithoutResponse;
+    if (self.writeTypeFromProperties
+        && (characteristic.properties & CBCharacteristicPropertyWriteWithoutResponse) == 0) {
+        type = CBCharacteristicWriteWithResponse;
+    }
+    [peripheral writeValue:data forCharacteristic:characteristic type:type];
     reportDataSent(self, data);
 }
 
@@ -487,6 +503,7 @@ static NSString *stateErrorDetail(CBManagerState state) {
     }
     reportConnectionState(self, @"SUBSCRIBING");
     self.subscribedCount = 0;
+    self.standIns = [NSMutableSet set];
     for (CBCharacteristic *characteristic in self.notifyCharacteristics) {
         [peripheral setNotifyValue:YES forCharacteristic:characteristic];
     }
@@ -495,6 +512,23 @@ static NSString *stateErrorDetail(CBManagerState state) {
 - (void)peripheral:(CBPeripheral *)peripheral
     didUpdateNotificationStateForCharacteristic:(CBCharacteristic *)characteristic
                                            error:(NSError *)error {
+    if (error != nil && self.misplacedCccds && [self.notifyCharacteristics containsObject:characteristic]) {
+        // No CCCD of its own (the Chessconnect Adapter lists both of its CCCDs
+        // under its log characteristic): CoreBluetooth writes no CCCD as a
+        // plain descriptor, so the other notifying characteristics of the
+        // service are switched on instead, which writes the CCCD under them.
+        NSUInteger before = self.standIns.count;
+        for (CBCharacteristic *other in characteristic.service.characteristics) {
+            if (other != characteristic && (other.properties & CBCharacteristicPropertyNotify) != 0
+                && ![self.standIns containsObject:other]) {
+                [self.standIns addObject:other];
+                [peripheral setNotifyValue:YES forCharacteristic:other];
+            }
+        }
+        if (self.standIns.count > before) {
+            return; /* counted when the stand-in is on */
+        }
+    }
     if (error != nil) {
         reportError(self, @"NOTIFICATION_SETUP_FAILED", error.localizedDescription);
         [self.central cancelPeripheralConnection:peripheral];
@@ -552,6 +586,13 @@ static NSArray<NSString *> *toNSStringArray(JNIEnv *env, jobjectArray array) {
         (*env)->DeleteLocalRef(env, s);
     }
     return result;
+}
+
+JNIEXPORT void JNICALL Java_de_schliweb_moveapiece_desktop_pegasus_MacosPegasusBleTransport_nativeConfigure(
+        JNIEnv *env, jclass clazz, jlong handle, jboolean writeTypeFromProperties, jboolean misplacedCccds) {
+    PegasusBleBridge *bridge = (__bridge PegasusBleBridge *)(void *)handle;
+    bridge.writeTypeFromProperties = writeTypeFromProperties == JNI_TRUE;
+    bridge.misplacedCccds = misplacedCccds == JNI_TRUE;
 }
 
 JNIEXPORT jlong JNICALL Java_de_schliweb_moveapiece_desktop_pegasus_MacosPegasusBleTransport_nativeCreate(

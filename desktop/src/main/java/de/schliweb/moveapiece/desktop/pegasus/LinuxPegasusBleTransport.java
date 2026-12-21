@@ -421,7 +421,7 @@ public final class LinuxPegasusBleTransport implements PegasusTransport {
                     doDisconnectQuiet(device);
                     return;
                 }
-                ch.startNotify();
+                startNotify(ch);
             }
             if (superseded(generation)) {
                 doDisconnectQuiet(device);
@@ -509,7 +509,16 @@ public final class LinuxPegasusBleTransport implements PegasusTransport {
                         // choice as AndroidPegasusBleTransport/PegasusBleMac.m/
                         // PegasusBleWin.cpp (captured from the official DGT app via
                         // HCI snoop on real hardware).
-                        ch.writeValue(data, Map.of("type", "command"));
+                        ch.writeValue(data, Map.of("type", writeType(ch)));
+                        if (profile.pauseMs() > 0) {
+                            // The device wants time before the next write; the worker
+                            // runs them one after the other.
+                            try {
+                                Thread.sleep(profile.pauseMs());
+                            } catch (InterruptedException e) {
+                                Thread.currentThread().interrupt();
+                            }
+                        }
                         uiThread.execute(
                                 () -> {
                                     TransportListener l = listener;
@@ -533,6 +542,49 @@ public final class LinuxPegasusBleTransport implements PegasusTransport {
     }
 
     // ---- BlueZ property-change signals (arrive on dbus-java's own reader thread) ------
+
+    /**
+     * "command" is a write without a response, "request" one with. A device whose characteristic
+     * takes acknowledged writes only (the Chessconnect Adapter) gets those.
+     */
+    private String writeType(BluetoothGattCharacteristic ch) {
+        if (!profile.writeTypeFromProperties()) {
+            return "command";
+        }
+        List<String> flags = ch.getFlags();
+        return flags != null && !flags.contains("write-without-response") ? "request" : "command";
+    }
+
+    /**
+     * Switches a characteristic's notifications on. Where it has no CCCD of its own and the profile
+     * says the device lists it under another characteristic of the service (the Chessconnect
+     * Adapter), the other notifying characteristics there are switched on instead: BlueZ writes no
+     * CCCD as a plain descriptor.
+     */
+    private void startNotify(BluetoothGattCharacteristic ch) throws DBusException {
+        try {
+            ch.startNotify();
+            return;
+        } catch (DBusException e) {
+            if (!profile.misplacedCccds()) {
+                throw e;
+            }
+            LOG.log(Level.INFO, "no CCCD of its own, switching on the others: {0}", e.getMessage());
+            boolean any = false;
+            for (BluetoothGattCharacteristic other : ch.getService().getGattCharacteristics()) {
+                List<String> flags = other.getFlags();
+                if (!other.getUuid().equalsIgnoreCase(ch.getUuid())
+                        && flags != null
+                        && flags.contains("notify")) {
+                    other.startNotify();
+                    any = true;
+                }
+            }
+            if (!any) {
+                throw e;
+            }
+        }
+    }
 
     private void onPropertiesChanged(PropertiesChanged signal) {
         BluetoothDevice device = connectedDevice;

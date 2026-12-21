@@ -64,6 +64,10 @@ public final class WindowsPegasusBleTransport implements PegasusTransport {
     }
 
     private long handle;
+
+    /** Writes, with the pause the profile asks for after each. */
+    private final WritePacer pacer;
+
     private final ScheduledExecutorService scheduler =
             Executors.newSingleThreadScheduledExecutor(
                     r -> {
@@ -94,6 +98,19 @@ public final class WindowsPegasusBleTransport implements PegasusTransport {
             throw new IllegalArgumentException("profile must not be null");
         }
         this.profile = profile;
+        this.pacer =
+                new WritePacer(
+                        profile.pauseMs(),
+                        (task, delayMs) ->
+                                scheduler.schedule(
+                                        () -> Platform.runLater(task),
+                                        delayMs,
+                                        TimeUnit.MILLISECONDS),
+                        data -> {
+                            if (handle != 0 && state == ConnectionState.CONNECTED) {
+                                nativeWrite(handle, data);
+                            }
+                        });
         String[] notifyServices = new String[profile.subscriptions().size()];
         String[] notifyChars = new String[profile.subscriptions().size()];
         for (int i = 0; i < notifyServices.length; i++) {
@@ -106,6 +123,7 @@ public final class WindowsPegasusBleTransport implements PegasusTransport {
                         profile.writeCharacteristicUuid(),
                         notifyServices,
                         notifyChars);
+        nativeConfigure(handle, profile.writeTypeFromProperties(), profile.misplacedCccds());
     }
 
     @Override
@@ -184,6 +202,7 @@ public final class WindowsPegasusBleTransport implements PegasusTransport {
 
     @Override
     public void disconnect() {
+        pacer.clear();
         reconnectPolicy.onManualDisconnect();
         cancelConnectTimeout();
         cancelReconnectTask();
@@ -205,7 +224,7 @@ public final class WindowsPegasusBleTransport implements PegasusTransport {
             emitError(TransportError.WRITE_FAILED, "Not connected");
             return;
         }
-        nativeWrite(handle, data);
+        pacer.write(data);
     }
 
     @Override
@@ -387,4 +406,7 @@ public final class WindowsPegasusBleTransport implements PegasusTransport {
     private static native void nativeDisconnect(long handle);
 
     private static native void nativeWrite(long handle, byte[] data);
+
+    private static native void nativeConfigure(
+            long handle, boolean writeTypeFromProperties, boolean misplacedCccds);
 }

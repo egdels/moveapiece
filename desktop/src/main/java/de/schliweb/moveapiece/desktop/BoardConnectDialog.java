@@ -5,6 +5,7 @@
 
 package de.schliweb.moveapiece.desktop;
 
+import de.schliweb.moveapiece.board.ChessconnectAdapter;
 import de.schliweb.moveapiece.board.PhysicalBoardBridge;
 import de.schliweb.moveapiece.logic.BoardType;
 import de.schliweb.pegasus.core.transport.DiscoveredDevice;
@@ -117,9 +118,12 @@ final class BoardConnectDialog {
                         // here it is the name alone; Android already passes them.
                         boolean isBoard =
                                 BoardType.guessFromAdvertisement(
+                                                        device.getName(),
+                                                        device.getAdvertisedServiceUuids())
+                                                != null
+                                        || ChessconnectAdapter.isAdvertisedBy(
                                                 device.getName(),
-                                                device.getAdvertisedServiceUuids())
-                                        != null;
+                                                device.getAdvertisedServiceUuids());
                         Platform.runLater(
                                 () -> {
                                     if (items.contains(device)) {

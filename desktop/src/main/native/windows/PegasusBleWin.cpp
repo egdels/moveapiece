@@ -167,6 +167,12 @@ class PegasusBleBridge {
         javaTransport_ = env->NewGlobalRef(thiz);
     }
 
+    /* See BleProfile.withWriteTypeFromProperties()/withMisplacedCccds(). */
+    void Configure(bool writeTypeFromProperties, bool misplacedCccds) {
+        writeTypeFromProperties_ = writeTypeFromProperties;
+        misplacedCccds_ = misplacedCccds;
+    }
+
     ~PegasusBleBridge() {
         JNIEnv* env = CurrentEnv();
         if (env != nullptr && javaTransport_ != nullptr) {
@@ -342,9 +348,18 @@ class PegasusBleBridge {
 
             ReportConnectionState(L"SUBSCRIBING");
             for (size_t i = 0; i < notifies.size(); i++) {
-                auto notifyStatus = co_await notifies[i].WriteClientCharacteristicConfigurationDescriptorAsync(
-                        GattClientCharacteristicConfigurationDescriptorValue::Notify);
+                GattCommunicationStatus notifyStatus = GattCommunicationStatus::ProtocolError;
+                try {
+                    notifyStatus = co_await notifies[i].WriteClientCharacteristicConfigurationDescriptorAsync(
+                            GattClientCharacteristicConfigurationDescriptorValue::Notify);
+                } catch (winrt::hresult_error const&) {
+                    // No CCCD of its own: an error rather than a status.
+                }
                 if (superseded()) co_return;
+                if (notifyStatus != GattCommunicationStatus::Success && misplacedCccds_) {
+                    notifyStatus = co_await EnableMisplacedCccds(notifies[i]);
+                    if (superseded()) co_return;
+                }
                 if (notifyStatus != GattCommunicationStatus::Success) {
                     std::wstring detail = L"CCCD write failed (status=";
                     detail += StatusName(notifyStatus);
@@ -370,6 +385,55 @@ class PegasusBleBridge {
         }
     }
 
+    /*
+     * For a device that lists the CCCD of `subscribed` under another
+     * characteristic of its service (the Chessconnect Adapter puts both of
+     * its CCCDs under its log characteristic): switches on every CCCD of a
+     * characteristic there that has more than one, as the Android transport
+     * does. Where Windows refuses a CCCD written as a plain descriptor, that
+     * characteristic's notifications are switched on the usual way instead.
+     */
+    winrt::Windows::Foundation::IAsyncOperation<GattCommunicationStatus> EnableMisplacedCccds(
+            GattCharacteristic subscribed) {
+        GattCommunicationStatus result = GattCommunicationStatus::ProtocolError;
+        try {
+            auto charsResult = co_await subscribed.Service().GetCharacteristicsAsync(BluetoothCacheMode::Uncached);
+            if (charsResult.Status() != GattCommunicationStatus::Success) co_return result;
+            for (auto const& other : charsResult.Characteristics()) {
+                if (other.Uuid() == subscribed.Uuid()) continue;
+                auto descriptors = co_await other.GetDescriptorsForUuidAsync(
+                        GattDescriptorUuids::ClientCharacteristicConfiguration(), BluetoothCacheMode::Uncached);
+                if (descriptors.Status() != GattCommunicationStatus::Success || descriptors.Descriptors().Size() < 2) {
+                    continue;
+                }
+                bool written = false;
+                for (auto const& descriptor : descriptors.Descriptors()) {
+                    std::vector<uint8_t> on{0x01, 0x00};
+                    try {
+                        if (co_await descriptor.WriteValueAsync(ToBuffer(on)) == GattCommunicationStatus::Success) {
+                            written = true;
+                        }
+                    } catch (winrt::hresult_error const&) {
+                        // Refused as a plain descriptor write.
+                    }
+                }
+                if (!written) {
+                    try {
+                        if (co_await other.WriteClientCharacteristicConfigurationDescriptorAsync(
+                                    GattClientCharacteristicConfigurationDescriptorValue::Notify)
+                            == GattCommunicationStatus::Success) {
+                            written = true;
+                        }
+                    } catch (winrt::hresult_error const&) {
+                    }
+                }
+                if (written) result = GattCommunicationStatus::Success;
+            }
+        } catch (winrt::hresult_error const&) {
+        }
+        co_return result;
+    }
+
     winrt::fire_and_forget WriteAsync(std::vector<uint8_t> data) {
         auto lifetime = shared_from_this_workaround();
         auto ch = writeChar_;
@@ -381,7 +445,15 @@ class PegasusBleBridge {
             // WRITE_TYPE_NO_RESPONSE: same choice as AndroidPegasusBleTransport.write()/
             // PegasusBleMac.m's writeData: (captured from the official DGT app via HCI
             // snoop on real hardware).
-            auto status = co_await ch.WriteValueAsync(ToBuffer(data), GattWriteOption::WriteWithoutResponse);
+            // A device whose characteristic takes acknowledged writes only (the
+            // Chessconnect Adapter) gets those.
+            auto option = GattWriteOption::WriteWithoutResponse;
+            if (writeTypeFromProperties_
+                && (ch.CharacteristicProperties() & GattCharacteristicProperties::WriteWithoutResponse)
+                           == GattCharacteristicProperties::None) {
+                option = GattWriteOption::WriteWithResponse;
+            }
+            auto status = co_await ch.WriteValueAsync(ToBuffer(data), option);
             if (status == GattCommunicationStatus::Success) {
                 ReportDataSent(data);
             } else {
@@ -586,6 +658,8 @@ class PegasusBleBridge {
     BluetoothLEDevice device_{nullptr};
     winrt::event_token connectionStatusToken_{};
     GattCharacteristic writeChar_{nullptr};
+    bool writeTypeFromProperties_ = false;
+    bool misplacedCccds_ = false;
     std::vector<GattCharacteristic> notifyChars_;
     std::vector<winrt::event_token> notifyTokens_;
 };
@@ -634,6 +708,13 @@ Java_de_schliweb_moveapiece_desktop_pegasus_WindowsPegasusBleTransport_nativeCre
                                          JStringArrayToVector(env, notifyServiceUuids),
                                          JStringArrayToVector(env, notifyCharUuids));
     return reinterpret_cast<jlong>(bridge);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_de_schliweb_moveapiece_desktop_pegasus_WindowsPegasusBleTransport_nativeConfigure(
+        JNIEnv*, jclass, jlong handle, jboolean writeTypeFromProperties, jboolean misplacedCccds) {
+    reinterpret_cast<PegasusBleBridge*>(handle)->Configure(writeTypeFromProperties == JNI_TRUE,
+                                                            misplacedCccds == JNI_TRUE);
 }
 
 extern "C" JNIEXPORT void JNICALL
