@@ -56,6 +56,9 @@ public final class DgtClock implements BoardClock {
     private static final int RUN_RIGHT = 0x02;
     private static final int RUN_NONE = 0x04;
 
+    /** How a DGT3000 answers a set-and-run, seen through a Chessconnect Adapter. */
+    private static final int SET_AND_RUN_TAKEN = 0x40;
+
     /** The answer that a command is not possible: the clock is not in the mode for computers. */
     private static final int NOT_IN_MODE = 0x90;
 
@@ -207,6 +210,15 @@ public final class DgtClock implements BoardClock {
         int ack0 = (m[1] & 0x7F) | ((m[3] << 3) & 0x80);
         int ack1 = (m[2] & 0x7F) | ((m[3] << 2) & 0x80);
         int ack2 = (m[4] & 0x7F) | ((m[0] << 3) & 0x80);
+        if (ack0 == SET_AND_RUN_TAKEN
+                && waitingFor != null
+                && (waitingFor[3] & 0xFF) == SET_AND_RUN) {
+            // A DGT3000 answers every set-and-run so, and shows the times all the same; sent once
+            // more it does not answer at all, and the next command would wait for nothing.
+            LOG.fine("clock: set-and-run taken (0x40)");
+            next();
+            return;
+        }
         if (ack0 != 0x10) {
             LOG.warning(String.format("clock: garbled command (0x%02X)", ack0));
             byte[] again = waitingFor;

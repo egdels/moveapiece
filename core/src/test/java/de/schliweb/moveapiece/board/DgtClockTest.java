@@ -205,6 +205,36 @@ public class DgtClockTest {
         assertEquals(2, sent.size());
     }
 
+    /** A DGT3000's answer to a set-and-run, as one through a Chessconnect Adapter gives it. */
+    private static PegasusFrame setAndRunTaken() {
+        byte[] m = {0x0A, 0x40, 0x00, 0x0A, 0, 0, 0};
+        return new PegasusFrame(DgtClock.BWTIME, m);
+    }
+
+    @Test
+    public void aSetAndRunAnsweredWith0x40IsTakenAndTheNextGoesAtOnce() {
+        found(0x22);
+        sent.clear();
+        clock.showTimes(60_000, 30_000, PieceColor.WHITE);
+        clock.showMove("e5", "e7e5", 1, PieceColor.BLACK);
+        assertEquals(1, sent.size());
+        clock.onFrame(setAndRunTaken());
+        // Not sent once more: the next command follows.
+        assertEquals(2, sent.size());
+        assertEquals(0x0A, sent.get(0)[3] & 0xFF);
+        assertFalse(java.util.Arrays.equals(sent.get(0), sent.get(1)));
+    }
+
+    @Test
+    public void anotherCommandAnsweredWith0x40IsStillSentOnceMore() {
+        found(0x22);
+        sent.clear();
+        clock.showMove("e5", "e7e5", 1, PieceColor.BLACK);
+        clock.onFrame(setAndRunTaken());
+        assertEquals(2, sent.size());
+        assertArrayEquals(sent.get(0), sent.get(1));
+    }
+
     @Test
     public void theXlShowsTheSquares() {
         found(0x12);
