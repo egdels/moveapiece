@@ -23,8 +23,10 @@ candidates (`-rc`) and test tags are not listed.
   Stockfish's move; an endgame done with it does not count. The Progress
   page lists the endgames done and can reset them.
 - Android: a DGT e-Board on USB connects without a cable to the device
-  through a Chessconnect Adapter on the board's port; the adapter appears
-  in the list of boards.
+  through a [Chessconnect Adapter](https://chessconnect.de/chessconnect-adapter/) on the board's port; the adapter appears
+  in the list of boards. Thanks to @rebefede81-bit for testing it with a
+  real adapter, board and DGT3000
+  ([#4](https://github.com/egdels/moveapiece/issues/4)).
 
 ### Changed
 

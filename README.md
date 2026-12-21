@@ -10,7 +10,8 @@ If you own a [DGT Pegasus](https://digitalgametechnology.com/) or a
 [Chessnut](https://www.chessnutech.com/) Air, Air+, Pro or Go, connect it
 over Bluetooth LE and play on the real board instead of the screen. The app
 works out which board it is on its own. The classic DGT e-Boards connect
-over USB or classic Bluetooth.
+over USB or classic Bluetooth, on Android also through a
+[Chessconnect Adapter](https://chessconnect.de/chessconnect-adapter/) (Bluetooth LE) on the board's USB port.
 
 Written in Java, GPLv3, fully offline, no proprietary services. The Android
 app is built for distribution via [F-Droid](https://f-droid.org); the
@@ -98,6 +99,10 @@ choose.
   binding. Hardware-verified with a USB board (FTDI) on Android; the other
   USB-serial chips, classic Bluetooth and the desktop app are implemented
   but not yet verified on hardware - reports are welcome.
+  On Android a USB board can also go through a Chessconnect Adapter, a
+  Bluetooth LE bridge on the board's port; the app knows it by what it
+  advertises and leaves 100 ms between two writes.
+  Hardware-verified on Android with a DGT3000 on the board.
 
 ## Tech stack
 

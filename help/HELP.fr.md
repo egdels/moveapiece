@@ -319,7 +319,7 @@ Bluetooth.
   l’utiliser ; le bouton de l’échiquier s’y connecte alors directement. Un
   échiquier Bluetooth s’appaire une fois dans les réglages Bluetooth
   d’Android et apparaît ensuite en haut de la liste. Un échiquier USB
-  avec un Chessconnect Adapter sur son port n’a pas besoin de câble vers
+  avec un Chessconnect Adapter (chessconnect.de/chessconnect-adapter) sur son port n’a pas besoin de câble vers
   l’appareil : sous Android, l’adaptateur apparaît en haut de la liste
   sous le nom « Chessconnect Adapter ». Sur ordinateur, les
   deux types apparaissent en haut de la liste. Sous Linux, votre

@@ -295,7 +295,7 @@ via Bluetooth, en met de klassieke DGT e-Boards via USB of Bluetooth.
   te gebruiken; de bordknop maakt dan direct verbinding. Een
   Bluetooth-bord koppel je één keer in de Bluetooth-instellingen van
   Android; daarna staat het bovenaan de lijst. Een USB-bord met een
-  Chessconnect Adapter op zijn poort heeft geen kabel naar het apparaat
+  Chessconnect Adapter (chessconnect.de/chessconnect-adapter) op zijn poort heeft geen kabel naar het apparaat
   nodig: op Android staat de adapter als "Chessconnect Adapter" bovenaan
   de lijst. Op de computer staan beide
   soorten bovenaan de lijst. Op Linux moet je gebruiker in de groep
