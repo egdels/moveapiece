@@ -6,7 +6,10 @@ name: Test build
 # own data and runs at full speed. Signed with the committed app/debug.keystore, like every debug
 # build here and on a developer's machine, so each test build installs over the one before it.
 #
-# The APKs go into a prerelease of their own per branch, tag "test-<branch>", which every run
+# Next to them the Windows installer of the desktop app, built as in desktop.yml. It is the
+# regular desktop app, not one beside it: it replaces an installed MoveAPiece.
+#
+# The APKs and the installer go into a prerelease of their own per branch, tag "test-<branch>", which every run
 # replaces: one link for the tester that needs no GitHub login. The tag does not start with "v", so
 # release.yml is not started; a tag made with the workflow's own token starts no other workflow
 # either.
@@ -22,8 +25,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test-build:
-    name: Build and publish the test APKs
+  apks:
+    name: Build the test APKs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +38,75 @@ jobs:
       - name: Build the side-by-side test APKs
         run: ./gradlew --no-daemon :app:assembleDebug -PsideBySide -PnotDebuggable
 
-      - name: Publish them as the branch's test prerelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-apks
+          path: app/build/outputs/apk/debug/app-*-debug.apk
+          if-no-files-found: error
+
+  msi:
+    name: Build the Windows installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # The same toolchain as desktop.yml's Windows leg; see there for why each is needed.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - uses: ./.github/actions/maven-central-mirror
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake make xz
+          path-type: inherit
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install WiX Toolset
+        shell: pwsh
+        run: choco install wixtoolset --no-progress -y
+
+      - name: Add WiX Toolset to PATH
+        shell: pwsh
+        run: Join-Path $env:WIX 'bin' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Build the installer
+        run: ./gradlew --no-daemon :desktop:jpackageMsi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-msi
+          path: desktop/build/jpackage/*.msi
+          if-no-files-found: error
+
+  publish:
+    name: Publish them as the branch's test prerelease
+    needs: [apks, msi]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: ${{ runner.temp }}/built/apks
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-msi
+          path: ${{ runner.temp }}/built/msi
+
+      - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
@@ -44,20 +115,25 @@ jobs:
           # The branch name as a tag: anything but letters, digits, dot and dash becomes a dash.
           tag="test-$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9.-' '-')"
           short="$(git rev-parse --short HEAD)"
-          dir="$RUNNER_TEMP/apks"
+          dir="$RUNNER_TEMP/assets"
           mkdir -p "$dir"
-          for apk in app/build/outputs/apk/debug/app-*-debug.apk; do
+          for apk in "$RUNNER_TEMP"/built/apks/app-*-debug.apk; do
             abi="$(basename "$apk" | sed -e 's/^app-//' -e 's/-debug\.apk$//')"
             cp "$apk" "$dir/MoveAPiece-Test-$abi.apk"
           done
+          for msi in "$RUNNER_TEMP"/built/msi/*.msi; do
+            cp "$msi" "$dir/MoveAPiece-Test-windows-x64.msi"
+          done
           notes="Test build of the branch \`$BRANCH\` at $short, not a release.
 
-          Installs next to the regular app as \"MoveAPiece Test\" (its own data, nothing of the regular app is touched). Most phones and tablets need the arm64-v8a file; universal works everywhere but is larger.
+          Android: installs next to the regular app as \"MoveAPiece Test\" (its own data, nothing of the regular app is touched). Most phones and tablets need the arm64-v8a file; universal works everywhere but is larger.
+
+          Windows: MoveAPiece-Test-windows-x64.msi is the desktop app itself and replaces an installed MoveAPiece. It is not signed, so Windows warns before it runs: choose \"More info\", then \"Run anyway\".
 
           Each new test build of this branch replaces these files and installs over the one before."
           # Replaced as a whole, so the tag follows the branch.
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" "$dir"/*.apk \
+          gh release create "$tag" "$dir"/* \
             --target "$GITHUB_SHA" \
             --prerelease \
             --latest=false \
