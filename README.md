@@ -99,10 +99,11 @@ choose.
   binding. Hardware-verified with a USB board (FTDI) on Android; the other
   USB-serial chips, classic Bluetooth and the desktop app are implemented
   but not yet verified on hardware - reports are welcome.
-  On Android a USB board can also go through a Chessconnect Adapter, a
-  Bluetooth LE bridge on the board's port; the app knows it by what it
+  A USB board can also go through a Chessconnect Adapter, a Bluetooth LE
+  bridge on the board's port, in both apps; the app knows it by what it
   advertises and leaves 100 ms between two writes.
-  Hardware-verified on Android with a DGT3000 on the board.
+  Hardware-verified on Android with a DGT3000 on the board; the desktop
+  app is implemented but not yet verified on hardware.
 
 ## Tech stack
 

@@ -302,7 +302,7 @@ por Bluetooth, y con los DGT e-Board clásicos por USB o Bluetooth.
   conecta entonces directamente. Un tablero Bluetooth se empareja una vez
   en los ajustes de Bluetooth de Android y después aparece arriba en la
   lista. Un tablero USB con un Chessconnect Adapter (chessconnect.de/chessconnect-adapter) en su puerto no
-  necesita cable hasta el dispositivo: en Android el adaptador aparece
+  necesita cable hasta el dispositivo u ordenador: en ambas apps el adaptador aparece
   arriba en la lista como «Chessconnect Adapter». En el ordenador, ambos tipos aparecen arriba en la lista. En
   Linux, tu usuario debe estar en el grupo `dialout`, y un tablero
   Bluetooth necesita un enlace `rfcomm`.

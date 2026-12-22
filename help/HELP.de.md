@@ -306,7 +306,7 @@ oder Bluetooth.
   verbindet dann direkt. Ein Bluetooth-Brett koppelst du einmal in den
   Bluetooth-Einstellungen von Android; danach steht es oben in der Liste.
   Ein USB-Brett mit einem Chessconnect Adapter (chessconnect.de/chessconnect-adapter) an seinem Anschluss braucht
-  kein Kabel zum Gerät: Unter Android steht der Adapter als „Chessconnect
+  kein Kabel zum Gerät oder Computer: In beiden Apps steht der Adapter als „Chessconnect
   Adapter“ oben in der Liste.
   Am Computer stehen beide Arten oben in der Liste. Unter Linux muss dein
   Benutzer in der Gruppe `dialout` sein, und ein Bluetooth-Brett braucht

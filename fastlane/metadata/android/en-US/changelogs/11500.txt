@@ -1,0 +1,4 @@
+* Endgames: train ten basic endgames against Stockfish, chosen in the New Game dialog.
+* A DGT e-Board connects wirelessly through a Chessconnect Adapter on its port.
+* Maia now runs on NCNN; the download is about 11 MB smaller.
+* DGT3000: the clock's next message no longer waits after a new time.

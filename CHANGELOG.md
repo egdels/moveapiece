@@ -22,9 +22,10 @@ candidates (`-rc`) and test tags are not listed.
   more, "New Position" another one of the same endgame. The hint shows
   Stockfish's move; an endgame done with it does not count. The Progress
   page lists the endgames done and can reset them.
-- Android: a DGT e-Board on USB connects without a cable to the device
-  through a [Chessconnect Adapter](https://chessconnect.de/chessconnect-adapter/) on the board's port; the adapter appears
-  in the list of boards. Thanks to @rebefede81-bit for testing it with a
+- A DGT e-Board on USB connects without a cable to the device or
+  computer through a [Chessconnect Adapter](https://chessconnect.de/chessconnect-adapter/)
+  on the board's port; the adapter appears in the list of boards, in
+  both apps. Thanks to @rebefede81-bit for testing it with a
   real adapter, board and DGT3000
   ([#4](https://github.com/egdels/moveapiece/issues/4)).
 
@@ -45,6 +46,12 @@ candidates (`-rc`) and test tags are not listed.
   `-PncnnAnyCmake` is given.
 - Privacy policy: names what endgame training stores, NCNN in place of
   ONNX Runtime, and that Maia's network is no longer unpacked on Android.
+
+### Fixed
+
+- DGT3000: when the clock answers a new time with an unexpected code but
+  shows it all the same, the app no longer sends the time again and waits
+  1.5 seconds before the clock's next message.
 
 ## [1.14.0] - 2026-12-17
 
