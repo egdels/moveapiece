@@ -379,3 +379,43 @@
 .document-bullet {
     -fx-padding: 6 0 0 4;
 }
+
+/* ---- "About MoveAPiece" (AboutWindow) ----------------------------------*/
+
+.about {
+    -fx-padding: 16 12 16 12;
+}
+
+.about-title {
+    -fx-font-size: 20px;
+    -fx-padding: 0 12 0 12;
+}
+
+.about-subtitle {
+    -fx-text-fill: -text-muted;
+    -fx-padding: 4 12 10 12;
+}
+
+.about-row {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-alignment: center-left;
+    -fx-padding: 8 12 8 12;
+}
+
+.about-row:hover, .about-row:focused {
+    -fx-background-color: -primary-light;
+}
+
+.about-row-title {
+    -fx-font-size: 15px;
+    -fx-text-fill: -primary-dark;
+}
+
+.about-row-summary, .about-version {
+    -fx-text-fill: -text-muted;
+}
+
+.about-version {
+    -fx-padding: 10 12 0 12;
+}

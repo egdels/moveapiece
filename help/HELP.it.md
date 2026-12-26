@@ -312,7 +312,7 @@ tramite Bluetooth, e con le classiche DGT e-Board tramite USB o Bluetooth.
 ## Buono a sapersi
 
 - MoveAPiece funziona completamente offline e non raccoglie dati;
-  l’informativa sulla privacy è nel menu.
+  l’informativa sulla privacy è nel menu, in «Informazioni su MoveAPiece».
 - Se Stockfish si ferma, viene riavviato da solo; se si ferma di
   nuovo, la riga di stato lo dice, e la tua prossima mossa, Annulla
   mossa o Nuova partita riprova.
@@ -322,7 +322,7 @@ tramite Bluetooth, e con le classiche DGT e-Board tramite USB o Bluetooth.
 - L’app è software libero sotto licenza GPL. Codice sorgente, versioni e
   il tracker delle segnalazioni per domande e bug sono su
   github.com/egdels/moveapiece.
-- Il sito web è egdels.github.io/moveapiece (in inglese). Nell’app
-  Android, «Informazioni su MoveAPiece» nel menu porta lì, al tracker delle
-  segnalazioni, alla valutazione dell’app, all’informativa sulla privacy e
-  alle licenze.
+- Il sito web è egdels.github.io/moveapiece (in inglese). «Informazioni su
+  MoveAPiece» nel menu porta lì, al tracker delle segnalazioni,
+  all’informativa sulla privacy e alle licenze, e indica la versione;
+  nell’app Android di Google Play porta anche alla valutazione dell’app.

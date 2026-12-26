@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.Locale;
+import java.util.logging.Logger;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
@@ -26,6 +27,8 @@ import javax.imageio.ImageIO;
 
 /** JavaFX entry point for the desktop build of MoveAPiece. */
 public class DesktopApp extends Application {
+
+    private static final Logger LOG = Logger.getLogger(DesktopApp.class.getName());
 
     private GameController controller;
 
@@ -45,7 +48,13 @@ public class DesktopApp extends Application {
         if (!Trial.isBackground() && !isPackagedMacApp()) {
             setDockIcon(icon);
         }
-        controller = new GameController(stage);
+        controller =
+                new GameController(
+                        stage,
+                        // A trial run only says what it would have opened.
+                        Trial.isActive()
+                                ? address -> LOG.info("browser: " + address)
+                                : getHostServices()::showDocument);
         BorderPane root = controller.buildView();
         Scene scene = new Scene(root, 900, 640);
         Styles.apply(scene);

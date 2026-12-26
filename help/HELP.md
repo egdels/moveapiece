@@ -286,7 +286,7 @@ Bluetooth.
 ## Good to know
 
 - MoveAPiece works fully offline and collects no data; the privacy
-  policy is in the menu.
+  policy is under “About MoveAPiece” in the menu.
 - If Stockfish stops, it is started again by itself; if it stops once
   more, the status line says so, and your next move, Undo or New Game
   tries again.
@@ -296,6 +296,7 @@ Bluetooth.
 - The app is free software under the GPL. Source code, releases and the
   issue tracker for questions and bug reports are at
   github.com/egdels/moveapiece.
-- The website is egdels.github.io/moveapiece. In the Android app, “About
-  MoveAPiece” in the menu leads there, to the issue tracker, to rating the
-  app, and to the privacy policy and the licenses.
+- The website is egdels.github.io/moveapiece. “About MoveAPiece” in the
+  menu leads there, to the issue tracker, the privacy policy and the
+  licenses, and names the version; in the Android app from Google Play it
+  also leads to rating the app.

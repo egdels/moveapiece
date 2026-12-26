@@ -330,7 +330,8 @@ Bluetooth.
 ## Bon à savoir
 
 - MoveAPiece fonctionne entièrement hors ligne et ne collecte aucune
-  donnée ; la politique de confidentialité se trouve dans le menu.
+  donnée ; la politique de confidentialité se trouve dans le menu, sous
+  « À propos de MoveAPiece ».
 - Si Stockfish s’arrête, il est relancé de lui-même ; s’il s’arrête
   encore, la ligne d’état le dit, et votre prochain coup, Annuler le
   coup ou Nouvelle partie réessaie.
@@ -340,7 +341,8 @@ Bluetooth.
 - L’application est un logiciel libre sous licence GPL. Le code source,
   les versions et le suivi des tickets pour les questions et les
   rapports de bogues se trouvent sur github.com/egdels/moveapiece.
-- Le site web est egdels.github.io/moveapiece (en anglais). Dans
-  l’application Android, « À propos de MoveAPiece » dans le menu y mène,
-  ainsi qu’au suivi des tickets, à la notation de l’application, à la
-  politique de confidentialité et aux licences.
+- Le site web est egdels.github.io/moveapiece (en anglais). « À propos de
+  MoveAPiece » dans le menu y mène, ainsi qu’au suivi des tickets, à la
+  politique de confidentialité et aux licences, et indique la version ;
+  dans l’application Android de Google Play, on peut aussi y noter
+  l’application.

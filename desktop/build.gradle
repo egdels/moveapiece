@@ -90,6 +90,11 @@ dependencies {
 // language), for GitHub and both apps alike; DocumentWindow shows them from here. The Android
 // app copies the same files into its assets (see app/build.gradle).
 tasks.named('processResources') {
+    // For the "About MoveAPiece" window.
+    inputs.property 'appVersion', project.appVersion
+    filesMatching('**/desktop/version.txt') {
+        expand(appVersion: project.appVersion)
+    }
     from(rootProject.file('PRIVACY.md')) {
         into 'de/schliweb/moveapiece/desktop/docs'
     }

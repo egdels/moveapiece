@@ -88,6 +88,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -178,6 +179,10 @@ final class GameController
     private static final int MAIA_MOVE_MAX_DELAY_MS = 1400;
 
     private final Stage stage;
+
+    /** Opens an address in the system's browser. */
+    private final Consumer<String> browser;
+
     private final ChessGame game = new ChessGame();
     private final EngineSearchFlow searchFlow = new EngineSearchFlow(game, this);
     private final BoardCanvas boardCanvas = new BoardCanvas();
@@ -238,8 +243,7 @@ final class GameController
     private final MenuItem analyzeGameItem = new MenuItem(Messages.get("action_analyze_game"));
     private final MenuItem progressItem = new MenuItem(Messages.get("menu_progress"));
     private final MenuItem helpItem = new MenuItem(Messages.get("menu_help"));
-    private final MenuItem privacyPolicyItem = new MenuItem(Messages.get("menu_privacy_policy"));
-    private final MenuItem licensesItem = new MenuItem(Messages.get("menu_licenses"));
+    private final MenuItem aboutItem = new MenuItem(Messages.get("menu_about"));
     // A plain icon button that pops a ContextMenu rather than a MenuButton: a MenuButton's
     // arrow region keeps its space even when hidden and pushes the glyph off-centre.
     private final Button moreButton = iconButton(MORE_ICON_PATH, Messages.get("menu_more"));
@@ -515,8 +519,9 @@ final class GameController
         return button;
     }
 
-    GameController(Stage stage) {
+    GameController(Stage stage, Consumer<String> browser) {
         this.stage = stage;
+        this.browser = browser;
         boardType = Settings.getBoardType();
         pegasusBridge = createBoardBridge(boardType);
         startEngine();
@@ -1100,9 +1105,7 @@ final class GameController
         openingLibraryItem.setOnAction(e -> OpeningLibraryWindow.show(stage));
         progressItem.setOnAction(e -> showProgress());
         helpItem.setOnAction(e -> DocumentWindow.show(stage, Messages.get("help_file")));
-        privacyPolicyItem.setOnAction(
-                e -> DocumentWindow.show(stage, DocumentWindow.PRIVACY_POLICY));
-        licensesItem.setOnAction(e -> DocumentWindow.show(stage, DocumentWindow.LICENSES));
+        aboutItem.setOnAction(e -> AboutWindow.show(stage, browser));
         moreMenu.getItems()
                 .addAll(
                         openingLibraryItem,
@@ -1111,8 +1114,7 @@ final class GameController
                         analyzeGameItem,
                         progressItem,
                         helpItem,
-                        privacyPolicyItem,
-                        licensesItem);
+                        aboutItem);
         moreMenu.setOnShowing(e -> updateOverflowMenuState());
         moreButton.setOnAction(
                 e -> {

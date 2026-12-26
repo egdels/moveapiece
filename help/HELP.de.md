@@ -316,7 +316,7 @@ oder Bluetooth.
 ## Gut zu wissen
 
 - MoveAPiece arbeitet komplett offline und sammelt keine Daten; die
-  Datenschutzerklärung steht im Menü.
+  Datenschutzerklärung steht im Menü unter „Über MoveAPiece“.
 - Hält Stockfish an, wird es von selbst neu gestartet; hält es noch
   einmal an, sagt die Statuszeile das, und dein nächster Zug, Zug
   zurücknehmen oder Neue Partie versuchen es erneut.
@@ -327,6 +327,7 @@ oder Bluetooth.
 - Die App ist freie Software unter der GPL. Quellcode, Releases und der
   Issue-Tracker für Fragen und Fehlermeldungen sind unter
   github.com/egdels/moveapiece.
-- Die Website ist egdels.github.io/moveapiece. In der Android-App führt
-  „Über MoveAPiece“ im Menü dorthin, zum Issue-Tracker, zur Bewertung der
-  App und zu Datenschutzerklärung und Lizenzen.
+- Die Website ist egdels.github.io/moveapiece. „Über MoveAPiece“ im Menü
+  führt dorthin, zum Issue-Tracker, zur Datenschutzerklärung und zu den
+  Lizenzen und nennt die Version; in der Android-App von Google Play führt
+  es auch zur Bewertung der App.

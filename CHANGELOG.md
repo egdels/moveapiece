@@ -20,10 +20,14 @@ candidates (`-rc`) and test tags are not listed.
   game won or a puzzle solved, and never during a game. The app still has
   no Internet permission: the links open in the browser or the store.
 
+- "About MoveAPiece" in the menu of the desktop app: the project on GitHub,
+  the website, reporting a problem, and the installed version. The links
+  open in the browser; the app itself still opens no network connection.
+
 ### Changed
 
-- On Android, the privacy policy and the licenses are under "About
-  MoveAPiece", so that the menu fits on a phone's screen.
+- In both apps, the privacy policy and the licenses are under "About
+  MoveAPiece"; on Android the menu now fits on a phone's screen.
 
 ## [1.15.0] - 2026-12-22
 

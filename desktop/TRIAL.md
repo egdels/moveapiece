@@ -56,6 +56,7 @@ In a trial nothing of the user's own data is read or written:
   the same `java.util.prefs` API, so `Settings` is unchanged). Every change is written
   at once.
 - No file chooser opens: `nextfile <path>` says what the next one returns.
+- No browser opens: the log says `browser: <address>` instead.
 - The app is silent; the state's `sound` line says what it would have played.
 - The log goes to `<folder>/log` (and the console as usual).
 - JavaFX itself keeps no window positions, and the trial writes nothing else.
