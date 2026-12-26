@@ -106,6 +106,9 @@ import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.puzzle.PuzzleRepository;
 import de.schliweb.moveapiece.puzzle.PuzzleSession;
 import de.schliweb.moveapiece.puzzle.RecentPuzzles;
+import de.schliweb.moveapiece.support.RatingHint;
+import de.schliweb.moveapiece.support.SupportLinks;
+import de.schliweb.moveapiece.support.SupportSheet;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningMatch;
 import de.schliweb.moveapiece.training.OpeningRepository;
@@ -1093,6 +1096,12 @@ public class MainActivity extends AppCompatActivity
         boardButtonDefaultBackgroundTint = binding.pegasusButton.getBackgroundTintList();
         updatePegasusButtonLabel(board.getConnectionState());
         binding.moreButton.setOnClickListener(this::showOverflowMenu);
+        binding.ratingHint.ratingHintDismiss.setOnClickListener(v -> closeRatingHint());
+        binding.ratingHint.ratingHintRate.setOnClickListener(
+                v -> {
+                    closeRatingHint();
+                    SupportLinks.openStoreListing(this);
+                });
         // Icon-only buttons: a long press shows the same text a screen reader announces.
         for (MaterialButton button :
                 List.of(
@@ -1582,6 +1591,8 @@ public class MainActivity extends AppCompatActivity
                         DocumentActivity.start(this, DocumentActivity.PRIVACY_POLICY);
                     } else if (id == R.id.menuLicenses) {
                         DocumentActivity.start(this, DocumentActivity.LICENSES);
+                    } else if (id == R.id.menuSupport) {
+                        showSupportSheet();
                     } else {
                         return false;
                     }
@@ -3318,6 +3329,7 @@ public class MainActivity extends AppCompatActivity
         }
         practiceBack.setEnabled(puzzleSession.isPractising());
         noteEndgameResult();
+        noteWonGame();
         Piece[] pieces = new Piece[64];
         for (int i = 0; i < 64; i++) {
             pieces[i] = game.pieceAt(Square.squareAt(i));
@@ -3335,6 +3347,7 @@ public class MainActivity extends AppCompatActivity
         updateHintButtonState();
         updatePuzzleControls();
         updateEndgameControls();
+        updateRatingHint();
         showClock();
         saveGame();
     }
@@ -5714,12 +5727,88 @@ public class MainActivity extends AppCompatActivity
         }
         endgameResultNoted = result;
         if (result.isAchieved() && !endgameHinted) {
+            countSuccess();
             // Read anew: the Progress page may have reset it while this screen was behind it.
             endgameProgress = settings.getEndgameProgress();
             if (endgameProgress.add(endgameRun.endgame())) {
                 settings.setEndgameProgress(endgameProgress);
             }
         }
+    }
+
+    // ---- Question for a rating ---------------------------------------------------------------
+
+    /** Whether the question for a rating is on the screen; it stays there through a rotation. */
+    private boolean ratingHintUp;
+
+    /**
+     * The moves of the won game last counted, so that stepping back and forth at its end counts it
+     * once; null before the first look at the board, which may find a won game taken up again.
+     */
+    private String wonGameNoted;
+
+    private boolean isGameWonAgainstEngine() {
+        if (mode != GameMode.ENGINE && mode != GameMode.MAIA) {
+            return false;
+        }
+        return game.isCheckmate()
+                ? game.sideToMove() == engineSide
+                : lostOnTime() && !gameClock.drawnOnTime() && gameClock.flagged() == engineSide;
+    }
+
+    private void noteWonGame() {
+        boolean firstLook = wonGameNoted == null;
+        if (firstLook) {
+            wonGameNoted = "";
+        }
+        if (isGameWonAgainstEngine()) {
+            String moves = game.toFullUciMoveList();
+            if (!moves.equals(wonGameNoted)) {
+                wonGameNoted = moves;
+                if (!firstLook) {
+                    countSuccess();
+                }
+            }
+        }
+    }
+
+    /** Counts a success and, when it is time (see {@link RatingHint}), asks for a rating. */
+    private void countSuccess() {
+        settings.addSuccess();
+        if (RatingHint.isDue(this, settings.getSuccesses(), settings.isRatingHintShown())) {
+            settings.setRatingHintShown();
+            ratingHintUp = true;
+        }
+    }
+
+    /** The question stays while the success is on the board: never into the next game. */
+    private void updateRatingHint() {
+        boolean success =
+                switch (mode) {
+                    case PUZZLE -> puzzleFlow.state() == PuzzleFlow.State.COMPLETE;
+                    case ENDGAME -> endgameResult().isAchieved();
+                    default -> isGameWonAgainstEngine();
+                };
+        ratingHintUp &= success;
+        if (binding != null) {
+            binding.ratingHint.getRoot().setVisibility(ratingHintUp ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void closeRatingHint() {
+        ratingHintUp = false;
+        updateRatingHint();
+    }
+
+    private void showSupportSheet() {
+        currentDialog =
+                SupportSheet.show(
+                        this,
+                        () -> {
+                            settings.setRatingHintShown();
+                            closeRatingHint();
+                        });
+        reopenOnRotation(currentDialog, this::showSupportSheet);
     }
 
     private EndgameRun newEndgameRun() {
@@ -6954,6 +7043,7 @@ public class MainActivity extends AppCompatActivity
 
         @Override
         public void showTrainingComplete() {
+            settings.addSuccess(); // no question for a rating: the line's own dialog comes up
             showTrainingCompleteDialog();
         }
 
@@ -7064,6 +7154,13 @@ public class MainActivity extends AppCompatActivity
 
         @Override
         public void puzzleComplete(Puzzle puzzle, boolean solved) {
+            if (solved && !puzzleSession.isPractising()) {
+                countSuccess();
+                updateRatingHint();
+                if (ratingHintUp) {
+                    return; // the next puzzle would take the question away; the button moves on
+                }
+            }
             if (!puzzleSession.advancesByItself(solved)) {
                 // Leave the position on the board to look at; the button moves on (after the last
                 // practised mistake, back to the game - not by itself).

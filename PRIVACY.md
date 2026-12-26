@@ -53,6 +53,11 @@ app never opens a network connection either.
   desktop app also deletes a finished game, the Android app keeps it until
   the next one so that it can still be analysed. After a puzzle only
   puzzle mode itself is kept, so the next start goes on with a new puzzle.
+- **The question for a rating**, on Android: how many games you won,
+  puzzles you solved, endgames you did and opening lines you finished,
+  counted together and only up to ten, and whether the app has asked you
+  for a rating. It asks once at most, and only if it was installed from
+  Google Play. Stored next to the settings.
 - **The chess engine's network file**: on Android, Stockfish's network
   is unpacked from the app into its private storage when it is first
   needed. A copy of Maia's network that earlier versions kept there is
@@ -80,6 +85,13 @@ Google, under the terms of that backup service, not of MoveAPiece.
 - **A photo of your board**, on Android and only when you take one to
   take a position over from a DGT Pegasus. It is read on the device and
   not kept.
+- **Where the app came from**, on Android: which store installed it and
+  when, so that it offers a rating on Google Play only to those who have
+  it from there. This stays on the device.
+
+The links in the app, such as those under "Support MoveAPiece" on Android,
+open in your browser or in the store's app. What you do there is between
+you and that site; the app passes nothing on but the address.
 
 ## Android permissions
 

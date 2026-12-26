@@ -322,3 +322,6 @@ tramite Bluetooth, e con le classiche DGT e-Board tramite USB o Bluetooth.
 - L’app è software libero sotto licenza GPL. Codice sorgente, versioni e
   il tracker delle segnalazioni per domande e bug sono su
   github.com/egdels/moveapiece.
+- Il sito web è egdels.github.io/moveapiece (in inglese). Nell’app
+  Android, «Sostieni MoveAPiece» nel menu porta lì, al tracker delle
+  segnalazioni e alla valutazione dell’app.

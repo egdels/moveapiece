@@ -365,4 +365,21 @@
     <string name="progress_endgames_explanation">Un finale è spuntato quando ne raggiungi l’obiettivo una volta contro Stockfish a piena forza.</string>
     <string name="progress_reset_endgames">Azzera i progressi dei finali</string>
     <string name="endgame_done_accessible_format">%1$s, riuscito</string>
+    <string name="menu_support">Sostieni MoveAPiece</string>
+    <string name="support_subtitle">MoveAPiece è gratuita, open source e senza pubblicità. Viene sviluppata nel tempo libero.</string>
+    <string name="support_rate_title">Valuta su Google Play</string>
+    <string name="support_star_title">Dai una stella al progetto su GitHub</string>
+    <string name="support_primary_summary">Aiuta altri a trovare l’app</string>
+    <string name="support_website_title">Sito web</string>
+    <string name="support_website_summary">Scacchiere, download e un problema (in inglese)</string>
+    <string name="support_source_title">Codice sorgente su GitHub</string>
+    <string name="support_source_summary">Guarda il codice o contribuisci</string>
+    <string name="support_issue_title">Segnala un problema</string>
+    <string name="support_issue_summary">Apre il tracker delle segnalazioni</string>
+    <string name="support_version_format">Versione %1$s</string>
+    <string name="support_version_from_format">Versione %1$s · installata da %2$s</string>
+    <string name="support_no_app_for_link">Nessuna app trovata per aprire questo link.</string>
+    <string name="rating_hint_message">MoveAPiece è gratuita, open source e senza pubblicità. Una valutazione su Google Play aiuta altri a trovarla.</string>
+    <string name="action_not_now">Non ora</string>
+    <string name="action_rate">Valuta</string>
 </resources>

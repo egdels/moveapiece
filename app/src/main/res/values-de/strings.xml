@@ -364,4 +364,21 @@
     <string name="progress_endgames_explanation">Ein Endspiel ist abgehakt, sobald du sein Ziel einmal gegen Stockfish in voller Stärke erreicht hast.</string>
     <string name="progress_reset_endgames">Endspielfortschritt zurücksetzen</string>
     <string name="endgame_done_accessible_format">%1$s, geschafft</string>
+    <string name="menu_support">MoveAPiece unterstützen</string>
+    <string name="support_subtitle">MoveAPiece ist kostenlos, quelloffen und werbefrei. Die App entsteht in der Freizeit.</string>
+    <string name="support_rate_title">Bei Google Play bewerten</string>
+    <string name="support_star_title">Dem Projekt auf GitHub einen Stern geben</string>
+    <string name="support_primary_summary">Hilft anderen, die App zu finden</string>
+    <string name="support_website_title">Website</string>
+    <string name="support_website_summary">Bretter, Downloads und ein Puzzle</string>
+    <string name="support_source_title">Quellcode auf GitHub</string>
+    <string name="support_source_summary">Code ansehen oder mitarbeiten</string>
+    <string name="support_issue_title">Problem melden</string>
+    <string name="support_issue_summary">Öffnet den Issue-Tracker</string>
+    <string name="support_version_format">Version %1$s</string>
+    <string name="support_version_from_format">Version %1$s · installiert über %2$s</string>
+    <string name="support_no_app_for_link">Keine App gefunden, die diesen Link öffnen kann.</string>
+    <string name="rating_hint_message">MoveAPiece ist kostenlos, quelloffen und werbefrei. Eine Bewertung bei Google Play hilft anderen, die App zu finden.</string>
+    <string name="action_not_now">Nicht jetzt</string>
+    <string name="action_rate">Bewerten</string>
 </resources>

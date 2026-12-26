@@ -17,6 +17,7 @@ import de.schliweb.moveapiece.logic.TimeControl;
 import de.schliweb.moveapiece.puzzle.PuzzleFlow;
 import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.puzzle.RecentPuzzles;
+import de.schliweb.moveapiece.support.RatingHint;
 import de.schliweb.moveapiece.training.TrainingProgress;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -45,6 +46,8 @@ final class Settings {
     private static final String KEY_WAITING_PUZZLE = "waitingPuzzle";
     private static final String KEY_TRAINING_PROGRESS = "trainingProgress";
     private static final String KEY_TIME_CONTROL = "timeControl";
+    private static final String KEY_SUCCESSES = "successes";
+    private static final String KEY_RATING_HINT_SHOWN = "ratingHintShown";
     private static final int DEFAULT_MAIA_RATING = 1500;
 
     /** The game in progress lives in a file of its own, so forgetting it is a plain clear(). */
@@ -64,6 +67,27 @@ final class Settings {
 
     void setEngineElo(int elo) {
         prefs.edit().putInt(KEY_ENGINE_ELO, elo).apply();
+    }
+
+    /** Games won, puzzles solved and so on, counted up to what {@link RatingHint} asks for. */
+    int getSuccesses() {
+        return prefs.getInt(KEY_SUCCESSES, 0);
+    }
+
+    void addSuccess() {
+        int successes = getSuccesses();
+        if (successes < RatingHint.REQUIRED_SUCCESSES) {
+            prefs.edit().putInt(KEY_SUCCESSES, successes + 1).apply();
+        }
+    }
+
+    /** Whether the question for a rating was asked (or answered unasked): it comes only once. */
+    boolean isRatingHintShown() {
+        return prefs.getBoolean(KEY_RATING_HINT_SHOWN, false);
+    }
+
+    void setRatingHintShown() {
+        prefs.edit().putBoolean(KEY_RATING_HINT_SHOWN, true).apply();
     }
 
     /**

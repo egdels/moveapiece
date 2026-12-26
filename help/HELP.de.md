@@ -327,3 +327,6 @@ oder Bluetooth.
 - Die App ist freie Software unter der GPL. Quellcode, Releases und der
   Issue-Tracker für Fragen und Fehlermeldungen sind unter
   github.com/egdels/moveapiece.
+- Die Website ist egdels.github.io/moveapiece. In der Android-App führt
+  „MoveAPiece unterstützen“ im Menü dorthin, zum Issue-Tracker und zur
+  Bewertung der App.

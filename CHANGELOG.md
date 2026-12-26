@@ -10,6 +10,16 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+### Added
+
+- On Android, "Support MoveAPiece" in the menu: rate the app on Google Play
+  (or, if it was installed from elsewhere, give the project a star on
+  GitHub), open the website or the source code, report a problem; it also
+  names the installed version. An installation from Google Play asks for a
+  rating once, at the earliest after a week and ten successes such as a
+  game won or a puzzle solved, and never during a game. The app still has
+  no Internet permission: the links open in the browser or the store.
+
 ## [1.15.0] - 2026-12-22
 
 ### Added

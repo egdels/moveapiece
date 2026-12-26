@@ -371,4 +371,21 @@
     <string name="progress_endgames_explanation">An endgame is ticked once you have reached its goal against Stockfish at full strength.</string>
     <string name="progress_reset_endgames">Reset Endgame Progress</string>
     <string name="endgame_done_accessible_format">%1$s, mastered</string>
+    <string name="menu_support">Support MoveAPiece</string>
+    <string name="support_subtitle">MoveAPiece is free, open source and without ads. It is developed in spare time.</string>
+    <string name="support_rate_title">Rate on Google Play</string>
+    <string name="support_star_title">Give the project a star on GitHub</string>
+    <string name="support_primary_summary">Helps others find the app</string>
+    <string name="support_website_title">Website</string>
+    <string name="support_website_summary">Boards, downloads and a puzzle</string>
+    <string name="support_source_title">Source code on GitHub</string>
+    <string name="support_source_summary">View the code or contribute</string>
+    <string name="support_issue_title">Report a problem</string>
+    <string name="support_issue_summary">Opens the issue tracker</string>
+    <string name="support_version_format">Version %1$s</string>
+    <string name="support_version_from_format">Version %1$s · installed from %2$s</string>
+    <string name="support_no_app_for_link">No app found that can open this link.</string>
+    <string name="rating_hint_message">MoveAPiece is free, open source and without ads. A rating on Google Play helps others find it.</string>
+    <string name="action_not_now">Not Now</string>
+    <string name="action_rate">Rate</string>
 </resources>

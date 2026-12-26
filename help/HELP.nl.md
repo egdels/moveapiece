@@ -316,3 +316,6 @@ via Bluetooth, en met de klassieke DGT e-Boards via USB of Bluetooth.
 - De app is vrije software onder de GPL. Broncode, releases en de
   issuetracker voor vragen en foutmeldingen staan op
   github.com/egdels/moveapiece.
+- De website is egdels.github.io/moveapiece (in het Engels). In de
+  Android-app leidt "MoveAPiece steunen" in het menu daarheen, naar de
+  issuetracker en naar het beoordelen van de app.

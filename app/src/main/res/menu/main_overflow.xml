@@ -40,4 +40,7 @@
     <item
         android:id="@+id/menuLicenses"
         android:title="@string/menu_licenses" />
+    <item
+        android:id="@+id/menuSupport"
+        android:title="@string/menu_support" />
 </menu>

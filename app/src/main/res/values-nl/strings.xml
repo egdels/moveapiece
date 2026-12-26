@@ -364,4 +364,21 @@
     <string name="progress_endgames_explanation">Een eindspel is afgevinkt zodra je het doel één keer hebt gehaald tegen Stockfish op volle sterkte.</string>
     <string name="progress_reset_endgames">Eindspelvoortgang terugzetten</string>
     <string name="endgame_done_accessible_format">%1$s, gelukt</string>
+    <string name="menu_support">MoveAPiece steunen</string>
+    <string name="support_subtitle">MoveAPiece is gratis, open source en zonder advertenties. De app wordt in vrije tijd ontwikkeld.</string>
+    <string name="support_rate_title">Beoordelen op Google Play</string>
+    <string name="support_star_title">Geef het project een ster op GitHub</string>
+    <string name="support_primary_summary">Helpt anderen de app te vinden</string>
+    <string name="support_website_title">Website</string>
+    <string name="support_website_summary">Borden, downloads en een puzzel (in het Engels)</string>
+    <string name="support_source_title">Broncode op GitHub</string>
+    <string name="support_source_summary">Bekijk de code of draag bij</string>
+    <string name="support_issue_title">Probleem melden</string>
+    <string name="support_issue_summary">Opent de issuetracker</string>
+    <string name="support_version_format">Versie %1$s</string>
+    <string name="support_version_from_format">Versie %1$s · geïnstalleerd via %2$s</string>
+    <string name="support_no_app_for_link">Geen app gevonden die deze link kan openen.</string>
+    <string name="rating_hint_message">MoveAPiece is gratis, open source en zonder advertenties. Een beoordeling op Google Play helpt anderen de app te vinden.</string>
+    <string name="action_not_now">Niet nu</string>
+    <string name="action_rate">Beoordelen</string>
 </resources>

@@ -340,3 +340,6 @@ Bluetooth.
 - L’application est un logiciel libre sous licence GPL. Le code source,
   les versions et le suivi des tickets pour les questions et les
   rapports de bogues se trouvent sur github.com/egdels/moveapiece.
+- Le site web est egdels.github.io/moveapiece (en anglais). Dans
+  l’application Android, « Soutenir MoveAPiece » dans le menu y mène,
+  ainsi qu’au suivi des tickets et à la notation de l’application.
