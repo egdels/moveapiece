@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoveAPiece: offline chess for phone and computer</title>
+<meta name="description" content="Free, open-source chess app for Android, Windows, macOS and Linux. Play Stockfish or the human-like Maia, on the screen or on an electronic chess board. No account, no ads, no internet.">
+<link rel="canonical" href="https://egdels.github.io/moveapiece/">
+<link rel="alternate" hreflang="en" href="https://egdels.github.io/moveapiece/">
+<link rel="alternate" hreflang="de" href="https://egdels.github.io/moveapiece/index_de.html">
+<link rel="alternate" hreflang="x-default" href="https://egdels.github.io/moveapiece/">
+<link rel="icon" href="img/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://egdels.github.io/moveapiece/">
+<meta property="og:title" content="MoveAPiece: offline chess for phone and computer">
+<meta property="og:description" content="Free, open-source chess app for Android, Windows, macOS and Linux. Play Stockfish or the human-like Maia, on the screen or on an electronic chess board. No account, no ads, no internet.">
+<meta property="og:image" content="https://egdels.github.io/moveapiece/img/social.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top"><div class="in">
+<nav><a class="name" href="index.html">MoveAPiece</a><a href="#boards">Boards</a><a href="#get">Download</a><a href="https://github.com/egdels/moveapiece">GitHub</a><a href="index_de.html" hreflang="de" lang="de">Deutsch</a></nav>
+<div class="hero">
+<div>
+<h1>Open it and play chess.</h1>
+<p>MoveAPiece starts straight into a game. No account, no ads, no internet connection. For Android, Windows, macOS and Linux.</p>
+<div class="go"><a class="main" href="#get">Download</a><a href="https://github.com/egdels/moveapiece">Source code</a></div>
+</div>
+<div>
+<div class="board" role="group" aria-label="Chess puzzle: White mates in one move">
+<button type="button" id="a8" data-p="br" aria-label="a8, black rook"><img src="img/br.webp" alt="" width="160" height="160"></button>
+<button type="button" id="b8" class="d" aria-label="b8"></button>
+<button type="button" id="c8" data-p="bb" aria-label="c8, black bishop"><img src="img/bb.webp" alt="" width="160" height="160"></button>
+<button type="button" id="d8" class="d" data-p="bq" aria-label="d8, black queen"><img src="img/bq.webp" alt="" width="160" height="160"></button>
+<button type="button" id="e8" data-p="bk" aria-label="e8, black king"><img src="img/bk.webp" alt="" width="160" height="160"></button>
+<button type="button" id="f8" class="d" data-p="bb" aria-label="f8, black bishop"><img src="img/bb.webp" alt="" width="160" height="160"></button>
+<button type="button" id="g8" aria-label="g8"></button>
+<button type="button" id="h8" class="d" data-p="br" aria-label="h8, black rook"><img src="img/br.webp" alt="" width="160" height="160"></button>
+<button type="button" id="a7" class="d" data-p="bp" aria-label="a7, black pawn"><img src="img/bp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="b7" data-p="bp" aria-label="b7, black pawn"><img src="img/bp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="c7" class="d" data-p="bp" aria-label="c7, black pawn"><img src="img/bp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="d7" data-p="bp" aria-label="d7, black pawn"><img src="img/bp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="e7" class="d" aria-label="e7"></button>
+<button type="button" id="f7" data-p="bp" aria-label="f7, black pawn"><img src="img/bp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="g7" class="d" data-p="bp" aria-label="g7, black pawn"><img src="img/bp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="h7" data-p="bp" aria-label="h7, black pawn"><img src="img/bp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="a6" aria-label="a6"></button>
+<button type="button" id="b6" class="d" aria-label="b6"></button>
+<button type="button" id="c6" data-p="bn" aria-label="c6, black knight"><img src="img/bn.webp" alt="" width="160" height="160"></button>
+<button type="button" id="d6" class="d" aria-label="d6"></button>
+<button type="button" id="e6" aria-label="e6"></button>
+<button type="button" id="f6" class="d" data-p="bn" aria-label="f6, black knight"><img src="img/bn.webp" alt="" width="160" height="160"></button>
+<button type="button" id="g6" aria-label="g6"></button>
+<button type="button" id="h6" class="d" aria-label="h6"></button>
+<button type="button" id="a5" class="d" aria-label="a5"></button>
+<button type="button" id="b5" aria-label="b5"></button>
+<button type="button" id="c5" class="d" aria-label="c5"></button>
+<button type="button" id="d5" aria-label="d5"></button>
+<button type="button" id="e5" class="d" data-p="bp" aria-label="e5, black pawn"><img src="img/bp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="f5" aria-label="f5"></button>
+<button type="button" id="g5" class="d" aria-label="g5"></button>
+<button type="button" id="h5" data-p="wq" aria-label="h5, white queen"><img src="img/wq.webp" alt="" width="160" height="160"></button>
+<button type="button" id="a4" aria-label="a4"></button>
+<button type="button" id="b4" class="d" aria-label="b4"></button>
+<button type="button" id="c4" data-p="wb" aria-label="c4, white bishop"><img src="img/wb.webp" alt="" width="160" height="160"></button>
+<button type="button" id="d4" class="d" aria-label="d4"></button>
+<button type="button" id="e4" data-p="wp" aria-label="e4, white pawn"><img src="img/wp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="f4" class="d" aria-label="f4"></button>
+<button type="button" id="g4" aria-label="g4"></button>
+<button type="button" id="h4" class="d" aria-label="h4"></button>
+<button type="button" id="a3" class="d" aria-label="a3"></button>
+<button type="button" id="b3" aria-label="b3"></button>
+<button type="button" id="c3" class="d" aria-label="c3"></button>
+<button type="button" id="d3" aria-label="d3"></button>
+<button type="button" id="e3" class="d" aria-label="e3"></button>
+<button type="button" id="f3" aria-label="f3"></button>
+<button type="button" id="g3" class="d" aria-label="g3"></button>
+<button type="button" id="h3" aria-label="h3"></button>
+<button type="button" id="a2" data-p="wp" aria-label="a2, white pawn"><img src="img/wp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="b2" class="d" data-p="wp" aria-label="b2, white pawn"><img src="img/wp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="c2" data-p="wp" aria-label="c2, white pawn"><img src="img/wp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="d2" class="d" data-p="wp" aria-label="d2, white pawn"><img src="img/wp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="e2" aria-label="e2"></button>
+<button type="button" id="f2" class="d" data-p="wp" aria-label="f2, white pawn"><img src="img/wp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="g2" data-p="wp" aria-label="g2, white pawn"><img src="img/wp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="h2" class="d" data-p="wp" aria-label="h2, white pawn"><img src="img/wp.webp" alt="" width="160" height="160"></button>
+<button type="button" id="a1" class="d" data-p="wr" aria-label="a1, white rook"><img src="img/wr.webp" alt="" width="160" height="160"></button>
+<button type="button" id="b1" data-p="wn" aria-label="b1, white knight"><img src="img/wn.webp" alt="" width="160" height="160"></button>
+<button type="button" id="c1" class="d" data-p="wb" aria-label="c1, white bishop"><img src="img/wb.webp" alt="" width="160" height="160"></button>
+<button type="button" id="d1" aria-label="d1"></button>
+<button type="button" id="e1" class="d" data-p="wk" aria-label="e1, white king"><img src="img/wk.webp" alt="" width="160" height="160"></button>
+<button type="button" id="f1" aria-label="f1"></button>
+<button type="button" id="g1" class="d" data-p="wn" aria-label="g1, white knight"><img src="img/wn.webp" alt="" width="160" height="160"></button>
+<button type="button" id="h1" data-p="wr" aria-label="h1, white rook"><img src="img/wr.webp" alt="" width="160" height="160"></button>
+</div>
+<p class="say" role="status" data-task="White to move: mate in one. Tap a piece, then its square." data-wrong="That is not mate. Look at f7: only the king protects it." data-done="Checkmate. The bishop covers the queen, so the king cannot take it. The app has about 20,000 more puzzles.">White to move: mate in one. Tap a piece, then its square.</p>
+<button type="button" class="again" hidden>Set it up again</button>
+</div>
+</div>
+</div></header>
+<main>
+<section class="band"><div class="in">
+<h2>Two opponents, very different</h2>
+<p class="lead">One calculates, the other plays like a person. Or hand the device to a friend: two can play on one screen, with or without a clock.</p>
+<div class="range">
+<div><h3>Maia</h3><p>Plays the moves a person of the chosen rating would typically play, mistakes included, and takes longer over the hard ones when there is a clock.</p><div class="bar"><i style="left:0.0%;right:33.1%"></i></div><span style="margin-left:0.0%;margin-right:33.1%"><b>Rating 800</b><b>2400</b></span></div>
+<div><h3>Stockfish</h3><p>One of the strongest chess engines there is, turned down to a strength you choose.</p><div class="bar"><i style="left:21.8%;right:0.0%"></i></div><span style="margin-left:21.8%;margin-right:0.0%"><b>Elo 1320</b><b>3190</b></span></div>
+</div>
+</div></section>
+<section class="band wood"><div class="in learn">
+<div class="phones"><img src="img/trainer.webp" alt="The opening trainer: Ruy Lopez, the next move marked on the board" width="600" height="1200"><img src="img/analysis.webp" alt="An analysed game: a blunder marked red in the move list, scores beside every move" width="600" height="1200"></div>
+<div>
+<h2>Get better, one position at a time</h2>
+<dl><dt>Openings</dt><dd>20 well-known openings in more than 100 lines. The app plays the other side and remembers which lines you know.</dd><dt>Puzzles</dt><dd>About 20,000 positions from real games, picked to match your level.</dd><dt>Endgames</dt><dd>Ten basic endgames against Stockfish at full strength: mate, win, or hold the draw.</dd><dt>Your own mistakes</dt><dd>The analysis grades every move of your game. Then each mistake comes back as a puzzle.</dd></dl>
+</div>
+</div></section>
+<section class="band" id="boards"><div class="in">
+<h2>Play on a real board</h2>
+<p class="lead">Connect an electronic chess board and move real pieces. The screen stays usable for hints, evaluation and the move list.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Board</th><th scope="col">Connection</th><th scope="col">Opponent’s move</th></tr></thead>
+<tbody><tr><th scope="row">DGT Pegasus</th><td>Bluetooth</td><td>Lights on the board</td></tr><tr><th scope="row">Chessnut Air, Air+, Pro and Go</th><td>Bluetooth</td><td>Lights on the board</td></tr><tr><th scope="row">DGT e-Board</th><td>USB, classic Bluetooth, or a <a href="https://chessconnect.de/chessconnect-adapter/">Chessconnect Adapter</a></td><td>On the screen, and on a DGT3000 or DGT XL clock</td></tr></tbody>
+</table></div>
+<p class="note">The Chessconnect Adapter has been tested on Android; on the computer it is new and not yet tested with a real board. MoveAPiece is an independent project and not affiliated with the makers of these boards. Product names belong to their owners.</p>
+</div></section>
+<section class="band deep"><div class="in">
+<h2>Nothing leaves your device</h2>
+<p>The Android app does not even have permission to use the internet, and the computer app never opens a connection. Engines, puzzles and openings are all built in.</p>
+<p><a href="https://github.com/egdels/moveapiece/blob/main/PRIVACY.md">Read the privacy policy</a></p>
+</div></section>
+<section class="band" id="get"><div class="in">
+<h2>Download MoveAPiece</h2>
+<p class="lead">Free, with nothing to buy inside. In English, German, French, Spanish, Italian and Dutch.</p>
+<div class="get">
+<div><h3>Android</h3><ul>
+<li><a href="https://play.google.com/store/apps/details?id=de.schliweb.moveapiece">Google Play</a></li>
+<li><a href="https://f-droid.org/packages/de.schliweb.moveapiece/">F-Droid</a></li>
+<li><a href="https://github.com/egdels/moveapiece/releases/latest">APK from GitHub</a></li>
+</ul></div>
+<div><h3>Computer</h3><ul>
+<li><a href="https://github.com/egdels/moveapiece/releases/latest">Windows (.msi)</a></li><li><a href="https://github.com/egdels/moveapiece/releases/latest">macOS, Apple silicon and Intel (.dmg)</a></li><li><a href="https://github.com/egdels/moveapiece/releases/latest">Linux, x86-64 and ARM (.deb)</a></li>
+</ul></div>
+</div>
+<p class="note">All computer packages are on the page of the latest release. They are not signed by a paid certificate, so Windows and macOS ask before the first start.</p>
+</div></section>
+</main>
+<footer class="band"><div class="in">
+<ul><li><a href="https://github.com/egdels/moveapiece/blob/main/help/HELP.md">Help</a></li><li><a href="https://github.com/egdels/moveapiece/issues">Report a problem</a></li><li><a href="https://github.com/egdels/moveapiece/blob/main/CHANGELOG.md">Changes</a></li><li><a href="https://github.com/egdels/moveapiece/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/egdels/moveapiece/blob/main/THIRD-PARTY-NOTICES.md">Third-party notices</a></li></ul>
+<p>MoveAPiece is free software under the GNU GPL v3. Chess pieces by Colin M.L. Burnett (cburnett), GPL. This page sets no cookies and loads nothing from other sites.</p>
+</div></footer>
+<script src="board.js"></script>
+</body>
+</html>

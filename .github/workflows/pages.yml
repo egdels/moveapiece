@@ -1,0 +1,44 @@
+name: Website
+
+# Publishes docs/ as https://egdels.github.io/moveapiece/ - plain HTML, nothing to build. Runs when
+# something in docs/ changes on main, or by hand (Actions > Website > Run workflow). In the
+# repository's settings, Pages > Source has to be "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One at a time; a publication under way is finished, not cut off.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the website
+    # A copy started by hand on another branch must not replace the site.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+      - id: deploy
+        uses: actions/deploy-pages@v5
