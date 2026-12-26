@@ -1,7 +1,7 @@
 # Privacy Policy
 
 *MoveAPiece for Android and desktop (Windows, macOS, Linux). Effective
-2026-12-22. Both apps show this text under "About
+2026-12-26. Both apps show this text under "About
 MoveAPiece" in their menu.*
 
 ## Who is responsible

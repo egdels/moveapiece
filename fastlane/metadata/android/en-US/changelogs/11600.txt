@@ -1,0 +1,3 @@
+* "About MoveAPiece" in the menu: website, reporting a problem, privacy policy, licenses and version in one place.
+* If you got the app from Google Play, you can rate it from there. It asks for a rating once at most, never during a game.
+* The menu now fits on a phone's screen.

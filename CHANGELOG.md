@@ -10,24 +10,26 @@ candidates (`-rc`) and test tags are not listed.
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-26
+
 ### Added
 
-- On Android, "About MoveAPiece" in the menu: rate the app on Google Play
-  (or, if it was installed from elsewhere, give the project a star on
-  GitHub), open the website or the source code, report a problem; it also
-  names the installed version. An installation from Google Play asks for a
-  rating once, at the earliest after a week and ten successes such as a
-  game won or a puzzle solved, and never during a game. The app still has
-  no Internet permission: the links open in the browser or the store.
-
-- "About MoveAPiece" in the menu of the desktop app: the project on GitHub,
-  the website, reporting a problem, and the installed version. The links
-  open in the browser; the app itself still opens no network connection.
+- "About MoveAPiece" in the menu of both apps: the project on GitHub, the
+  new website https://egdels.github.io/moveapiece/, reporting a problem,
+  the privacy policy, the licenses and the installed version. The links
+  open in the browser or the store; the apps themselves still open no
+  network connection, and the Android app still has no Internet
+  permission.
+- On Android, an installation from Google Play can be rated from there. It
+  also asks for a rating by itself, once: at the earliest after a week and
+  ten successes such as a game won or a puzzle solved, and never during a
+  game.
 
 ### Changed
 
-- In both apps, the privacy policy and the licenses are under "About
-  MoveAPiece"; on Android the menu now fits on a phone's screen.
+- The privacy policy and the licenses moved from the menu to "About
+  MoveAPiece" in both apps; on Android the menu now fits on a phone's
+  screen.
 
 ## [1.15.0] - 2026-12-22
 
@@ -933,6 +935,7 @@ Linux .deb).
 - Windows: move sounds were silent because of a malformed ID3 tag in the
   mp3 files.
 
+[1.16.0]: https://github.com/egdels/moveapiece/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/egdels/moveapiece/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/egdels/moveapiece/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/egdels/moveapiece/compare/v1.12.0...v1.13.0
