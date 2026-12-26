@@ -1,7 +1,8 @@
 # Privacy Policy
 
 *MoveAPiece for Android and desktop (Windows, macOS, Linux). Effective
-2026-12-22. Both apps show this text in their menu.*
+2026-12-22. Both apps show this text: the desktop app in its
+menu, the Android app under "About MoveAPiece" in its menu.*
 
 ## Who is responsible
 
@@ -89,7 +90,7 @@ Google, under the terms of that backup service, not of MoveAPiece.
   when, so that it offers a rating on Google Play only to those who have
   it from there. This stays on the device.
 
-The links in the app, such as those under "Support MoveAPiece" on Android,
+The links in the app, such as those under "About MoveAPiece" on Android,
 open in your browser or in the store's app. What you do there is between
 you and that site; the app passes nothing on but the address.
 

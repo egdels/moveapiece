@@ -328,5 +328,5 @@ oder Bluetooth.
   Issue-Tracker für Fragen und Fehlermeldungen sind unter
   github.com/egdels/moveapiece.
 - Die Website ist egdels.github.io/moveapiece. In der Android-App führt
-  „MoveAPiece unterstützen“ im Menü dorthin, zum Issue-Tracker und zur
-  Bewertung der App.
+  „Über MoveAPiece“ im Menü dorthin, zum Issue-Tracker, zur Bewertung der
+  App und zu Datenschutzerklärung und Lizenzen.

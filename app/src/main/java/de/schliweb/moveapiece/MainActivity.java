@@ -106,9 +106,9 @@ import de.schliweb.moveapiece.puzzle.PuzzleRating;
 import de.schliweb.moveapiece.puzzle.PuzzleRepository;
 import de.schliweb.moveapiece.puzzle.PuzzleSession;
 import de.schliweb.moveapiece.puzzle.RecentPuzzles;
+import de.schliweb.moveapiece.support.AboutSheet;
 import de.schliweb.moveapiece.support.RatingHint;
 import de.schliweb.moveapiece.support.SupportLinks;
-import de.schliweb.moveapiece.support.SupportSheet;
 import de.schliweb.moveapiece.training.OpeningLine;
 import de.schliweb.moveapiece.training.OpeningMatch;
 import de.schliweb.moveapiece.training.OpeningRepository;
@@ -1587,12 +1587,8 @@ public class MainActivity extends AppCompatActivity
                         startActivity(new Intent(this, ProgressActivity.class));
                     } else if (id == R.id.menuHelp) {
                         DocumentActivity.start(this, getString(R.string.help_asset));
-                    } else if (id == R.id.menuPrivacyPolicy) {
-                        DocumentActivity.start(this, DocumentActivity.PRIVACY_POLICY);
-                    } else if (id == R.id.menuLicenses) {
-                        DocumentActivity.start(this, DocumentActivity.LICENSES);
-                    } else if (id == R.id.menuSupport) {
-                        showSupportSheet();
+                    } else if (id == R.id.menuAbout) {
+                        showAboutSheet();
                     } else {
                         return false;
                     }
@@ -5800,15 +5796,15 @@ public class MainActivity extends AppCompatActivity
         updateRatingHint();
     }
 
-    private void showSupportSheet() {
+    private void showAboutSheet() {
         currentDialog =
-                SupportSheet.show(
+                AboutSheet.show(
                         this,
                         () -> {
                             settings.setRatingHintShown();
                             closeRatingHint();
                         });
-        reopenOnRotation(currentDialog, this::showSupportSheet);
+        reopenOnRotation(currentDialog, this::showAboutSheet);
     }
 
     private EndgameRun newEndgameRun() {

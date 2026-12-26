@@ -322,5 +322,6 @@ por Bluetooth, y con los DGT e-Board clásicos por USB o Bluetooth.
   versiones y el gestor de incidencias para preguntas y errores están en
   github.com/egdels/moveapiece.
 - El sitio web es egdels.github.io/moveapiece (en inglés). En la
-  aplicación para Android, «Apoyar MoveAPiece» en el menú lleva allí, al
-  gestor de incidencias y a la valoración de la aplicación.
+  aplicación para Android, «Acerca de MoveAPiece» en el menú lleva allí, al
+  gestor de incidencias, a la valoración de la aplicación, a la política de
+  privacidad y a las licencias.

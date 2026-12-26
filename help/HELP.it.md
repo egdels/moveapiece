@@ -323,5 +323,6 @@ tramite Bluetooth, e con le classiche DGT e-Board tramite USB o Bluetooth.
   il tracker delle segnalazioni per domande e bug sono su
   github.com/egdels/moveapiece.
 - Il sito web è egdels.github.io/moveapiece (in inglese). Nell’app
-  Android, «Sostieni MoveAPiece» nel menu porta lì, al tracker delle
-  segnalazioni e alla valutazione dell’app.
+  Android, «Informazioni su MoveAPiece» nel menu porta lì, al tracker delle
+  segnalazioni, alla valutazione dell’app, all’informativa sulla privacy e
+  alle licenze.

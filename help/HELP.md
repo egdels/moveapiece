@@ -296,6 +296,6 @@ Bluetooth.
 - The app is free software under the GPL. Source code, releases and the
   issue tracker for questions and bug reports are at
   github.com/egdels/moveapiece.
-- The website is egdels.github.io/moveapiece. In the Android app,
-  “Support MoveAPiece” in the menu leads there, to the issue tracker and
-  to rating the app.
+- The website is egdels.github.io/moveapiece. In the Android app, “About
+  MoveAPiece” in the menu leads there, to the issue tracker, to rating the
+  app, and to the privacy policy and the licenses.

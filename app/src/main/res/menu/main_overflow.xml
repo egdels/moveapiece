@@ -34,13 +34,9 @@
     <item
         android:id="@+id/menuHelp"
         android:title="@string/menu_help" />
+    <!-- Privacy policy and licenses are in there: with them here the last entries ended up below
+         the popup's edge, where nothing hints at them. -->
     <item
-        android:id="@+id/menuPrivacyPolicy"
-        android:title="@string/menu_privacy_policy" />
-    <item
-        android:id="@+id/menuLicenses"
-        android:title="@string/menu_licenses" />
-    <item
-        android:id="@+id/menuSupport"
-        android:title="@string/menu_support" />
+        android:id="@+id/menuAbout"
+        android:title="@string/menu_about" />
 </menu>

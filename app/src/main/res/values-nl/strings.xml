@@ -364,7 +364,9 @@
     <string name="progress_endgames_explanation">Een eindspel is afgevinkt zodra je het doel één keer hebt gehaald tegen Stockfish op volle sterkte.</string>
     <string name="progress_reset_endgames">Eindspelvoortgang terugzetten</string>
     <string name="endgame_done_accessible_format">%1$s, gelukt</string>
-    <string name="menu_support">MoveAPiece steunen</string>
+    <string name="menu_about">Over MoveAPiece</string>
+    <string name="about_privacy_summary">De app verzamelt geen gegevens</string>
+    <string name="about_licenses_summary">Vrije software onder de GPL</string>
     <string name="support_subtitle">MoveAPiece is gratis, open source en zonder advertenties. De app wordt in vrije tijd ontwikkeld.</string>
     <string name="support_rate_title">Beoordelen op Google Play</string>
     <string name="support_star_title">Geef het project een ster op GitHub</string>
